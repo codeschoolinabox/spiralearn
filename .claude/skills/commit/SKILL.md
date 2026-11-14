@@ -86,12 +86,12 @@ paths relative to `<wt>`.
   stop, the written exception to the first bullet's rule. git refuses the merge
   on its own while the shared tree's index differs from HEAD, while an unstaged
   edit overlaps the branch's paths, or while an untracked file sits at a path
-  the branch adds; an unstaged edit elsewhere stays unstaged [measured
-  2026-11-07, git 2.50.1, a scratch clone]. A merge left unfinished — only a
-  pre-merge-commit refusal can leave one, since the base is inside the branch —
-  is aborted in the same invocation, which narrows the window to that hook's
-  run: `git merge --abort` discards a change a peer staged during it, its
-  working-tree edit included [measured, the same day, a scratch repository]. So
+  the branch adds; an unstaged edit elsewhere stays unstaged [measured: git
+  2.50.1, a scratch clone]. A merge left unfinished — only a pre-merge-commit
+  refusal can leave one, since the base is inside the branch — is aborted in the
+  same invocation, which narrows the window to that hook's run:
+  `git merge --abort` discards a change a peer staged during it, its
+  working-tree edit included [measured: git 2.50.1, a scratch repository]. So
   the abort runs only while every staged path is one of the branch's; a staged
   path outside them is a peer's, and the merge is left unfinished for the human
   instead. A peer's change to one of the branch's own paths during the hook
@@ -100,15 +100,8 @@ paths relative to `<wt>`.
   human's. A merged branch that changed `package.json` or the lockfile leaves
   the shared install stale: tell the human.
 
-- **This rule has copies, and none is kept in sync.** Launch briefs under
-  `.planning-handoffs/` and `START-HERE-*.md` carry their own paraphrases and
-  several still teach the retired "staged diff must be exclusively yours"
-  precondition; reconcile on contact rather than trusting them
-  (`git grep -niE "exclusively (yours|mine)"`); several also still teach
-  `git commit --no-verify` or `git stash`, both now denied
-  (`git grep -niE "git commit.*--no-verify|git stash" -- .planning-handoffs/ 'START-HERE-*.md'`;
-  `git commit -n`, abbreviated flags and the bypass variables are denied too,
-  and this grep finds none of them).
+- **Plans, handoffs and launch briefs paraphrase this rule and are not kept in
+  sync; where one differs, this section binds.**
 
 ## Messages and bodies
 
@@ -149,10 +142,10 @@ work: software · twin-doc: none · ddd: on · tests: full · review: opus · se
 ```
 
 The keys a settings line can carry, in this order, separated by `·` (a line
-without `batch` or `batch-review`, as every line before them, reads `function`;
-the push coverage check's reader ends a `twin-doc` value only at `ddd:`,
-`tests:`, `review:` or `security:`, so either new key written straight after an
-empty `twin-doc:` would be read as its value — this order never puts one there):
+without `batch` or `batch-review` reads `function`; the push coverage check's
+reader ends a `twin-doc` value only at `ddd:`, `tests:`, `review:` or
+`security:`, so either new key written straight after an empty `twin-doc:` would
+be read as its value — this order never puts one there):
 
 | Key            | Values (default first)                                                      | Whose                                                                         | What it means                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | -------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -170,13 +163,13 @@ Merge this repository's branches without squashing: a squash would drop the
 commit bodies that hold its settings lines, and the rulings older bodies hold. A
 merge commit — the base merged into a branch, or a branch into its base — takes
 git's own message
-(`Merge branch 'refs/heads/<name>' into <the branch merged into>` [measured
-2026-11-07, git 2.50.1, both directions]) and carries no settings line, the one
-exception to every commit carrying one; the push coverage check lists each for
-the human. A settings line in history sets no dial for new work; a `tests: base`
-in an older commit's line is a retired value, read as history — example and
-property tests with coverage, no Stryker — and a `ceremony` key there is a
-retired key, read as history: it named which reviews fired at that commit, by
+(`Merge branch 'refs/heads/<name>' into <the branch merged into>` [measured: git
+2.50.1, both directions]) and carries no settings line, the one exception to
+every commit carrying one; the push coverage check lists each for the human. A
+settings line in history sets no dial for new work; a `tests: base` in an older
+commit's line is a retired value, read as history — example and property tests
+with coverage, no Stryker — and a `ceremony` key there is a retired key, read as
+history: it named which reviews fired at that commit, by
 [DEV.md § ceremony](../../../DEV.md#ceremony)'s table. The key table above
 defines each value, not its procedure: the lite Phase 0, paths A and B and the
 Phase 0 opt-outs are in

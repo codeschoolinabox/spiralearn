@@ -199,8 +199,7 @@ orchestrator's own lifetime.
 - **Two-to-three absorbed reconciliations → hand off at the next gate.** Held
   rulings accumulate linearly; reliability does not.
 - **A learned lesson repeats as an error → hand off at the next clean
-  boundary.** Same-mistake-twice is the context-past-optimum tell (observed in
-  the field: a gate-ordering slip recurring hours after its lesson was adopted).
+  boundary.** Same-mistake-twice is the context-past-optimum tell.
 - Session-limit interruptions weigh the same direction.
 
 **No size bound: run on through compaction.** On trial, the human's rule: no

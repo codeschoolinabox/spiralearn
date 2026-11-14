@@ -181,9 +181,8 @@ owes one, else the README's no-DOCS line, and the lite path writes neither
 - A `lib/` whose entries are files rather than module directories is its
   enclosing module's machinery, documented by that module's `DOCS.md` where it
   has one. A shelf outside any module — a `lib/` directly under a container
-  directory, or a directory on the package's shelf such as
-  `src/lib/study-lenses/lib/utils/` — whose entries are single-file leaves
-  documents each leaf in its `README.md`, where it has one.
+  directory, or a directory on the package's shelf — whose entries are
+  single-file leaves documents each leaf in its `README.md`, where it has one.
 - `DOCS.md` captures the "why" — tradeoffs, alternatives considered,
   constraints, and the **data flow diagram**
   ([its rules](./.claude/skills/phase-0/docs-sketch.md#data-flow-diagram)) for
@@ -307,12 +306,12 @@ out of the contract.
 
 #### Large-task discipline
 
-Moved to the
+In the
 [`lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#large-task-discipline).
 
 #### Pivot, not summary
 
-Moved to the
+In the
 [`lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary).
 
 ### Test Organization
@@ -387,8 +386,7 @@ and never wrap it in link syntax:
   heading that never existed.
 
 Never cite a document **section** by `file:line`. Line numbers are the
-fastest-rotting form there is: during one campaign `DEV.md`'s numbering drifted
-+21 and `AGENTS.md`'s +9 in a single day.
+fastest-rotting form there is: one session's edits shift every line after them.
 
 ### Sourced claims
 
@@ -430,36 +428,28 @@ for the complete tag misses any tag long enough to wrap, while the opening token
 is never split. Search on the opening token. Whether a tag's evidence is
 adequate is a reviewer's judgment, not a grep's.
 
-**Two rules for a claim that publishes its own command, both earned the
-expensive way**. A campaign that shipped four such commands got four wrong, each
-correct as reasoned and wrong as published, and every one was caught by running
-the artifact rather than by reading it.
+**Two rules for a claim that publishes its own command.** A published command
+can be correct as reasoned and wrong as published; running the artifact catches
+it, and reading it does not.
 
 1. **Derive the number by running the string you are publishing, extracted from
    the file after the file is written.** Not by running a command and then
-   writing one down: those are two different acts, and all four failures lived
-   in the gap. Extract with `sed -n` or `awk`, never by retyping, and run under
+   writing one down: those are two different acts, and the failure lives in the
+   gap. Extract with `sed -n` or `awk`, never by retyping, and run under
    `env -i LC_ALL=C PATH=/usr/bin:/bin` — the shell's `grep` here is **ugrep**,
    which decodes UTF-8 regardless of locale and will hide a bracket-expression
    defect that BSD grep exposes. A multibyte character inside `[...]` is the
    specific trap; take the separator as an alternation instead.
 2. **A command that searches the corpus for a string this document publishes is
    self-poisoning.** It will match its own documentation, and it fails silently
-   and late — one such count was true for months and is false now, and another
-   grew a false positive the moment someone wrote about it. Exclude the
-   documenting commits, state the claim structurally, or publish no number. The
-   worked example: that curriculum work has no way to the twin ask yet is stated
-   with no count of curriculum records, deliberately — a settings line wraps, a
-   long one hard-wrapped in the body, so a single-line `grep` for its keys
-   counts too few, and a count published beside the claim gets discussed in the
-   bodies of the commits that edit it, which its own search then matches. The
-   claim needs no denominator.
+   and late — a count true when written turns false, or grows a false positive,
+   once someone writes about it. Exclude the documenting commits, state the
+   claim structurally, or publish no number.
 
 **Flattening a body to defeat the wrap needs its spaces squeezed.** `proseWrap`
 indents a continuation, so `tr '\n' ' '` alone leaves two spaces where the
 pattern has one, and a search still misses. `tr '\n' ' ' | tr -s ' '` is the
-form. Measured on one phrase in this file, the three instruments returned 5, 7
-and 8; only the last is right.
+form.
 
 The three written surfaces where this is auditable are **plan files, review
 reports and handoffs**. The repository's documents owe no tags — they say what
@@ -518,15 +508,15 @@ Three cases, and **no new file**:
   takes the rest of it — but its ruling's id and label — when it is next edited.
 
   **A governance document other than HUMANS.md carries no inline citation of a
-  human ruling** — `(human ruling YYYY-MM-DD)` or a ruling id such as
-  `(S4b-R1)`, in any of its forms: plural, several dates, a date alone, the
-  human's words or the ruling's history beside it; the citation is all a
-  parenthetical says about the ruling, and a pointer or a record that is not a
-  ruling stays. One that still holds one sheds it, with every other in the file,
-  in the next commit that changes the file's content — the human's accepted
-  risk: each reason stays, in the present tense and in its own words where they
-  stand alone; words that already say whose decision a rule is ("the human's",
-  "an agent never …") stay too, as
+  human ruling** — `(human ruling YYYY-MM-DD)` or a ruling id such as `(S1-R1)`,
+  in any of its forms: plural, several dates, a date alone, the human's words or
+  the ruling's history beside it; the citation is all a parenthetical says about
+  the ruling, and a pointer or a record that is not a ruling stays. One that
+  still holds one sheds it, with every other in the file, in the next commit
+  that changes the file's content — the human's accepted risk: each reason
+  stays, in the present tense and in its own words where they stand alone; words
+  that already say whose decision a rule is ("the human's", "an agent never …")
+  stay too, as
   [§ No task references in module docs or code](#no-task-references-in-module-docs-or-code)
   keeps them. **A shed leaves "the human's" beside a rule that lightens, skips
   or switches off a gate, a check or a review, exempts something from one, or
@@ -819,10 +809,10 @@ ever established.** Nothing is asked, and the agent is not stating a new answer
 category above. Where a changeset spans modules that were established at
 different values, the increment's own subject module governs.
 
-**Why `twin-doc` moved, given the friction argument above.** That argument still
-holds and is the reason the other two stayed put — so the twin ask is shaped to
-owe almost nothing: it fires **once per Phase-0 increment, not once per
-commit**; the near-universal answer is one word; and silence resolves to the
+**Why `twin-doc` is asked, given the friction argument above.** That argument
+still holds and is the reason the other two are stated — so the twin ask is
+shaped to owe almost nothing: it fires **once per Phase-0 increment, not once
+per commit**; the near-universal answer is one word; and silence resolves to the
 same default the agent would have supplied anyway. What it buys for that price
 is that the default becomes a **recorded answer** instead of an assumption
 nobody was ever asked to confirm.
@@ -833,8 +823,8 @@ nobody was ever asked to confirm.
 ### ceremony
 
 A `ceremony` key in an older commit's settings line, written before the dials,
-reads by this table: its AR-1 to AR-4 name the reviews checklists 1 to 4 now run
-at the review nodes, and its AR-5 the full review
+reads by this table: its AR-1 to AR-4 name the reviews checklists 1 to 4 run at
+the review nodes, and its AR-5 the full review
 ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
 
 | Value                         | Fires                                                                    |
@@ -863,9 +853,9 @@ hooks, the merge gate, and the copies, none kept in step — is in
   relative to `<wt>` — a subshell, so its `cd` does not persist, and the one
   `cd` a reviewer runs — never as `<wt>/<path>` from the shared tree, where
   `.worktrees/` is gitignored and prettier passes such a path without judging it
-  [measured 2026-11-07, prettier 3.8.1, a scratch repository]; every other path
-  in the repository a tool reads or writes, but for the shared-tree class's —
-  Read, Grep, Glob, Edit and Write, and every shell command but git's and the
+  [measured: prettier 3.8.1, a scratch repository]; every other path in the
+  repository a tool reads or writes, but for the shared-tree class's — Read,
+  Grep, Glob, Edit and Write, and every shell command but git's and the
   subshell's, the session's and every spawn's — is `<wt>/<path>`, a path a brief
   or prompt hands relative to `<wt>` included, and every brief and review prompt
   names `<wt>`. A bare `HEAD` in a command run from the shared tree names the
@@ -897,11 +887,10 @@ hooks, the merge gate, and the copies, none kept in step — is in
   Whole-repo green is not the gate — peers hold deliberately-red tests
   mid-increment.
 - **A review's changeset is a SHA list, not `baseline..HEAD`.** Foreign commits
-  land between a campaign's own commits faster than any range survives — one
-  wave measured 38, 44, 46 and 49 foreign commits behind the same baseline
-  within a single day. So the dispatching agent hands the reviewer **the
-  campaign's own SHAs** and states that the range form is overridden **in the
-  prompt** — the human's choice; the full review's inputs in
+  land between a session's own commits faster than any range survives. So the
+  dispatching agent hands the reviewer **the session's own SHAs** and states
+  that the range form is overridden **in the prompt** — the human's choice; the
+  full review's inputs in
   [`.claude/agents/reviewer.md` § Checklist 8](./.claude/agents/reviewer.md#checklist-8-the-full-review)
   keep the range as the fallback where no SHA list is named. Per commit,
   `git show -M <sha>` carries the body, the rename similarity indices and the
@@ -1309,8 +1298,7 @@ and [§ 3](./.claude/skills/handoff/SKILL.md#3-validate-context-free-mandatory).
 lives in
 [its § 4 item 1](./.claude/skills/handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off);
 the `handoff` skill executes both. None of it is restated here — this heading
-exists so a reader who arrives at it is sent somewhere real rather than shown a
-shorter, older shape of the same thing.
+exists so a reader who arrives at it is sent somewhere real.
 
 ### Atomic Commits
 
@@ -1554,11 +1542,7 @@ source** — a `DOCS-FLAG` in a `.ts` file is a `TODO` wearing a different name.
 Use it only where the drift is real, already understood, and out of the current
 scope; anything you could fix now is not a `DOCS-FLAG`.
 
-_(This definition is the surviving content of a retired skill, which was the
-only document in the repository that defined a marker this file already used. It
-was carried here on the rule that **a retirement may not leave undefined a
-convention `DEV.md` already uses** — the rule this paragraph exists to satisfy,
-and the one a later retirement should check itself against.)_
+**A retirement may not leave undefined a convention `DEV.md` uses.**
 
 ### TypeScript Strict Mode
 
@@ -1628,13 +1612,11 @@ lints fixtures against the live zones.
    package's `components/` are shelves at their top: their leaves are public by
    definition to the regions that may import them, and only a member's own
    nested shelf is private (the cross product also yields zones for a shelf a
-   region does not hold today, `contracts/` for one — forward protection at no
-   cost). A language's `lib/` is that language's, so this tier is also what
-   keeps `languages/js/lib/**` private to `languages/js/` — with dated
-   exceptions listed in `STUDY_LENSES_LIB_EXCEPTIONS`, keyed by leaf and naming
-   the regions permitted to consume it (today `distilling/` for `orchestrate/`
-   and the level contract, `screening/` for the level contract; ledger rows 56
-   and 114); every other region is held to the rule on those leaves too. A
+   region does not hold, `contracts/` for one — forward protection at no cost).
+   A language's `lib/` is that language's, so this tier is also what keeps
+   `languages/js/lib/**` private to `languages/js/` — with exceptions listed in
+   `STUDY_LENSES_LIB_EXCEPTIONS`, keyed by leaf and naming the regions permitted
+   to consume it; every other region is held to the rule on those leaves too. A
    region is dropped from a leaf's list the day its import goes, and the rule
    closes over that pair.
 2. **A language never imports another language.** One zone per ordered pair over
@@ -1650,15 +1632,12 @@ language and no lens. Until a member exists the zone test holds these three by
 their shape on the live object.
 
 **The third tier is stated and not yet encoded:** `contracts/**` imports only
-`contracts/**` — all contracts should be language-agnostic. Three edges still
-run from `contracts/` into `languages/js/` — the lens and evaluator contracts'
-`Facts` import, the level contract's `distilling`/`screening` types (ledger rows
-112–114) — and each contract's Phase 0 (U3, U4, U5) retires its own. Encode the
-tier when the last of them is gone; encoding it earlier would only be a standing
-red gate. The `execution-handle/` and `environment-refusal/` leaves, now in
-`languages/js/evaluators/lib/`, import the evaluator contract's types
-(type-only) from `contracts/` — a language-to-contract edge tier 1 already
-allows, so nothing is left there for U4 to settle.
+`contracts/**` — all contracts should be language-agnostic. Encode the tier once
+no import runs from `contracts/` into `languages/` —
+`git grep -nE "from '[^']*languages/" -- 'src/lib/study-lenses/contracts/**' ':!**/tests/**'`
+lists those that do; encoding it earlier would only be a standing red gate. A
+language's import of a contract's types runs the other way, a
+language-to-contract edge tier 1 already allows.
 
 ### Updating boundaries
 
@@ -1667,8 +1646,7 @@ When the region list changes:
 1. Add/remove the region in the `STUDY_LENSES_REGIONS` array (and, for a new
    language, in `STUDY_LENSES_LANGUAGES`) in `eslint.config.mjs` — those arrays
    are the source of truth, not restated here
-2. Add or remove a leaf in `STUDY_LENSES_LIB_EXCEPTIONS` only together with the
-   ledger row that dates it
+2. Add or remove a leaf in `STUDY_LENSES_LIB_EXCEPTIONS`
 3. A change to the package `components/` edges goes in
    `STUDY_LENSES_COMPONENTS_REFUSED_TO` (the regions that never import it) or
    `STUDY_LENSES_COMPONENTS_REFUSES` (the directories it never imports — each

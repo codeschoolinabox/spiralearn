@@ -526,8 +526,8 @@ script runs every deterministic check, the dispatcher pastes into the prompt
 each command it ran with its exit code and its baseline result, and names any
 check it did not run; a check that is not pasted did not run, and nothing claims
 a scanner the repository does not have (Semgrep, zizmor) ran. Lint is not a gate
-here today: its `sonarjs` rules overlap some checklist items below, and the
-items stay.
+here: its `sonarjs` rules overlap some checklist items below, and the items
+stay.
 
 It is run by a fresh registered `reviewer`, spawned with the `review` dial's
 model as every review is ([§ Review nodes](#review-nodes)); name the review in
@@ -587,8 +587,8 @@ below still runs on every commit, at `off` too, since only its run shows that
 none of these fires.
 
 The trigger is a script, `npm run check:security-trigger`, whose lists are the
-canonical copy of these — with the entries later rulings added, the symlink and
-submodule reasons and the wider governance documents among them
+canonical copy of these — with entries beyond them, the symlink and submodule
+reasons and the wider governance documents among them
 ([scripts/README.md § Security trigger](../../../scripts/README.md#security-trigger)):
 it reads the staged change — inside a git hook, the hook index — or, with
 `--sha <sha>`, one commit against its parent, and with `-- <path>…` only those
@@ -690,7 +690,7 @@ Paths: `src/**` except `src/plugins/**`, `static/**`, and the pages
   browser — the snippetry debug runner's iframe is same-origin and unsandboxed
   (`src/lib/snippetry/debug/index.ts`). The local-LLM library downloads model
   weights from huggingface.co (`src/lib/study-lenses/lib/local-llm/catalog.ts`);
-  no code or page outside a deprecated tree imports it today
+  no code or page outside a deprecated tree imports it
   (`git grep -lE "from '[^']*local-llm" -- 'src/**/*.ts' 'src/**/*.tsx' 'spiralearn/**' ':(exclude,glob)src/lib/**/*deprecated*/**' ':(exclude)src/lib/study-lenses/lib/local-llm'`
   finds nothing).
 - **Assets.** The learner's browser session and the storage of the
@@ -702,7 +702,7 @@ Paths: `src/**` except `src/plugins/**`, `static/**`, and the pages
 - **Trust boundaries.** The Worker or iframe boundary between learner code and
   the page; every place learner, URL or model text becomes markup or code.
 - **Out of scope.** A learner running hostile code against their own session; a
-  compromise of GitHub Pages itself. Today no source reads `location.hash` or
+  compromise of GitHub Pages itself. No source reads `location.hash` or
   `location.search` to load code
   (`git grep -nE 'location\.(hash|search)' -- 'src/**'`), so no link carries
   code into another learner's browser; a change that adds one — sharing a
@@ -1085,13 +1085,13 @@ Stryker's output; it never installs, and never `cd`s into the repository — but
 for the translation rule's subshell, `(cd '<wt>' || exit 1; …)`, for a check in
 an agent worktree, whose `cd` does not persist; its Bash starts in the folder
 its session launched in, the shared tree, so a check over the shared tree's
-files runs there with no `cd` [measured 2026-11-07, the `cwd` of S10x's subagent
-transcripts and a spawn's `pwd`]; a check that would write anywhere else is
-named as not re-run. A vitest run of the git-hook checkers' tests also writes
-temporary repositories under the OS temp directory, so a reviewer with no root
-names the unit run as not re-run. Every measurement it reports is `[measured:]`,
-with its command, its output and its sandbox path. The session's end cascade
-lists the sandbox roots for the human.
+files runs there with no `cd` [measured: a spawn's `pwd`, and the `cwd` its
+transcript records]; a check that would write anywhere else is named as not
+re-run. A vitest run of the git-hook checkers' tests also writes temporary
+repositories under the OS temp directory, so a reviewer with no root names the
+unit run as not re-run. Every measurement it reports is `[measured:]`, with its
+command, its output and its sandbox path. The session's end cascade lists the
+sandbox roots for the human.
 
 **The prompt.** Beyond [§ Agent Prompt Structure](#agent-prompt-structure) and
 its review's inputs, the prompt names the reviewer's sandbox root, or that it
@@ -1157,8 +1157,8 @@ the base merge runs again first) and the base commits the branch absorbed:
 `<make's printed base tip>..<base tip>`, the paths both that range and the
 branch's diff touch, and `git show -M` of each absorbed commit touching one of
 those paths or a type or contract the branch's diff uses — the drift between a
-branch and peer work already in the base is what no review read when merges ran
-on `check:merge` alone; the paths both touch are
+branch and peer work already in the base is what `check:merge` alone does not
+read; the paths both touch are
 `comm -12 <(git diff --name-only <make's printed base tip>..<base tip> | sort) <(git diff --name-only <base tip>..<branch tip> | sort)`.
 Its prompt names each path a base merge resolved, with its one sentence. A base
 merge commit is read with `git show --remerge-diff <sha>`: empty for a clean

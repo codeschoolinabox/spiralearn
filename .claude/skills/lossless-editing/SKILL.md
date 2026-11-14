@@ -135,11 +135,11 @@ illustration, not a quotation):
 
 - the baseline: "A container directory carries a `README.md` and no `DOCS.md`,
   its README detailed enough to carry context for a cold-start agent, not just
-  stubby-stubs; `lenses/lib/scheme-drawings/` is one."
+  stubby-stubs; `lib/old-name/` is one."
 - a summary: "Container directories get a README, no DOCS."
 - the pivot: "A container directory carries a `README.md` and no `DOCS.md`, its
   README detailed enough to carry context for a cold-start agent, not just
-  stubby-stubs; `languages/scm/lenses/lib/drawings/` is one."
+  stubby-stubs; `lib/new-name/` is one."
 
 Nine mechanisms follow. Each is a command or a step the author runs, except the
 fifth, which is a judgement, and it is the reviewer's to make blind.

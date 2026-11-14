@@ -721,8 +721,8 @@ throughput.
 
 **Registered instruments** (discoverable by name; each contract lives in its own
 file): the `tdd-worker` subagent (`.claude/agents/tdd-worker.md`) is the worker
-contract above, launched by `subagent_type` — until orchestrators launch it by
-name, its contract covers nothing; the `reviewer` subagent
+contract above, launched by `subagent_type` — its contract binds only when an
+orchestrator launches it by name; the `reviewer` subagent
 (`.claude/agents/reviewer.md`) runs every review an agent spawns; the
 `harness-probe` subagent measures the live subagent harness at harness/model
 upgrades; the `fanout` skill builds worker briefs around measured baselines
@@ -757,11 +757,11 @@ in flight, reviewers read the working copy, not the baseline.
   `index.lock` retry hold at a script's concurrency, having been sized for
   hand-launched waves; and whether per-agent worktree isolation is usable at all
   under [§ Git Policy](#git-policy)'s one worktree per session, its workers
-  sharing it. **`harness-probe` measures none of these today** — closing the
-  block needs it _extended_, and the first script-driven launch is itself that
-  probe: no real work, human opt-in, scoped to measuring what a hand-launched
-  session cannot reach. Nothing mechanical enforces this; the guard hooks match
-  command shapes, not spawn modes.
+  sharing it. **`harness-probe` measures none of these** — closing the block
+  needs it _extended_, and the first script-driven launch is itself that probe:
+  no real work, human opt-in, scoped to measuring what a hand-launched session
+  cannot reach. Nothing mechanical enforces this; the guard hooks match command
+  shapes, not spawn modes.
 - **No agent-side lightening.** No piece of work is classified "mechanical" by
   its implementer to skip or thin its reviews: in practice the catch
   distribution is flat across mechanical-looking and novel increments, and

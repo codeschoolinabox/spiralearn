@@ -99,9 +99,8 @@ file you write, and read the scope before trusting a clean run.
   sets and the unicorn and sonarjs rules that catch a defect (the
   `keepsBugCatchers` filter and its `BUG_CATCHING_SUGGESTIONS` list in
   `eslint.config.mjs`); pure-shape rules — complexity, nesting, naming style,
-  modern-API preferences — are off, the human's ruling of 2026-11-14, but for
-  four kept while eslint-disable comments name them
-  (`SHAPE_KEPT_FOR_IN_TREE_DISABLES`).
+  modern-API preferences — are off, the human's choice, but for four kept while
+  eslint-disable comments name them (`SHAPE_KEPT_FOR_IN_TREE_DISABLES`).
 - Seven shape rules have safe fixers: `import/order`, `prefer-const`, `no-var`,
   `object-shorthand`, `prefer-template`, `spaced-comment` and
   `@typescript-eslint/consistent-type-definitions`, with `arrow-body-style` for
@@ -120,8 +119,8 @@ file you write, and read the scope before trusting a clean run.
   rules — `no-explicit-any` and the `no-unsafe-*` family among them — as errors
   — in test files the five the test-file bullet names stay off.
 - `scripts/**/*.ts` and `eslint-rules/**/*.ts` get typescript-eslint's
-  recommended rules only, `prefer-const` among them as an error; every such file
-  today is a test file, so the test-file exceptions apply too.
+  recommended rules only, `prefer-const` among them as an error, and the
+  test-file exceptions apply to their test files too.
 - Files matching `**/*.js`, `**/*.mjs` or `**/*.jsx` — `scripts/**/*.mjs` among
   them — get only `no-undef`, `no-var`, `eqeqeq` and `no-duplicate-imports` as
   errors and `prefer-const` as a warning.

@@ -101,20 +101,6 @@ resolved, validated options passed to a tracer. Not the same as user-provided
 options (UserOptions), which may be partial.
 ```
 
-> **The step numbers that changed meaning — there are two of them now.** Under
-> the scheme before 2026-08-04, `0.1` meant _establish the ubiquitous language_
-> and `0.2` meant _README_; `0.1` now means _README, with the glossary inside
-> it_. On 2026-08-13 `0.2` changed meaning as well and also kept its number: it
-> meant _the twin, or the block that discharged it_, and it now means _the ask
-> that settles whether a twin is owed, and the twin wherever one is owed_. Every
-> other retired step number names a step that no longer exists, and so fails
-> loudly; **these two silently mean something else.** A plan or handoff written
-> before 2026-08-04 that says "step 0.1" means the glossary alone. One written
-> before 2026-08-13 that says "step 0.2" expects an artifact in the working tree
-> at `twin-doc: none` — **there is none, and its absence is not a skipped
-> step.** The discharge is the recorded answer, on the commit body's settings
-> line.
-
 ### 0.2. The twin — and the twin ask that settles whether one is owed
 
 **This is the twin ask's full statement, and it governs on conflict.** Other
@@ -165,8 +151,8 @@ argued in
 
 **Where the answer lands:** the commit body's settings line
 ([§ Who decides](../../../DEV.md#who-decides-and-where-the-answers-are-recorded))
-— the same place the other settings values are recorded, and now the only place
-this one is.
+— the same place the other settings values are recorded, and the only place this
+one is.
 
 **The answer is re-asked, not remembered.** The twin ask happens among the asks
 before the Phase-0 one-shot; the settings line is written when the Phase 0
@@ -200,20 +186,19 @@ being overwritten.
 
 **The bound resolves per value, not per module.** A module can hold one twin and
 owe another — a notional-machine document present, a data-model document absent
-— and the sentence above, written when a module either had a twin or had none,
-gives that case no answer. It resolves this way: **silence leaves standing
-exactly the values whose artifacts are present** — a value the module's standing
-record does not carry included, where its artifact is the file or directory its
-naming row gives, since the tree, not the record, is the answer: the human's
-accepted risk, cost five below — and nothing further. Whether a data twin kept
-as a README section counts here is not yet ruled. A value in the record whose
-**artifact** is **not** in the tree is not a silence case at all. Artifact, not
-document: the naming table gives each value's form, and two of them are not a
-file beside the README — a user twin is a ux directory, and a data twin below
-the size threshold is a section inside the README. **A value is discharged by
-the artifact its own row permits**, and a reviewer demanding a document of all
-three reports a false defect on two. It is a defect, and **the Phase-0 review
-reports it
+— and the sentence above gives that case no answer. It resolves this way:
+**silence leaves standing exactly the values whose artifacts are present** — a
+value the module's standing record does not carry included, where its artifact
+is the file or directory its naming row gives, since the tree, not the record,
+is the answer: the human's accepted risk, cost five below — and nothing further.
+Whether a data twin kept as a README section counts here is not yet ruled. A
+value in the record whose **artifact** is **not** in the tree is not a silence
+case at all. Artifact, not document: the naming table gives each value's form,
+and two of them are not a file beside the README — a user twin is a ux
+directory, and a data twin below the size threshold is a section inside the
+README. **A value is discharged by the artifact its own row permits**, and a
+reviewer demanding a document of all three reports a false defect on two. It is
+a defect, and **the Phase-0 review reports it
 ([checklist 1](../adversarial-review/checklists.md#1-readme-and-twins)) — or the
 [full review](../adversarial-review/SKILL.md#the-full-review)'s
 documentation-sync check, where no Phase-0 review read the module**, because the
@@ -239,11 +224,10 @@ one never put, so the human who was or was not asked is the one observation
 channel that still discriminates, which is why
 [HUMANS.md § Verification rituals](../../../HUMANS.md#verification-rituals) asks
 them that first; the working tree carries no artifact for the step, so the
-commit body is its only record; the `## Epistemology` block's **Falsified if**
-field, this repo's only falsification-condition mechanism, went with the block;
-and where a twin's file or directory outlives a deliberate "no", silence at the
-next re-ask adopts its value again, since the record cannot tell that "no" from
-drift. The five costs, and what they ask of the human, are in
+commit body is its only record; no artifact carries a falsification condition
+for the step; and where a twin's file or directory outlives a deliberate "no",
+silence at the next re-ask adopts its value again, since the record cannot tell
+that "no" from drift. The five costs, and what they ask of the human, are in
 [HUMANS.md § Governance rationale › phase-0](../../../HUMANS.md#phase-0); who
 ruled them, and when, is in the commits behind this paragraph
 ([§ Ruling provenance](../../../DEV.md#ruling-provenance) gives the lookups).
@@ -533,12 +517,6 @@ Every check passes to the next one or fails into a choice:
    reviewed at the `review` dial's setting; a fresh session runs the slices
    ([§ Slices](#slices)), one fresh worker per function — or per wave batch at
    `batch: wave` — by [the `one-shot` skill](../one-shot/SKILL.md).
-
-> Steps 2 and 7 kept their numbers and changed what they deliver: step 2 once
-> wrote each stub's full JSDoc and its test files too, which now come in its
-> slice, after the gate; step 7's session now runs the slices before and between
-> its workers. A plan or handoff that expects tests from step 2 was written
-> before slices.
 
 ### Path B — a delta Phase 0
 

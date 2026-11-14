@@ -26,8 +26,8 @@ the bundle holds, such as a comment, rebuilds without a reload.
 
 **Built so far:** the bench itself — its harness, its controls, its probes and
 slot-fill — and, of the drawings' parts, the disclosure, the knobs, `tree`'s
-legend, the path trail and the drawing picker. The rest show "not implemented"
-until each lands.
+legend, the path trail, the drawing picker and the `tree` drawing itself, in its
+direct panel. The rest show "not implemented" until each lands.
 
 ## Where this sits
 
@@ -138,16 +138,16 @@ bench — gives the initial state instead; **reset** does the same by hand.
 Each part of the drawings, when it lands, is looked at here. What to do, and
 what to expect:
 
-| part                  | do                                                                                          | expect                                                                                                                                                                         |
-| --------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| the bench itself      | run the server, open the URL                                                                | every drawings probe not yet built says "not implemented" with its message, the direct panel's included; slot-fill shows a board; the corpus picker lists every corpus program |
-| disclosure            | open and shut it                                                                            | it starts shut, opens and shuts                                                                                                                                                |
-| knobs                 | move the range knob                                                                         | its description changes with its value                                                                                                                                         |
-| legend                | read the legend probe                                                                       | `tree`'s legend                                                                                                                                                                |
-| path trail            | set a focus                                                                                 | one named step per position, the head named "head"; a click on a step sets the focus                                                                                           |
-| drawing picker        | untick source shown; tick shape-only skeleton; drop ghost from the channels; switch to cons | the matching stand-in is left out — `stand-in: no ghost` appears once ghost is dropped — or disabled; a chosen one disabled stays selected and greyed                          |
-| `tree` (direct panel) | pick a corpus program; switch mode and shape                                                | the program drawn; skeleton uncoloured; the cons tree                                                                                                                          |
-| the exercise          | `(1 2 . 3)`: mark the dot (`$.0.2`), switch to cons, then back                              | under cons the feedback names `tree, in the cons shape`; back in elements the mark returns                                                                                     |
+| part                  | do                                                                                          | expect                                                                                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| the bench itself      | run the server, open the URL                                                                | every drawings probe not yet built says "not implemented" with its message; slot-fill shows a board; the corpus picker lists every corpus program     |
+| disclosure            | open and shut it                                                                            | it starts shut, opens and shuts                                                                                                                       |
+| knobs                 | move the range knob                                                                         | its description changes with its value                                                                                                                |
+| legend                | read the legend probe                                                                       | `tree`'s legend                                                                                                                                       |
+| path trail            | set a focus                                                                                 | one named step per position, the head named "head"; a click on a step sets the focus                                                                  |
+| drawing picker        | untick source shown; tick shape-only skeleton; drop ghost from the channels; switch to cons | the matching stand-in is left out — `stand-in: no ghost` appears once ghost is dropped — or disabled; a chosen one disabled stays selected and greyed |
+| `tree` (direct panel) | pick a corpus program; switch mode and shape                                                | the program drawn; skeleton uncoloured; the cons tree                                                                                                 |
+| the exercise          | `(1 2 . 3)`: mark the dot (`$.0.2`), switch to cons, then back                              | under cons the feedback names `tree, in the cons shape`; back in elements the mark returns                                                            |
 
 ## What it is not
 

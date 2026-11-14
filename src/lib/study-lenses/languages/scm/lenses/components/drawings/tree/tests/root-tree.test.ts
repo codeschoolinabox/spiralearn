@@ -6,7 +6,7 @@ import rootTree from '../root-tree.js';
 const { tree: SQUARE } = skim('(define (square x) (* x x))');
 const { tree: THREE } = skim('(a) b (c d)');
 
-describe.skip('rootTree', () => {
+describe('rootTree', () => {
 	describe('zero', () => {
 		it('an empty tree has no roots', () => {
 			expect(rootTree([], null)).toEqual([]);

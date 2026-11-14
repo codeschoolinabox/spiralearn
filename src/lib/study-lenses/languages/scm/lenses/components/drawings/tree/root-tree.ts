@@ -1,3 +1,4 @@
+import sexpAt from '../../../../lib/shapes/sexp-at.js';
 import type { SexpPath, SexpSequence } from '../../../../lib/skimming/types.js';
 
 import type TreeRoot from './types/tree-root.js';
@@ -24,8 +25,16 @@ import type TreeRoot from './types/tree-root.js';
  * root holds its sexp from `tree` by reference.
  */
 export default function rootTree(
-	_tree: SexpSequence,
-	_focus: SexpPath | null,
+	tree: SexpSequence,
+	focus: SexpPath | null,
 ): ReadonlyArray<TreeRoot> {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	if (focus !== null) {
+		const focused = sexpAt(tree, focus);
+		if (focused !== undefined) {
+			return Object.freeze([Object.freeze({ sexp: focused, path: focus })]);
+		}
+	}
+	return Object.freeze(
+		tree.map((sexp, index) => Object.freeze({ sexp, path: `$.${index}` })),
+	);
 }

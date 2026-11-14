@@ -33,7 +33,7 @@ function pathsOf(tree: SexpSequence): SexpPath[] {
 	return paths;
 }
 
-describe.skip('rootTree', () => {
+describe('rootTree', () => {
 	it('with no focus, the roots are the top-level members, each at its own path', () => {
 		fc.assert(
 			fc.property(trees(), (tree) => {

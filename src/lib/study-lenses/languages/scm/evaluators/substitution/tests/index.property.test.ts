@@ -17,7 +17,7 @@ const answerOf = (seconds: unknown, steps: unknown) =>
 		steps: steps as number,
 	});
 
-describe.skip('substitution.main — properties', () => {
+describe('substitution.main — properties', () => {
 	it('any finite positive seconds and positive whole steps → a handle echoing them', () => {
 		fc.assert(
 			fc.property(

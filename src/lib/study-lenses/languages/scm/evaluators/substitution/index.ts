@@ -1,5 +1,13 @@
+import findUnsupportedForm from '../../lib/substituting/find-unsupported-form.js';
+import DEFAULT_SECONDS from '../default-seconds.js';
+import DEFAULT_STEPS from '../default-steps.js';
+import createExecution from '../lib/execution-handle/create-execution.js';
+import type EvaluatorRefusal from '../types/evaluator-refusal.js';
 import type Evaluator from '../types/evaluator.js';
 
+import createSource from './create-source.js';
+import resolveOptions from './resolve-options.js';
+import type RunBounds from './types/run-bounds.js';
 import type SubstitutionExecution from './types/substitution-execution.js';
 import type SubstitutionSpec from './types/substitution-spec.js';
 
@@ -27,8 +35,8 @@ export default substitution;
  * shows how far the model goes. Pure; reads nothing but `spec.read.datums`,
  * so the bounds and the options play no part.
  */
-function isApplicable(_spec: SubstitutionSpec): boolean {
-	throw new Error('not implemented — its slice writes the rules and tests');
+function isApplicable(spec: SubstitutionSpec): boolean {
+	return findUnsupportedForm(spec.read.datums) === null;
 }
 
 /**
@@ -62,7 +70,48 @@ function isApplicable(_spec: SubstitutionSpec): boolean {
  * until it is first consumed. The spec is read, never changed.
  */
 function runProgram(
-	_spec: SubstitutionSpec,
+	spec: SubstitutionSpec,
 ): ReturnType<Evaluator<SubstitutionSpec, SubstitutionExecution>['main']> {
-	throw new Error('not implemented — its slice writes the rules and tests');
+	const options = resolveOptions(spec.options);
+	if (typeof options === 'string') {
+		return refuse(options);
+	}
+	// The bounds arrive from a consumer, typed or not: read them as unknown.
+	const seconds: unknown = spec.seconds;
+	const steps: unknown = spec.steps;
+	const secondsOrDefault = seconds === undefined ? DEFAULT_SECONDS : seconds;
+	if (
+		typeof secondsOrDefault !== 'number' ||
+		!Number.isFinite(secondsOrDefault) ||
+		secondsOrDefault <= 0
+	) {
+		return refuse('seconds must be a positive finite number');
+	}
+	const stepsOrDefault = steps === undefined ? DEFAULT_STEPS : steps;
+	if (
+		typeof stepsOrDefault !== 'number' ||
+		!Number.isInteger(stepsOrDefault) ||
+		stepsOrDefault <= 0
+	) {
+		return refuse('steps must be a positive whole number');
+	}
+	const bounds: RunBounds = {
+		seconds: secondsOrDefault,
+		steps: stepsOrDefault,
+	};
+	return createExecution(
+		createSource(spec, options, bounds),
+		function buildEchoes() {
+			return {
+				source: spec.source,
+				options,
+				seconds: bounds.seconds,
+				steps: bounds.steps,
+			};
+		},
+	);
+}
+
+function refuse(reason: string): EvaluatorRefusal {
+	return Object.freeze<EvaluatorRefusal>({ refused: true, reason });
 }

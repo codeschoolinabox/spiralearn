@@ -182,7 +182,7 @@ const isEvent =
 	): event is Extract<SubstitutionEvent, { event: K }> =>
 		event.event === kind;
 
-describe.skip('substitution', () => {
+describe('substitution', () => {
 	describe('the evaluator', () => {
 		it('is frozen, named substitution, with applicability and main', () => {
 			expect(Object.isFrozen(substitution)).toBe(true);
@@ -282,6 +282,13 @@ describe.skip('substitution', () => {
 			const answer = substitution.main(specOf('5', extra));
 			expect('refused' in answer).toBe(true);
 			expect(Object.isFrozen(answer)).toBe(true);
+		});
+
+		it('a refusal is exactly refused: true and its reason, nothing else', () => {
+			expect(substitution.main(specOf('5', { steps: 0 }))).toStrictEqual({
+				refused: true,
+				reason: 'steps must be a positive whole number',
+			});
 		});
 
 		it('main never throws on an unusual spec: a non-object options value is a refusal', () => {

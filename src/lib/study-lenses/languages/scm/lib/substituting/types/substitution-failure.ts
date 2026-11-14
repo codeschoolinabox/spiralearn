@@ -1,8 +1,9 @@
 import type { DatumPath } from '../../reading/types.js';
 
 /**
- * Why the program could not go on — the learner's error, at the datum where it
- * happened.
+ * Why the program could not go on, at the datum where it happened — the
+ * learner's error, or a `syntax` failure for valid Scheme the machine has no
+ * rule for (README § How it runs a program and § Stated limits).
  */
 type SubstitutionFailure = {
 	readonly kind:

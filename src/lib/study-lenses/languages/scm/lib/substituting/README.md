@@ -103,6 +103,13 @@ program defining its own `force` calls its own, and nothing breaks.
   step reaches it — the global of that name, or an `unbound-name` error that
   ends the run before the `define` would break it. MIT's answer differs by
   program.
+- What a function here builds is frozen one level deep — a term, its items, a
+  path, a failure, a state — and the terms and values it was handed are shared
+  as they are, never frozen or copied: a sub-term no step touched stays the same
+  object, and a substituted argument is the value itself, so `eq?` on it is
+  unchanged. The heap is never frozen. The package's default is a deep freeze,
+  which would freeze what a caller handed in or, cloning it first as it does for
+  data a function does not own, break its identity.
 
 ## Glossary
 

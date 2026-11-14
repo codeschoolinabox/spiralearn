@@ -115,6 +115,10 @@ import type ValueTerm from './types/value-term.js';
  * Pure. The walk keeps its own stack: a datum nested ten thousand deep, or a
  * list of ten thousand items, is converted without growing the JavaScript
  * stack.
+ *
+ * What it returns is frozen one level deep: the answer, every term it builds,
+ * each form's items, a value term's value and a failure; the datum given is
+ * never frozen.
  */
 export default function toTerm(
 	datum: Datum,

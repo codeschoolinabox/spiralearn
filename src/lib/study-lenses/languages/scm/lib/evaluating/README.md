@@ -100,6 +100,13 @@ description is the machine's.
 - MIT folds a symbol to lower case under `--eval` (`'Foo` is written `foo`); the
   printer writes the reader's text. No corpus program quotes a mixed-case
   symbol.
+- What a function here builds is frozen one level deep — a value (a pair
+  reference too), a primitive's outcome and its failure — and what it was handed
+  is shared as it is, never frozen or copied, so a value keeps its identity and
+  `eq?` on it is unchanged. The heap and its cells are never frozen: they are a
+  run's one mutable thing. The package's default is a deep freeze, which would
+  freeze what a caller handed in or, cloning it first as it does for data a
+  function does not own, break its identity.
 
 ## Glossary
 

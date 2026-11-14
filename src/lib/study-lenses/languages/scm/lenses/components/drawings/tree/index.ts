@@ -1,7 +1,7 @@
 import type Drawing from '../types/drawing.js';
 
-import Legend from './legend.js';
-import Tree from './tree.js';
+import Legend from './legend.jsx';
+import Tree from './tree.jsx';
 
 /** The tree drawing's entry: drawn from the tree, in both shapes. */
 const tree: Drawing = {

@@ -39,15 +39,15 @@
  *
  * @param value - The value to freeze in place
  * @param except - Objects to skip: never frozen, never walked into
- * @param visited - Internal cycle guard; do not pass externally. A `WeakSet`
- *   rather than the precedent's `Set`: transient, object-identity-keyed, and
- *   never enumerated (DEV.md § 13)
+ * @param record - What earlier calls recorded: the objects a call froze, once it
+ *   ended without throwing and with an empty `except`; pass one across calls to
+ *   skip them. A `WeakSet`, so a long-lived record keeps no object alive
  * @returns The same reference, now deeply frozen except for `except`
  */
 export default function deepFreezeExcept<T>(
 	value: T,
 	except: ReadonlySet<object> = new Set(),
-	visited: WeakSet<object> = new WeakSet(),
+	record: WeakSet<object> = new WeakSet(),
 ): Readonly<T> {
 	if (value === null || typeof value !== 'object') {
 		return value as Readonly<T>;
@@ -56,14 +56,14 @@ export default function deepFreezeExcept<T>(
 	const remaining: object[] = [value as object];
 	while (remaining.length > 0) {
 		const current = remaining.pop();
-		if (current === undefined || except.has(current) || visited.has(current)) {
+		if (current === undefined || except.has(current) || record.has(current)) {
 			continue;
 		}
 		if (current instanceof RegExp) {
 			continue;
 		}
 
-		visited.add(current);
+		record.add(current);
 		Object.freeze(current);
 
 		const propertyValues: ReadonlyArray<unknown> = Object.values(current);

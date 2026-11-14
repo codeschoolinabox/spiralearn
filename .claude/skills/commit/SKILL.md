@@ -80,25 +80,26 @@ paths relative to `<wt>`.
   It runs in bash, the process substitution included. Never `--no-commit`,
   `--no-verify`, a fast-forward or a squash. Each failure names itself on
   stderr. "The base moved" goes back to the base merge, `check:merge` and the
-  review of the new range. Any other failed check or git refusal stops it —
-  never unstage, stash, restore or retry — and goes to the human, or waits for a
-  peer's staged files to clear: here alone a peer's staged files are a reason to
-  stop, the written exception to the first bullet's rule. git refuses the merge
-  on its own while the shared tree's index differs from HEAD, while an unstaged
-  edit overlaps the branch's paths, or while an untracked file sits at a path
-  the branch adds; an unstaged edit elsewhere stays unstaged [measured: git
-  2.50.1, a scratch clone]. A merge left unfinished — only a pre-merge-commit
-  refusal can leave one, since the base is inside the branch — is aborted in the
-  same invocation, which narrows the window to that hook's run:
-  `git merge --abort` discards a change a peer staged during it, its
-  working-tree edit included [measured: git 2.50.1, a scratch repository]. So
-  the abort runs only while every staged path is one of the branch's; a staged
-  path outside them is a peer's, and the merge is left unfinished for the human
-  instead. A peer's change to one of the branch's own paths during the hook
-  cannot be told apart and is lost — a risk the human weighs. Then the human. A
-  tree that differs after a committed merge is a FLAG: undoing it is the
-  human's. A merged branch that changed `package.json` or the lockfile leaves
-  the shared install stale: tell the human.
+  review of the new range where
+  [the full review](../adversarial-review/SKILL.md#the-full-review) owes one.
+  Any other failed check or git refusal stops it — never unstage, stash, restore
+  or retry — and goes to the human, or waits for a peer's staged files to clear:
+  here alone a peer's staged files are a reason to stop, the written exception
+  to the first bullet's rule. git refuses the merge on its own while the shared
+  tree's index differs from HEAD, while an unstaged edit overlaps the branch's
+  paths, or while an untracked file sits at a path the branch adds; an unstaged
+  edit elsewhere stays unstaged [measured: git 2.50.1, a scratch clone]. A merge
+  left unfinished — only a pre-merge-commit refusal can leave one, since the
+  base is inside the branch — is aborted in the same invocation, which narrows
+  the window to that hook's run: `git merge --abort` discards a change a peer
+  staged during it, its working-tree edit included [measured: git 2.50.1, a
+  scratch repository]. So the abort runs only while every staged path is one of
+  the branch's; a staged path outside them is a peer's, and the merge is left
+  unfinished for the human instead. A peer's change to one of the branch's own
+  paths during the hook cannot be told apart and is lost — a risk the human
+  weighs. Then the human. A tree that differs after a committed merge is a FLAG:
+  undoing it is the human's. A merged branch that changed `package.json` or the
+  lockfile leaves the shared install stale: tell the human.
 
 - **Plans, handoffs and launch briefs paraphrase this rule and are not kept in
   sync; where one differs, this section binds.**

@@ -135,9 +135,10 @@ The message MUST contain all four of:
 The harness summarizes the conversation automatically when context fills and
 work continues across the boundary — do not wrap up early on an estimate of your
 own (only the tests in
-[§ Handoff agency](#handoff-agency--the-agent-owns-the-call) and a context you
-judge unhelpfully cluttered call a handoff), and do not announce context
-estimates of your own. Durability comes from artifacts, not the transcript.
+[§ Handoff agency](#handoff-agency--the-agent-owns-the-call), a context you
+judge unhelpfully cluttered and a handoff a workflow step owes call one), and do
+not announce context estimates of your own. Durability comes from artifacts, not
+the transcript.
 
 **Persist proactively at natural checkpoints.** The plan file's **RESUMPTION
 POINT** block (top of `~/.claude/plans/<plan>.md`) is the durable handoff.
@@ -146,7 +147,7 @@ Update it after each meaningful checkpoint with what
 
 ## Cold-start handoffs
 
-**A cold-start is deliberate**: where a test in
+**A cold-start is deliberate**: where
 [§ Handoff agency](#handoff-agency--the-agent-owns-the-call) calls one, a fresh
 session reads the durable artifacts (the governance file, DEV.md, the module
 README/DOCS/types, the committed code, the plan's RESUMPTION POINT) — you choose
@@ -203,13 +204,15 @@ orchestrator's own lifetime.
 
 **No size bound: run on through compaction.** On trial, the human's rule: no
 context size, and no budget or boundary a plan sets, is by itself a reason to
-hand off — only the tests above, and a context you judge unhelpfully cluttered,
-are. A session runs on through compaction, keeps its RESUMPTION POINT current at
-every checkpoint so a summary loses nothing, and after a summarization resumes
-as [§ Cold-start handoffs](#cold-start-handoffs) gives, noting in its plan any
-slip it judges came from a compaction; every other rule still binds —
-[§ 3](#3-validate-context-free-mandatory)'s check at any handoff, every review
-node and gate. Where the context gauge is registered
+hand off — only the tests above, a context you judge unhelpfully cluttered, and
+a handoff a workflow step owes
+([the `phase-0` skill § Path A](../phase-0/SKILL.md#path-a--a-new-module)'s
+step 7) are. A session runs on through compaction, keeps its RESUMPTION POINT
+current at every checkpoint so a summary loses nothing, and after a
+summarization resumes as [§ Cold-start handoffs](#cold-start-handoffs) gives,
+noting in its plan any slip it judges came from a compaction; every other rule
+still binds — [§ 3](#3-validate-context-free-mandatory)'s check at any handoff,
+every review node and gate. Where the context gauge is registered
 ([scripts/README.md § Context gauge](../../../scripts/README.md#context-gauge)),
 its notice reports a size and asks nothing.
 

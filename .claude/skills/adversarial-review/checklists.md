@@ -73,7 +73,8 @@ bullets, which read a Phase 0 one-shot's artifacts, do not.
 - Every reading the one-shot listed about these files is named where the human
   gate will see it — on the lite path and at a slice, which have no gate, the
   one-shot or the slice waits 15 minutes for the answer, then goes on with the
-  recommended answer, which the plan logs as accepted by default
+  recommended answer, which the plan logs as accepted by default, on trial, the
+  human's rule
   ([`phase-0` § Asks before the Phase-0 one-shot](../phase-0/SKILL.md#asks-before-the-phase-0-one-shot)).
 - One file per kind of test
   ([`conventions` § One test file per test type](../conventions/testing.md#one-test-file-per-test-type)),

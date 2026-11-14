@@ -177,7 +177,8 @@ Some patterns are partially enforced; others are code-review only. These rules
 bind `src/**/*.ts(x)`; the one map of what lint enforces, and where, is
 [SKILL.md § What lint enforces, and where](./SKILL.md#what-lint-enforces-and-where).
 
-- **Guard-first** — code-review only: no lint rule scores nesting.
+- **Guard-first** — code-review only: no lint rule scores nesting, the human's
+  choice.
 - **Named intermediates** — `prefer-const` (error) ensures named values stay
   immutable; the discipline of naming is manual but the linter enforces the
   `const`.

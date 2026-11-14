@@ -506,8 +506,10 @@ source; in the browser, you saw what the agent said you would.
 - **No size bound, on trial** — no context size is a reason to hand off: a
   session runs on through compaction, its RESUMPTION POINT kept current, and
   resumes after a summary without stopping to check with you; only the handoff
-  tests (design ahead, absorbed reconciliations, a repeated lesson) call a
-  handoff
+  tests (design ahead, absorbed reconciliations, a repeated lesson), a context
+  the agent judges unhelpfully cluttered and the handoff Phase 0 owes before its
+  slices call one, and it notes in its plan any slip it judges came from a
+  compaction
   ([the `handoff` skill § Handoff agency](./.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call)).
   The context gauge (a UserPromptSubmit hook,
   [scripts/README.md § Context gauge](./scripts/README.md#context-gauge)) still
@@ -1203,6 +1205,14 @@ suggestions to adjust and optimize goverenance et al". Yours:
   behind it: GV-R2 "Non-blocking + timer (Recommended)"; a question sent to the
   session that started it, for one digest, runs the same timer: GV-R5 "Yes, same
   timer (Recommended)". Yours: answering within 15 minutes where it matters.
+- [DEV.md § Ruling provenance](./DEV.md#ruling-provenance): governance states
+  each rule's current form only — no campaign, session or module-in-progress
+  specifics, rule history, dated measurement or example path, git keeping the
+  history — and a leaf joins or leaves `STUDY_LENSES_LIB_EXCEPTIONS` with no
+  ledger row beside it
+  ([DEV.md § Updating boundaries](./DEV.md#updating-boundaries)): GV-R3 above,
+  GV-R6 "clear out any campaign-specific governance that slipped through in the
+  past too", GV-R7 "Drop the condition".
 
 ---
 

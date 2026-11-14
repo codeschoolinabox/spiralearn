@@ -509,6 +509,11 @@ Three cases, and **no new file**:
   an edit that only re-points it owes none. An entry written before this shape
   takes the rest of it — but its ruling's id and label — when it is next edited.
 
+  **A governance document states each rule's current form only** — no campaign,
+  session or module-in-progress specifics, no rule history, no dated measurement
+  and no example path beyond the repository's standing layout; git keeps the
+  history — the human's rule.
+
   **A governance document other than HUMANS.md carries no inline citation of a
   human ruling** — `(human ruling YYYY-MM-DD)` or a ruling id such as `(S1-R1)`,
   in any of its forms: plural, several dates, a date alone, the human's words or

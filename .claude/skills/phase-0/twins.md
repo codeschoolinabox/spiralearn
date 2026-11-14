@@ -141,8 +141,8 @@ reason to add a row (its ruling and its reason in
 [HUMANS.md § Governance rationale](../../../HUMANS.md#governance-rationale)),
 not a reason to force one of these.
 
-**Two reference shapes, answering different questions.** For a finished twin,
-`git ls-files '*/ux/*'` lists them. For the **form** of personas and stories,
+**Two reference shapes, answering different questions.** `git ls-files '*/ux/*'`
+lists the user twins, finished or not. For the **form** of personas and stories,
 this org's own curriculum carries the templates it teaches: its user-personas
 lesson (Bio / Needs-Goals / Frustrations / Scenario) and its backlog lesson
 (_"As a [type of user] I want to [do something] so that [I achieve some goal]"_,

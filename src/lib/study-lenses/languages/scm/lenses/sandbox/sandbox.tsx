@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useReducer, type ReactElement } from 'react';
 
+import type { GenericLens } from '../../../../contracts/lenses/types.js';
 import schemeModule from '../../embodiments/scm/index.js';
 import skim from '../../lib/skimming/skim.js';
 import Disclosure from '../components/drawings/shell/disclosure.jsx';
@@ -8,6 +9,7 @@ import Exercise from '../components/drawings/shell/exercise.jsx';
 import Knobs from '../components/drawings/shell/knobs.jsx';
 import PathTrail from '../components/drawings/shell/path-trail.jsx';
 import tree from '../components/drawings/tree/index.js';
+import seeTheTreeLens from '../see-the-tree/index.jsx';
 import slotFillLens from '../slot-fill/index.jsx';
 
 import BENCH_DRAWINGS from './bench-drawings.js';
@@ -100,13 +102,13 @@ export default function Sandbox({ corpus }: SandboxProperties): ReactElement {
 		}
 	}
 
-	function renderSlotFill(): ReactElement {
-		const opening = openLens(slotFillLens, schemeModule, state.source);
+	function renderLens(lens: GenericLens): ReactElement {
+		const opening = openLens(lens, schemeModule, state.source);
 		if (opening.kind === 'refused' && opening.reason === 'module') {
 			return <p>The Scheme module does not serve this program.</p>;
 		}
 		if (opening.kind === 'refused') {
-			return <p>slot-fill does not open this program.</p>;
+			return <p>{lens.name} does not open this program.</p>;
 		}
 		if (opening.kind === 'async') {
 			return (
@@ -116,7 +118,7 @@ export default function Sandbox({ corpus }: SandboxProperties): ReactElement {
 				</p>
 			);
 		}
-		const Main = slotFillLens.main;
+		const Main = lens.main;
 		return <Main key={state.source} {...opening.properties} />;
 	}
 
@@ -213,7 +215,14 @@ export default function Sandbox({ corpus }: SandboxProperties): ReactElement {
 					/>
 				)}
 			/>
-			<Probe title="slot-fill" render={renderSlotFill} />
+			<Probe
+				title={slotFillLens.name}
+				render={() => renderLens(slotFillLens)}
+			/>
+			<Probe
+				title={seeTheTreeLens.name}
+				render={() => renderLens(seeTheTreeLens)}
+			/>
 		</>
 	);
 }

@@ -33,6 +33,20 @@ vi.mock('../open-lens.js', async (importActual) => {
 	};
 });
 
+const readKeptOverride = vi.hoisted(() => ({
+	override: null as null | ((text: string | null) => unknown),
+}));
+
+vi.mock('../read-kept.js', async (importActual) => {
+	const actual = await importActual<typeof import('../read-kept.js')>();
+	return {
+		default: (text: string | null) =>
+			readKeptOverride.override === null
+				? actual.default(text)
+				: readKeptOverride.override(text),
+	};
+});
+
 const globals = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
 
 const KEY = 'scm-lenses-sandbox';
@@ -90,6 +104,7 @@ beforeEach(() => {
 	globals.IS_REACT_ACT_ENVIRONMENT = false;
 	sessionStorage.clear();
 	opening.override = null;
+	readKeptOverride.override = null;
 	host = document.createElement('div');
 	document.body.append(host);
 	root = createRoot(host);
@@ -129,7 +144,7 @@ function emptyPanels(): string[] {
 }
 
 describe('Sandbox', () => {
-	it.skip('shows every panel, in order, each with content or a message', async () => {
+	it('shows every panel, in order, each with content or a message', async () => {
 		root.render(<Sandbox corpus={CORPUS} />);
 		await settle();
 		expect(headings()).toEqual(PANELS);
@@ -228,7 +243,7 @@ describe('Sandbox', () => {
 		expect(panel('slot-fill')?.textContent).toContain(message);
 	});
 
-	it.skip.each([
+	it.each([
 		[
 			{ kind: 'refused', reason: 'module' },
 			'The Scheme module does not serve this program.',
@@ -248,21 +263,21 @@ describe('Sandbox', () => {
 		expect(panel('see-the-tree')?.textContent).toContain(message);
 	});
 
-	it.skip('mounts the see-the-tree lens over the program', async () => {
+	it('mounts the see-the-tree lens over the program', async () => {
 		root.render(<Sandbox corpus={CORPUS} />);
 		await settle();
 		expect(
 			panel('see-the-tree')?.querySelector('#see-the-tree'),
-		).not.toBeNull();
+		).toBeInstanceOf(HTMLElement);
 	});
 
-	it.skip('shows no error in the see-the-tree panel over the program', async () => {
+	it('shows no error in the see-the-tree panel over the program', async () => {
 		root.render(<Sandbox corpus={CORPUS} />);
 		await settle();
 		expect(panel('see-the-tree')?.querySelector('[role="alert"]')).toBeNull();
 	});
 
-	it.skip('remounts the see-the-tree lens when the program changes', async () => {
+	it('remounts the see-the-tree lens when the program changes', async () => {
 		root.render(<Sandbox corpus={CORPUS} />);
 		await settle();
 		const toggle = (): HTMLInputElement =>
@@ -277,7 +292,7 @@ describe('Sandbox', () => {
 		expect(toggle().checked).toBe(false);
 	});
 
-	it.skip('still renders and ignores the write where the storage throws', async () => {
+	it('still renders and ignores the write where the storage throws', async () => {
 		vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
 			throw new Error('no storage');
 		});
@@ -290,6 +305,18 @@ describe('Sandbox', () => {
 			INITIAL_HARNESS.source,
 		);
 		expect(headings()).toEqual(PANELS);
+	});
+
+	it('draws the tree where the harness state names no bench drawing', async () => {
+		readKeptOverride.override = () => ({
+			...INITIAL_HARNESS,
+			drawingId: 'no-such-drawing',
+		});
+		root.render(<Sandbox corpus={CORPUS} />);
+		await settle();
+		expect(
+			panel('legend')?.querySelector('ul[aria-label="how to read the tree"]'),
+		).toBeInstanceOf(HTMLUListElement);
 	});
 
 	it('keeps the text and drops the pick when (typed) is chosen', async () => {

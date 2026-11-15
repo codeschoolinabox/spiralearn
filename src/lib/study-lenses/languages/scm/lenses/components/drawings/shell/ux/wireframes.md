@@ -2,8 +2,8 @@
 
 # wireframes — shell
 
-The **inside** of the five components. The anatomy as a whole — which region
-sits where, and which are shut — is
+The **inside** of the six components. The anatomy as a whole — which region sits
+where, and which are shut — is
 [`../../ux/wireframes.md`](../../ux/wireframes.md); this is what each component
 renders once you are looking at it.
 
@@ -112,6 +112,37 @@ did not remove.
 prototype shipped a blank stage. It declares its needs, and the picker reads
 them.
 
+## The source pane
+
+```text
+   ┌─ the drawing ───────────────┐  ┌─ the source ─────────────────┐
+   │        ╭──────────╮         │  │ (define (square x)           │
+   │        │ define ③ │         │  │   (* x x))                   │
+   │        ╰─┬──┬───┬─╯         │  │   ░░░░░░░                    │
+   │      ┏━━━┛  │   └──┐        │  │    ↑ lit: every character    │
+   │   ╭──┸───╮ ╭┴───╮ ╭┴▓▓▓▓╮   │  │      inside the hovered      │
+   │   │define│ │sq ②│ │▓* ③▓│ ← │  │      node's span, its own    │
+   │   ╰──────╯ ╰────╯ ╰▓▓▓▓▓╯   │  │      segments ruled beneath     │
+   └─────────────────────────────┘  └──────────────────────────────┘
+        hover a node: its text lights   hover the text: its node lights
+```
+
+**The text and the picture are one program, and pointing at either lights the
+other.** A segment lights when it lies inside the lit node's span — containment,
+not path prefix, so the whitespace and comments inside a form light with it and
+the highlight is not speckled — and the node's own segments are marked as its
+own. Under a focus the text outside the focused span goes quiet; nothing is
+removed. Where the reader failed, the text carries a wavy underline, a different
+mark from the rule beneath.
+
+**Text no node owns — whitespace and comments between top-level forms — reports
+nothing** when pointed at, so the picture lets go rather than lighting a guess.
+
+**It is not there beside a drawing made on the source**, which is already the
+text, nor for a tree nobody typed, nor in skeleton mode, nor for a lens that
+hides the source or uses blanks — a skeleton beside its own text is no skeleton,
+and a placeholder beside its own answer is no placeholder.
+
 ## The exercise frame
 
 ```text
@@ -120,7 +151,7 @@ them.
    │  status                          │
    │  ┌────────────────────────────┐  │
    │  │  trail, under a focus      │  │  ← the only region that grows,
-   │  │  the drawing               │  │    and the only one with no
+   │  │  the drawing │ the source  │  │    and the only one with no
    │  └────────────────────────────┘  │    border of its own
    │  feedback        one at a time   │
    │  ▸ controls      shut            │
@@ -132,9 +163,10 @@ them.
 is that the eye does not re-learn where to look between lenses, and a region
 that appears and disappears defeats that more than an empty one does.
 
-**The shell fills the stage itself.** The trail heads it under a focus and the
-chosen drawing fills it; a lens passes neither, so no lens can seat a picture in
-a frame of its own.
+**The shell fills the stage itself.** The trail heads it under a focus, the
+chosen drawing fills it, and the source pane sits beside the drawing where it is
+seated; a lens passes none of them, so no lens can seat a picture in a frame of
+its own.
 
 **Feedback is one at a time and never stacked.** The lens's message and the
 shell's announcements share it, and the latest wins. Detail goes into its own

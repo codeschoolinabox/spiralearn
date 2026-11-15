@@ -10,7 +10,7 @@ learner's eye lands in the same place in every lens, and a lens passes
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **task**     | one imperative sentence. **Always visible.** What to DO, not what this is                                                                                                        |
 | **status**   | one line of state — progress, streak, what is left                                                                                                                               |
-| **stage**    | the drawing, which the shell renders, headed by the trail under a focus. Everything else is subordinate to it                                                                    |
+| **stage**    | the drawing, which the shell renders, headed by the trail under a focus, with the source pane beside it where it is seated. Everything else is subordinate to it                 |
 | **feedback** | transient, one at a time, always the same place: the lens's message and the shell's announcements share it, and the latest wins. Detail goes in its own disclosure, never dumped |
 | **controls** | the picker and the lens's knobs. **Collapsed**                                                                                                                                   |
 | **help**     | how to read this, why it is asked. **Collapsed**                                                                                                                                 |
@@ -25,21 +25,24 @@ Both are disclosure problems.**
 
 One concept per file, one default export each.
 
-| file                         | is                                                                                                                                                                                                                      |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `types/`                     | `Knob` · `KnobValue` · `Feedback` · `LensNeeds` · `DrawingOffer` · `HandedPaths` · `StageInput` · `CrossingRoute` · `Announcement` · `ShapeChange` · `StagedDrawing` · `PathStep` · `ExerciseProperties`, one file each |
-| `name-path-steps.ts`         | what each step of a path **is** — the core of the trail                                                                                                                                                                 |
-| `offer-drawings.ts`          | which drawings the picker offers for a shape and a lens's needs — the core of the picker                                                                                                                                |
-| `cross-by-route.ts`          | one path crossed between the elements grammar and the shape on screen, by span or by structure                                                                                                                          |
-| `cross-shape.ts`             | every path a lens handed down, re-keyed into the shape on screen, with an announcement for each one that declines, a hover aside                                                                                        |
-| `list-unseen-annotations.ts` | an announcement for each annotation of a channel the drawing on screen does not draw                                                                                                                                    |
-| `stage-drawing.ts`           | the core of the stage: the lens's state and both shapes' source facts in, the drawing's properties and what to announce out                                                                                             |
-| `announce.ts`                | the announcements as one feedback message, naming the drawing and the shape                                                                                                                                             |
-| `exercise.tsx`               | the anatomy itself. Renders all six regions, the drawing on the stage among them; a lens passes content                                                                                                                 |
-| `path-trail.tsx`             | a path as something a person can read, **and click**                                                                                                                                                                    |
-| `disclosure.tsx`             | the collapse the controls and help regions are built from                                                                                                                                                               |
-| `knobs.tsx`                  | renders a lens's declared knobs. The lens never draws a control itself                                                                                                                                                  |
-| `drawing-picker.tsx`         | the **two-level** picker: shape, then drawing                                                                                                                                                                           |
+| file                         | is                                                                                                                                                                                                                                     |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `types/`                     | `Knob` · `KnobValue` · `Feedback` · `LensNeeds` · `DrawingOffer` · `HandedPaths` · `StageInput` · `CrossingRoute` · `Announcement` · `ShapeChange` · `StagedDrawing` · `PathStep` · `ExerciseProperties` · `LitSegment`, one file each |
+| `name-path-steps.ts`         | what each step of a path **is** — the core of the trail                                                                                                                                                                                |
+| `offer-drawings.ts`          | which drawings the picker offers for a shape and a lens's needs — the core of the picker                                                                                                                                               |
+| `cross-by-route.ts`          | one path crossed between the elements grammar and the shape on screen, by span or by structure                                                                                                                                         |
+| `cross-shape.ts`             | every path a lens handed down, re-keyed into the shape on screen, with an announcement for each one that declines, a hover aside                                                                                                       |
+| `list-unseen-annotations.ts` | an announcement for each annotation of a channel the drawing on screen does not draw                                                                                                                                                   |
+| `channel-of.ts`              | the annotation channel an annotation is drawn on — read by the listing and by the announcement's sentence                                                                                                                              |
+| `stage-drawing.ts`           | the core of the stage: the lens's state and both shapes' source facts in, the drawing's properties and what to announce out                                                                                                            |
+| `announce.ts`                | the announcements as one feedback message, naming the drawing and the shape                                                                                                                                                            |
+| `exercise.tsx`               | the anatomy itself. Renders all six regions, the drawing on the stage among them — the source pane beside it where it is seated; a lens passes content                                                                                 |
+| `path-trail.tsx`             | a path as something a person can read, **and click**                                                                                                                                                                                   |
+| `light-source.ts`            | each segment of the source lit for the lens's hovered or selected node and its focus — the core of the source pane                                                                                                                     |
+| `source-pane.tsx`            | the source as typed beside the drawing, lit, and pointable: a segment reports its owner in the elements grammar                                                                                                                        |
+| `disclosure.tsx`             | the collapse the controls and help regions are built from                                                                                                                                                                              |
+| `knobs.tsx`                  | renders a lens's declared knobs. The lens never draws a control itself                                                                                                                                                                 |
+| `drawing-picker.tsx`         | the **two-level** picker: shape, then drawing                                                                                                                                                                                          |
 
 ⚠ **The bench exported its five components — the exercise, the path trail, the
 disclosure, the knobs and the picker — as named exports from one file.** Named
@@ -53,10 +56,10 @@ the concrete file.
 drawing-specific**, and neither does the order of `exercise.tsx`'s regions. Task
 / status / feedback / controls / help is generic exercise chrome, and `types/`
 publishes an **exercise** vocabulary — `Knob`, `KnobValue`, `Feedback` — inside
-a module whose README says _"nothing here is a lens"_. The picker, the trail and
-the stage are Scheme-specific: `exercise.tsx` renders the stage — the drawing,
-the trail, the crossing back — so it is the one file that splits when the
-generic part moves.
+a module whose README says _"nothing here is a lens"_. The picker, the trail,
+the source pane and the stage are Scheme-specific: `exercise.tsx` renders the
+stage — the drawing, the trail, the crossing back — so it is the one file that
+splits when the generic part moves.
 
 This matters beyond tidiness. Shared React sits on this shelf because 6,680
 lines of shared React **drawings** serve nine Scheme lenses
@@ -74,7 +77,8 @@ non-Scheme lens that wants it — at which point `disclosure.tsx`, `knobs.tsx`,
 the region layout out of `exercise.tsx` and their part of `types/` go up to the
 package's own `components/` shelf — the home for React that more than one
 language's lenses, or the orchestrator, share (the package README's glossary,
-_shelf_) — and what stays here is the picker, the trail and the stage.
+_shelf_) — and what stays here is the picker, the trail, the source pane and the
+stage.
 
 Recorded rather than left implicit, because a boundary that is wrong silently is
 how it becomes permanent.
@@ -154,6 +158,39 @@ siblings, and a pair has no such position, so under the cons shape every ghost
 is dropped and announced, whatever its parent does
 ([`../README.md`](../README.md) § The target union). Under the elements shape it
 needs no crossing at all.
+
+## The source pane — the text beside the picture
+
+**A lens that shows the source gets the link between the text and the picture
+from the shell, not from a panel of its own.** The prototype that joined the two
+— hover a node and its exact characters light, hover the characters and the
+innermost node lights — did it with a source panel the lens drew itself, one
+more of the idioms the shell exists to stop: every lens that shows the source
+would write its own. So the stage seats the source beside the drawing, and the
+link rides on the channels every drawing already honours: the lens's hovered,
+selected and focus.
+
+It needs **no crossing**. The pane reads the elements source facts and the paths
+the lens handed down, both already in the elements grammar, and a segment the
+learner points at reports its innermost owner — or nothing, for the whitespace
+and comments between top-level forms — straight to the lens. The drawing on
+screen hears of it the way it hears of any hover: the shell crosses it down.
+Under the cons shape the text still lights for any node the two shapes share; a
+hover that does not cross reaches the drawing as nothing, silently; a selection
+that does not cross is announced, as any is.
+
+**Where it is seated, and where it is not:** only where the lens shows the
+source (`needs.sourceShown`), the tree has one, the mode is `full`, the chosen
+drawing is not drawn on the source (`draws.needsSource`), and the lens neither
+declares the `'blank'` channel nor hands down a blank. Not beside a drawing
+drawn on the source — the text would be on the stage twice, and the stage holds
+one picture. And not for a lens that uses or hands down blanks: the pane draws
+no annotation, so a blank's hidden lexeme would be on the page beside its
+placeholder. And not in `skeleton` mode: the skeleton rule binds the pane as it
+binds a drawing — a skeleton beside its own source is no skeleton.
+
+Every segment is text, never markup. The pane is reached by pointer; the
+keyboard's way to a node is the drawing and the trail — a stated limit.
 
 ## The shell renders the drawing's legend
 

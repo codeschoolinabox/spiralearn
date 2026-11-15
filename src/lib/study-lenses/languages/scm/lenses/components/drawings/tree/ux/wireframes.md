@@ -161,7 +161,8 @@ can sit beside an existing node at the same index.
 
 ⚠ **Measured caveat, left as it is.** A cons tree is far deeper and the picture
 grows one row per level, so cons drawings are tall and thin where element
-drawings are short and wide. The depth cap is five, so the box wash stops
+drawings are short and wide. The depth wash is capped
+([`../face-tree.ts`](../face-tree.ts) states the cap), so the box wash stops
 carrying information sooner here. **Deliberately not tuned per shape** — raising
 the cap for one side would make the two pictures differ in the _drawing_ as well
 as in the _data_, which is the comparison the toggle exists to keep clean.
@@ -183,6 +184,17 @@ family's job.
 A source with nothing in it — empty, or only whitespace and comments — reads as
 an empty sequence. The drawing says _no forms_ in the stage rather than drawing
 an empty box; it is the one empty state, and it is not an error.
+
+```text
+   (the stage)   ┌┈┈┈┐      an empty program with a ghost before form 1:
+                 ┊   ┊      the ghost is drawn in place of "no forms" —
+                 └┈┈┈┘      the missing form is the whole answer
+```
+
+**A ghost in an empty program replaces _no forms_.** A lens that marks the
+missing first form (a ghost on the sequence, before index 0) is saying something
+is missing where nothing is; the picture draws that ghost, alone, and says
+nothing else.
 
 ## Navigation
 

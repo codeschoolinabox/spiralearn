@@ -38,7 +38,10 @@ core in plain TypeScript, tested apart from its view.
    properties, honouring its declared capabilities; each drawing's own sketch is
    beside it ([`tree/DOCS.md`](./tree/DOCS.md)). _Input:_ a drawing's
    properties. _Output:_ the picture, and a hovered or selected path reported
-   back up in the shape on screen.
+   back up in the shape on screen. Beside it, where it is seated, the shell's
+   source pane lights the lens's own paths over the elements facts and reports a
+   pointed segment's owner straight back, in the elements grammar — nothing
+   crosses ([`shell/DOCS.md`](./shell/DOCS.md)).
 
 4. **Report back** (sync, pure, declines) — the shell crosses the reported path
    back to the elements grammar before the lens hears of it, as
@@ -60,6 +63,9 @@ flowchart TD
     staged -->|"no: a reason"| ann["announcements"]
     props -->|"draw, render"| pic["the picture"]
     pic -->|"hover or select, in the shape on screen"| up{"does it cross back?"}
+    state -->|"light the source, pure, elements grammar"| pane["the source pane, beside the picture"]
+    facts -->|"the elements facts"| pane
+    pane -->|"hover or select, elements grammar, uncrossed"| state
     up -->|"yes"| state
     up -->|"a click, no: a reason"| ann
     ann -->|"announce, pure, latest wins"| msg["one feedback message"]
@@ -88,7 +94,8 @@ flowchart TD
   share one slot, and the latest wins.
 - Learner text reaches the page as text, never as markup.
 - A lens passes content, never chrome: the six regions render in a fixed order,
-  and an empty one keeps its place. The picker and the trail are the shell's.
+  and an empty one keeps its place. The picker, the trail and the source pane
+  are the shell's.
 
 ### Degrade gracefully
 

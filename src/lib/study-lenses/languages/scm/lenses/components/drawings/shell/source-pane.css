@@ -1,0 +1,28 @@
+/* The source pane: the source as typed, each segment painted by the facts
+   lightSource gives it. Colours come only from the page variables the
+   tree's sheet reads (--line, --lit-line, --lit-bg), each with a
+   fallback. */
+
+.source-pane {
+	margin: 0;
+	white-space: pre;
+	overflow: auto;
+	cursor: default;
+}
+
+.source-pane .lit {
+	background: var(--lit-bg, rgb(56 189 248 / 0.22));
+}
+
+.source-pane .exact {
+	box-shadow: inset 0 -2px 0 var(--lit-line, rgb(14 116 144 / 0.95));
+}
+
+.source-pane .outside {
+	opacity: 0.45;
+}
+
+.source-pane .broken {
+	text-decoration: underline wavy var(--line, #8884);
+	text-underline-offset: 3px;
+}

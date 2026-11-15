@@ -30,7 +30,8 @@ Every frame is drawn from the frozen bench at
 │      │  ●  │  ╭────╮                                         │  stage
 │      ╰──┬──╯  │ ●● │                                         │
 │         │     ╰────╯                                         │
-│      the drawing, and nothing beside it                      │
+│      the drawing — the source beside it only where the lens  │
+│      shows the source (below)                                │
 │                                                              │
 ├──────────────────────────────────────────────────────────────┤
 │                                                              │  feedback,
@@ -159,6 +160,24 @@ Measured before the trail existed: **7 of 11** exercises dealt in paths and
 **not one showed them the same way**; most showed raw `$.0.2.1`, which is an
 address and not navigation.
 
+## Source shown — the text beside the picture
+
+```text
+├──────────────────────────────────────────────────────────────┤
+│   ╭────────────╮               │ (define (square x)          │  stage:
+│   │ define   ③ │               │   (* x x))                  │  the drawing,
+│   ╰──┬───┬───┬─╯               │   ░░░░░░░  ← lit            │  then the
+│      …  ▓* ③▓ ← hovered        │                             │  source pane
+├──────────────────────────────────────────────────────────────┤
+```
+
+**Where a lens shows the source, the shell seats it beside the drawing**, so the
+link between a node and its text is the shell's and not a panel each lens draws.
+Pointing at either lights the other; nothing about it is the lens's to build. It
+is still one picture on the stage: beside a drawing made on the source there is
+no pane, because that drawing is the text. Nor is it there for a tree nobody
+typed, in skeleton mode, or for a lens that uses blanks.
+
 ## Source hidden — the roster is shorter, and says so
 
 ```text
@@ -169,10 +188,20 @@ address and not navigation.
 │               drawings made over the text are not offered    │
 ```
 
+```text
+│    shape      [ elements ]  ( cons )                         │
+│                                                              │
+│    drawing    [ tree ] ( icicle ) ( boxes ) ( pairs )        │
+│               this tree was not typed, so the drawings       │
+│               made over the text are not offered             │
+```
+
 **The four source-drawn drawings are removed, and the removal is explained in
-place.** A learner who has seen `rainbow` in one lens and not in another should
-not have to wonder whether it broke. **The lens never filters this list itself**
-— a hardcoded roster was how a prototype shipped a blank stage. It declares its
+place** — by the exercise's choice where it hides the source, which is said
+first when both hold, and by the tree's own lack where it was never typed. A
+learner who has seen `rainbow` in one lens and not in another should not have to
+wonder whether it broke. **The lens never filters this list itself** — a
+hardcoded roster was how a prototype shipped a blank stage. It declares its
 needs — whether it shows the source, among them — and the picker leaves out what
 it cannot use.
 

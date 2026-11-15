@@ -67,7 +67,7 @@
 }
 
 .scm-tree .node.role-blank .box {
-	fill: none;
+	fill: transparent;
 	stroke-dasharray: 4 3;
 	stroke-width: 1.6;
 }

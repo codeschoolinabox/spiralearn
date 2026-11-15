@@ -26,7 +26,7 @@ const facts = () =>
 const embodimentWith = (value: unknown) =>
 	({ barringEdge: null, facts: value }) as unknown as Embodiment;
 
-describe.skip('seeTheTreeLens.applicability — properties', () => {
+describe('seeTheTreeLens.applicability — properties', () => {
 	it('never opens a snippet without an embodiment', () => {
 		fc.assert(
 			fc.property(snippets(), (snippet) => {

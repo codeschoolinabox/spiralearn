@@ -1,3 +1,4 @@
+import React from 'react';
 import type { ReactElement } from 'react';
 
 import type {
@@ -8,8 +9,32 @@ import type {
 	GenericLens,
 	GenericLensProperties,
 } from '../../../../contracts/lenses/types.js';
+import freezeInPlace from '../../../../lib/utils/freeze-in-place.js';
+import schemeModule from '../../embodiments/scm/index.js';
+import type { SexpPath } from '../../lib/skimming/types.js';
+import Exercise from '../components/drawings/shell/exercise.jsx';
+import type Knob from '../components/drawings/shell/types/knob.js';
+import type LensNeeds from '../components/drawings/shell/types/lens-needs.js';
+import tree from '../components/drawings/tree/index.js';
+import type Drawing from '../components/drawings/types/drawing.js';
 
+import describeFailures from './describe-failures.js';
+import describeNode from './describe-node.js';
+import markFailures from './mark-failures.js';
 import readSettings from './read-settings.js';
+import readSkim from './read-skim.js';
+import type PointingMove from './types/pointing-move.js';
+import type Pointing from './types/pointing.js';
+import type Settings from './types/settings.js';
+import updatePointing from './update-pointing.js';
+
+/** What the learner has done on one mount; disposable, never persisted. */
+type WorkingState = {
+	readonly pointing: Pointing;
+	readonly skeleton: boolean;
+	readonly shape: Settings['shape'];
+	readonly drawingId: string;
+};
 
 /**
  * The see-the-tree lens: a Scheme program as its tree beside its text, each
@@ -41,9 +66,9 @@ const seeTheTreeLens: GenericLens = Object.freeze({
  */
 function isSeeTheTreeApplicable(
 	_snippet: Snippet,
-	_embodiment?: Embodiment,
+	embodiment?: Embodiment,
 ): boolean {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+	return embodiment !== undefined && schemeModule.guard(embodiment.facts);
 }
 
 /**
@@ -57,7 +82,8 @@ function isSeeTheTreeApplicable(
  * pointing all `null` (hovered, selected, focus), shape only at
  * `settings.skeleton`, the shape at `settings.shape`, and the drawing `'tree'`.
  *
- * **Once per skim** (memoized on the skim object; a hover, a click, a knob, a
+ * **Once per skim** (memoized on the skim object and the source it came from —
+ * the same per mount, the host keying by source; a hover, a click, a knob, a
  * shape or a drawing change none of them): the origin `{ source:
  * snippet.source, skim }`, the failure marks `markFailures(skim)`, and the
  * failure message `describeFailures(skim.failures)`.
@@ -118,8 +144,123 @@ function isSeeTheTreeApplicable(
  *
  * @remarks No Stryker: UI component.
  */
-function SeeTheTree(_properties: GenericLensProperties): ReactElement {
-	throw new Error('not implemented — its slice writes the rules and the tests');
+function SeeTheTree(properties: GenericLensProperties): ReactElement {
+	const skim = readSkim(properties.embodiment);
+	const { source } = properties.snippet;
+	const [settings] = React.useState(() => readSettings(properties.config));
+	const [state, setState] = React.useState(() => startFrom(settings));
+	const { pointing, skeleton, shape, drawingId } = state;
+	const once = React.useMemo(
+		() => ({
+			origin: { source, skim },
+			marks: markFailures(skim),
+			message: describeFailures(skim.failures),
+		}),
+		[source, skim],
+	);
+	const handed = React.useMemo(
+		() => ({ ...pointing, annotations: once.marks }),
+		[pointing, once.marks],
+	);
+	const knobs: readonly Knob[] = [
+		{
+			kind: 'toggle',
+			name: 'skeleton',
+			label: 'shape only',
+			value: skeleton,
+			describe: describeShapeOnly,
+		},
+	];
+	return (
+		<Exercise
+			id="see-the-tree"
+			task={TASK}
+			status={describeNode(skim, pointing, skeleton)}
+			help={HELP}
+			feedback={once.message}
+			knobs={knobs}
+			onKnob={(name, value) =>
+				setState((current) => setKnob(current, name, value))
+			}
+			drawings={DRAWINGS}
+			drawingId={drawingId}
+			needs={NEEDS}
+			onDrawing={(id) => setState((current) => ({ ...current, drawingId: id }))}
+			origin={once.origin}
+			shape={shape}
+			onShape={(next) => setState((current) => ({ ...current, shape: next }))}
+			mode={skeleton ? 'skeleton' : 'full'}
+			expandAbbreviations={false}
+			weightMetric="sexps"
+			handed={handed}
+			onHover={(path) => setState((current) => point(current, 'hover', path))}
+			onSelect={(path) => setState((current) => point(current, 'select', path))}
+			onFocus={(path) => setState((current) => point(current, 'focus', path))}
+		/>
+	);
+}
+
+const TASK =
+	'Point at any part of the picture or of the text beside it: each lights the other. Click a part to make it the whole picture; the trail above it climbs back out.';
+
+const HELP = (
+	<>
+		<p>
+			A form is a box; the parts inside it hang below it, in order. Point at a
+			box or at its text and both light up, brackets and all.
+		</p>
+		<p>
+			Shape only draws every leaf the same and names nothing, so you read the
+			shape alone; the text steps aside while it is on.
+		</p>
+		<p>
+			In the cons shape, a list is a chain of pairs. A pair in the middle of the
+			chain stands for the rest of the list — a sublist nobody typed — so no
+			text belongs to it, and pointing at it lights nothing.
+		</p>
+	</>
+);
+
+const DRAWINGS: readonly Drawing[] = Object.freeze([tree]);
+
+const NEEDS: LensNeeds = freezeInPlace({
+	shapes: ['elements', 'cons'],
+	sourceShown: true,
+	shapeOnlySkeleton: false,
+	channels: ['mark'],
+} satisfies LensNeeds);
+
+function startFrom(settings: Settings): WorkingState {
+	return {
+		pointing: freezeInPlace({ hovered: null, selected: null, focus: null }),
+		skeleton: settings.skeleton,
+		shape: settings.shape,
+		drawingId: 'tree',
+	};
+}
+
+function point(
+	state: WorkingState,
+	kind: PointingMove['kind'],
+	path: SexpPath | null,
+): WorkingState {
+	return { ...state, pointing: updatePointing(state.pointing, { kind, path }) };
+}
+
+function setKnob(
+	state: WorkingState,
+	name: string,
+	value: number | boolean | string,
+): WorkingState {
+	return name === 'skeleton' && typeof value === 'boolean'
+		? { ...state, skeleton: value }
+		: state;
+}
+
+function describeShapeOnly(on: boolean): string {
+	return on
+		? 'every leaf the same mark, nothing named, the text set aside'
+		: 'every name showing, the text beside the picture';
 }
 
 export default seeTheTreeLens;

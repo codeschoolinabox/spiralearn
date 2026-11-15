@@ -85,7 +85,7 @@ function paragraphsOf(node: ReactNode): string[] {
 const skimOf = (embodiment: Embodiment) =>
 	(embodiment.facts as { readonly skim: unknown }).skim;
 
-describe.skip('seeTheTreeLens — the lens object', () => {
+describe('seeTheTreeLens — the lens object', () => {
 	it('is named see-the-tree', () => {
 		expect(seeTheTreeLens.name).toBe('see-the-tree');
 	});
@@ -103,7 +103,7 @@ describe.skip('seeTheTreeLens — the lens object', () => {
 	});
 });
 
-describe.skip('seeTheTreeLens.applicability', () => {
+describe('seeTheTreeLens.applicability', () => {
 	it('opens no snippet without an embodiment', () => {
 		expect(seeTheTreeLens.applicability(resolved(SQUARE))).toBe(false);
 	});
@@ -148,7 +148,7 @@ describe.skip('seeTheTreeLens.applicability', () => {
 	});
 });
 
-describe.skip('SeeTheTree — mount', () => {
+describe('SeeTheTree — mount', () => {
 	it('throws a TypeError for a pair the gate refused', () => {
 		expect(() =>
 			render(
@@ -169,7 +169,7 @@ describe.skip('SeeTheTree — mount', () => {
 				config={readSettings()}
 			/>,
 		);
-		expect(container.innerHTML).toBe('');
+		expect(container.childNodes.length).toBe(0);
 	});
 
 	it("hands the shell the lens's id", () => {
@@ -331,7 +331,7 @@ describe.skip('SeeTheTree — mount', () => {
 	});
 });
 
-describe.skip('SeeTheTree — what the shell reports', () => {
+describe('SeeTheTree — what the shell reports', () => {
 	it('a hover becomes the hovered part', () => {
 		mount(SQUARE);
 		report((shell) => shell.onHover('$.0.2'));

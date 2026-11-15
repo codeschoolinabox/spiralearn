@@ -45,9 +45,9 @@ derives a source fact the shell derives.
 
 Local to one mount, disposable, never persisted: **the pointing** (hovered,
 selected, focus — elements paths, or none), **shape only**, **the shape**, and
-**the drawing chosen**. The first two settings seed them at mount. A host that
-hands the lens a new program mounts it afresh (the demo page keys the lens by
-the source), so no pointing outlives the program it names.
+**the drawing chosen**. The two settings seed shape only and the shape at mount.
+A host that hands the lens a new program mounts it afresh (the demo page keys
+the lens by the source), so no pointing outlives the program it names.
 
 ## Data flow
 
@@ -71,19 +71,19 @@ flowchart TD
 
 - **Only `index.tsx` imports React.** The six functions import none.
 - **Imports.** The drawings' shell `exercise.tsx`, its types and `tree`'s entry;
-  the drawings' `shorten-label.ts`, for a quoted lexeme; the shape helpers, for
-  the walk and the lookup by path; the skimmer's types; the Scheme module
-  object, for its guard; `freezeInPlace` from the package's `lib/utils/`; the
-  contracts' types, type-only; React. Never the orchestrator, never another
-  lens.
+  the drawings' `shorten-label.ts`, for a quoted lexeme, and their `Annotation`
+  type, for the failure marks; the shape helpers, for the walk and the lookup by
+  path, and their `Shape` type, for the settings; the skimmer's types; the
+  Scheme module object, for its guard; `freezeInPlace` from the package's
+  `lib/utils/`; the contracts' types, type-only; React. Never the orchestrator,
+  never another lens.
 - **The lens never crosses, gathers, names a trail step or lights text.** Every
   path it holds is in the elements grammar; what the shell reports is already
   crossed back.
 - **Stable hand-downs.** The origin, the failure marks and the failure message
-  are derived once per skim, not per render: the shell gathers again only when
-  the origin changes, and the lens's message takes the feedback slot when it
-  changes — a fresh one each hover would steal the slot from a shell
-  announcement.
+  are derived once per skim, not per render — a cost choice: the shell compares
+  the lens's message by value and gathers again only when the source changes, so
+  a fresh but equal one is harmless.
 - **Learner copy.** The task, the help, the status line and the failure message
   name no raw path, no offset and none of the package's machine vocabulary; with
   shape only on, the status line names no lexeme.

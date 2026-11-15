@@ -20,8 +20,8 @@ language's lenses share belong in a `components/` directory beside
 apart from its React view (a `lib/` holds no React, and a shelf is
 **up-or-across**); the drawings module holds its contract, and its shell and
 `tree`, built. A bench beside the lenses, [`sandbox/`](./sandbox/README.md),
-mounts slot-fill, each part of the drawings, and the whole exercise driven by a
-stand-in lens, over a typed or corpus program.
+mounts slot-fill, see-the-tree, each part of the drawings, and the whole
+exercise driven by a stand-in lens, over a typed or corpus program.
 
 ## Navigation
 

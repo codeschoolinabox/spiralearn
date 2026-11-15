@@ -25,7 +25,7 @@ evaluators/
   default-steps.ts       the step cap when a spec names none
   lib/execution-handle/  the handle factory every evaluator here builds its handle with
   substitution/          SICP's substitution model (§1.1.5), its machine on ../lib/substituting/
-  sandbox/               ○ a live bench: a program, an evaluator and its options, its events and value
+  sandbox/               a live bench: a program, an evaluator and its options, its events and result
 ```
 
 The environment model (§3.2) joins as `environment/`, its machine on

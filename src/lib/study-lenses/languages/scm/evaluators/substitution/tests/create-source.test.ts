@@ -459,7 +459,7 @@ describe('createSource', () => {
 		});
 	});
 
-	describe.skip("boundaries — the budget is the run's own time", () => {
+	describe("boundaries — the budget is the run's own time", () => {
 		it('the time an emitted event waits to be pulled is not counted', async () => {
 			let now = 0;
 			const clock = vi.spyOn(performance, 'now').mockImplementation(() => now);
@@ -487,6 +487,23 @@ describe('createSource', () => {
 			try {
 				const { result } = await run(LOOP, undefined, {
 					seconds: 2,
+					steps: 1_000,
+				});
+				expect(result.outcome).toBe('timeout');
+			} finally {
+				clock.mockRestore();
+			}
+		});
+
+		it('stretches each under the budget time out once their sum reaches it', async () => {
+			let now = 0;
+			const clock = vi.spyOn(performance, 'now').mockImplementation(() => {
+				now += 700;
+				return now;
+			});
+			try {
+				const { result } = await run(LOOP, undefined, {
+					seconds: 3,
 					steps: 1_000,
 				});
 				expect(result.outcome).toBe('timeout');

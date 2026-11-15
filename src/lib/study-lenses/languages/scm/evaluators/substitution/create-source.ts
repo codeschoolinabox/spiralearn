@@ -157,6 +157,7 @@ export default function createSource(
 		heap: initial.heap,
 		stepsTaken: 0,
 		value: null,
+		spent: 0,
 		startedAt: 0,
 		stopRequested: false,
 		turnPending: false,
@@ -211,6 +212,11 @@ type Run = {
 
 	/** The last top-level form's value, `null` after a definition. */
 	value: SubstitutionValue | null;
+
+	/** Milliseconds the run spent stepping in its closed stretches. */
+	spent: number;
+
+	/** When the open stretch began: at `start`, then at each resume. */
 	startedAt: number;
 	stopRequested: boolean;
 
@@ -272,7 +278,9 @@ async function* iterate(
 			const event = eventOf(outcome, state, scope);
 			if (event !== null) {
 				run.events.push(event);
+				run.spent += performance.now() - run.startedAt;
 				yield event;
+				run.startedAt = performance.now();
 				// WHY: a stop made while the event waited has settled the run.
 				if (run.ended) return;
 			}
@@ -372,7 +380,10 @@ function endingOf(
 		return endedAs('error', { error: outcome.failure });
 	}
 	if (run.stepsTaken >= bounds.steps) return endedAs('iteration-limit');
-	if (performance.now() - run.startedAt >= bounds.seconds * 1000) {
+	if (
+		run.spent + (performance.now() - run.startedAt) >=
+		bounds.seconds * 1000
+	) {
 		return endedAs('timeout');
 	}
 	return null;

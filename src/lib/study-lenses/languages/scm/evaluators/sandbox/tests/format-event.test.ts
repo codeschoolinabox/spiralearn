@@ -20,7 +20,7 @@ async function eventsOf(source: string): Promise<readonly BenchEvent[]> {
 	return result.events;
 }
 
-describe.skip('formatEvent', () => {
+describe('formatEvent', () => {
 	describe('each kind of event', () => {
 		it('(+ 1 2) → its form, rewrite and value lines', async () => {
 			const events = await eventsOf('(+ 1 2)');

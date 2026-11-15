@@ -28,5 +28,20 @@ type BenchEvent = Awaited<Handle['result']>['events'][number];
  * text, never as markup. Pure; reads only the event.
  */
 export default function formatEvent(event: BenchEvent): string {
-	throw new Error(`formatEvent: not implemented (${event.event})`);
+	const where = event.datumPath ?? '—';
+	const head = `#${event.step} ${event.event}`;
+	if (event.event === 'form' || event.event === 'value') {
+		return `${head} ${where} ${event.text}`;
+	}
+	if (event.event === 'rewrite') {
+		const indent = '  '.repeat(event.depth);
+		return `${indent}${head} ${event.rule} depth ${event.depth} ${where} ${event.beforeText} → ${event.afterText}`;
+	}
+	if (event.event === 'define') {
+		return `${head} ${where} ${event.name} = ${event.text}`;
+	}
+	if (event.event === 'modelBreak') {
+		return `${head} ${where} ${event.cause}`;
+	}
+	return `${head} ${where} ${event.failure.kind}: ${event.failure.message}`;
 }

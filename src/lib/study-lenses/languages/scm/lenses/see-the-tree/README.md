@@ -91,7 +91,8 @@ the pointing with the failure marks as the handed paths. The shell answers with
 hovers, selections, focus moves, a knob, a drawing and a shape, each already in
 the elements grammar; the core turns them into the next pointing and settings.
 
-The exact rules live in each stub's JSDoc, written with its tests in its slice:
+The exact rules live in each function's JSDoc, written with its tests in its
+slice:
 
 - [`read-settings.ts`](./read-settings.ts) — the settings and their defaults;
 - [`read-skim.ts`](./read-skim.ts) — the skim, through the Scheme module's

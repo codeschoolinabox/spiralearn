@@ -45,8 +45,8 @@ pictures, and 22+ independently invented idioms for the same five widgets.**
 **What the move did NOT change:**
 
 - **Cross-lens** — satisfied **prospectively**. Nine Scheme lenses will consume
-  this, against a roster of nine; none does yet (slot-fill draws no drawing;
-  see-the-tree, the first that will, is not yet mounted).
+  this, against a roster of nine; one does so far (slot-fill draws no drawing;
+  see-the-tree seats `tree`, mounted by its demo page).
 - **The shape helpers stay React-free.**
   [`../../../lib/shapes/`](../../../lib/shapes/README.md) imports no React, not
   even `ComponentType` as a type, and nothing here relaxes that.

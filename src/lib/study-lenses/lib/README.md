@@ -32,11 +32,12 @@ that language ([`../languages/<id>/lib/`](../languages/README.md)); that is a
 description of the members, not a bar at the door. A `lib/` holds plain
 TypeScript and no React: a shared React component lives in a `components/` shelf
 its importers reach, its core logic in plain TypeScript tested apart from its
-view (none exists yet). Never-down, measured over the package's tracked code by
-relative import, `evaluators-deprecated/` excluded: the only imports that reach
-up and then down into a sibling's shelf are the dated `distilling` and
-`screening` exceptions the eslint config lists in `STUDY_LENSES_LIB_EXCEPTIONS`
-(measured 2026-09-23:
+view (the first such shelf is `languages/scm/lenses/components/`; the package's
+own `components/` does not exist yet). Never-down, measured over the package's
+tracked code by relative import, `evaluators-deprecated/` excluded: the only
+imports that reach up and then down into a sibling's shelf are the dated
+`distilling` and `screening` exceptions the eslint config lists in
+`STUDY_LENSES_LIB_EXCEPTIONS` (measured 2026-09-23:
 `git grep -nE "from '[./]+languages/js/lib/" -- src/lib/study-lenses ':!src/lib/study-lenses/languages/js' ':!src/lib/study-lenses/evaluators-deprecated' | wc -l`
 → 7 lines, every one of them `distilling` or `screening`; the same form over
 `lenses/lib/`, `languages/scm/lib/` and `orchestrate/lib/` → 0). The eslint

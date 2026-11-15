@@ -82,11 +82,12 @@ The program and its pick are kept in session storage under
 - **`steps` starts at 100,000, not the evaluator's 1,000,000.** A run to the
   default cap holds about a million events in memory — measured near 1.3 GB in
   jsdom.
-- **The budget is wall-clock**, as the evaluator states
+- **The budget is the run's own time**, as the evaluator states
   ([`../substitution/README.md` § Stated limits](../substitution/README.md#stated-limits)):
-  a long corpus program such as `count-change.scm` can end as `timeout` at the
-  5-second default (measured in jsdom, not yet in a browser) — raise `seconds`
-  to see it finish.
+  the time the bench spends printing an event is not counted, but stepping is
+  wall-clock, so on a loaded machine a long corpus program such as
+  `count-change.scm` (about 3 s of stepping, measured in Node) can end as
+  `timeout` at the 5-second default — raise `seconds` to see it finish.
 - **One evaluator.** The environment model's evaluator, when it lands, adds a
   picker.
 - **Named `mount-sandbox`, not `mount-bench`:** vitest's default coverage

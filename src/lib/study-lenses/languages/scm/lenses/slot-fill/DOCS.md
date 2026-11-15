@@ -209,8 +209,8 @@ many pieces it hides of how many, the decoy count as a choice of none, two, four
 or eight (the configured count offered too when it is none of these), show
 source as a switch, "new puzzle" and "start over". Solved, the leftover chips
 are named as the ones that never had a place. The region names are the drawings'
-shell's, so that seating the board in that shell, once it has code, is a move
-rather than a rename.
+shell's, so that seating the board in that shell, should the lens ever be seated
+there, is a move rather than a rename.
 
 ### Data flow
 
@@ -239,7 +239,8 @@ flowchart TD
 - **Imports, in the lens.** The core; the Scheme module object, for its guard;
   `seededRandom` and `freezeInPlace` from the package's `lib/utils/`; the
   contracts' types, type-only; React. Never the orchestrator, never another
-  language, never a drawing or the shell until they have code.
+  language, never a drawing or the shell — the lens draws its own text board
+  rather than seating in them.
 - **The hidden text never reaches the page.** The drawn program is laid out from
   the blanked tree; an open slot's board item carries its path and no text, and
   every open slot is the same markup — the blank's one character and one
@@ -261,7 +262,7 @@ flowchart TD
   demo page `src/pages/slot-fill-preview.tsx` is the lens's host.
 - **The shared drawings and shell**
   ([`../components/drawings/`](../components/drawings/README.md)) — the lens
-  draws its own text board until they exist.
+  draws its own text board rather than seating in them.
 - **Progress across puzzles**, persistence, hints and mastery — in the core and
   in the lens. A new puzzle starts from the empty progress.
 - **Decoding or classifying a leaf.** A leaf is source text; no decoy is

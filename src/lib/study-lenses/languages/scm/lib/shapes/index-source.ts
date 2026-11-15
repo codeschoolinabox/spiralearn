@@ -111,8 +111,9 @@ export default function indexSource(
  * itself, which is the duplication this channel exists to end.
  *
  * Measured under this rule: `(a ; kept nothing\n b)` is **14 dropped, 0 inert**
- * — the comment entire, its own spaces included, and neither of the blanks that
- * flank it. `(a b)` is **0 dropped**. `(a ')` is **1**, the discarded prefix.
+ * — the comment entire, its own spaces included, while the two blanks flanking
+ * it are `'sexp'`, each having a kept leaf on one side. `(a b)` is **0
+ * dropped**. `(a ')` is **1**, the discarded prefix.
  */
 function residueOf(
 	source: string,

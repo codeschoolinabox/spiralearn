@@ -16,8 +16,9 @@
  * is accounted for; the blanks inside a comment are not. That is what makes a
  * comment ONE run rather than a run with holes punched through it, and it is
  * why nine lenses do not each have to merge runs themselves. Measured:
- * `(a ; kept nothing\n b)` is **14 dropped and 0 inert** — the comment entire, and
- * neither blank flanking it. `(a b)` is **0 dropped**.
+ * `(a ; kept nothing\n b)` is **14 dropped and 0 inert** — the comment entire,
+ * its own spaces included; the two blanks flanking it are `'sexp'`, each having
+ * a kept leaf on one side. `(a b)` is **0 dropped**.
  *
  * ⚠ **`'dropped'` is not the complement of owned, and the three are not
  * disjoint sets of owners:** a dropped character's owner is the enclosing

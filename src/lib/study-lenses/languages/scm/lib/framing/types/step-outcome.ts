@@ -79,7 +79,7 @@ type StepOutcome = After &
 		  })
 		| (About & {
 				readonly kind: 'return';
-				readonly closure: Closure;
+				readonly procedureId: number;
 				readonly frameId: number;
 				readonly callerFrameId: number;
 				readonly value: EnvironmentValue;

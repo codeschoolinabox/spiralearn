@@ -21,8 +21,10 @@
    the state. Output: one step's outcome.
 3. **Continue** (sync, may write the stores) — a value meets the work on top of
    the stack: the work goes on with its next sub-expression, binds, assigns,
-   remembers, returns to a caller, ends the form, or — a combination's values
-   all in — applies. Input: a value, the state. Output: one step's outcome.
+   remembers, makes a `let`'s frame once its values are all in, builds a
+   `cons-stream`'s pair with its cdr a new promise, returns to a caller, ends
+   the form, or — a combination's values all in — applies. Input: a value, the
+   state. Output: one step's outcome.
 4. **Apply** (sync, may append a frame or write the heap) — a procedure and its
    arguments: a primitive gives its value or a failure; a closure's call makes a
    frame extending the closure's and goes on with its body there; `apply`

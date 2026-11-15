@@ -151,7 +151,8 @@ frame**. Each form's shape is checked when it is taken up, then it is evaluated.
 - **tail position** — where an expression's value is the body's value: the
   body's last expression, and within it an `if`'s or a `cond` clause's branch,
   the last operand of an `and` or `or`, the last expression of a `begin` or a
-  `let` body; a call there pushes no return.
+  `let` body; a call there pushes no return. A call at top level, outside any
+  procedure's body, is never in tail position: a return waits for it.
 
 ## Navigation
 

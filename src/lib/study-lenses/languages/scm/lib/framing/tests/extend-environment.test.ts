@@ -4,7 +4,7 @@ import extendEnvironment from '../extend-environment.js';
 import type FrameStore from '../types/frame-store.js';
 
 describe('extendEnvironment', () => {
-	describe.skip('zero — no names', () => {
+	describe('zero — no names', () => {
 		it('returns the new frame id, the store length before', () => {
 			const frames: FrameStore = [{ id: 0, parent: null, bindings: {} }];
 			expect(extendEnvironment(frames, 0, [], [])).toBe(1);
@@ -21,7 +21,7 @@ describe('extendEnvironment', () => {
 		});
 	});
 
-	describe.skip('one — one name', () => {
+	describe('one — one name', () => {
 		it('binds the name to the value', () => {
 			const frames: FrameStore = [{ id: 0, parent: null, bindings: {} }];
 			extendEnvironment(
@@ -45,7 +45,7 @@ describe('extendEnvironment', () => {
 		});
 	});
 
-	describe.skip('many — several names, several frames', () => {
+	describe('many — several names, several frames', () => {
 		it('binds each name to the value at its position, in order', () => {
 			const frames: FrameStore = [{ id: 0, parent: null, bindings: {} }];
 			extendEnvironment(
@@ -99,7 +99,7 @@ describe('extendEnvironment', () => {
 		});
 	});
 
-	describe.skip('interfaces — the record and the freezing', () => {
+	describe('interfaces — the record and the freezing', () => {
 		it('the bindings have a null prototype', () => {
 			const frames: FrameStore = [{ id: 0, parent: null, bindings: {} }];
 			extendEnvironment(frames, 0, [], []);
@@ -149,7 +149,7 @@ describe('extendEnvironment', () => {
 		});
 	});
 
-	describe.skip("exceptions — the caller's defects", () => {
+	describe("exceptions — the caller's defects", () => {
 		it('more names than values → throws', () => {
 			const frames: FrameStore = [{ id: 0, parent: null, bindings: {} }];
 			expect(() => extendEnvironment(frames, 0, ['x', 'y'], [])).toThrow();

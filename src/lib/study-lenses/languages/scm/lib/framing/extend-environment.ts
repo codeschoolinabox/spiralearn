@@ -32,10 +32,36 @@ import type FrameStore from './types/frame-store.js';
  * store's length — no invariant beyond those rows to state.
  */
 export default function extendEnvironment(
-	_frames: FrameStore,
-	_parent: number,
-	_names: readonly string[],
-	_values: readonly EnvironmentValue[],
+	frames: FrameStore,
+	parent: number,
+	names: readonly string[],
+	values: readonly EnvironmentValue[],
 ): number {
-	throw new Error('not implemented — its slice writes the rules and tests');
+	if (names.length !== values.length) {
+		throw new Error(
+			`extendEnvironment: ${names.length} names for ${values.length} values`,
+		);
+	}
+	if (new Set(names).size !== names.length) {
+		throw new Error('extendEnvironment: a name is given twice');
+	}
+	if (frames[parent] === undefined) {
+		throw new Error(`extendEnvironment: no frame ${parent} in the store`);
+	}
+
+	const bindings = Object.assign(
+		Object.create(null) as Record<string, EnvironmentValue>,
+		Object.fromEntries(names.map(pairWithValue)),
+	);
+	function pairWithValue(
+		name: string,
+		index: number,
+	): [string, EnvironmentValue] {
+		return [name, values[index]];
+	}
+
+	const id = frames.length;
+	// eslint-disable-next-line functional/immutable-data -- the store is the run's own: a frame is appended
+	frames.push(Object.freeze({ id, parent, bindings: Object.freeze(bindings) }));
+	return id;
 }

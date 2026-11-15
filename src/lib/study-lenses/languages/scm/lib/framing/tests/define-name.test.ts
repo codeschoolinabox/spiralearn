@@ -4,7 +4,7 @@ import defineName from '../define-name.js';
 import type FrameStore from '../types/frame-store.js';
 
 describe('defineName', () => {
-	describe.skip('zero — a frame with no bindings', () => {
+	describe('zero — a frame with no bindings', () => {
 		it('adds the binding', () => {
 			const frames: FrameStore = [{ id: 0, parent: null, bindings: {} }];
 			defineName(frames, 0, 'x', { type: 'exact-integer', value: 1n });
@@ -25,7 +25,7 @@ describe('defineName', () => {
 		});
 	});
 
-	describe.skip('one — a new name beside others', () => {
+	describe('one — a new name beside others', () => {
 		it('comes after the frame’s other bindings', () => {
 			const frames: FrameStore = [
 				{
@@ -46,7 +46,7 @@ describe('defineName', () => {
 		});
 	});
 
-	describe.skip('many — a redefinition, and frames apart', () => {
+	describe('many — a redefinition, and frames apart', () => {
 		it('a name already bound → its value replaced', () => {
 			const frames: FrameStore = [
 				{
@@ -107,7 +107,7 @@ describe('defineName', () => {
 		});
 	});
 
-	describe.skip('interfaces — a new frame, frozen; the old one kept', () => {
+	describe('interfaces — a new frame, frozen; the old one kept', () => {
 		it('the frame at the id is a new object', () => {
 			const old = { id: 0, parent: null, bindings: {} };
 			const frames: FrameStore = [old];
@@ -163,7 +163,7 @@ describe('defineName', () => {
 		});
 	});
 
-	describe.skip('exceptions — a frame the store does not hold', () => {
+	describe('exceptions — a frame the store does not hold', () => {
 		it('throws', () => {
 			const frames: FrameStore = [{ id: 0, parent: null, bindings: {} }];
 			expect(() =>

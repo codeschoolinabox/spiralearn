@@ -31,10 +31,22 @@ import type FrameStore from './types/frame-store.js';
  * beyond them to state.
  */
 export default function defineName(
-	_frames: FrameStore,
-	_frameId: number,
-	_name: string,
-	_value: EnvironmentValue,
+	frames: FrameStore,
+	frameId: number,
+	name: string,
+	value: EnvironmentValue,
 ): void {
-	throw new Error('not implemented — its slice writes the rules and tests');
+	const old = frames[frameId];
+	if (old === undefined) {
+		throw new Error(`defineName: no frame ${String(frameId)} in the store`);
+	}
+	const bindings = Object.assign(Object.create(null), old.bindings, {
+		[name]: value,
+	}) as Record<string, EnvironmentValue>;
+	// eslint-disable-next-line functional/immutable-data -- the frame store is the run's own array: a changed frame is put at its id
+	frames[frameId] = Object.freeze({
+		id: old.id,
+		parent: old.parent,
+		bindings: Object.freeze(bindings),
+	});
 }

@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useReducer, type ReactElement } from 'react';
 
+import type { GenericLens } from '../../../../contracts/lenses/types.js';
 import schemeModule from '../../embodiments/scm/index.js';
 import skim from '../../lib/skimming/skim.js';
 import Disclosure from '../components/drawings/shell/disclosure.jsx';
@@ -8,6 +9,7 @@ import Exercise from '../components/drawings/shell/exercise.jsx';
 import Knobs from '../components/drawings/shell/knobs.jsx';
 import PathTrail from '../components/drawings/shell/path-trail.jsx';
 import tree from '../components/drawings/tree/index.js';
+import seeTheTreeLens from '../see-the-tree/index.jsx';
 import slotFillLens from '../slot-fill/index.jsx';
 
 import BENCH_DRAWINGS from './bench-drawings.js';
@@ -30,8 +32,8 @@ type SandboxProperties = {
 /**
  * The bench: the program, the harness and its controls, and one probe for
  * each thing it mounts — the shell's parts, the chosen drawing, the whole
- * exercise and slot-fill — each probe's render calling into the other
- * modules itself, so a throw takes down its own panel alone.
+ * exercise, slot-fill and see-the-tree — each probe's render calling into
+ * the other modules itself, so a throw takes down its own panel alone.
  *
  * @remarks
  * **State.** `useReducer(stepHarness, …)`, its first state read lazily:
@@ -63,12 +65,20 @@ type SandboxProperties = {
  *    `state.drawingId`, its callbacks dispatching `shape` and `drawing`;
  *    `direct drawing` — `DirectDrawing`, keyed by shape, `synthetic` and
  *    source; `exercise` — the shell's `Exercise` with
- *    `makeExerciseProperties(state, skim(state.source), dispatch)`; `slot-fill`
- *    — `openLens(slotFillLens, schemeModule, state.source)`: open → the lens's
- *    `main`, keyed by the source, with the properties; refused by the module →
- *    `The Scheme module does not serve this program.`; by the lens →
- *    `slot-fill does not open this program.`; async →
- *    `The Scheme module answered with a promise; the bench does not wait for one.`
+ *    `makeExerciseProperties(state, skim(state.source), dispatch)`; then one
+ *    probe per lens, each titled with the lens's `name` — `slot-fill`
+ *    (`slotFillLens`), then `see-the-tree` (`seeTheTreeLens`, the see-the-tree
+ *    lens's `index`).
+ *
+ * **A lens's probe** renders `openLens(lens, schemeModule, state.source)`:
+ * open → the lens's `main`, keyed by the source, with the properties; refused
+ * by the module → `The Scheme module does not serve this program.`; by the
+ * lens → `<name> does not open this program.`, `<name>` the lens's `name`
+ * (`slot-fill does not open this program.`,
+ * `see-the-tree does not open this program.`); async →
+ * `The Scheme module answered with a promise; the bench does not wait for one.`
+ * The harness hands a lens nothing but the source: its `config` is the lens's
+ * own (`openLens`'s), and what the learner does inside it stays in it.
  *
  * The chosen drawing is `BENCH_DRAWINGS`' entry with `state.drawingId`, else
  * `tree`.
@@ -92,13 +102,13 @@ export default function Sandbox({ corpus }: SandboxProperties): ReactElement {
 		}
 	}
 
-	function renderSlotFill(): ReactElement {
-		const opening = openLens(slotFillLens, schemeModule, state.source);
+	function renderLens(lens: GenericLens): ReactElement {
+		const opening = openLens(lens, schemeModule, state.source);
 		if (opening.kind === 'refused' && opening.reason === 'module') {
 			return <p>The Scheme module does not serve this program.</p>;
 		}
 		if (opening.kind === 'refused') {
-			return <p>slot-fill does not open this program.</p>;
+			return <p>{lens.name} does not open this program.</p>;
 		}
 		if (opening.kind === 'async') {
 			return (
@@ -108,7 +118,7 @@ export default function Sandbox({ corpus }: SandboxProperties): ReactElement {
 				</p>
 			);
 		}
-		const Main = slotFillLens.main;
+		const Main = lens.main;
 		return <Main key={state.source} {...opening.properties} />;
 	}
 
@@ -205,7 +215,14 @@ export default function Sandbox({ corpus }: SandboxProperties): ReactElement {
 					/>
 				)}
 			/>
-			<Probe title="slot-fill" render={renderSlotFill} />
+			<Probe
+				title={slotFillLens.name}
+				render={() => renderLens(slotFillLens)}
+			/>
+			<Probe
+				title={seeTheTreeLens.name}
+				render={() => renderLens(seeTheTreeLens)}
+			/>
 		</>
 	);
 }

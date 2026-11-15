@@ -25,10 +25,10 @@ import type LensOpening from './types/lens-opening.js';
  * A throw from the build is not caught here. The Scheme module's
  * [stated limits](../../embodiments/scm/README.md#stated-limits) are what that
  * means on this bench: past about 100,000 `#;` before a form the reader
- * overflows the stack, a `RangeError` the build throws, which slot-fill's
+ * overflows the stack, a `RangeError` the build throws, which each lens's
  * probe catches and shows; past about 20,000 `'` before a form the reader
  * exhausts the heap, which ends the page — nothing throws, and no probe
- * catches it; the expander's own overflow the build catches, and slot-fill
+ * catches it; the expander's own overflow the build catches, and the lens
  * receives facts with no expansion.
  */
 export default function openLens(

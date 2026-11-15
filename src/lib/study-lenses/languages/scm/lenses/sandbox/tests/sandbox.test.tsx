@@ -33,6 +33,20 @@ vi.mock('../open-lens.js', async (importActual) => {
 	};
 });
 
+const readKeptOverride = vi.hoisted(() => ({
+	override: null as null | ((text: string | null) => unknown),
+}));
+
+vi.mock('../read-kept.js', async (importActual) => {
+	const actual = await importActual<typeof import('../read-kept.js')>();
+	return {
+		default: (text: string | null) =>
+			readKeptOverride.override === null
+				? actual.default(text)
+				: readKeptOverride.override(text),
+	};
+});
+
 const globals = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
 
 const KEY = 'scm-lenses-sandbox';
@@ -57,6 +71,7 @@ const PANELS = [
 	'direct drawing',
 	'exercise',
 	'slot-fill',
+	'see-the-tree',
 ];
 
 async function settle(): Promise<void> {
@@ -89,6 +104,7 @@ beforeEach(() => {
 	globals.IS_REACT_ACT_ENVIRONMENT = false;
 	sessionStorage.clear();
 	opening.override = null;
+	readKeptOverride.override = null;
 	host = document.createElement('div');
 	document.body.append(host);
 	root = createRoot(host);
@@ -104,6 +120,13 @@ afterEach(async () => {
 function headings(): string[] {
 	return Array.from(host.querySelectorAll('h2')).map(
 		(h2) => h2.textContent ?? '',
+	);
+}
+
+// The bench's own panel titled `title` — the `<section>` its `<h2>` labels.
+function panel(title: string): HTMLElement | undefined {
+	return Array.from(host.querySelectorAll('section')).find(
+		(each) => each.querySelector('h2')?.textContent === title,
 	);
 }
 
@@ -217,10 +240,56 @@ describe('Sandbox', () => {
 		opening.override = () => answer;
 		root.render(<Sandbox corpus={CORPUS} />);
 		await settle();
-		const section = Array.from(host.querySelectorAll('section')).find(
-			(each) => each.querySelector('h2')?.textContent === 'slot-fill',
-		);
-		expect(section?.textContent).toContain(message);
+		expect(panel('slot-fill')?.textContent).toContain(message);
+	});
+
+	it.each([
+		[
+			{ kind: 'refused', reason: 'module' },
+			'The Scheme module does not serve this program.',
+		],
+		[
+			{ kind: 'refused', reason: 'lens' },
+			'see-the-tree does not open this program.',
+		],
+		[
+			{ kind: 'async' },
+			'The Scheme module answered with a promise; the bench does not wait for one.',
+		],
+	])('shows the see-the-tree message for %j', async (answer, message) => {
+		opening.override = () => answer;
+		root.render(<Sandbox corpus={CORPUS} />);
+		await settle();
+		expect(panel('see-the-tree')?.textContent).toContain(message);
+	});
+
+	it('mounts the see-the-tree lens over the program', async () => {
+		root.render(<Sandbox corpus={CORPUS} />);
+		await settle();
+		expect(
+			panel('see-the-tree')?.querySelector('#see-the-tree'),
+		).toBeInstanceOf(HTMLElement);
+	});
+
+	it('shows no error in the see-the-tree panel over the program', async () => {
+		root.render(<Sandbox corpus={CORPUS} />);
+		await settle();
+		expect(panel('see-the-tree')?.querySelector('[role="alert"]')).toBeNull();
+	});
+
+	it('remounts the see-the-tree lens when the program changes', async () => {
+		root.render(<Sandbox corpus={CORPUS} />);
+		await settle();
+		const toggle = (): HTMLInputElement =>
+			panel('see-the-tree')?.querySelector(
+				'input[type="checkbox"]',
+			) as HTMLInputElement;
+		toggle().click();
+		await settle();
+		expect(toggle().checked).toBe(true);
+		type(host.querySelector('textarea') as HTMLTextAreaElement, '(f)');
+		await settle();
+		expect(toggle().checked).toBe(false);
 	});
 
 	it('still renders and ignores the write where the storage throws', async () => {
@@ -236,6 +305,18 @@ describe('Sandbox', () => {
 			INITIAL_HARNESS.source,
 		);
 		expect(headings()).toEqual(PANELS);
+	});
+
+	it('draws the tree where the harness state names no bench drawing', async () => {
+		readKeptOverride.override = () => ({
+			...INITIAL_HARNESS,
+			drawingId: 'no-such-drawing',
+		});
+		root.render(<Sandbox corpus={CORPUS} />);
+		await settle();
+		expect(
+			panel('legend')?.querySelector('ul[aria-label="how to read the tree"]'),
+		).toBeInstanceOf(HTMLUListElement);
 	});
 
 	it('keeps the text and drops the pick when (typed) is chosen', async () => {

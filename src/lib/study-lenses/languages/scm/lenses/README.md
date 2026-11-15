@@ -5,9 +5,9 @@ The Scheme language's machine lenses. Two are here so far:
 and its lens with a text board, mounted by a demo page rather than an
 orchestrator's roster — and [`see-the-tree/`](./see-the-tree/README.md), the
 program as its tree beside its text, the first lens seated in the shared
-drawings, specified, its pure core built and its component not yet. The rest of
-what this directory holds today is the shared drawing library those lenses will
-seat their pictures in,
+drawings, built — its pure core, and its lens mounted by a demo page as
+slot-fill's is. The rest of what this directory holds today is the shared
+drawing library those lenses will seat their pictures in,
 [`components/drawings/`](./components/drawings/README.md). The lenses are
 written against the lens contract's generic form in
 [`../../../contracts/lenses/`](../../../contracts/lenses/README.md), over the

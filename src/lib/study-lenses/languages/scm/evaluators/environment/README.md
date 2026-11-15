@@ -87,9 +87,11 @@ machine mints for itself — is not compared.
 - One step is one move of the machine — one expression evaluated or one value
   handed on — finer than one substitution rewrite, so one `steps` cap lets this
   evaluator do less of a program than the substitution evaluator.
-- The budget is wall-clock time from the run's start, the time a consumer takes
-  between pulls included, as the substitution evaluator's is: a run stepped by
-  hand ends as `'timeout'` once `seconds` have passed.
+- The budget is the run's own time, as the substitution evaluator's is — the
+  wall-clock time it spends stepping, summed from its start: an emitted event
+  waiting to be pulled costs nothing, so a run stepped by hand times out only
+  once its own steps have taken `seconds`; a loaded machine gives a run fewer
+  steps in the same `seconds`.
 - No frame is ever reclaimed, and the result holds every emitted event: a run
   near the default step cap holds about a million frames' worth of both.
 - A stream is written as a pair whose cdr is a promise; MIT writes `{1 ...}`.

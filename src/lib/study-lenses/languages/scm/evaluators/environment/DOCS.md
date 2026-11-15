@@ -20,9 +20,10 @@
 3. **Run** (async, on-thread) — the machine is stepped from its first state.
    Each step's moment becomes an event if its gate is on, numbered among the
    emitted events; a step with no moment emits nothing; after each step the cap
-   and the budget are checked and a cancel is honoured; every so many steps the
-   run gives the event loop a turn. Input: the program's datums. Output: the
-   event stream.
+   and the budget are checked and a cancel is honoured — the budget being the
+   run's own time, spent stepping, never an emitted event's wait to be pulled;
+   every so many steps the run gives the event loop a turn. Input: the program's
+   datums. Output: the event stream.
 4. **Settle** (sync) — the run's end becomes its result: the outcome, the
    events, the steps taken, the last value and its text, the error, and the
    run's frames, promises and pairs.

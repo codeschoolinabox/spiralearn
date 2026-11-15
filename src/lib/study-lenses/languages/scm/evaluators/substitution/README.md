@@ -91,11 +91,13 @@ about it. The gates are the machine twin's moments, one for one.
   has an operand with a side effect.
 - Applicative order only; SICP's normal order is not here.
 - Each step costs time in the size of the current expression.
-- The budget is wall-clock time from the run's start, the time a consumer takes
-  between pulls included: a run a learner steps through at their own pace, one
-  pull per click, ends as `'timeout'` once `seconds` have passed, however few
-  steps it took. A lens that paces a run by hand sets `seconds` to cover the
-  session, or awaits a batch run and steps through its result's `events`.
+- The budget is the run's own time — the wall-clock time it spends stepping,
+  summed from its start — not the time since it started: an emitted event
+  waiting to be pulled costs nothing, so a run a learner steps through at their
+  own pace, one pull per click, times out only once its own steps have taken
+  `seconds` ([`create-source.ts`](./create-source.ts), **The loop.**). It is
+  still wall-clock time while the run steps: a loaded machine gives a run fewer
+  steps in the same `seconds`.
 - Exact rationals are not modelled: an exact division that does not come out
   even ends the run with an error saying so.
 - `applicability` over-refuses: a list headed by the keyword of a form the

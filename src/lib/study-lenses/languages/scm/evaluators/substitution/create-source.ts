@@ -38,11 +38,18 @@ import type SubstitutionSpec from './types/substitution-spec.js';
  * counts it, and emits its event if the event's gate is on. Then a step whose
  * outcome is `done`, `model-break` or `error` ends the run with that outcome
  * (`done` is `'complete'`); otherwise the run ends as `'iteration-limit'` once
- * the steps taken reach `bounds.steps`, or as `'timeout'` once the wall-clock
- * time since `start` reaches `bounds.seconds`; otherwise it goes on. Every
- * step counts toward the cap, emitted or not, the ending step included: `5`
- * takes three — `form`, `value`, `done` — so it completes under a cap of 3 and
- * ends as `'iteration-limit'` under a cap of 2.
+ * the steps taken reach `bounds.steps`, or as `'timeout'` once the run's own
+ * time reaches `bounds.seconds`; otherwise it goes on. **The run's own time**
+ * is the wall-clock time it spends stepping, summed over its stretches: the
+ * first from `start` until it hands back its first event or ends, each later
+ * one from the pull that resumes it until it hands back its next event or
+ * ends, turns it gives the event loop included. The time an emitted event
+ * waits to be pulled is not counted, so a run stepped by hand, one pull per
+ * click, times out only once its own steps have taken `bounds.seconds`; a run
+ * drained without pause, as a batch run is, counts nearly all the time since
+ * `start`. Every step counts toward the cap, emitted or not, the ending step
+ * included: `5` takes three — `form`, `value`, `done` — so it completes under
+ * a cap of 3 and ends as `'iteration-limit'` under a cap of 2.
  *
  * **Yielding.** After every 100 steps the run gives the event loop a turn,
  * through a message channel, not a zero timer

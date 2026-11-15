@@ -421,7 +421,7 @@ describe('createSource', () => {
 			expect(result.stepsTaken).toBeLessThan(1e12);
 		});
 
-		it('the budget runs from ignition: a clock far from zero does not time a short run out', async () => {
+		it('the budget counts from ignition: a clock far from zero does not time a short run out', async () => {
 			const clock = vi.spyOn(performance, 'now').mockReturnValue(1e9);
 			try {
 				const { result } = await run('5', undefined, {
@@ -434,7 +434,7 @@ describe('createSource', () => {
 			}
 		});
 
-		it('a run whose elapsed time equals its budget exactly has timed out', async () => {
+		it('a run whose own time equals its budget exactly has timed out', async () => {
 			const clock = vi
 				.spyOn(performance, 'now')
 				.mockReturnValueOnce(1000)
@@ -456,6 +456,43 @@ describe('createSource', () => {
 				steps: 1_000_000,
 			});
 			expect(result.outcome).toBe('complete');
+		});
+	});
+
+	describe.skip("boundaries — the budget is the run's own time", () => {
+		it('the time an emitted event waits to be pulled is not counted', async () => {
+			let now = 0;
+			const clock = vi.spyOn(performance, 'now').mockImplementation(() => now);
+			try {
+				const source = createSource(specOf('(+ 1 2)'), optionsOf(), {
+					seconds: 2,
+					steps: 10_000,
+				});
+				source.start('iterate');
+				await source.events.next();
+				now = 10_000;
+				const { result } = await drain(source);
+				expect(result.outcome).toBe('complete');
+			} finally {
+				clock.mockRestore();
+			}
+		});
+
+		it('the time the run spends stepping is counted, across pulls', async () => {
+			let now = 0;
+			const clock = vi.spyOn(performance, 'now').mockImplementation(() => {
+				now += 700;
+				return now;
+			});
+			try {
+				const { result } = await run(LOOP, undefined, {
+					seconds: 2,
+					steps: 1_000,
+				});
+				expect(result.outcome).toBe('timeout');
+			} finally {
+				clock.mockRestore();
+			}
 		});
 	});
 

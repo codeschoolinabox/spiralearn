@@ -27,7 +27,7 @@ the bundle holds, such as a comment, rebuilds without a reload.
 **Built so far:** the bench itself — its harness, its controls, its probes and
 slot-fill — every drawings probe: the disclosure, the knobs, `tree`'s legend,
 the path trail, the drawing picker, the `tree` drawing in its direct panel, and
-the exercise with its source pane — and the see-the-tree lens.
+the exercise with its source pane — and its see-the-tree probe.
 
 ## Where this sits
 

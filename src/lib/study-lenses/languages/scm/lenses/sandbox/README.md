@@ -9,7 +9,8 @@ exercise driven by a stand-in lens, and the see-the-tree lens. Each part shows
 its real output; a part that throws shows its message in place.
 
 **Written for:** the developer at this machine. No learner sees it. Nothing here
-is published, registered with the orchestrator, or run in CI.
+is published or registered with the orchestrator; only its own tests run in CI,
+with the unit project.
 
 ```bash
 node src/lib/study-lenses/languages/scm/lenses/sandbox/dev-server.mjs
@@ -159,7 +160,7 @@ what to expect:
 
 ## What it is not
 
-**It is not a test.** Nothing here gates anything. The modules' own suites say
+**It is not a test.** The page gates nothing. The modules' own suites say
 whether they are correct; the bench is for looking. Its own pure functions are
 tested like any others.
 

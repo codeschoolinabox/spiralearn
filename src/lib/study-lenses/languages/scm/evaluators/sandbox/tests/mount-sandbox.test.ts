@@ -8,7 +8,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import mountBench from '../mount-bench.js';
+import mountSandbox from '../mount-sandbox.js';
 
 const CORPUS = [
 	{ level: 'l0-a', file: 'one.scm', source: '(+ 1 2)' },
@@ -20,7 +20,7 @@ const STORE_KEY = 'scm-evaluators-sandbox';
 function mount(): HTMLElement {
 	const host = document.createElement('div');
 	document.body.append(host);
-	mountBench(host, CORPUS);
+	mountSandbox(host, CORPUS);
 	return host;
 }
 
@@ -66,7 +66,7 @@ afterEach(() => {
 	document.body.replaceChildren();
 });
 
-describe.skip('mountBench', () => {
+describe.skip('mountSandbox', () => {
 	describe('at mount', () => {
 		it('lists every corpus program as level/file after the typing option', () => {
 			expect(
@@ -140,6 +140,23 @@ describe.skip('mountBench', () => {
 			expect(control<HTMLTextAreaElement>(host, 'source').value).toBe(
 				'(* 2 3)',
 			);
+		});
+
+		it('the typing option picked → the source left as it is', () => {
+			const host = mount();
+			pick(host, 'l1-b/two.scm');
+			pick(host, '');
+			expect(control<HTMLTextAreaElement>(host, 'source').value).toBe(
+				'(* 2 3)',
+			);
+		});
+
+		it('the typing option picked → kept with no pick', () => {
+			pick(mount(), '');
+			expect(JSON.parse(sessionStorage.getItem(STORE_KEY) ?? 'null')).toEqual({
+				source: '',
+				pick: null,
+			});
 		});
 
 		it('typing → the pick dropped', () => {
@@ -241,6 +258,7 @@ describe.skip('mountBench', () => {
 		describe('while a run is live', () => {
 			it('Run is disabled', () => {
 				const host = mount();
+				type(host, 'steps', '10');
 				type(host, 'source', '(define (f) (f)) (f)');
 				control<HTMLButtonElement>(host, 'Run').click();
 				expect(control(host, 'Run').hasAttribute('disabled')).toBe(true);

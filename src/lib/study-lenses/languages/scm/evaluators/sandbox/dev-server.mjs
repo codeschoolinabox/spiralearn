@@ -38,10 +38,10 @@ const PORT = 5183;
 // page instead of leaving it blank.
 const ENTRY = [
 	"import corpus from 'corpus';",
-	"import mountBench from './mount-bench.js';",
+	"import mountSandbox from './mount-sandbox.js';",
 	"const host = document.getElementById('root');",
 	'if (host !== null) {',
-	'  try { mountBench(host, corpus); }',
+	'  try { mountSandbox(host, corpus); }',
 	'  catch (error) { host.replaceChildren(String(error)); }',
 	'}',
 ].join('\n');

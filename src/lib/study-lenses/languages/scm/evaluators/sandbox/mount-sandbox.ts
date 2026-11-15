@@ -36,7 +36,12 @@ import type CorpusProgram from './types/corpus-program.js';
  *   mount; `events` — an `<ol>`; `result` — a `<ul>`.
  *
  * **The program.** Picking a corpus program puts its source in `source`.
- * Typing in `source` drops the pick (`corpus program` back to `''`).
+ * Picking the typing option (`''`) leaves `source` as it is, and the pick is
+ * then `null`. Typing in `source` drops the pick (`corpus program` back to
+ * `''`).
+ *
+ * **Its name.** The file is `mount-sandbox.ts`, not `mount-bench.ts`: vitest's
+ * default coverage exclude drops any `*-bench.ts` file, as a benchmark.
  *
  * **Kept state.** `{ source, pick }` — `pick` the picked `<level>/<file>` or
  * `null` — is written to `sessionStorage` under `scm-evaluators-sandbox` as
@@ -85,11 +90,11 @@ import type CorpusProgram from './types/corpus-program.js';
  * `corpus program`'s `value` on an edit; their `functional/immutable-data`
  * warnings stand.
  */
-export default function mountBench(
+export default function mountSandbox(
 	host: HTMLElement,
 	corpus: readonly CorpusProgram[],
 ): void {
 	throw new Error(
-		`mountBench: not implemented (${host.tagName}, ${String(corpus.length)} programs)`,
+		`mountSandbox: not implemented (${host.tagName}, ${String(corpus.length)} programs)`,
 	);
 }

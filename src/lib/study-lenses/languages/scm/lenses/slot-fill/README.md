@@ -92,14 +92,15 @@ the lens's gate and hands the lens the pair.
   `blankWidthIsNeutral` capability per drawing. Here the slot is the position
   and the blank is the leaf text drawn in its place. The lens draws its own text
   program today, laid out from the blanked tree with each open slot known by its
-  path; a shared drawing, once one exists, would take the blanked tree **and** a
-  blank annotation at each open slot's path, so one that draws the blank channel
-  styles the slot and one that does not still shows the blank's character, never
-  the hidden text.
+  path; a shared drawing, were the lens seated in one, would take the blanked
+  tree **and** a blank annotation at each open slot's path, so one that draws
+  the blank channel styles the slot and one that does not still shows the
+  blank's character, never the hidden text.
 - **controls.** The core's two controls are two of the exercise's three; the
   lens draws all three, with "new puzzle" and "start over", in its **controls**
   region. The drawings' word for a declared control is **knob**; this lens
-  declares none, since the shell that draws knobs has no code yet.
+  declares none, since it draws its own text board rather than seating in the
+  drawings' shell, which draws knobs.
 - **leaf** is skimming's word unchanged: this module narrows nothing, so every
   leaf is a candidate. **Lexeme**, skimming's "run of source characters", is
   used here only in that sense.
@@ -152,12 +153,12 @@ learner's working state; every word the board says.
 **Excludes:**
 
 - **Drawing, in the core.** The core's files import no React and touch no DOM;
-  the lens draws. The shared drawings and their shell
-  ([`../components/drawings/`](../components/drawings/README.md)) have no code
-  yet [measured: `git ls-files
-  src/lib/study-lenses/languages/scm/lenses/components/drawings/` lists only
-  `.md` files], so the lens draws its own text board. A chip's text is
-  learner-typed source and the lens renders it as text, never as markup.
+  the lens draws. The lens is not seated in the shared drawings and their shell
+  ([`../components/drawings/`](../components/drawings/README.md)) [measured:
+  `git grep -n "components/drawings" --
+  src/lib/study-lenses/languages/scm/lenses/slot-fill ':!*.md'` → nothing], so
+  it draws its own text board. A chip's text is learner-typed source and the
+  lens renders it as text, never as markup.
 - **The source.** The core reads the tree alone — never the source text, never
   the spans, never the failures. A slot's text is its leaf, verbatim.
 - **Show source.** A display control; nothing here changes with it.
@@ -209,8 +210,8 @@ these), show source as a switch.
 - The board draws every bracket round: the skimmed tree keeps no bracket kind,
   so `[a b]` draws as `(a b)` [measured: `skim('[a b]').tree` is `[["a","b"]]`,
   bundled skim, node v22.18.0]. "Show source" shows the program as typed.
-- The board is text only — no tree, boxes or pairs drawing until the shared
-  drawings exist.
+- The board is text only — no tree, boxes or pairs drawing, since the lens is
+  not seated in the shared drawings.
 
 ## The user twin
 

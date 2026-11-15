@@ -514,7 +514,7 @@ describe('createSource', () => {
 	});
 
 	describe('interfaces — cancel', () => {
-		it('stop() between pulls ends the run at its next step as cancel', async () => {
+		it('stop() between pulls ends the run as cancel: the next pull answers done', async () => {
 			const source = createSource(specOf(LOOP), optionsOf(), {
 				seconds: 30,
 				steps: 1_000_000,

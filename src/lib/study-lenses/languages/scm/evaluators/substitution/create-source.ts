@@ -158,7 +158,7 @@ export default function createSource(
 		stepsTaken: 0,
 		value: null,
 		spent: 0,
-		startedAt: 0,
+		stretchStartedAt: 0,
 		stopRequested: false,
 		turnPending: false,
 		ended: false,
@@ -174,7 +174,7 @@ export default function createSource(
 	return Object.freeze<StreamingSource<SubstitutionEvent, SubstitutionResult>>({
 		start() {
 			// eslint-disable-next-line functional/immutable-data -- the run's own clock, set once at ignition
-			run.startedAt = performance.now();
+			run.stretchStartedAt = performance.now();
 		},
 		stop() {
 			// eslint-disable-next-line functional/immutable-data -- the run's own stop flag
@@ -217,7 +217,7 @@ type Run = {
 	spent: number;
 
 	/** When the open stretch began: at `start`, then at each resume. */
-	startedAt: number;
+	stretchStartedAt: number;
 	stopRequested: boolean;
 
 	/** True while the run waits for its turn on the event loop. */
@@ -278,9 +278,9 @@ async function* iterate(
 			const event = eventOf(outcome, state, scope);
 			if (event !== null) {
 				run.events.push(event);
-				run.spent += performance.now() - run.startedAt;
+				run.spent += performance.now() - run.stretchStartedAt;
 				yield event;
-				run.startedAt = performance.now();
+				run.stretchStartedAt = performance.now();
 				// WHY: a stop made while the event waited has settled the run.
 				if (run.ended) return;
 			}
@@ -381,7 +381,7 @@ function endingOf(
 	}
 	if (run.stepsTaken >= bounds.steps) return endedAs('iteration-limit');
 	if (
-		run.spent + (performance.now() - run.startedAt) >=
+		run.spent + (performance.now() - run.stretchStartedAt) >=
 		bounds.seconds * 1000
 	) {
 		return endedAs('timeout');

@@ -31,7 +31,7 @@ scm/
   lenses/components/drawings/  the shared Scheme drawings and their shell — eight drawings, one shell
   embodiments/scm/       the Scheme embodiment module — a program's tokens, read, skim and expansion behind the module's mark; three phases
   levels/                six static levels, one per stage of SICP, each a filter on the learner's source
-  evaluators/            ○ one evaluator per semantic model — substitution specified, environment to come; none runs yet
+  evaluators/            ○ one evaluator per semantic model — substitution runs programs; its sandbox and the environment model to come
 ```
 
 - [`lib/`](./lib/README.md) — the shelf: a place for Scheme's helpers. Its

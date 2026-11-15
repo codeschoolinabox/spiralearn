@@ -24,13 +24,12 @@ sketch amendments to DOCS.md — at their own gates, under their own reviews.
   unregistered hook is inert, and a registration binds only a session whose
   project directory is this repository's root (the registration lives in this
   repository's project settings, which a session rooted elsewhere does not load
-  — measured 2026-09-29): a session rooted anywhere else, even with this
-  repository as an additional working directory, runs unguarded. A registration
-  once bound only at session start (measured 2026-07-29); one added mid-session
-  has since loaded without a restart (PostToolUse and UserPromptSubmit, measured
-  2026-11-03; UserPromptSubmit, 2026-11-04, VS Code, Claude Code 2.1.314). That
-  is why every hook lands with a live-fire gate — after a restart where it does
-  not load — fired from a session rooted here.
+  — measured): a session rooted anywhere else, even with this repository as an
+  additional working directory, runs unguarded. A registration added mid-session
+  has loaded without a restart (PostToolUse and UserPromptSubmit, measured on
+  Claude Code 2.1.314 in VS Code), where an earlier harness bound one only at
+  session start. That is why every hook lands with a live-fire gate — after a
+  restart where it does not load — fired from a session rooted here.
 - **payload** — the JSON object the harness writes to a tool hook's stdin. A
   `Bash`-matched payload carries a **command**; file-tool payloads differ and
   their hooks define their own terms in their amendments.
@@ -71,11 +70,11 @@ sketch amendments to DOCS.md — at their own gates, under their own reviews.
   owner, `invisible_characters.py`, which both hooks import.
 - **decoded escape** — how invisible characters reach a file or a command: a
   backslash, `u` and four hex digits typed in a tool call's content arrives as
-  the character those digits name. Of the forms probed (measured 2026-10-21, in
-  Write content and in a Bash command) it is the only one that decodes:
-  backslash-`U` with eight hex digits, backslash-`u` with braces, backslash-`N`
-  with a name, backslash-`x` with hex or braces arrive as typed, and a doubled
-  backslash arrives as two backslashes.
+  the character those digits name. Of the forms probed (measured in Write
+  content and in a Bash command) it is the only one that decodes: backslash-`U`
+  with eight hex digits, backslash-`u` with braces, backslash-`N` with a name,
+  backslash-`x` with hex or braces arrive as typed, and a doubled backslash
+  arrives as two backslashes.
 - **surviving form** — a way to write an invisible character that reaches the
   file or command as typed and is turned into the character later, by the
   language: bash `$'\xe2\x80\xae'` (the character's UTF-8 bytes); perl
@@ -91,14 +90,14 @@ sketch amendments to DOCS.md — at their own gates, under their own reviews.
   of an agent definition
   ([the `reviewer`'s § Report](../agents/reviewer.md#report): "This review
   carries no model pin"); in this layer's tests, a row pinned as a known
-  limitation or a settled call records today's behavior, whether wanted or
-  accepted.
+  limitation or a settled call records the behavior as it stands, whether wanted
+  or accepted.
 
 **Collision criterion** (applies to every future glossary in this layer):
 governance-context collisions are renamed or disambiguated (`reason`, not a
 review's "verdict"; "tool hook" vs "the hook"; "pin" ×2); far-context homonyms
-inside `src/**` (embody's token/segment/payload) are tolerated and scoped by
-directory.
+inside `src/**` (a `src/**` module's own token/segment/payload) are tolerated
+and scoped by directory.
 
 ## Roster — the governance-guard
 
@@ -282,12 +281,12 @@ outside this repo): payload on stdin; a deny printed as the
 on any exception. The governance-guard reads the payload's `tool_input.command`
 and, for `main-commit` alone, its `cwd` — the hooks reference's common input
 field, the "Current working directory when the hook is invoked" (relayed from
-the Claude Code hooks reference, § Common input fields, 2026-11-13; not measured
-live before the rule's merge); the rule reads it as where the command starts,
-whatever moved it there. The test layout deliberately differs — suites live in
-`tests/` per this repo's test-organization convention. Precedence semantics live
-in [../README.md § How settings compose](../README.md#how-settings-compose);
-measured 2026-07-29: repo-settings denies and user-global hook denies both fire.
+the Claude Code hooks reference, § Common input fields; not measured live); the
+rule reads it as where the command starts, whatever moved it there. The test
+layout deliberately differs — suites live in `tests/` per this repo's
+test-organization convention. Precedence semantics live in
+[../README.md § How settings compose](../README.md#how-settings-compose);
+measured: repo-settings denies and user-global hook denies both fire.
 
 ## Threat model
 

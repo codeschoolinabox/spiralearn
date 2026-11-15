@@ -80,20 +80,19 @@ worker needs there is named, `conventions` testing.md's included. A reviewer's
 prompt names the checklist and the focus-area section it reads, beyond its own
 definition's reading list, and no governance file to read. `AGENTS.md` is
 already in a `reviewer`'s and a `tdd-worker`'s context through `CLAUDE.md`'s
-import (measured 2026-10-20 from a fresh session; a spawn carries the text its
-session held at launch, refreshed by the human's `/compact` for an `AGENTS.md`
-change, measured once), so neither a brief nor a prompt tells one to read it —
-except in a session that changed `CLAUDE.md` since it launched, or `AGENTS.md`
-since it launched or the human's last `/compact`, whose spawns hold the older
-text: there the brief or prompt names the working-tree `AGENTS.md` to read, the
-human runs `/compact` before the next spawn (an `AGENTS.md` change only; the
-plan's RESUMPTION POINT updated first, and the SHA list marked
-`/compact after <sha>`), or the work moves to a fresh session — the human's
-rule; in a session working in its own worktree `<wt>`, only the first remedy
-carries the branch's own edit: the session holds the shared tree's text as it
-launched, and its spawns the shared tree's, not the branch's (measured once,
-2026-11-08, a reviewer spawn), and neither a `/compact` nor a fresh session
-launched in the shared tree reads the branch
+import (measured from a fresh session; a spawn carries the text its session held
+at launch, refreshed by the human's `/compact` for an `AGENTS.md` change,
+measured once), so neither a brief nor a prompt tells one to read it — except in
+a session that changed `CLAUDE.md` since it launched, or `AGENTS.md` since it
+launched or the human's last `/compact`, whose spawns hold the older text: there
+the brief or prompt names the working-tree `AGENTS.md` to read, the human runs
+`/compact` before the next spawn (an `AGENTS.md` change only; the plan's
+RESUMPTION POINT updated first, and the SHA list marked `/compact after <sha>`),
+or the work moves to a fresh session — the human's rule; in a session working in
+its own worktree `<wt>`, only the first remedy carries the branch's own edit:
+the session holds the shared tree's text as it launched, and its spawns the
+shared tree's, not the branch's (measured once, a reviewer spawn), and neither a
+`/compact` nor a fresh session launched in the shared tree reads the branch
 ([scripts/README.md § Agent worktrees](../../../scripts/README.md#agent-worktrees),
 its stated limits) — so the brief or prompt names `<wt>/<file>` for every
 governance file the branch changed, `AGENTS.md` or not — a skill, an agent

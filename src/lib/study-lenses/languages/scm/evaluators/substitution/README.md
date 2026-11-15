@@ -27,8 +27,8 @@ substitution/
 In: the kind's spec — the source, the reader's success for it, `seconds` and
 `steps` — widened with `options`, which say which events to emit. Out: a
 streaming handle that echoes the source, the resolved options and both bounds;
-or a refusal, for options it does not know or a bound that is not a positive
-number.
+or a refusal, for options it cannot resolve, a `seconds` that is not a positive
+finite number, or a `steps` that is not a positive whole number.
 
 ## Which programs it runs
 
@@ -37,10 +37,13 @@ its own forms — `define`, `lambda`, `if`, `cond`, `and`, `or`, `let`, `begin`,
 `quote` — and the forms where the model breaks. `applicability` is false for a
 program using any other — `let*`, a named `let`, `case`, `do`, `when`, `unless`,
 `letrec`, quasiquotation — because the machine has no rule for it, and running
-it would blame the learner for what the machine lacks. A few shapes of valid
-Scheme the machine also has no rule for — rest parameters, a `=>` clause, a
-`define` inside `begin`, `(define x)`, `()` unquoted and `(begin)` — are refused
-when taken up, as an `error` whose message says what the machine lacks
+it would blame the learner for what the machine lacks. `main` does not check it:
+a program it is false for still runs, and ends at that form as an `error` of
+kind `syntax` — so a lens offers this evaluator only where `applicability` is
+true. A few shapes of valid Scheme the machine also has no rule for — rest
+parameters, a `=>` clause, a `define` inside `begin`, `(define x)`, `()`
+unquoted and `(begin)` — are refused when taken up, as an `error` whose message
+says what the machine lacks
 ([`../../lib/substituting/README.md` § Stated limits](../../lib/substituting/README.md#stated-limits)).
 
 A program using a form the model cannot describe is applicable: the model can
@@ -59,14 +62,14 @@ failure.
 
 ## How a run ends
 
-| outcome           | when                                            | `ok`  |
-| ----------------- | ----------------------------------------------- | ----- |
-| `complete`        | every top-level form was evaluated              | true  |
-| `model-break`     | a form the model cannot describe was reached    | false |
-| `error`           | the learner's error, or a defect of the machine | false |
-| `iteration-limit` | the step cap was reached                        | false |
-| `timeout`         | the wall-clock budget ran out                   | false |
-| `cancel`          | the consumer called `cancel()`                  | false |
+| outcome           | when                                                                                 | `ok`  |
+| ----------------- | ------------------------------------------------------------------------------------ | ----- |
+| `complete`        | every top-level form was evaluated                                                   | true  |
+| `model-break`     | a form the model cannot describe was reached                                         | false |
+| `error`           | the learner's error, a shape the machine has no rule for, or a defect of the machine | false |
+| `iteration-limit` | the step cap was reached                                                             | false |
+| `timeout`         | the wall-clock budget ran out                                                        | false |
+| `cancel`          | the consumer called `cancel()`                                                       | false |
 
 `ok` is true exactly when the outcome is `complete`. The result carries the last
 top-level form's value and its text on `complete` only — and not then when the
@@ -88,6 +91,11 @@ about it. The gates are the machine twin's moments, one for one.
   has an operand with a side effect.
 - Applicative order only; SICP's normal order is not here.
 - Each step costs time in the size of the current expression.
+- The budget is wall-clock time from the run's start, the time a consumer takes
+  between pulls included: a run a learner steps through at their own pace, one
+  pull per click, ends as `'timeout'` once `seconds` have passed, however few
+  steps it took. A lens that paces a run by hand sets `seconds` to cover the
+  session, or awaits a batch run and steps through its result's `events`.
 - Exact rationals are not modelled: an exact division that does not come out
   even ends the run with an error saying so.
 - `applicability` over-refuses: a list headed by the keyword of a form the

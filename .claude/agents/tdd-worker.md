@@ -86,6 +86,6 @@ Autonomy) and a suspected cross-subtree coupling among them (a change to the
 types or the DOCS sketch, or to whether one is owed, still needs the human's
 approval) — report it, never resolve it yourself.
 
-**Migration hole, stated plainly:** this contract covers nothing until an
-orchestrator spawns you by name (`subagent_type: tdd-worker`). Orchestrators
-discover this agent via AGENTS.md's § Orchestrated delegation.
+This contract binds only when an orchestrator spawns you by name
+(`subagent_type: tdd-worker`). Orchestrators discover this agent via AGENTS.md's
+§ Orchestrated delegation.

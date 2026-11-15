@@ -134,11 +134,11 @@ The message MUST contain all four of:
 
 The harness summarizes the conversation automatically when context fills and
 work continues across the boundary — do not wrap up early on an estimate of your
-own (the tests in [§ Handoff agency](#handoff-agency--the-agent-owns-the-call)
-call a handoff at any size, and the weighing there decides the rest), and do not
-announce context estimates of your own — a reading of your own transcript (§
-Handoff agency) is a measurement, not an estimate. Durability comes from
-artifacts, not the transcript.
+own (only the tests in
+[§ Handoff agency](#handoff-agency--the-agent-owns-the-call), a context you
+judge unhelpfully cluttered and a handoff a workflow step owes call one), and do
+not announce context estimates of your own. Durability comes from artifacts, not
+the transcript.
 
 **Persist proactively at natural checkpoints.** The plan file's **RESUMPTION
 POINT** block (top of `~/.claude/plans/<plan>.md`) is the durable handoff.
@@ -147,12 +147,12 @@ Update it after each meaningful checkpoint with what
 
 ## Cold-start handoffs
 
-**Prefer a deliberate cold-start to riding repeated summarizations.** At a clean
-increment-cluster or phase boundary, a fresh session reading the durable
-artifacts (the governance file, DEV.md, the module README/DOCS/types, the
-committed code, the plan's RESUMPTION POINT) beats a long, repeatedly compacted
-context — you choose what survives, and the next agent reads ground truth
-instead of a lossy summary. The discipline that makes this possible:
+**A cold-start is deliberate**: where
+[§ Handoff agency](#handoff-agency--the-agent-owns-the-call) calls one, a fresh
+session reads the durable artifacts (the governance file, DEV.md, the module
+README/DOCS/types, the committed code, the plan's RESUMPTION POINT) — you choose
+what survives, and the next agent reads ground truth instead of a lossy summary.
+The discipline that makes this possible:
 
 - **Boundary, not frequency** — cold-start between increment clusters, not every
   commit; re-orientation isn't free.
@@ -166,9 +166,8 @@ instead of a lossy summary. The discipline that makes this possible:
   ([§ 3](#3-validate-context-free-mandatory)).
 
 After a mid-task summarization: read the plan file's RESUMPTION POINT, re-read
-the relevant module docs, and verify understanding with the user before resuming
-— unless the human's override
-([§ Handoff agency](#handoff-agency--the-agent-owns-the-call)) lifts it.
+the relevant module docs, and resume — no check with the human
+([§ Handoff agency](#handoff-agency--the-agent-owns-the-call), "No size bound").
 
 ## Handoff agency — the agent owns the call
 
@@ -201,59 +200,21 @@ orchestrator's own lifetime.
 - **Two-to-three absorbed reconciliations → hand off at the next gate.** Held
   rulings accumulate linearly; reliability does not.
 - **A learned lesson repeats as an error → hand off at the next clean
-  boundary.** Same-mistake-twice is the context-past-optimum tell (observed in
-  the field: a gate-ordering slip recurring hours after its lesson was adopted).
-- **Below 600k, weigh; past 600k, hand off at the next clean boundary.** A long
-  session prepares its handoff before it reaches compaction — unless the human
-  overrides, below — the human's rule, the number included (observed in the
-  field: orchestrators' slips per turn rose with context well before the window
-  filled). Below 600k no context size, and no budget a plan sets, is a reason to
-  stop or to cut: at each reassessment moment above, a new unit, slice or
-  contract starts only after a weighing of cost, quality and speed — would
-  building the context the work needs in a fresh session cost more than doing it
-  here; would the work be worse here than fresh, read from the slips this
-  session has shown — such as a review's point on the author's own work, a gate
-  or step the author skipped, a SHA, baseline or measurement the author got
-  wrong, or in a rewrite a loss the author's list missed — and never from its
-  size alone; and which way finishes sooner. A projected crossing of 600k counts
-  only as the mid-unit hand-off it would force: a unit with clean boundaries
-  inside it starts anyway. Where continuing is cheaper or finishes sooner, and
-  is no worse, and no other test here fires, continue; otherwise, of the work in
-  flight — uncommitted work, an open review round, a reported worker not yet
-  dealt with, the last step of a started unit — finish what gains from the
-  context you hold, write the rest into the handoff, and hand off once none of
-  it is left. Past 600k, hand off at the next clean boundary, whatever is still
-  in flight. The human may lift the 600k number and the weighing's hand-off —
-  never the other tests here — for a session they name, in their own words,
-  where running long without intervention matters more than context-awareness;
-  the agent never offers it, and it does not carry to the next session unless
-  the human gives it again. The session then runs on through compaction, keeps
-  its RESUMPTION POINT current at every checkpoint so a summary loses nothing,
-  and names the override in its RESUMPTION POINT; every other rule still binds
-  under it — [§ 3](#3-validate-context-free-mandatory)'s check at any handoff,
-  every review node and gate — unless the human's words lift one. The override
-  does lift the check with the human after a summarization
-  ([§ Cold-start handoffs](#cold-start-handoffs)): the session re-reads its
-  RESUMPTION POINT and the relevant docs and resumes. Your context size is not
-  in your own context, but your session's transcript holds it: at each
-  reassessment moment above, read the last `"type":"assistant"` line whose
-  `message.model` is not `<synthetic>` (a session-limit or API-error line, its
-  usage 0) of `~/.claude/projects/*/$CLAUDE_CODE_SESSION_ID.jsonl` and sum its
-  `usage`'s `input_tokens`, `cache_read_input_tokens` and
-  `cache_creation_input_tokens` — a lower bound, one turn behind — and treat the
-  sum as the trigger; where the variable or the file is missing, the sum is 0,
-  or the line is older than the human's last message, ask the human for a
-  `/context` reading instead. Where the context gauge is registered
-  ([scripts/README.md § Context gauge](../../../scripts/README.md#context-gauge)),
-  its notice reaches your context on each prompt at or past its bound, with the
-  size it read — what the notice asks is this bullet's; its silence never means
-  you are under the bound — a gauge that is unregistered, fails or times out is
-  silent too — so the transcript reading stays yours. The number is for the 1M
-  window these sessions run on — on a smaller one it never fires before
-  compaction, the human's rule. Only the main session reads its transcript: a
-  subagent inherits its parent's session id.
-- Session-limit interruptions and mounting summarization risk weigh the same
-  direction.
+  boundary.** Same-mistake-twice is the context-past-optimum tell.
+
+**No size bound: run on through compaction.** On trial, the human's rule: no
+context size, and no budget or boundary a plan sets, is by itself a reason to
+hand off — only the tests above, a context you judge unhelpfully cluttered, and
+a handoff a workflow step owes
+([the `phase-0` skill § Path A](../phase-0/SKILL.md#path-a--a-new-module)'s
+step 7) are. A session runs on through compaction, keeps its RESUMPTION POINT
+current at every checkpoint so a summary loses nothing, and after a
+summarization resumes as [§ Cold-start handoffs](#cold-start-handoffs) gives,
+noting in its plan any slip it judges came from a compaction; every other rule
+still binds — [§ 3](#3-validate-context-free-mandatory)'s check at any handoff,
+every review node and gate. Where the context gauge is registered
+([scripts/README.md § Context gauge](../../../scripts/README.md#context-gauge)),
+its notice reports a size and asks nothing.
 
 **A handoff carries its own operating instructions**, not just state: which
 model runs the next phase, with a downgrade's cost

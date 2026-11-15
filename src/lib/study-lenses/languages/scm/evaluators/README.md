@@ -70,7 +70,7 @@ evaluator here builds its handle with
 ## Rules every evaluator here obeys
 
 - **Refusal as data at main.** A spec the evaluator cannot serve — options it
-  does not know, a bound that is not a positive number — is answered with
+  does not know, a bound out of range — is answered with
   `{ refused: true, reason }`, in the evaluator's own words.
 - **A program that fails is an outcome, never a throw.** A learner's error — a
   name with no binding, a procedure called with the wrong number of arguments —

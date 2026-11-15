@@ -1891,9 +1891,10 @@ throwaway repositories made by `scripts/tests/temp-repo.ts`. Run with
 
 ## Context gauge
 
-The 600k hand-off of
+A context-size reading for
 [the `handoff` skill § Handoff agency](../.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call),
-as a command the harness runs each time a prompt reaches the main session — the
+which sets no size bound, so the notice reports a size and asks nothing — as a
+command the harness runs each time a prompt reaches the main session — the
 human's, and a task notification's or an agent message's. It reads the session's
 transcript and, once the session's context size is at or past the bound, prints
 one line, the handoff notice, which the harness adds to the model's context from
@@ -1933,8 +1934,8 @@ inert. Its pure functions live in `lib/context-gauge/`. Sketch:
   it measures the last reply of the turn before, without the prompt now being
   submitted. The exact reading is `lib/context-gauge/read-context-size.mjs`'s
   JSDoc.
-- **bound** — 600,000 tokens, the `handoff` skill's hand-off point, in
-  `lib/context-gauge/gauge-settings.mjs`.
+- **bound** — 600,000 tokens, in `lib/context-gauge/gauge-settings.mjs`; the
+  `handoff` skill hands off at no size.
 - **handoff notice** — the one line the gauge prints at or past the bound,
   holding the context size and the bound and pointing at the `handoff` skill §
   Handoff agency; its exact text is `lib/context-gauge/render-notice.mjs`'s

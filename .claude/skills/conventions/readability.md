@@ -23,8 +23,6 @@ function isPlainObject(thing: unknown): thing is Record<string, unknown> {
 }
 ```
 
-Real example: this function exists at `src/lib/utils/is-plain-object.ts`.
-
 ## Named intermediate variables
 
 When a sub-expression has a clear identity, capture it in a `const`. Name the
@@ -43,8 +41,6 @@ if (!tracers[tracer]) throw new TracerUnknownError(tracer, ...);
 const options = tracers[tracer].optionsSchema ? prepareConfig(...) : {};
 ```
 
-Real example: `src/lib/utils/is-plain-object.ts` — the `proto` intermediate.
-
 ## Ternary: transparent value selection only
 
 OK when both branches compute "the same kind of thing" — a variable name can
@@ -58,10 +54,6 @@ const entry = condition ? [key, expandBoolean(value, schema)] : [key, value];
 // ❌ — branches do different things; ternary hides the divergence
 const result = condition ? executeSomething() : returnEarlyWithFallback();
 ```
-
-Real example: `src/lib/snippetry/debug/guard-loops/guard-loops.ts` — the
-`typeof evalCode === 'object' ? evalCode : recast.parse(evalCode)` line; both
-branches produce a parsed AST.
 
 ## Within-file helpers for readability; separate file for reuse
 
@@ -113,11 +105,6 @@ function createClosure(state) {
 }
 ```
 
-Real examples: `src/lib/snippetry/debug/guard-loops/guard-loops.ts` (single-use
-narrative helpers `generateLoopGuard` and `insertBlankLinesAfterGuards`);
-`src/lib/utils/deep-clone.ts` (extracted to its own file — imported by both
-`clone-and-freeze.ts` and `deep-freeze.ts`).
-
 ## Numbered step comments for multi-phase functions
 
 When a function has distinct phases that aren't self-evident from the code,
@@ -139,9 +126,6 @@ const meta = prepareConfig(...);
 // 4. Record (async) — returns steps directly
 return tracerModule.record(code, { meta, options });
 ```
-
-Real example: `src/lib/embody--deprecated/lib/validating/validate.ts` (three
-numbered phases: parse error / rejections / valid).
 
 ## WHY comments for non-obvious JS semantics
 
@@ -193,8 +177,8 @@ Some patterns are partially enforced; others are code-review only. These rules
 bind `src/**/*.ts(x)`; the one map of what lint enforces, and where, is
 [SKILL.md § What lint enforces, and where](./SKILL.md#what-lint-enforces-and-where).
 
-- **Guard-first** — code-review only: no lint rule scores nesting (the human's
-  ruling of 2026-11-14 dropped the complexity and nesting rules).
+- **Guard-first** — code-review only: no lint rule scores nesting, the human's
+  choice.
 - **Named intermediates** — `prefer-const` (error) ensures named values stay
   immutable; the discipline of naming is manual but the linter enforces the
   `const`.

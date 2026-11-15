@@ -24,7 +24,21 @@ const seeTheTreeLens: GenericLens = Object.freeze({
 	main: SeeTheTree,
 });
 
-/** Whether the pair is a Scheme program's: an embodiment the Scheme module built. */
+/**
+ * Whether the pair is a Scheme program's: an embodiment the Scheme module built.
+ *
+ * @remarks
+ * True exactly when the embodiment is present and the Scheme module's guard
+ * (read from the module object) accepts its facts — a broken program's
+ * embodiment included; false for no embodiment, for `null` facts and for any
+ * facts the guard refuses. Reads the embodiment alone — never the snippet, so
+ * a snippet's `lang` neither admits nor refuses it. Pure and total.
+ *
+ * Property-tested over arbitrary facts: true exactly when the guard is.
+ *
+ * @remarks No Stryker: other — its one expression is pinned by its example and
+ * property tests, and it shares its file with the UI component, which opts out.
+ */
 function isSeeTheTreeApplicable(
 	_snippet: Snippet,
 	_embodiment?: Embodiment,
@@ -32,7 +46,78 @@ function isSeeTheTreeApplicable(
 	throw new Error('not implemented — its slice writes the rules and the tests');
 }
 
-/** Seat the program in the drawings' shell and follow the learner's pointing. */
+/**
+ * Seat the program in the drawings' shell and follow the learner's pointing.
+ *
+ * @remarks
+ * **Mount.** The settings are `readSettings(config)`, read once: a later
+ * `config` changes nothing (the host remounts the lens, keyed by the source,
+ * for a new program). The skim is `readSkim(embodiment)` — its `TypeError`
+ * for a pair the gate refused is not caught. The working state starts with the
+ * pointing all `null` (hovered, selected, focus), shape only at
+ * `settings.skeleton`, the shape at `settings.shape`, and the drawing `'tree'`.
+ *
+ * **Once per skim** (memoized on the skim object; a hover, a click, a knob, a
+ * shape or a drawing change none of them): the origin `{ source:
+ * snippet.source, skim }`, the failure marks `markFailures(skim)`, and the
+ * failure message `describeFailures(skim.failures)`.
+ *
+ * **What it renders** is the drawings' shell `Exercise` alone, handed:
+ *
+ * - `id` `'see-the-tree'`;
+ * - `task` the text `Point at any part of the picture or of the text beside
+ *   it: each lights the other. Click a part to make it the whole picture; the
+ *   trail above it climbs back out.`;
+ * - `status` the text `describeNode(skim, pointing, skeleton)`, `skeleton`
+ *   shape only's state;
+ * - `help` three `<p>`s, in order, their text exactly: `A form is a box; the
+ *   parts inside it hang below it, in order. Point at a box or at its text and
+ *   both light up, brackets and all.` · `Shape only draws every leaf the same
+ *   and names nothing, so you read the shape alone; the text steps aside while
+ *   it is on.` · `In the cons shape, a list is a chain of pairs. A pair in the
+ *   middle of the chain stands for the rest of the list — a sublist nobody
+ *   typed — so no text belongs to it, and pointing at it lights nothing.` (the
+ *   cons lesson the prototype said on the hover; the shell drops such a hover
+ *   silently, so the help says it);
+ * - `feedback` the once-per-skim failure message (`null` for a program read
+ *   whole);
+ * - `knobs` exactly one: `{ kind: 'toggle', name: 'skeleton', label: 'shape
+ *   only', value: skeleton, describe }`, `describe(true)` `every leaf the same
+ *   mark, nothing named, the text set aside` and `describe(false)` `every name
+ *   showing, the text beside the picture`;
+ * - `drawings` `[tree]` — `tree`'s entry, `../components/drawings/tree/index.ts`,
+ *   imported by hand — and `drawingId` the drawing chosen;
+ * - `needs` `{ shapes: ['elements', 'cons'], sourceShown: true,
+ *   shapeOnlySkeleton: false, channels: ['mark'] }` (README § What crosses the
+ *   boundary, "What it declares to the shell");
+ * - `origin` the once-per-skim origin, `shape` the shape, `mode` `'skeleton'`
+ *   while shape only is on and `'full'` otherwise, `expandAbbreviations`
+ *   `false`, `weightMetric` `'sexps'`;
+ * - `handed` the pointing's three paths with `annotations` the once-per-skim
+ *   failure marks.
+ *
+ * **What the shell reports**, each path already in the elements grammar,
+ * becomes the next working state:
+ *
+ * - `onHover(path)` → the pointing after `updatePointing(pointing, { kind:
+ *   'hover', path })`; `onSelect(path)` → after `{ kind: 'select', path }`;
+ *   `onFocus(path)` → after `{ kind: 'focus', path }`;
+ * - `onKnob(name, value)` → shape only becomes `value` where `name` is
+ *   `'skeleton'` and `value` a boolean; any other name or value changes
+ *   nothing;
+ * - `onShape(shape)` → the shape; `onDrawing(id)` → the drawing chosen, as
+ *   given (the shell says so on the stage where `id` names none).
+ *
+ * A knob, a shape or a drawing leaves the pointing as it was, so a selection
+ * and a focus made in one shape are the shell's to cross into the next (the
+ * user twin's Journey 3, step 5). Every string reaches the shell as text,
+ * never markup.
+ *
+ * @remarks No property tests: UI component — its rules are the six core
+ * functions', each property-tested in its own file, and the gate's.
+ *
+ * @remarks No Stryker: UI component.
+ */
 function SeeTheTree(_properties: GenericLensProperties): ReactElement {
 	throw new Error('not implemented — its slice writes the rules and the tests');
 }

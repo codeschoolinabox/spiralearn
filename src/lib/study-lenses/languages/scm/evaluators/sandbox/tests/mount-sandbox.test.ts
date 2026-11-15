@@ -66,7 +66,7 @@ afterEach(() => {
 	document.body.replaceChildren();
 });
 
-describe.skip('mountSandbox', () => {
+describe('mountSandbox', () => {
 	describe('at mount', () => {
 		it('lists every corpus program as level/file after the typing option', () => {
 			expect(
@@ -306,6 +306,13 @@ describe.skip('mountSandbox', () => {
 				);
 			});
 
+			it('steps emptied → absent, the run uses the default', async () => {
+				const host = mount();
+				type(host, 'steps', '');
+				await run(host, '(+ 1 2)');
+				expect(control(host, 'status').textContent).toBe('done');
+			});
+
 			it('seconds not a number → the evaluator’s refusal, word for word', async () => {
 				const host = mount();
 				type(host, 'seconds', 'soon');
@@ -348,6 +355,14 @@ describe.skip('mountSandbox', () => {
 
 		it('kept text that is not a kept state → the initial state', () => {
 			sessionStorage.setItem(STORE_KEY, '{not json');
+			expect(control<HTMLTextAreaElement>(mount(), 'source').value).toBe('');
+		});
+
+		it('kept JSON with a source that is not a string → the initial state', () => {
+			sessionStorage.setItem(
+				STORE_KEY,
+				JSON.stringify({ source: 5, pick: null }),
+			);
 			expect(control<HTMLTextAreaElement>(mount(), 'source').value).toBe('');
 		});
 

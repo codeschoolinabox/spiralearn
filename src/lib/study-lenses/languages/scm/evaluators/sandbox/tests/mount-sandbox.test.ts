@@ -52,12 +52,23 @@ async function run(host: HTMLElement, source: string): Promise<void> {
 	await settled(host);
 }
 
+// WHY a long wait: a run settles when its status says so, however long the
+// machine is loaded; waitFor's default second failed a 10,005-step run under
+// a parallel unit run. The two 10,005-step rows also raise `seconds` to
+// SETTLE_MS: the 5-second default is wall-clock, and under load it ended
+// their run as timeout before its steps. A run that never settles fails at
+// the default 5 s test timeout, or at SETTLE_MS on those two rows.
+const SETTLE_MS = 60_000;
+
 async function settled(host: HTMLElement): Promise<void> {
-	await vi.waitFor(() => {
-		expect(control(host, 'status').textContent).toMatch(
-			/^(done|refused|not read)/,
-		);
-	});
+	await vi.waitFor(
+		() => {
+			expect(control(host, 'status').textContent).toMatch(
+				/^(done|refused|not read)/,
+			);
+		},
+		{ timeout: SETTLE_MS },
+	);
 }
 
 afterEach(() => {
@@ -248,24 +259,38 @@ describe('mountSandbox', () => {
 				expect(host.querySelector('b')).toBeNull();
 			});
 
-			it('a run past the cap → 10,000 lines, then the count of the rest', async () => {
-				const host = mount();
-				type(host, 'steps', '10005');
-				await run(host, '(define (f) (f)) (f)');
-				expect(texts(control(host, 'events')).slice(-2)).toEqual([
-					'#10000 rewrite compound depth 0 $.0.1.1.0 (f) → (f)',
-					'… 5 more events not printed',
-				]);
-			});
+			it(
+				'a run past the cap → 10,000 lines, then the count of the rest',
+				async () => {
+					const host = mount();
+					type(host, 'steps', '10005');
+					type(host, 'seconds', String(SETTLE_MS / 1000));
+					await run(host, '(define (f) (f)) (f)');
+					const events = control(host, 'events');
+					expect([
+						events.lastElementChild?.previousElementSibling?.textContent,
+						events.lastElementChild?.textContent,
+					]).toEqual([
+						'#10000 rewrite compound depth 0 $.0.1.1.0 (f) → (f)',
+						'… 5 more events not printed',
+					]);
+				},
+				SETTLE_MS + 5000,
+			);
 
-			it('the printing cap → the run itself not cancelled', async () => {
-				const host = mount();
-				type(host, 'steps', '10005');
-				await run(host, '(define (f) (f)) (f)');
-				expect(texts(control(host, 'result'))[0]).toBe(
-					'outcome: iteration-limit',
-				);
-			});
+			it(
+				'the printing cap → the run itself not cancelled',
+				async () => {
+					const host = mount();
+					type(host, 'steps', '10005');
+					type(host, 'seconds', String(SETTLE_MS / 1000));
+					await run(host, '(define (f) (f)) (f)');
+					expect(texts(control(host, 'result'))[0]).toBe(
+						'outcome: iteration-limit',
+					);
+				},
+				SETTLE_MS + 5000,
+			);
 		});
 
 		describe('while a run is live', () => {
@@ -281,9 +306,12 @@ describe('mountSandbox', () => {
 				const host = mount();
 				type(host, 'source', '(define (f) (f)) (f)');
 				control<HTMLButtonElement>(host, 'Run').click();
-				await vi.waitFor(() => {
-					expect(control(host, 'events').children.length).toBeGreaterThan(0);
-				});
+				await vi.waitFor(
+					() => {
+						expect(control(host, 'events').children.length).toBeGreaterThan(0);
+					},
+					{ timeout: SETTLE_MS },
+				);
 				control<HTMLButtonElement>(host, 'Stop').click();
 				await settled(host);
 				expect(texts(control(host, 'result'))[0]).toBe('outcome: cancel');

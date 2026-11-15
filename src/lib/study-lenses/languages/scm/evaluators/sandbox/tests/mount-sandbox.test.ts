@@ -54,8 +54,10 @@ async function run(host: HTMLElement, source: string): Promise<void> {
 
 // WHY a long wait: a run settles when its status says so, however long the
 // machine is loaded; waitFor's default second failed a 10,005-step run under
-// a parallel unit run. A run that never settles fails at its row's test
-// timeout: the default 5 s, or SETTLE_MS on the two 10,005-step rows.
+// a parallel unit run. The two 10,005-step rows also raise `seconds` to
+// SETTLE_MS: the 5-second default is wall-clock, and under load it ended
+// their run as timeout before its steps. A run that never settles fails at
+// the default 5 s test timeout, or at SETTLE_MS on those two rows.
 const SETTLE_MS = 60_000;
 
 async function settled(host: HTMLElement): Promise<void> {
@@ -262,6 +264,7 @@ describe('mountSandbox', () => {
 				async () => {
 					const host = mount();
 					type(host, 'steps', '10005');
+					type(host, 'seconds', String(SETTLE_MS / 1000));
 					await run(host, '(define (f) (f)) (f)');
 					expect(texts(control(host, 'events')).slice(-2)).toEqual([
 						'#10000 rewrite compound depth 0 $.0.1.1.0 (f) → (f)',
@@ -276,6 +279,7 @@ describe('mountSandbox', () => {
 				async () => {
 					const host = mount();
 					type(host, 'steps', '10005');
+					type(host, 'seconds', String(SETTLE_MS / 1000));
 					await run(host, '(define (f) (f)) (f)');
 					expect(texts(control(host, 'result'))[0]).toBe(
 						'outcome: iteration-limit',

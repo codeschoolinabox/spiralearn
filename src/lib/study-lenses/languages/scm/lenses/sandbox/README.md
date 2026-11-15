@@ -25,9 +25,9 @@ bundle changed, as the sibling benches' pages do — a save that changes nothing
 the bundle holds, such as a comment, rebuilds without a reload.
 
 **Built so far:** the bench itself — its harness, its controls, its probes and
-slot-fill — and, of the drawings' parts, the disclosure, the knobs, `tree`'s
-legend, the path trail, the drawing picker and the `tree` drawing itself, in its
-direct panel. The rest show "not implemented" until each lands.
+slot-fill — and every drawings probe: the disclosure, the knobs, `tree`'s
+legend, the path trail, the drawing picker, the `tree` drawing in its direct
+panel, and the exercise with its source pane.
 
 ## Where this sits
 
@@ -140,7 +140,7 @@ what to expect:
 
 | part                  | do                                                                                          | expect                                                                                                                                                |
 | --------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| the bench itself      | run the server, open the URL                                                                | every drawings probe not yet built says "not implemented" with its message; slot-fill shows a board; the corpus picker lists every corpus program     |
+| the bench itself      | run the server, open the URL                                                                | slot-fill shows a board; the corpus picker lists every corpus program                                                                                 |
 | disclosure            | open and shut it                                                                            | it starts shut, opens and shuts                                                                                                                       |
 | knobs                 | move the range knob                                                                         | its description changes with its value                                                                                                                |
 | legend                | read the legend probe                                                                       | `tree`'s legend                                                                                                                                       |

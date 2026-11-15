@@ -1,5 +1,6 @@
 import type EnvironmentValue from './types/environment-value.js';
 import type FrameStore from './types/frame-store.js';
+import type Frame from './types/frame.js';
 
 /**
  * Change a name's binding in the first frame up the chain from `frameId`
@@ -32,10 +33,32 @@ import type FrameStore from './types/frame-store.js';
  *   ([`DOCS.md`](./DOCS.md) § Structural constraints).
  */
 export default function assignName(
-	_frames: FrameStore,
-	_frameId: number,
-	_name: string,
-	_value: EnvironmentValue,
+	frames: FrameStore,
+	frameId: number,
+	name: string,
+	value: EnvironmentValue,
 ): number | null {
-	throw new Error('not implemented — its slice writes the rules and tests');
+	let id: number | null = frameId;
+	while (id !== null) {
+		const frame: Frame | undefined = frames[id];
+		if (frame === undefined) {
+			throw new Error(`assignName: the frame store holds no frame ${id}`);
+		}
+		if (Object.hasOwn(frame.bindings, name)) {
+			const bindings: Record<string, EnvironmentValue> = Object.assign(
+				Object.create(null) as Record<string, EnvironmentValue>,
+				frame.bindings,
+				{ [name]: value },
+			);
+			// eslint-disable-next-line functional/immutable-data -- the frame store is the run's own: a changed frame is put at its id (DOCS.md § Structural constraints)
+			frames[id] = Object.freeze({
+				id: frame.id,
+				parent: frame.parent,
+				bindings: Object.freeze(bindings),
+			});
+			return id;
+		}
+		id = frame.parent;
+	}
+	return null;
 }

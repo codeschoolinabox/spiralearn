@@ -4,7 +4,7 @@ import assignName from '../assign-name.js';
 import type FrameStore from '../types/frame-store.js';
 
 describe('assignName', () => {
-	describe.skip('zero — no frame binds the name', () => {
+	describe('zero — no frame binds the name', () => {
 		it('→ null', () => {
 			const frames: FrameStore = [{ id: 0, parent: null, bindings: {} }];
 			expect(
@@ -34,7 +34,7 @@ describe('assignName', () => {
 		});
 	});
 
-	describe.skip('one — the binding in the frame itself', () => {
+	describe('one — the binding in the frame itself', () => {
 		it('→ that frame’s id', () => {
 			const frames: FrameStore = [
 				{
@@ -62,7 +62,7 @@ describe('assignName', () => {
 		});
 	});
 
-	describe.skip('many — up the chain', () => {
+	describe('many — up the chain', () => {
 		it('a binding two frames up → that frame’s id', () => {
 			const frames: FrameStore = [
 				{
@@ -209,7 +209,7 @@ describe('assignName', () => {
 		});
 	});
 
-	describe.skip('interfaces — a new frame, frozen; the old one kept', () => {
+	describe('interfaces — a new frame, frozen; the old one kept', () => {
 		it('the old frame object is left as it was', () => {
 			const old = {
 				id: 0,
@@ -265,7 +265,7 @@ describe('assignName', () => {
 		});
 	});
 
-	describe.skip('exceptions — a frame the store does not hold', () => {
+	describe('exceptions — a frame the store does not hold', () => {
 		it('a frameId past the store → throws', () => {
 			const frames: FrameStore = [{ id: 0, parent: null, bindings: {} }];
 			expect(() =>

@@ -29,7 +29,7 @@ const frames = (
 				: {},
 	}));
 
-describe.skip('assignName — properties', () => {
+describe('assignName — properties', () => {
 	it('the answer is the frame that binds the name, else null', () => {
 		fc.assert(
 			fc.property(chain(), ([length, bound, name]) => {

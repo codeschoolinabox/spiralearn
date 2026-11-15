@@ -288,6 +288,19 @@ element-grammar answer. A click on one is **announced, never guessed**, in the
 same feedback region; a hover over one reaches the lens as nothing, silently —
 announcing every hover would flood the one slot.
 
+### The page variables the sheets read
+
+Three CSS custom properties reach the sheets from the page that seats them, and
+a host may set them to theme the drawings: `--line`, the colour of a quiet line
+— `tree`'s edges, its boxes' outlines and its arity marks, and the source pane's
+failure underline; `--lit-line`, the line of a lit node, edge or source segment;
+and `--lit-bg`, its fill. Each has a fallback in the sheet that reads it, so a
+page that sets none still draws [measured: `git grep -n "var(--" --
+src/lib/study-lenses/languages/scm/lenses/components/drawings ':!*.md'` —
+`tree/tree.css` and `shell/source-pane.css`]. Every other custom property those
+sheets read is set inside them or by the drawing's own inline style, and is no
+page's to set.
+
 ## What is here
 
 **The contract** — `types/`, one type per file: `Drawing`, its capability block

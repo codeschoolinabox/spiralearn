@@ -6,10 +6,9 @@ and its lens with a text board, mounted by a demo page rather than an
 orchestrator's roster — and [`see-the-tree/`](./see-the-tree/README.md), the
 program as its tree beside its text, the first lens seated in the shared
 drawings, built — its pure core, and its lens mounted by a demo page as
-slot-fill's is. The rest of what this directory holds today is the shared
-drawing library those lenses will seat their pictures in,
-[`components/drawings/`](./components/drawings/README.md). The lenses are
-written against the lens contract's generic form in
+slot-fill's is. Beside them sits the shared drawing library see-the-tree seats
+its picture in, [`components/drawings/`](./components/drawings/README.md). The
+lenses are written against the lens contract's generic form in
 [`../../../contracts/lenses/`](../../../contracts/lenses/README.md), over the
 Scheme embodiment module, [`../embodiments/scm/`](../embodiments/scm/README.md),
 whose facts they open through its guard (the skim lens and the cons drawings are

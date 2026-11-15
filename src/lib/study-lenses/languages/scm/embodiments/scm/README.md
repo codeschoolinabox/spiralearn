@@ -7,11 +7,13 @@ mark.** This is the Scheme language's embodiment module: the passive object the
 orchestrator — or a host standing in for it — asks whether it serves a snippet,
 which then builds that program's embodiment and recognises its own facts. It is
 the first module to implement the embodiment spine's generic contract [measured:
-`git grep -l EmbodimentModule -- src` lists only the spine's `types.ts` and its
-type test besides this module]. It publishes three phases after `source`, one
-per specification stage it derives — the tokens, the read and the expansion —
-with the one barring edge their failures set, and it carries the skim beside
-them for the lenses that draw it.
+`git grep -l EmbodimentModule -- src` lists, besides this module, the spine's
+`types.ts` and its type test, and the lenses' sandbox's `open-lens.ts` and its
+test, which take a module as input — the test hands it the real one or a fake —
+and are no module themselves]. It publishes three phases after `source`, one per
+specification stage it derives — the tokens, the read and the expansion — with
+the one barring edge their failures set, and it carries the skim beside them for
+the lenses that draw it.
 
 ## Where this sits
 

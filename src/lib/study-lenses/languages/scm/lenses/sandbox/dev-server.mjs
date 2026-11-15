@@ -107,8 +107,8 @@ const context = await esbuild.context({
 	bundle: true,
 	format: 'esm',
 	jsx: 'automatic',
-	// The CSS the bundle imports (slot-fill's) is emitted beside it as
-	// `sandbox.bundle.css`, which the page links.
+	// The CSS the bundle imports (slot-fill's and the drawings') is emitted
+	// beside it as `sandbox.bundle.css`, which the page links.
 	outfile: join(SANDBOX_DIRECTORY, 'sandbox.bundle.js'),
 	// Never written to disk: esbuild's serve overlays the build output onto
 	// `servedir` from memory, so no generated file lands in the tree.

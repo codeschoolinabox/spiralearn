@@ -296,11 +296,16 @@ function fold(
 	 */
 	function refuseDangling(): void {
 		for (const token of [...pending, ...markers]) {
-			structural.push({ cause: 'dangling-prefix', span: token.span });
+			refuseDanglingToken(token);
 		}
 
 		pending.length = 0;
 		markers.length = 0;
+	}
+
+	/** Record one `dangling-prefix` at the token that had nothing to attach to. */
+	function refuseDanglingToken(token: Token): void {
+		structural.push({ cause: 'dangling-prefix', span: token.span });
 	}
 
 	/**
@@ -326,6 +331,28 @@ function fold(
 	 */
 	function markDotted(token: Token): void {
 		const frame = openFrame();
+		const waitingMarker = markers.pop();
+
+		if (pending.length > 0 || waitingMarker !== undefined) {
+			for (const prefix of pending) {
+				refuseDanglingToken(prefix);
+			}
+
+			pending.length = 0;
+
+			if (waitingMarker !== undefined) {
+				refuseDanglingToken(waitingMarker);
+			}
+
+			refuseDot(token);
+
+			if (frame.open !== null) {
+				frame.dotToken ??= token;
+				frame.spoiled = true;
+			}
+
+			return;
+		}
 
 		if (frame.open === null) {
 			refuseDot(token);

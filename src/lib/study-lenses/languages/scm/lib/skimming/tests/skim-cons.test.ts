@@ -273,6 +273,10 @@ describe('skimCons', () => {
 	});
 
 	describe('boundaries — the datum comment discards', () => {
+		it('a discarded branch leaves the sibling before it located', () => {
+			expect(at(skimCons('a #;(b) c'), '$.0')).toStrictEqual([0, 1]);
+		});
+
 		it('a marked leaf never reaches the tree', () => {
 			expect(skimCons('#;a b').tree).toStrictEqual(['b']);
 		});
@@ -666,18 +670,18 @@ describe('skimCons', () => {
 			);
 		}
 
-		it.skip('a quote waiting at a dot is refused with it', () => {
+		it('a quote waiting at a dot is refused with it', () => {
 			expect(located(skimCons("(12 ' . x)"))).toStrictEqual([
 				'dangling-prefix@4',
 				'misplaced-dot@6',
 			]);
 		});
 
-		it.skip('the quote never reaches past the dot, and the frame folds proper', () => {
+		it('the quote never reaches past the dot, and the frame folds proper', () => {
 			expect(skimCons("(12 ' . x)").tree).toStrictEqual([['12', ['x', null]]]);
 		});
 
-		it.skip('a refused quote and dot leave the proper fold located', () => {
+		it('a refused quote and dot leave the proper fold located', () => {
 			const result = skimCons("(12 ' . x)");
 
 			expect([
@@ -695,7 +699,7 @@ describe('skimCons', () => {
 			]);
 		});
 
-		it.skip('at top level the quote is refused and what follows stays bare', () => {
+		it('at top level the quote is refused and what follows stays bare', () => {
 			const result = skimCons("' . x");
 
 			expect([result.tree, located(result)]).toStrictEqual([
@@ -704,7 +708,7 @@ describe('skimCons', () => {
 			]);
 		});
 
-		it.skip('every waiting abbreviation is refused, not only the innermost', () => {
+		it('every waiting abbreviation is refused, not only the innermost', () => {
 			const result = skimCons("' ' . x");
 
 			expect([result.tree, located(result)]).toStrictEqual([
@@ -713,14 +717,14 @@ describe('skimCons', () => {
 			]);
 		});
 
-		it.skip('a waiting unquote-splicing is refused at its own two characters', () => {
+		it('a waiting unquote-splicing is refused at its own two characters', () => {
 			expect(skimCons('(a ,@ . b)').failures[0]?.span).toMatchObject({
 				start: 3,
 				end: 5,
 			});
 		});
 
-		it.skip('a waiting quasiquote is refused with the dot', () => {
+		it('a waiting quasiquote is refused with the dot', () => {
 			const result = skimCons('(a ` . b)');
 
 			expect([result.tree, located(result)]).toStrictEqual([
@@ -729,7 +733,7 @@ describe('skimCons', () => {
 			]);
 		});
 
-		it.skip('a waiting datum comment is refused and discards nothing', () => {
+		it('a waiting datum comment is refused and discards nothing', () => {
 			const result = skimCons('(a #; . b c)');
 
 			expect([result.tree, located(result)]).toStrictEqual([
@@ -738,7 +742,7 @@ describe('skimCons', () => {
 			]);
 		});
 
-		it.skip('only the innermost waiting datum comment is refused; the outer one still discards', () => {
+		it('only the innermost waiting datum comment is refused; the outer one still discards', () => {
 			const result = skimCons('#; #; . x y');
 
 			expect([result.tree, located(result)]).toStrictEqual([
@@ -747,7 +751,7 @@ describe('skimCons', () => {
 			]);
 		});
 
-		it.skip('a quote inside a datum comment is refused beside it', () => {
+		it('a quote inside a datum comment is refused beside it', () => {
 			const result = skimCons("#; ' . x");
 
 			expect([result.tree, located(result)]).toStrictEqual([
@@ -756,7 +760,7 @@ describe('skimCons', () => {
 			]);
 		});
 
-		it.skip('the refused dot takes the slot, so a later dot is reported, never dropped', () => {
+		it('the refused dot takes the slot, so a later dot is reported, never dropped', () => {
 			const result = skimCons("(a ' . b . c)");
 
 			expect([result.tree, located(result)]).toStrictEqual([
@@ -765,7 +769,7 @@ describe('skimCons', () => {
 			]);
 		});
 
-		it.skip('after a well-placed first dot, a waiting quote spoils the frame at the second', () => {
+		it('after a well-placed first dot, a waiting quote spoils the frame at the second', () => {
 			const result = skimCons("(a . ' . b)");
 
 			expect([result.tree, located(result)]).toStrictEqual([
@@ -774,7 +778,7 @@ describe('skimCons', () => {
 			]);
 		});
 
-		it.skip('an unclosed frame refuses the same way and still draws', () => {
+		it('an unclosed frame refuses the same way and still draws', () => {
 			const result = skimCons("  x ( 12 ' . [");
 
 			expect([result.tree, located(result)]).toStrictEqual([
@@ -788,11 +792,11 @@ describe('skimCons', () => {
 			]);
 		});
 
-		it.skip('a prefix the frame captured is not waiting inside it', () => {
+		it('a prefix the frame captured is not waiting inside it', () => {
 			expect(located(skimCons("'(a . b)"))).toStrictEqual([]);
 		});
 
-		it.skip('a datum comment the frame captured is not waiting inside it', () => {
+		it('a datum comment the frame captured is not waiting inside it', () => {
 			const result = skimCons('#;(a . b) c');
 
 			expect([result.tree, located(result)]).toStrictEqual([['c'], []]);
@@ -811,11 +815,11 @@ describe('skimCons', () => {
 			"  x ( 12 ' . [",
 		];
 
-		it.skip.each(strayDots)('no path addresses nothing — %j', (source) => {
+		it.each(strayDots)('no path addresses nothing — %j', (source) => {
 			expect(orphanPaths(skimCons(source))).toStrictEqual([]);
 		});
 
-		it.skip.each(strayDots)('no node goes unlocated — %j', (source) => {
+		it.each(strayDots)('no node goes unlocated — %j', (source) => {
 			expect(unlocatedPaths(skimCons(source))).toStrictEqual([]);
 		});
 	});
@@ -831,6 +835,14 @@ describe('skimCons', () => {
 
 		it('an unclosed list points at its open delimiter alone', () => {
 			expect(skimCons('(a b').failures[0]?.span.end).toBe(1);
+		});
+
+		it('an unclosed list spans its open delimiter through its last element', () => {
+			expect(at(skimCons('(a bc'), '$.0')).toStrictEqual([0, 5]);
+		});
+
+		it('an unclosed list with one element reaches that element', () => {
+			expect(at(skimCons('(a'), '$.0')).toStrictEqual([0, 2]);
 		});
 
 		it('a source with any failure is not ok', () => {
@@ -886,6 +898,14 @@ describe('skimCons', () => {
 	});
 
 	describe('exceptions — a mismatched delimiter', () => {
+		it('a square bracket closed by its own kind reports nothing', () => {
+			expect(skimCons('[a]').ok).toBe(true);
+		});
+
+		it('a square bracket closed by a paren is a mismatch', () => {
+			expect(causes(skimCons('[a)'))).toStrictEqual(['delimiter-mismatch']);
+		});
+
 		it('a mismatched close reports one failure, not two', () => {
 			expect(causes(skimCons('(a]'))).toStrictEqual(['delimiter-mismatch']);
 		});

@@ -156,7 +156,7 @@ function consFacts(source: string): Facts {
 
 describe('skimCons', () => {
 	describe('agrees with skim about every prefix', () => {
-		it.skip('every prefix it wraps takes the operand skim gives it', () => {
+		it('every prefix it wraps takes the operand skim gives it', () => {
 			fc.assert(
 				fc.property(sources(), (source) => {
 					const elements = elementFacts(source).pairs;
@@ -170,7 +170,7 @@ describe('skimCons', () => {
 			);
 		});
 
-		it.skip('every prefix skim wraps around no dot it wraps too', () => {
+		it('every prefix skim wraps around no dot it wraps too', () => {
 			fc.assert(
 				fc.property(sources(), (source) => {
 					const elements = elementFacts(source);
@@ -187,7 +187,7 @@ describe('skimCons', () => {
 			);
 		});
 
-		it.skip('both keep the same written leaves, the dot apart', () => {
+		it('both keep the same written leaves, the dot apart', () => {
 			fc.assert(
 				fc.property(sources(), (source) => {
 					expect(consFacts(source).leaves).toStrictEqual(

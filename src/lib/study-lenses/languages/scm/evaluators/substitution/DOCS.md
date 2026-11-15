@@ -10,9 +10,10 @@
    whether the evaluator may be offered — false exactly when such a form is
    found.
 1. **Pose** (sync, at `main`) — the spec is checked and its options resolved.
-   Input: the spec. Output: a refusal, for unknown options or a bound that is
-   not a positive number; otherwise the resolved options and both bounds,
-   defaulted where the spec names none.
+   Input: the spec. Output: a refusal, for options it cannot resolve, or a bound
+   out of range — `seconds` not finite and positive, `steps` not whole and
+   positive; otherwise the resolved options and both bounds, defaulted where the
+   spec names none.
 2. **Wrap** (sync, inert) — the run is wrapped in a handle that echoes the
    source, the options and the bounds. Nothing steps until the handle is first
    consumed.

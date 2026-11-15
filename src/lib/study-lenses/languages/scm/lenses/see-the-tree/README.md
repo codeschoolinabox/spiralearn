@@ -147,8 +147,8 @@ read-only quarry). Dropped, each on purpose:
   typed. The shell seats no source pane in `skeleton` mode — its skeleton rule
   binds the pane as it binds a drawing — so shape only here is the picture
   alone. Nothing here is hidden to give away; whether the pane may stay for a
-  lens that needs no shape-only skeleton is the drawings' to rule on, a reading
-  for the gate.
+  lens that needs no shape-only skeleton is the drawings' to rule on. The human
+  kept that rule at the Phase-0 gate (2026-11-14).
 - **The lit node's own text in the status line** — its first 48 characters,
   control whitespace as glyphs. The source pane lights that text instead, and in
   shape only it would name what the picture hides.
@@ -165,8 +165,10 @@ read-only quarry). Dropped, each on purpose:
 - **Pointer only, in the text.** The source pane is reached by pointer; the
   keyboard's way to a part is the drawing and the trail.
 - **A failure mark outside the focus is not drawn.** `tree` draws the focused
-  part alone, so a mark on a part outside it is neither shown nor announced —
-  the drawings' contract to rule on at its stage slice.
+  part alone, so a mark on a part outside it is neither shown nor announced — a
+  stated limit of the drawings' stage too
+  (`../components/drawings/shell/stage-drawing.ts`, the human's ruling,
+  2026-11-14).
 - **One feedback slot, latest wins.** A shape change's announcement can take the
   slot from the failure message; the underline in the text still shows each
   failure, except in shape only, where no text is beside the picture.

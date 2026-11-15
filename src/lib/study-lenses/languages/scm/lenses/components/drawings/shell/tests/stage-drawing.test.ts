@@ -475,6 +475,20 @@ describe('stageDrawing', () => {
 				},
 			]);
 		});
+
+		it('a ghost inside a written () under elements is handed down and not announced', () => {
+			const one = ghost('$.0.1', 0);
+			const staged = stageDrawing(
+				input(sourced('(f ())'), 'elements', 'full', {
+					handed: { focus: '$.0', annotations: [one] },
+				}),
+				draws(),
+			);
+			expect([staged.properties.annotations, staged.announcements]).toEqual([
+				[one],
+				[],
+			]);
+		});
 	});
 
 	describe('stated limits: drawn by no drawing, announced by nothing', () => {
@@ -512,7 +526,6 @@ describe('stageDrawing', () => {
 
 		it.each([
 			['on a leaf', ghost('$.0.0', 0)],
-			['on ()', ghost('$.0.1', 0)],
 			['past the end', ghost('$.0', 9)],
 			["on '$' beside a focused root", ghost('$', 0)],
 		])(

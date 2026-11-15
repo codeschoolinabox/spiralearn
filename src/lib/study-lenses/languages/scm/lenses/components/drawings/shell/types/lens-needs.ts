@@ -11,7 +11,10 @@ import type AnnotationChannel from '../../types/annotation-channel.js';
  * source; a tree with no source does too, which the shell knows from the
  * origin, not from this field) — and whether the stage seats the source pane
  * beside the drawing, which it does where this is true, the tree has a source,
- * the mode is `full`, the chosen drawing is not drawn on the source, and the lens neither declares the `'blank'` channel nor hands down a blank (the pane draws no annotation, so a blank's lexeme would show; and the pane, like a drawing, is bound by the skeleton rule); `shapeOnlySkeleton` whether the lens
+ * the mode is `full`, the chosen drawing is not drawn on the source, and the
+ * lens neither declares the `'blank'` channel nor hands down a blank (the pane
+ * draws no annotation, so a blank's lexeme would show; and the pane, like a
+ * drawing, is bound by the skeleton rule); `shapeOnlySkeleton` whether the lens
  * needs a skeleton read from the tree alone, as a shape-matching lens does;
  * `channels` the annotation channels it uses.
  */

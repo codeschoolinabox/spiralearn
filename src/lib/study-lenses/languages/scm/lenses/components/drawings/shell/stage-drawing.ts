@@ -44,8 +44,9 @@ import type StagedDrawing from './types/staged-drawing.js';
  * ⚠ Stated limits (the human's ruling, 2026-11-14): each of these is drawn by
  * no drawing and announced by nothing — an annotation outside a `'root'`
  * focus, on an ancestor of the focus or beside it; a mark or a ghost under a
- * blank; a ghost on a leaf or on `()`; a ghost whose `before` index is out of
- * range; a ghost on `'$'` beside a focused root. The announcements name what
+ * blank; a ghost on a leaf — the cons shape's `'()'` included; a ghost whose
+ * `before` index is out of range; a ghost whose `parent` names no node; a
+ * ghost on `'$'` beside a focused root. The announcements name what
  * did not cross and what the drawing does not draw, nothing else.
  *
  * Identity: `properties`' facts are `input.onScreen`'s own values, and the

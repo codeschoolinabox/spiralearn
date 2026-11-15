@@ -45,8 +45,8 @@ pictures, and 22+ independently invented idioms for the same five widgets.**
 **What the move did NOT change:**
 
 - **Cross-lens** — satisfied **prospectively**. Nine Scheme lenses will consume
-  this, against a roster of nine; none does yet (the one Scheme lens so far,
-  slot-fill, draws no drawing).
+  this, against a roster of nine; none does yet (slot-fill draws no drawing;
+  see-the-tree, the first that will, is not yet mounted).
 - **The shape helpers stay React-free.**
   [`../../../lib/shapes/`](../../../lib/shapes/README.md) imports no React, not
   even `ComponentType` as a type, and nothing here relaxes that.
@@ -295,9 +295,9 @@ announcing every hover would flood the one slot.
 `AnnotationChannel`, `SourceFacts` and `Origin`. The only React in this module's
 vocabulary is `Drawing`'s `render` and `legend`.
 
-**Specified so far:** the shell and `tree` — their contract, sketches and stubs,
-built slice by slice after this — the drawings the first lens over them needs.
-The other seven are their READMEs and `ux/` only, each saying so.
+**Built:** the shell and `tree` — their contract, sketches and code — the
+drawings the first lens over them needs. The other seven are their READMEs and
+`ux/` only, each saying so.
 
 **The shell** — [`shell/`](./shell/README.md). One anatomy, six components — the
 two-level picker and the source pane among them — and the stage, which re-keys a

@@ -130,7 +130,8 @@ type Reporter = (path: SexpPath | null) => void;
  *   `properties` with `onHover` and `onSelect` crossing back (below), inside
  *   a `<div class="stage-drawing">`. Only a drawn picture is staged.
  * - **Paint.** The stage body lays the drawing and the pane side by side,
- *   wrapping on a narrow page (`./exercise.css`).
+ *   wrapping on a narrow page; a drawing wider than the page scrolls in its
+ *   own box (`./exercise.css`).
  * - **The source pane** — `SourcePane` over the elements facts, `handed`,
  *   and the lens's own `onHover` and `onSelect`, uncrossed — is seated only
  *   beside a drawn picture, and only where all hold: `needs.sourceShown`;

@@ -37,7 +37,7 @@ export default function markFailures(
 	const paths = skim.failures
 		.filter((failure) => failure.span.end > failure.span.start)
 		.map((failure) => innermostPartOver(parts, failure.span))
-		.filter((path): path is string => path !== undefined)
+		.filter((path): path is SexpPath => path !== undefined)
 		.filter((path, index, all) => all.indexOf(path) === index);
 	return freezeInPlace(
 		paths.map(
@@ -65,7 +65,7 @@ function spannedParts(skim: SkimResult): Part[] {
 function innermostPartOver(
 	parts: readonly Part[],
 	failureSpan: Span,
-): string | undefined {
+): SexpPath | undefined {
 	const over = parts.filter(
 		({ span }) =>
 			span.start <= failureSpan.start && failureSpan.end <= span.end,

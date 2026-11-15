@@ -41,7 +41,7 @@ the thick edge. A **headless** form — its head is not a leaf, so there is no
 lexeme to say and the box shows ⟨ ⟩ (a form is any bracketed sexp, so not every
 form has one). The **empty** list. A **blank** — something hidden, a branch
 drawn with no children. A **ghost** — standing where something is missing. The
-roles are the stub's to state exactly, on `TreeFace`.
+roles are stated exactly on `TreeFace` (`./types/tree-face.ts`).
 
 ## Layout
 

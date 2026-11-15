@@ -5,9 +5,8 @@
 **A live bench for the Scheme lenses.** Type a program or pick one from the
 corpus, and watch what the lenses and their shared drawings actually do with it:
 slot-fill, each part of the drawings' shell, the chosen drawing, and the whole
-exercise driven by a stand-in lens. Each part shows real output once it is built
-and says "not implemented" until then, so the bench shows the drawings being
-built one piece at a time.
+exercise driven by a stand-in lens. Each part shows its real output; a part that
+throws shows its message in place.
 
 **Written for:** the developer at this machine. No learner sees it. Nothing here
 is published, registered with the orchestrator, or run in CI.
@@ -138,16 +137,16 @@ bench — gives the initial state instead; **reset** does the same by hand.
 Each part of the drawings, when it lands, is looked at here. What to do, and
 what to expect:
 
-| part                  | do                                                                                          | expect                                                                                                                                                |
-| --------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| the bench itself      | run the server, open the URL                                                                | slot-fill shows a board; the corpus picker lists every corpus program                                                                                 |
-| disclosure            | open and shut it                                                                            | it starts shut, opens and shuts                                                                                                                       |
-| knobs                 | move the range knob                                                                         | its description changes with its value                                                                                                                |
-| legend                | read the legend probe                                                                       | `tree`'s legend                                                                                                                                       |
-| path trail            | set a focus                                                                                 | one named step per position, the head named "head"; a click on a step sets the focus                                                                  |
-| drawing picker        | untick source shown; tick shape-only skeleton; drop ghost from the channels; switch to cons | the matching stand-in is left out — `stand-in: no ghost` appears once ghost is dropped — or disabled; a chosen one disabled stays selected and greyed |
-| `tree` (direct panel) | pick a corpus program; switch mode and shape                                                | the program drawn; skeleton uncoloured; the cons tree                                                                                                 |
-| the exercise          | `(1 2 . 3)`: mark the dot (`$.0.2`), switch to cons, then back                              | under cons the feedback names `tree, in the cons shape`; back in elements the mark returns                                                            |
+| part                  | do                                                                                          | expect                                                                                                                                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| the bench itself      | run the server, open the URL                                                                | slot-fill shows a board; the corpus picker lists every corpus program                                                                                                                                             |
+| disclosure            | open and shut it                                                                            | it starts shut, opens and shuts                                                                                                                                                                                   |
+| knobs                 | move the range knob                                                                         | its description changes with its value                                                                                                                                                                            |
+| legend                | read the legend probe                                                                       | `tree`'s legend                                                                                                                                                                                                   |
+| path trail            | set a focus                                                                                 | one named step per position, the head named "head"; a click on a step sets the focus                                                                                                                              |
+| drawing picker        | untick source shown; tick shape-only skeleton; drop ghost from the channels; switch to cons | the matching stand-in is left out — `stand-in: no ghost` appears once ghost is dropped — or disabled; a chosen one disabled stays selected and greyed                                                             |
+| `tree` (direct panel) | pick a corpus program; switch mode and shape                                                | the program drawn; skeleton uncoloured; the cons tree                                                                                                                                                             |
+| the exercise          | `(1 2 . 3)`: mark the dot (`$.0.2`), switch to cons, then back                              | under cons the feedback names `tree, in the cons shape`; back in elements the mark returns; with source shown, hovering the text lights its node and hovering a node lights its text, the pane beside the drawing |
 
 ## What it is not
 

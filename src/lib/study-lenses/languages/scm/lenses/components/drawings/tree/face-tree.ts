@@ -88,9 +88,9 @@ const WASH_CAP = 5;
  * equals a faced node's id sets that face's `mark`; where several do, the
  * last in `annotations` wins (the one `mark` slot). A blank and a mark on one
  * node both apply. An annotation whose path is no faced node — under a blanked
- * branch, outside the roots, stale — draws nothing, and nothing announces it
- * yet — `Announcement` has no reason for it: a stated limit, carried to
- * `stageDrawing`'s slice.
+ * branch, outside the roots, stale — draws nothing here; the shell announces a
+ * stale one (`crossShape`, `'absent'`), and the rest are stated limits, drawn
+ * by no drawing and announced by nothing (`../shell/stage-drawing.ts`).
  *
  * **Ghosts.** An annotation with `as` a mark on a `before` target is a ghost
  * when its `parent` is the id of a faced headed, headless or empty branch `[]`
@@ -110,8 +110,8 @@ const WASH_CAP = 5;
  * its parent's depth + 1 capped (0 among the roots), `lexical` null, `special`
  * false, `hovered` and `selected` null, no children. A ghost whose parent is a
  * leaf, is blanked, is under a blanked branch or is no faced node, or whose
- * index is out of range, draws nothing, and nothing announces it yet: the same
- * stated limit.
+ * index is out of range, draws nothing, and nothing announces it: the same
+ * stated limits (`../shell/stage-drawing.ts`).
  *
  * **Pointing.** For `hovered`, and separately for `selected`: where the path
  * equals some faced non-ghost node's id, each such node's relation is `'self'`

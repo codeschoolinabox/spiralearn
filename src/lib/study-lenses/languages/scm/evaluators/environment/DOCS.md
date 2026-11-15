@@ -54,8 +54,8 @@ flowchart TD
 - The run yields through a message channel, not a zero timer: a zero timer is
   clamped to milliseconds in the browser. A cancel lands at a yield, so the run
   checks for it on every step after one.
-- A stop (`stop()`, which the handle's cancel calls) settles the run at once,
-  as the substitution evaluator's run does, when the run waits between steps —
+- A stop (`stop()`, which the handle's cancel calls) settles the run at once, as
+  the substitution evaluator's run does, when the run waits between steps —
   before its first, or while an emitted event waits to be pulled: the handle's
   cancel and a `for await` loop's `break` pull no further, so a stop that waited
   for a pull might never settle. A stop made while the run gives the event loop

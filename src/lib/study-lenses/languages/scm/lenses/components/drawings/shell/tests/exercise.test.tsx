@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
 
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
 import {
 	act,
 	cleanup,
@@ -162,11 +165,18 @@ function report(
 	});
 }
 
+function readSheet(): string {
+	return readFileSync(
+		path.join(import.meta.dirname, '..', 'exercise.css'),
+		'utf8',
+	);
+}
+
 function childClasses(element: Element): ReadonlyArray<string> {
 	return Array.from(element.children, (child) => child.className);
 }
 
-describe.skip('Exercise', () => {
+describe('Exercise', () => {
 	describe('the six regions', () => {
 		it('renders the six regions in their fixed order', () => {
 			const { drawing } = probe();
@@ -860,6 +870,421 @@ describe.skip('Exercise', () => {
 				}),
 			});
 			expect(shown()).toMatch(/^The wrong answer was a dot/);
+		});
+	});
+
+	describe('implementation additions', () => {
+		it('lays the stage body out as a wrapping flex row', () => {
+			expect(readSheet()).toMatch(
+				/\.exercise \.stage-body\s*\{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap/u,
+			);
+		});
+
+		it.each([
+			['a shape change', { shape: 'elements' }],
+			['a change of the source', { origin: sourced('(1 2 3 4)') }],
+		] as const)('empties a held click announcement on %s', (_case, move) => {
+			const { drawing, picture } = probe();
+			const given = properties(drawing, { shape: 'cons' });
+			const next = mount(given);
+			report(picture, 'onSelect', '$.0.1');
+			next({ ...given, ...move });
+			expect(shown()).toBeNull();
+		});
+
+		it('says a held announcement again under the shape that changed', () => {
+			const { drawing } = probe();
+			const given = properties(drawing, {
+				handed: handed({ annotations: [target('$.0.9')] }),
+			});
+			const next = mount(given);
+			next({ ...given, shape: 'cons' });
+			expect(shown()).toMatch(/in the cons shape/);
+		});
+
+		it('says a held announcement again naming the drawing that changed', () => {
+			const { drawing: alpha } = probe('alpha');
+			const { drawing: beta } = probe('beta');
+			const given = properties(alpha, {
+				drawings: [alpha, beta],
+				handed: handed({ annotations: [target('$.0.9')] }),
+			});
+			const next = mount(given);
+			next({ ...given, drawingId: 'beta' });
+			expect(shown()).toMatch(/the beta/);
+		});
+
+		it('keeps a lens message over equal announcements when the drawing changes', () => {
+			const { drawing: alpha } = probe('alpha');
+			const { drawing: beta } = probe('beta');
+			const given = properties(alpha, {
+				drawings: [alpha, beta],
+				handed: handed({ annotations: [target('$.0.9')] }),
+			});
+			const next = mount(given);
+			next({ ...given, feedback: message('Found it.') });
+			next({ ...given, feedback: message('Found it.'), drawingId: 'beta' });
+			expect(shown()).toBe('Found it.');
+		});
+
+		it('empties a held click announcement on a swap of the synthetic tree', () => {
+			const { drawing, picture } = probe();
+			const given = properties(drawing, {
+				shape: 'cons',
+				origin: synthetic([['a', 'b']]),
+			});
+			const next = mount(given);
+			report(picture, 'onSelect', '$.0.1');
+			next({ ...given, origin: synthetic([['c', 'd']]) });
+			expect(shown()).toBeNull();
+		});
+
+		it('puts the lens id on the exercise', () => {
+			const { drawing } = probe();
+			render(<Exercise {...properties(drawing)} />);
+			expect(document.querySelector('div.exercise')?.id).toBe('lens');
+		});
+
+		it.each([
+			[
+				'the chosen drawing is not offered',
+				{ needs: { ...NEEDS, channels: ['ghost'] } },
+				{ channels: ['mark'] },
+				'probe',
+			],
+			['no drawing is chosen', {}, {}, 'gone'],
+		] as const)(
+			'is not seated where %s',
+			(_case, needsChange, draws, drawingId) => {
+				const { drawing } = probe('probe', draws);
+				render(
+					<Exercise {...properties(drawing, { ...needsChange, drawingId })} />,
+				);
+				expect(document.querySelector('pre.source-pane')).toBeNull();
+			},
+		);
+
+		it('says so when the chosen drawing needs a source the tree does not have', () => {
+			const { drawing } = probe('rainbow', { needsSource: true });
+			render(
+				<Exercise {...properties(drawing, { origin: synthetic([['a']]) })} />,
+			);
+			expect(says()).toBe('the rainbow is not offered in this exercise');
+		});
+
+		it('lights the text of the lens hovered node in the pane', () => {
+			const { drawing } = probe();
+			render(
+				<Exercise
+					{...properties(drawing, { handed: handed({ hovered: '$.0.1' }) })}
+				/>,
+			);
+			expect(
+				document
+					.querySelector('pre.source-pane span[data-path="$.0.1"]')
+					?.classList.contains('lit'),
+			).toBe(true);
+		});
+
+		it.each([
+			['lens-controls-disclosure', 'controls'],
+			['lens-help-disclosure', 'how to read this'],
+		])('names the %s disclosure %s', (id, summary) => {
+			const { drawing } = probe();
+			render(<Exercise {...properties(drawing)} />);
+			expect(
+				document.getElementById(id)?.querySelector('summary')?.textContent,
+			).toBe(summary);
+		});
+
+		it('names the feedback detail disclosure details', () => {
+			const { drawing } = probe();
+			render(
+				<Exercise
+					{...properties(drawing, { feedback: message('Done.', 'why') })}
+				/>,
+			);
+			expect(
+				document
+					.getElementById('lens-feedback-detail')
+					?.querySelector('summary')?.textContent,
+			).toBe('details');
+		});
+
+		it('shows the chosen shape pressed in the picker', () => {
+			const { drawing } = probe();
+			render(<Exercise {...properties(drawing, { shape: 'cons' })} />);
+			expect(
+				screen
+					.getByRole('button', { name: 'cons', hidden: true })
+					.getAttribute('aria-pressed'),
+			).toBe('true');
+		});
+
+		it('shows the chosen drawing pressed in the picker', () => {
+			const { drawing } = probe();
+			const { drawing: boxes } = probe('boxes');
+			render(
+				<Exercise
+					{...properties(drawing, {
+						drawings: [drawing, boxes],
+						drawingId: 'boxes',
+					})}
+				/>,
+			);
+			expect(
+				screen
+					.getByRole('button', { name: 'the boxes', hidden: true })
+					.getAttribute('aria-pressed'),
+			).toBe('true');
+		});
+
+		it('offers the shapes the lens declares', () => {
+			const { drawing } = probe();
+			render(
+				<Exercise
+					{...properties(drawing, {
+						needs: { ...NEEDS, shapes: ['elements'] },
+					})}
+				/>,
+			);
+			expect(
+				Array.from(
+					region('controls').querySelectorAll(
+						'div.picker-row:first-child button',
+					),
+					(button) => button.textContent,
+				),
+			).toEqual(['elements']);
+		});
+
+		it('offers the drawings given', () => {
+			const { drawing } = probe();
+			const { drawing: boxes } = probe('boxes');
+			render(
+				<Exercise {...properties(drawing, { drawings: [drawing, boxes] })} />,
+			);
+			expect(
+				Array.from(
+					region('controls').querySelectorAll(
+						'div.picker-row:last-child button',
+					),
+					(button) => button.textContent,
+				),
+			).toEqual(['the probe', 'the boxes']);
+		});
+
+		it('reports a knob change to onKnob', () => {
+			const { drawing } = probe();
+			const onKnob = vi.fn();
+			render(
+				<Exercise
+					{...properties(drawing, {
+						onKnob,
+						knobs: [
+							{
+								kind: 'toggle',
+								name: 'source',
+								label: 'show source',
+								value: true,
+								describe: null,
+							},
+						],
+					})}
+				/>,
+			);
+			fireEvent.click(screen.getByRole('checkbox', { hidden: true }));
+			expect(onKnob).toHaveBeenCalledWith('source', false);
+		});
+
+		it('gathers again when the shape changes', () => {
+			const { drawing, picture } = probe();
+			const given = properties(drawing);
+			const next = mount(given);
+			next({ ...given, shape: 'cons' });
+			expect(lastProps(picture).tree).toEqual([['1', ['2', ['3', '()']]]]);
+		});
+
+		it('lets a lens message whose detail alone changed take the slot', () => {
+			const { drawing, picture } = probe();
+			const given = properties(drawing, {
+				shape: 'cons',
+				feedback: message('Done.', 'first'),
+			});
+			const next = mount(given);
+			report(picture, 'onSelect', '$.0.1');
+			next({ ...given, feedback: message('Done.', 'second') });
+			expect(
+				document.getElementById('lens-feedback-detail')?.textContent,
+			).toContain('second');
+		});
+
+		it('keeps a click announcement when the lens message goes to nothing', () => {
+			const { drawing, picture } = probe();
+			const given = properties(drawing, {
+				shape: 'cons',
+				feedback: message('Keep going.'),
+			});
+			const next = mount(given);
+			report(picture, 'onSelect', '$.0.1');
+			next({ ...given, feedback: null });
+			expect(shown()).toMatch(/^That click/);
+		});
+
+		it('lets announcements that gained one take the slot', () => {
+			const { drawing } = probe();
+			const given = properties(drawing, {
+				origin: sourced('(1 2 . 3)'),
+				shape: 'cons',
+				handed: handed({ annotations: [target('$.0.2')] }),
+			});
+			const next = mount(given);
+			next({ ...given, feedback: message('Found it.') });
+			next({
+				...given,
+				feedback: message('Found it.'),
+				handed: handed({ annotations: [target('$.0.2'), target('$.0.2')] }),
+			});
+			expect(shown()).toBe(
+				"2 things can't be shown in the probe, in the cons shape.",
+			);
+		});
+
+		it('lets an announcement of another path take the slot', () => {
+			const { drawing } = probe();
+			const given = properties(drawing, {
+				handed: handed({ annotations: [target('$.8')] }),
+			});
+			const next = mount(given);
+			next({ ...given, feedback: message('Found it.') });
+			next({
+				...given,
+				feedback: message('Found it.'),
+				handed: handed({ annotations: [target('$.9')] }),
+			});
+			expect(shown()).toMatch(/^The target points at nothing/);
+		});
+
+		it('lets an announcement of another carrier take the slot', () => {
+			const { drawing } = probe();
+			const given = properties(drawing, {
+				handed: handed({ selected: '$.8' }),
+			});
+			const next = mount(given);
+			next({ ...given, feedback: message('Found it.') });
+			next({
+				...given,
+				feedback: message('Found it.'),
+				handed: handed({ focus: '$.8' }),
+			});
+			expect(shown()).toMatch(/^The focus points at nothing/);
+		});
+
+		it('lets a selection announcement of another path take the slot', () => {
+			const { drawing } = probe();
+			const given = properties(drawing, {
+				handed: handed({ selected: '$.8' }),
+			});
+			const next = mount(given);
+			next({ ...given, feedback: message('Found it.') });
+			next({
+				...given,
+				feedback: message('Found it.'),
+				handed: handed({ selected: '$.9' }),
+			});
+			expect(shown()).toMatch(/^The selection points at nothing/);
+		});
+
+		it('keeps a later lens message over an equal selection announcement re-derived', () => {
+			const { drawing } = probe();
+			const given = properties(drawing, {
+				handed: handed({ selected: '$.8' }),
+			});
+			const next = mount(given);
+			next({ ...given, feedback: message('Found it.') });
+			next({
+				...given,
+				feedback: message('Found it.'),
+				handed: handed({ selected: '$.8' }),
+			});
+			expect(shown()).toBe('Found it.');
+		});
+
+		it('keeps a later lens message over an equal ghost announcement re-derived', () => {
+			const { drawing } = probe();
+			const given = properties(drawing, {
+				shape: 'cons',
+				handed: handed({
+					annotations: [
+						{
+							as: 'target',
+							target: { kind: 'before', parent: '$.0', index: 1 },
+						},
+					],
+				}),
+			});
+			const next = mount(given);
+			next({ ...given, feedback: message('Found it.') });
+			next({
+				...given,
+				feedback: message('Found it.'),
+				handed: handed({
+					annotations: [
+						{
+							as: 'target',
+							target: { kind: 'before', parent: '$.0', index: 1 },
+						},
+					],
+				}),
+			});
+			expect(shown()).toBe('Found it.');
+		});
+
+		it.each([
+			['parent', { kind: 'before', parent: '$', index: 1 }],
+			['index', { kind: 'before', parent: '$.0', index: 2 }],
+		] as const)(
+			'lets a ghost announcement of another %s take the slot',
+			(_case, moved) => {
+				const { drawing } = probe();
+				const given = properties(drawing, {
+					shape: 'cons',
+					handed: handed({
+						annotations: [
+							{
+								as: 'target',
+								target: { kind: 'before', parent: '$.0', index: 1 },
+							},
+						],
+					}),
+				});
+				const next = mount(given);
+				next({ ...given, feedback: message('Found it.') });
+				next({
+					...given,
+					feedback: message('Found it.'),
+					handed: handed({ annotations: [{ as: 'target', target: moved }] }),
+				});
+				expect(shown()).toMatch(/^The target marks a place/);
+			},
+		);
+
+		it('lets an announcement of another reason take the slot', () => {
+			const { drawing } = probe('probe', { channels: ['mark'] });
+			const given = properties(drawing, {
+				handed: handed({
+					annotations: [
+						{
+							as: 'target',
+							target: { kind: 'before', parent: '$.0', index: 1 },
+						},
+					],
+				}),
+			});
+			const next = mount(given);
+			next({ ...given, feedback: message('Found it.') });
+			next({ ...given, feedback: message('Found it.'), shape: 'cons' });
+			expect(shown()).toMatch(/^The target marks a place/);
 		});
 	});
 });

@@ -1,0 +1,9 @@
+/* The stage body: the drawing and, where seated, the source pane side by
+   side, wrapping on a narrow page. No colours. */
+
+.exercise .stage-body {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	align-items: flex-start;
+}

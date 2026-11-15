@@ -1,3 +1,4 @@
+import type EnvironmentMoment from './types/environment-moment.js';
 import type EnvironmentOptions from './types/environment-options.js';
 import type ResolvedEnvironmentOptions from './types/resolved-environment-options.js';
 
@@ -46,7 +47,68 @@ import type ResolvedEnvironmentOptions from './types/resolved-environment-option
  * spec is posed (`index.ts`).
  */
 export default function resolveOptions(
-	_input: EnvironmentOptions | undefined,
+	input: EnvironmentOptions | undefined,
 ): ResolvedEnvironmentOptions | string {
-	throw new Error('not implemented — its slice writes the rules and tests');
+	if (input === undefined) return resolveGates(new Map());
+	const read = readGates(input);
+	return typeof read === 'string' ? read : resolveGates(read);
+}
+
+const DEFAULTS = Object.freeze<ResolvedEnvironmentOptions>({
+	form: true,
+	lookup: true,
+	procedure: true,
+	call: true,
+	primitive: true,
+	mutate: true,
+	let: true,
+	define: true,
+	assign: true,
+	return: true,
+	delay: true,
+	force: true,
+	remember: true,
+	value: true,
+	error: true,
+});
+
+function isGate(key: string): key is EnvironmentMoment {
+	return Object.hasOwn(DEFAULTS, key);
+}
+
+function readGates(
+	input: unknown,
+): ReadonlyMap<EnvironmentMoment, boolean> | string {
+	try {
+		return readObject(input);
+	} catch {
+		return 'options could not be read';
+	}
+}
+
+function readObject(
+	input: unknown,
+): ReadonlyMap<EnvironmentMoment, boolean> | string {
+	if (typeof input !== 'object' || input === null || Array.isArray(input)) {
+		return 'options must be an object';
+	}
+	const given = new Map<EnvironmentMoment, boolean>();
+	for (const key of Object.keys(input)) {
+		if (!isGate(key)) return `unknown option "${key}"`;
+		const value: unknown = Reflect.get(input, key);
+		if (value === undefined) continue;
+		if (typeof value !== 'boolean') return `option "${key}" must be a boolean`;
+		// eslint-disable-next-line functional/immutable-data -- a local map, filled once per key as each value is read once and checked in key order
+		given.set(key, value);
+	}
+	return given;
+}
+
+function resolveGates(
+	given: ReadonlyMap<EnvironmentMoment, boolean>,
+): ResolvedEnvironmentOptions {
+	return Object.freeze<ResolvedEnvironmentOptions>({
+		...DEFAULTS,
+		...Object.fromEntries(given),
+	});
 }

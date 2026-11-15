@@ -32,7 +32,7 @@ const notBoolean = () =>
 		.anything()
 		.filter((value) => typeof value !== 'boolean' && value !== undefined);
 
-describe.skip('resolveOptions — properties', () => {
+describe('resolveOptions — properties', () => {
 	it('each gate is the boolean given, or on when absent', () => {
 		fc.assert(
 			fc.property(

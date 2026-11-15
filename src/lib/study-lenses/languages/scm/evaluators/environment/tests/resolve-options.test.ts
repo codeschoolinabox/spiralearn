@@ -22,7 +22,7 @@ const ALL_ON = {
 } as const;
 
 describe('resolveOptions', () => {
-	describe.skip('zero — no options', () => {
+	describe('zero — no options', () => {
 		it('undefined → every gate on', () => {
 			// eslint-disable-next-line unicorn/no-useless-undefined -- the parameter is not optional; undefined is the case under test
 			expect(resolveOptions(undefined)).toStrictEqual(ALL_ON);
@@ -33,7 +33,7 @@ describe('resolveOptions', () => {
 		});
 	});
 
-	describe.skip('one — a single gate turned off', () => {
+	describe('one — a single gate turned off', () => {
 		it('lookup: false → lookup off', () => {
 			expect(resolveOptions({ lookup: false })).toHaveProperty('lookup', false);
 		});
@@ -47,7 +47,7 @@ describe('resolveOptions', () => {
 		});
 	});
 
-	describe.skip('many — every gate, and several together', () => {
+	describe('many — every gate, and several together', () => {
 		it.each(Object.keys(ALL_ON))(
 			'%s: false → that gate off, the other fourteen on',
 			(gate) => {
@@ -64,7 +64,7 @@ describe('resolveOptions', () => {
 		});
 	});
 
-	describe.skip('boundaries — undefined values and the result', () => {
+	describe('boundaries — undefined values and the result', () => {
 		it('a gate: undefined → on', () => {
 			expect(
 				resolveOptions({ form: undefined } as unknown as EnvironmentOptions),
@@ -133,7 +133,7 @@ describe('resolveOptions', () => {
 		});
 	});
 
-	describe.skip('interfaces — inherited names and other evaluators’ gates', () => {
+	describe('interfaces — inherited names and other evaluators’ gates', () => {
 		it('an own toString key → refused', () => {
 			expect(
 				resolveOptions({ toString: false } as unknown as EnvironmentOptions),
@@ -164,7 +164,7 @@ describe('resolveOptions', () => {
 		);
 	});
 
-	describe.skip('exceptions — refusals as strings', () => {
+	describe('exceptions — refusals as strings', () => {
 		it.each([
 			['null', null],
 			['an array', []],

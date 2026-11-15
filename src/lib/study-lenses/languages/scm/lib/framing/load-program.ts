@@ -1,5 +1,7 @@
 import type { DatumSequence } from '../reading/types.js';
 
+import type EnvironmentValue from './types/environment-value.js';
+import type Frame from './types/frame.js';
 import type MachineState from './types/machine-state.js';
 
 /**
@@ -28,6 +30,22 @@ import type MachineState from './types/machine-state.js';
  * program, so the examples, run over several programs, already state all
  * there is.
  */
-export default function loadProgram(_program: DatumSequence): MachineState {
-	throw new Error('not implemented — its slice writes the rules and tests');
+export default function loadProgram(program: DatumSequence): MachineState {
+	const globalFrame: Frame = Object.freeze<Frame>({
+		id: 0,
+		parent: null,
+		bindings: Object.freeze(
+			Object.create(null) as Record<string, EnvironmentValue>,
+		),
+	});
+	return Object.freeze<MachineState>({
+		program,
+		formIndex: -1,
+		control: null,
+		stack: null,
+		frames: [globalFrame],
+		promises: [],
+		heap: [],
+		nextProcedureId: 0,
+	});
 }

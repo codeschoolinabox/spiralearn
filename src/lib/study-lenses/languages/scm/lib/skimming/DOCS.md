@@ -74,7 +74,8 @@ see [§ Structural constraints](#structural-constraints).
    - **A frame that closes with either list non-empty records one
      `dangling-prefix` per token in it and discards them** — nothing reaches the
      tree, because there is no sexp to wrap or to discard and inventing one
-     would be repair.
+     would be repair. In `skim-cons.ts` a dot also records one (the dot bullet
+     below).
    - The marker list is consulted **first, at placement**, so the sexp discarded
      is the next one COMPLETED. `#;'(1 2)` discards the whole quoted form rather
      than the apostrophe because of the capture above, not because of any
@@ -87,7 +88,11 @@ see [§ Structural constraints](#structural-constraints).
      **In `skim-cons.ts` it is consumed syntax**: it marks the open frame, mints
      no leaf and no span, and a frame whose dot could not become a tail records
      `misplaced-dot` and folds PROPER. A second dot is refused at the second and
-     spoils the frame. The root frame is the one frame a dot can never mark.
+     spoils the frame. A dot reached while an abbreviation or a marker waits is
+     refused where it stands, takes the frame's dot slot and spoils it, and
+     records one `dangling-prefix` for every waiting abbreviation and for the
+     innermost waiting marker. The root frame is the one frame a dot can never
+     mark.
    - **`skim-cons.ts` folds a closed frame from its tail** rather than freezing
      an element list, seeding from the empty list for a proper frame and from
      the frame's own last element for a dotted one — one loop for both, because
@@ -177,10 +182,13 @@ the boundary, before any of this runs.)
   own contract, and there is no third file a consumer imports.
 - **The two folds are duplicated on purpose, and the duplication is owned.** A
   change to frame, prefix or marker semantics must be made in BOTH files. The
-  element suite is the guard that the element surface did not move while the
-  cons surface changed, which is why `skim.ts` was not opened when
-  `skim-cons.ts` was written. Extracting a shared fold later is a mechanical
-  refactor with both suites behind it.
+  dot is the exception, being one of the five points the folds differ at:
+  `skim.ts` has no dot syntax, so a rule about what a dot does to waiting
+  prefixes is `skim-cons.ts`'s alone, and `skim.ts`'s dot leaf already gives a
+  waiting prefix its datum. The element suite is the guard that the element
+  surface did not move while the cons surface changed, which is why `skim.ts`
+  was not opened when `skim-cons.ts` was written. Extracting a shared fold later
+  is a mechanical refactor with both suites behind it.
 - **A dotted tail's address is corrected by moving every old key before writing
   any new one.** The destination is a PREFIX of the source (`$.0.1` of
   `$.0.1.0`), so the ranges overlap and one subtree's new address is another's
@@ -224,6 +232,7 @@ the boundary, before any of this runs.)
   2026-09-16 and 2026-09-17) and has not built them — `byPath` is returned empty
   at `../reading/build.ts`. Its eventual index must agree with what landed here:
   a structural pair spans what it contains, and a synthesized terminator is
-  zero-width at the end of its sibling car. The same holds for `misplaced-dot`,
-  which `reading/` owes by contract and constructs nowhere.
+  zero-width at the end of its sibling car. `misplaced-dot` it constructs too,
+  in `../reading/build.ts`, under the first five of the six conditions
+  `./types.ts` § SkimConsResult enumerates.
 - [`../README.md`](../README.md) — `languages/scm/lib/`, Scheme's helpers.

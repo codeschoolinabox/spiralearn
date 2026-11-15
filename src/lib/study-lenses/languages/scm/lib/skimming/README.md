@@ -45,8 +45,9 @@ with [`../reading/`](../reading/README.md); their structural half is a fold
 inside each file. **The two folds are separate copies**, not one shared engine
 (human ruling 2026-09-18, velocity): they differ at five points and a shared
 fold would branch at every one of them. This is recorded duplication — a change
-to frame, prefix or marker semantics must be made in both files
-([§ Design commitments](#design-commitments)).
+to frame, prefix or marker semantics must be made in both files, but for what a
+dot does, which only `skim-cons.ts` folds as syntax
+([`DOCS.md` § Structural constraints](./DOCS.md#structural-constraints)).
 
 **It imports no member and no member imports it.** It reaches `scan` by going
 down into `lib/`, never across into `reading/`.
@@ -365,40 +366,48 @@ constructed by this module and four arrive from the seam** [read:
 **`misplaced-dot` is the one cause `skim` can never construct.** A branch is an
 element list, so there is no position a `.` cannot occupy and nothing to refuse.
 
-**`skimCons` constructs it, and is the only place in the region that does so
-today** — `reading/` owes it by contract and its `exceptions` cluster is still
-skipped. There a `.` is consumed syntax building a dotted tail, so it has
-positions it cannot occupy:
+**`skimCons` constructs it, and so does `reading/`'s build stage.** In
+`skimCons` a `.` is consumed syntax building a dotted tail, so it has positions
+it cannot occupy:
 
-| source        | `skimCons` tree            | failure                             |
-| ------------- | -------------------------- | ----------------------------------- |
-| `(a . b)`     | `[['a','b']]`              | none                                |
-| `(1 2 . 3)`   | `[['1',['2','3']]]`        | none                                |
-| `(1 . ())`    | `[['1',null]]`             | none — the written `()` is the seed |
-| `(. a)`       | `[['a',null]]`             | one `misplaced-dot`, at the dot     |
-| `(a . )`      | `[['a',null]]`             | one `misplaced-dot`, at the dot     |
-| `(a . b c)`   | `[['a',['b',['c',null]]]]` | one `misplaced-dot`, at the dot     |
-| `(a . b . c)` | `[['a',['b',['c',null]]]]` | one, at the **second** dot          |
-| `. a`         | `['a']`                    | one `misplaced-dot`, at the dot     |
+| source        | `skimCons` tree            | failure                                                                                                   |
+| ------------- | -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `(a . b)`     | `[['a','b']]`              | none                                                                                                      |
+| `(1 2 . 3)`   | `[['1',['2','3']]]`        | none                                                                                                      |
+| `(1 . ())`    | `[['1',null]]`             | none — the written `()` is the seed                                                                       |
+| `(. a)`       | `[['a',null]]`             | one `misplaced-dot`, at the dot                                                                           |
+| `(a . )`      | `[['a',null]]`             | one `misplaced-dot`, at the dot                                                                           |
+| `(a . b c)`   | `[['a',['b',['c',null]]]]` | one `misplaced-dot`, at the dot                                                                           |
+| `(a . b . c)` | `[['a',['b',['c',null]]]]` | one, at the **second** dot                                                                                |
+| `. a`         | `['a']`                    | one `misplaced-dot`, at the dot                                                                           |
+| `(a ' . b)`   | `[['a',['b',null]]]`       | one `dangling-prefix` at the `'`, one `misplaced-dot` at the dot                                          |
+| `' . a`       | `['a']`                    | the same                                                                                                  |
+| `#; #; . a b` | `['b']`                    | one `dangling-prefix` at the second `#;`, one `misplaced-dot` at the dot — the first `#;` still takes `a` |
 
-**A dot is well placed only when exactly one sexp follows it and at least one
-precedes it. Everything else folds the frame PROPER.** That is uniform across
-all five refusals, which is what keeps two rules exceptionless: the dot is never
-a node and never has a span, and a refusal never shifts a sibling's address.
+**A dot is well placed only when exactly one sexp follows it, at least one
+precedes it, and no prefix waits for its datum when it arrives. Everything else
+folds the frame PROPER.** That is uniform across all six refusals, which is what
+keeps two rules exceptionless: the dot is never a node and never has a span, and
+a refusal never shifts a sibling's address.
 
-**A frame reports at most ONE `misplaced-dot`.** A second dot spoils the frame
-and is reported where it stands; the first dot's own condition — it now has two
-sexps after it — is then not re-reported. Same reasoning as a mismatched close,
-which yields one failure rather than a mismatch plus an unclosed list: one typo,
-one refusal.
+**A dot does not change a prefix's mind.** Under `skim` the dot leaf is the
+datum a waiting prefix takes; here the prefix is refused at the dot. Either way
+no prefix takes the sexp after a dot in the dot's place — an outer `#;` that was
+still waiting takes it under both — so a prefix never takes one sexp under
+`skim` and a different one here.
+
+**One `misplaced-dot` per dot that goes wrong, never two for one.** A dot that
+spoils its frame — a second dot, or one a prefix was waiting at — and every dot
+after it is reported where it stands; the frame's first dot is then not
+re-reported. Same reasoning as a mismatched close, which yields one failure
+rather than a mismatch plus an unclosed list: one typo, one refusal.
 
 **`(a . b c)` is refused although the seam's cause list does not enumerate it**,
 because it is literally a `.` where a dotted tail cannot go. `reading/build.ts`
-would instead migrate the dot and read it as `(a b . c)`, taking
-`elements.at(-1)` as the tail; it can afford to, because it discards its datums
-whenever a failure was recorded, so that tree never reaches anybody. This module
-publishes its tree **beside** its failures, so a silent migration would draw a
-structure the learner did not write.
+refuses it too, though it could afford to migrate the dot and read `(a b . c)`,
+because it discards its datums whenever a failure was recorded, so that tree
+never reaches anybody. This module publishes its tree **beside** its failures,
+so a silent migration would draw a structure the learner did not write.
 
 **Failures arrive in source order** — by span start, then span end, then the
 seam's before this module's own.

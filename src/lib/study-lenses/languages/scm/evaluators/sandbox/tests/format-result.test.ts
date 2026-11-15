@@ -19,7 +19,7 @@ async function resultOf(source: string): Promise<BenchResult> {
 	return handle.result;
 }
 
-describe.skip('formatResult', () => {
+describe('formatResult', () => {
 	describe('each way a run ends', () => {
 		it('complete → its value', async () => {
 			expect(formatResult(await resultOf('(+ 1 2)'))).toEqual([

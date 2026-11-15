@@ -28,5 +28,20 @@ type BenchResult = Awaited<Handle['result']>;
  * result is read, never changed.
  */
 export default function formatResult(result: BenchResult): readonly string[] {
-	throw new Error(`formatResult: not implemented (${result.outcome})`);
+	const { error, modelBreak } = result;
+	const errorLines =
+		error === null ? [] : [`error: ${error.kind}: ${error.message}`];
+	const breakLines =
+		modelBreak === null
+			? []
+			: [`model break: ${modelBreak.cause} at ${modelBreak.datumPath ?? '—'}`];
+	return Object.freeze([
+		`outcome: ${result.outcome}`,
+		`ok: ${String(result.ok)}`,
+		`steps taken: ${result.stepsTaken}`,
+		`events: ${result.events.length}`,
+		`value: ${result.text ?? '—'}`,
+		...errorLines,
+		...breakLines,
+	]);
 }

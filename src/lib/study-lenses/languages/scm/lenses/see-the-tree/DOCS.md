@@ -71,8 +71,9 @@ flowchart TD
 
 - **Only `index.tsx` imports React.** The six functions import none.
 - **Imports.** The drawings' shell `exercise.tsx`, its types and `tree`'s entry;
-  the drawings' `shorten-label.ts`, for a quoted lexeme, and their `Annotation`
-  type, for the failure marks; the shape helpers, for the walk and the lookup by
+  the drawings' `shorten-label.ts`, for a quoted lexeme, their `Annotation`
+  type, for the failure marks, and their `Drawing` type, for the list of
+  drawings the lens offers; the shape helpers, for the walk and the lookup by
   path, and their `Shape` type, for the settings; the skimmer's types; the
   Scheme module object, for its guard; `freezeInPlace` from the package's
   `lib/utils/`; the contracts' types, type-only; React. Never the orchestrator,

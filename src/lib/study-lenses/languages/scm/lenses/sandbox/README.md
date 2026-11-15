@@ -177,9 +177,11 @@ registered anywhere.
 - **The courier's moves are written three times** — here, in
   `src/pages/slot-fill-preview.tsx` and in `src/pages/see-the-tree-preview.tsx`.
   A change to how a host opens a generic-form lens is made in all three.
-- **The corpus reading is written twice** — this bench's dev server and the
-  levels bench's each bundle the corpus as `{ level, file, source }`. A change
-  to the corpus's layout is made in both.
+- **The corpus reading is written three times** — this bench's dev server, the
+  levels bench's and the evaluators bench's
+  ([`../../evaluators/sandbox/`](../../evaluators/sandbox/README.md)) each
+  bundle the corpus as `{ level, file, source }`. A change to the corpus's
+  layout is made in all three.
 - **A new level directory** is picked up by watching the corpus root; only
   programs edited, added, or moved between existing level directories were
   measured to rebuild without a restart.

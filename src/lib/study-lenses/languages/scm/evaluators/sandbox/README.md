@@ -7,7 +7,8 @@ corpus, set the substitution evaluator's gates and bounds, Run it, and watch its
 events printed as they stream, then its result.
 
 **Written for:** the developer at this machine. No learner sees it. Nothing here
-is published, registered anywhere, or run in CI.
+is published or registered anywhere; only its own tests run in CI, with the unit
+project.
 
 ```bash
 node src/lib/study-lenses/languages/scm/evaluators/sandbox/dev-server.mjs
@@ -30,9 +31,9 @@ through its `index.ts`. What it prints is what the evaluator emits:
 [`format-result.ts`](./format-result.ts) the result as its lines. Each file's
 JSDoc states its exact rules; this README does not restate them.
 
-**It is not a test.** Nothing here gates anything. The evaluator's own suites
-say whether it is correct; the bench is for looking. Its own functions are
-tested with examples, like any others.
+**It is not a test.** The page gates nothing. The evaluator's own suites say
+whether it is correct; the bench is for looking. Its own functions are tested
+with examples, like any others.
 
 ## What the page shows
 

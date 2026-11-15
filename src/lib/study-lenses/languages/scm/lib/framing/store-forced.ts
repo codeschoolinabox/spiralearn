@@ -28,9 +28,17 @@ import type PromiseStore from './types/promise-store.js';
  * index, or nothing; the examples cover both.
  */
 export default function storeForced(
-	_promises: PromiseStore,
-	_promiseId: number,
-	_value: EnvironmentValue,
+	promises: PromiseStore,
+	promiseId: number,
+	value: EnvironmentValue,
 ): void {
-	throw new Error('not implemented — its slice writes the rules and tests');
+	const cell = promises[promiseId];
+	if (cell === undefined) {
+		throw new Error(`store-forced: no promise at id ${promiseId}`);
+	}
+	if (cell.forced) {
+		return;
+	}
+	// eslint-disable-next-line functional/immutable-data -- the run's own promise store: a forced cell is put at its id
+	promises[promiseId] = Object.freeze({ forced: true, value } as const);
 }

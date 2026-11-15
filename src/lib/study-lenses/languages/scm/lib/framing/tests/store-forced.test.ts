@@ -4,7 +4,7 @@ import storeForced from '../store-forced.js';
 import type PromiseStore from '../types/promise-store.js';
 
 describe('storeForced', () => {
-	describe.skip('one — an unforced promise', () => {
+	describe('one — an unforced promise', () => {
 		it('its cell becomes forced, holding the value', () => {
 			const promises: PromiseStore = [
 				{
@@ -47,7 +47,7 @@ describe('storeForced', () => {
 		});
 	});
 
-	describe.skip('many — the other cells', () => {
+	describe('many — the other cells', () => {
 		it('only the cell at the id changes', () => {
 			const other = {
 				forced: false,
@@ -87,7 +87,7 @@ describe('storeForced', () => {
 		});
 	});
 
-	describe.skip('boundaries — a promise already forced', () => {
+	describe('boundaries — a promise already forced', () => {
 		it('keeps the value it remembers', () => {
 			const promises: PromiseStore = [
 				{ forced: true, value: { type: 'symbol', name: 'inner' } },
@@ -110,7 +110,7 @@ describe('storeForced', () => {
 		});
 	});
 
-	describe.skip('interfaces — a new cell, frozen; the old one kept', () => {
+	describe('interfaces — a new cell, frozen; the old one kept', () => {
 		it('the new cell is frozen', () => {
 			const promises: PromiseStore = [
 				{
@@ -150,7 +150,7 @@ describe('storeForced', () => {
 		});
 	});
 
-	describe.skip('exceptions — a promise the store does not hold', () => {
+	describe('exceptions — a promise the store does not hold', () => {
 		it('throws', () => {
 			const promises: PromiseStore = [];
 			expect(() =>

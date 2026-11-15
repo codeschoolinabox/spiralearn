@@ -1,8 +1,7 @@
 import freezeInPlace from '../../../../../../lib/utils/freeze-in-place.js';
 import type Shape from '../../../../lib/shapes/types/shape.js';
-import type AnnotationChannel from '../types/annotation-channel.js';
-import type Annotation from '../types/annotation.js';
 
+import channelOf from './channel-of.js';
 import type Announcement from './types/announcement.js';
 import type Feedback from './types/feedback.js';
 
@@ -35,7 +34,7 @@ import type Feedback from './types/feedback.js';
  *   L, in the S shape, has no place for."
  * - `channel-not-drawn` — "⟨subject⟩ can't be drawn: L, in the S shape, draws
  *   no ⟨channel⟩s." — ⟨channel⟩ `blank`, `mark` or `ghost`, the annotation's
- *   channel as `listUnseenAnnotations` reads it.
+ *   channel as `channelOf` gives it.
  *
  * Journey 4's sentence is the `dot` one: "the target was a dot, which boxes,
  * in the cons shape, has no cell for." (`../ux/user-journeys.md`). The human
@@ -113,9 +112,4 @@ function sentenceFor(one: Announcement, where: string): string {
 		return `${subject} can't be drawn: ${where}, draws no ${channelOf(one.annotation)}s.`;
 	}
 	return `${subject} marks a place between two parts, which ${where}, has no place for.`;
-}
-
-function channelOf(annotation: Annotation): AnnotationChannel {
-	if (annotation.as === 'blank') return 'blank';
-	return annotation.target.kind === 'before' ? 'ghost' : 'mark';
 }

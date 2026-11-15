@@ -107,16 +107,25 @@ function headings(): string[] {
 	);
 }
 
+// The bench's own panels — each `<section>` an `<h2>` labels; a mounted
+// lens's or drawing's sections inside a panel are not panels (an exercise's
+// empty feedback region keeps its place with no content).
+function emptyPanels(): string[] {
+	return Array.from(host.querySelectorAll('h2'))
+		.filter(
+			(h2) =>
+				(h2.parentElement?.textContent ?? '').length <=
+				(h2.textContent ?? '').length,
+		)
+		.map((h2) => h2.textContent ?? '');
+}
+
 describe('Sandbox', () => {
 	it('shows every panel, in order, each with content or a message', async () => {
 		root.render(<Sandbox corpus={CORPUS} />);
 		await settle();
 		expect(headings()).toEqual(PANELS);
-		for (const section of Array.from(host.querySelectorAll('section'))) {
-			expect((section.textContent ?? '').length).toBeGreaterThan(
-				(section.querySelector('h2')?.textContent ?? '').length,
-			);
-		}
+		expect(emptyPanels()).toEqual([]);
 	});
 
 	it('lists every corpus program as level/file and fills the text from a pick', async () => {

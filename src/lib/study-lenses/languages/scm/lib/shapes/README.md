@@ -132,11 +132,12 @@ kept
 
 **Walking and naming a tree**
 
-| file            | answers                                                |
-| --------------- | ------------------------------------------------------ |
-| `walk-sexps.ts` | visit every sexp in pre-order, with its path and depth |
-| `sexp-at.ts`    | read the sexp at a path                                |
-| `chain-of.ts`   | a path's ancestry, outermost first                     |
+| file                | answers                                                |
+| ------------------- | ------------------------------------------------------ |
+| `walk-sexps.ts`     | visit every sexp in pre-order, with its path and depth |
+| `sexp-at.ts`        | read the sexp at a path                                |
+| `chain-of.ts`       | a path's ancestry, outermost first                     |
+| `is-minted-path.ts` | whether a string is a path `walk-sexps.ts` mints       |
 
 **Classification** — what a leaf _is_
 

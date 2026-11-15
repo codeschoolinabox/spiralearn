@@ -71,8 +71,10 @@ flowchart TD
   not whether it hides a leaf or a form; a blanked branch draws no children.
 - The depth wash stops deepening at the cap, the same under both shapes.
 - Paths stay real under a focus; only the wash rebases.
-- An empty sequence draws a "no forms" state; malformed source draws its tree,
-  never an error state.
+- A picture with no nodes draws a "no forms" state: an empty sequence, unless a
+  ghost is handed on `'$'` at index 0 — `faceTree` splices it among the roots,
+  and the ghost is drawn in place of "no forms". Malformed source draws its
+  tree, never an error state.
 
 ## Out of scope
 

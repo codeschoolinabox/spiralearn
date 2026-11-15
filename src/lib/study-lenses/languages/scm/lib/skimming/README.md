@@ -473,6 +473,7 @@ skimming/
   skim-cons.ts              entry point: source text → cons cells, spans, failures
   tests/skim.test.ts        the element suite
   tests/skim-cons.test.ts   the cons suite
+  tests/skim-cons.property.test.ts  the cons suite's agreement with skim, by property
 ```
 
 There is no twin document. `twin-doc: none` was the recorded answer at Phase 0

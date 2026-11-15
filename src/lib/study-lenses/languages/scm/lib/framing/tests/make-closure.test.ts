@@ -4,7 +4,7 @@ import makeClosure from '../make-closure.js';
 import type LocatedDatum from '../types/located-datum.js';
 
 describe('makeClosure', () => {
-	describe.skip('zero — no parameters', () => {
+	describe('zero — no parameters', () => {
 		it('(lambda () 1) → a closure of no parameters', () => {
 			expect(
 				makeClosure(
@@ -27,7 +27,7 @@ describe('makeClosure', () => {
 		});
 	});
 
-	describe.skip('one — a named closure of one parameter', () => {
+	describe('one — a named closure of one parameter', () => {
 		it('square, made in frame 0 → every field as given', () => {
 			expect(
 				makeClosure(
@@ -50,7 +50,7 @@ describe('makeClosure', () => {
 		});
 	});
 
-	describe.skip('many — several parameters and body forms', () => {
+	describe('many — several parameters and body forms', () => {
 		it('the parameters keep their order', () => {
 			expect(
 				makeClosure(
@@ -92,7 +92,7 @@ describe('makeClosure', () => {
 		});
 	});
 
-	describe.skip('boundaries — new arrays, the same elements', () => {
+	describe('boundaries — new arrays, the same elements', () => {
 		it('the parameters are a new array', () => {
 			const parameters = ['x'];
 			expect(
@@ -148,7 +148,7 @@ describe('makeClosure', () => {
 		});
 	});
 
-	describe.skip('interfaces — frozen', () => {
+	describe('interfaces — frozen', () => {
 		it('the closure is frozen', () => {
 			expect(
 				Object.isFrozen(

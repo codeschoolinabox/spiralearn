@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import makeClosure from '../make-closure.js';
 import type LocatedDatum from '../types/located-datum.js';
 
-describe.skip('makeClosure — properties', () => {
+describe('makeClosure — properties', () => {
 	it('every field is the argument of its name', () => {
 		fc.assert(
 			fc.property(

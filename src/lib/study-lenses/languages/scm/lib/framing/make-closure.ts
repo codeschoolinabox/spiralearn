@@ -27,12 +27,20 @@ import type LocatedDatum from './types/located-datum.js';
  * - Pure: it reads its arguments and writes none of them.
  */
 export default function makeClosure(
-	_id: number,
-	_name: string | null,
-	_parameters: readonly string[],
-	_body: readonly [LocatedDatum, ...LocatedDatum[]],
-	_frameId: number,
-	_origin: DatumPath,
+	id: number,
+	name: string | null,
+	parameters: readonly string[],
+	body: readonly [LocatedDatum, ...LocatedDatum[]],
+	frameId: number,
+	origin: DatumPath,
 ): Closure {
-	throw new Error('not implemented — its slice writes the rules and tests');
+	return Object.freeze<Closure>({
+		type: 'closure',
+		id,
+		name,
+		parameters: Object.freeze(Array.from(parameters)),
+		body: Object.freeze([...body]),
+		frameId,
+		origin,
+	});
 }

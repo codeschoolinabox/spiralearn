@@ -60,7 +60,7 @@ const source = () =>
 		),
 	})).expression;
 
-describe.skip('checkForm — properties', () => {
+describe('checkForm — properties', () => {
 	it("agrees with the substitution machine's toTerm: the same failure, or none", () => {
 		fc.assert(
 			fc.property(source(), (text) => {

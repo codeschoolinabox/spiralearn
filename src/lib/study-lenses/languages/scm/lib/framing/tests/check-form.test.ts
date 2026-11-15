@@ -57,7 +57,7 @@ const UNSUPPORTED = [
 ];
 
 describe('checkForm', () => {
-	describe.skip('zero — atoms', () => {
+	describe('zero — atoms', () => {
 		it.each(['42', '1.5', '"s"', '#t', '#f', 'x', 'toString', '__proto__'])(
 			'%s → null',
 			(source) => {
@@ -73,7 +73,7 @@ describe('checkForm', () => {
 		);
 	});
 
-	describe.skip('one — the forms the machine runs', () => {
+	describe('one — the forms the machine runs', () => {
 		it.each([
 			'(+ 1 2)',
 			'((f) x)',
@@ -101,13 +101,13 @@ describe('checkForm', () => {
 			'(delay (* 6 7))',
 			'(cons-stream 1 (f))',
 			'(f when)',
-			'(f quote (g))',
+			"(f '(if))",
 		])('%s → null', (source) => {
 			expect(check(source)).toBeNull();
 		});
 	});
 
-	describe.skip('many — bodies and their definitions', () => {
+	describe('many — bodies and their definitions', () => {
 		it.each([
 			'(define (f) (define x 1) x)',
 			'(lambda () (define x 1) (define y 2) (+ x y))',
@@ -126,7 +126,7 @@ describe('checkForm', () => {
 		});
 	});
 
-	describe.skip('boundaries — size and depth', () => {
+	describe('boundaries — size and depth', () => {
 		it('a combination nested ten thousand deep → null', () => {
 			expect(check(`${'(f '.repeat(10_000)}1${')'.repeat(10_000)}`)).toBeNull();
 		});
@@ -148,7 +148,7 @@ describe('checkForm', () => {
 		});
 	});
 
-	describe.skip('interfaces — the failure, the order, purity', () => {
+	describe('interfaces — the failure, the order, purity', () => {
 		it('the failure carries kind, message and origin, and nothing else', () => {
 			expect(check('(if)')).toStrictEqual({
 				kind: 'syntax',
@@ -214,7 +214,7 @@ describe('checkForm', () => {
 		});
 	});
 
-	describe.skip('exceptions — shapes refused, at their origin', () => {
+	describe('exceptions — shapes refused, at their origin', () => {
 		it.each([
 			['()', R],
 			['(f ())', item(R, 1)],

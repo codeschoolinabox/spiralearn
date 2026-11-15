@@ -1,5 +1,75 @@
+import isAtom from '../reading/is-atom.js';
+import isPair from '../reading/is-pair.js';
+import type { Datum, DatumPath } from '../reading/types.js';
+
 import type FramingFailure from './types/framing-failure.js';
 import type LocatedDatum from './types/located-datum.js';
+
+// WHY the push below: each function's own arrays (the walk's task stack, a list's items, a form's pending tasks) and a form's own set of names seen, each filled while its function runs and shared with nothing outside the form being checked.
+/* eslint-disable functional/immutable-data -- the walk's own task stack and item lists, never shared */
+
+/** Where an expression stands: what a `define` there is, if it is one. */
+type Place = 'body' | 'begin' | 'expression';
+
+type Task = {
+	readonly datum: Datum;
+	readonly path: DatumPath;
+	readonly place: Place;
+};
+
+type Located = { readonly datum: Datum; readonly path: DatumPath };
+
+/** What a form's rule answers: its failure, or the expressions left to check. */
+type Verdict = FramingFailure | readonly Task[];
+
+type Rule = (items: readonly Located[], path: DatumPath) => Verdict;
+
+const RESERVED: ReadonlySet<string> = new Set([
+	'define',
+	'lambda',
+	'if',
+	'cond',
+	'else',
+	'and',
+	'or',
+	'let',
+	'begin',
+	'quote',
+	'set!',
+	'delay',
+	'cons-stream',
+]);
+
+// WHY restated: the list `../substituting/find-unsupported-form.ts` names, kept
+// here because the failure needs the form's path; a change to one is a change
+// to both.
+const UNSUPPORTED: ReadonlySet<string> = new Set([
+	'let*',
+	'letrec',
+	'letrec*',
+	'case',
+	'do',
+	'when',
+	'unless',
+	'quasiquote',
+	'unquote',
+	'unquote-splicing',
+	'define-syntax',
+	'let-syntax',
+	'letrec-syntax',
+	'delay-force',
+	'parameterize',
+	'guard',
+	'case-lambda',
+	'define-record-type',
+	'let-values',
+	'let*-values',
+	'define-values',
+	'cond-expand',
+]);
+
+const NAME_EXPECTED = 'a name is expected here: a symbol that is no keyword';
+const REST_PARAMETERS = 'the machine does not model rest parameters';
 
 /**
  * A top-level form's shape, checked when it is taken up: the first misshapen
@@ -129,6 +199,295 @@ import type LocatedDatum from './types/located-datum.js';
  * list of ten thousand items, is checked without growing the JavaScript
  * stack.
  */
-export default function checkForm(_form: LocatedDatum): FramingFailure | null {
-	throw new Error('not implemented — its slice writes the rules and tests');
+export default function checkForm(form: LocatedDatum): FramingFailure | null {
+	// WHY an explicit task stack: a form may be ten thousand lists deep, past
+	// recursion. A form's own shape is checked when its task is taken up, then
+	// its expressions are pushed in reverse, so they come off left to right, each
+	// one's whole subtree before the next.
+	const tasks: Task[] = [{ ...form, place: 'body' }];
+	for (let task = tasks.pop(); task !== undefined; task = tasks.pop()) {
+		const verdict = checkExpression(task);
+		if (isFailure(verdict)) {
+			return verdict;
+		}
+		for (let at = verdict.length - 1; at >= 0; at -= 1) {
+			tasks.push(verdict[at]);
+		}
+	}
+	return null;
 }
+
+// WHY not `Array.isArray`: it does not narrow a readonly array's other arm.
+function isFailure<T>(
+	answer: FramingFailure | readonly T[],
+): answer is FramingFailure {
+	return !Array.isArray(answer);
+}
+
+function fail(message: string, origin: DatumPath): FramingFailure {
+	return Object.freeze<FramingFailure>({ kind: 'syntax', message, origin });
+}
+
+function takes(what: string, origin: DatumPath): FramingFailure {
+	return fail(`this form takes ${what}`, origin);
+}
+
+function symbolText(datum: Datum): string | null {
+	return isAtom(datum) && datum.k === 'symbol' ? datum.l : null;
+}
+
+function expressions(
+	parts: readonly Located[],
+	place: Place = 'expression',
+): readonly Task[] {
+	return parts.map((part) => ({ ...part, place }));
+}
+
+/**
+ * The items of a proper list at `path` — `()` has none — or `null` for an atom
+ * or a list that does not end in `()`. An item at index `k` is at `path`
+ * followed by `.1` `k` times and then `.0`.
+ */
+function itemsOf(datum: Datum, path: DatumPath): readonly Located[] | null {
+	const items: Located[] = [];
+	let cursor = path;
+	let rest = datum;
+	while (isPair(rest)) {
+		items.push({ datum: rest[0], path: `${cursor}.0` });
+		cursor = `${cursor}.1`;
+		rest = rest[1];
+	}
+	return rest === null ? items : null;
+}
+
+/** A name slot: a symbol that is no reserved keyword, not already in `seen`. */
+function checkName(slot: Located, seen: Set<string>): FramingFailure | null {
+	const name = symbolText(slot.datum);
+	if (name === null || RESERVED.has(name)) {
+		return fail(NAME_EXPECTED, slot.path);
+	}
+	if (seen.has(name)) {
+		return fail(`the name ${name} is used twice`, slot.path);
+	}
+	seen.add(name);
+	return null;
+}
+
+function checkNames(
+	slots: readonly Located[],
+	seen: Set<string>,
+): FramingFailure | null {
+	for (const slot of slots) {
+		const failure = checkName(slot, seen);
+		if (failure !== null) {
+			return failure;
+		}
+	}
+	return null;
+}
+
+function checkExpression({ datum, path, place }: Task): Verdict {
+	if (isAtom(datum)) {
+		const name = symbolText(datum);
+		return name !== null && RESERVED.has(name)
+			? fail(`the keyword ${name} is not an expression`, path)
+			: [];
+	}
+	if (datum === null) {
+		return fail('the empty list () is not an expression', path);
+	}
+	const items = itemsOf(datum, path);
+	if (items === null) {
+		return fail(
+			'a list in an expression must end in (): this one does not',
+			path,
+		);
+	}
+	const head = symbolText(items[0].datum);
+	if (head === 'else') {
+		return fail('else belongs only as the last clause of a cond', path);
+	}
+	if (head !== null && UNSUPPORTED.has(head)) {
+		return fail(`the machine has no rule for ${head}`, path);
+	}
+	if (
+		head === 'let' &&
+		items.length > 1 &&
+		symbolText(items[1].datum) !== null
+	) {
+		return fail('the machine has no rule for named let', path);
+	}
+	if (head === 'define' && place !== 'body') {
+		return fail(
+			place === 'begin'
+				? 'the machine has no rule for a definition inside begin'
+				: 'a definition is not an expression',
+			path,
+		);
+	}
+	const rule = head === null ? undefined : RULES.get(head);
+	return rule === undefined ? expressions(items) : rule(items, path);
+}
+
+function checkQuote(items: readonly Located[], path: DatumPath): Verdict {
+	return items.length === 2 ? [] : takes('exactly one operand', path);
+}
+
+function checkDelay(items: readonly Located[], path: DatumPath): Verdict {
+	return items.length === 2
+		? expressions(items.slice(1))
+		: takes('exactly 1 operand', path);
+}
+
+function checkConsStream(items: readonly Located[], path: DatumPath): Verdict {
+	return items.length === 3
+		? expressions(items.slice(1))
+		: takes('exactly 2 operands', path);
+}
+
+function checkIf(items: readonly Located[], path: DatumPath): Verdict {
+	return items.length >= 3 && items.length <= 4
+		? expressions(items.slice(1))
+		: takes('2 to 3 operands', path);
+}
+
+function checkOperands(items: readonly Located[]): Verdict {
+	return expressions(items.slice(1));
+}
+
+function checkBegin(items: readonly Located[], path: DatumPath): Verdict {
+	return items.length >= 2
+		? expressions(items.slice(1), 'begin')
+		: takes('one expression or more', path);
+}
+
+function checkSet(items: readonly Located[], path: DatumPath): Verdict {
+	if (items.length !== 3) {
+		return takes('a name and one expression', path);
+	}
+	return checkName(items[1], new Set()) ?? expressions([items[2]]);
+}
+
+function checkCond(items: readonly Located[]): Verdict {
+	const tasks: Task[] = [];
+	const clauses = items.slice(1);
+	for (const [at, clause] of clauses.entries()) {
+		const parts = itemsOf(clause.datum, clause.path);
+		if (parts === null || parts.length === 0) {
+			return fail(
+				'a cond clause is a list of a test and expressions',
+				clause.path,
+			);
+		}
+		if (parts.length > 1 && symbolText(parts[1].datum) === '=>') {
+			return fail('the machine has no rule for =>', clause.path);
+		}
+		if (symbolText(parts[0].datum) === 'else') {
+			if (at !== clauses.length - 1) {
+				return fail('the else clause must be the last', clause.path);
+			}
+			if (parts.length < 2) {
+				return fail(
+					'the else clause needs one expression or more',
+					clause.path,
+				);
+			}
+			tasks.push(...expressions(parts.slice(1)));
+		} else {
+			tasks.push(...expressions(parts));
+		}
+	}
+	return tasks;
+}
+
+/** The slots of a parameter list, or the failure that it is none. */
+function parameterSlots(list: Located): FramingFailure | readonly Located[] {
+	const slots = itemsOf(list.datum, list.path);
+	if (slots !== null) {
+		return slots;
+	}
+	return symbolText(list.datum) !== null || isPair(list.datum)
+		? fail(REST_PARAMETERS, list.path)
+		: fail('the parameters are a list ending in ()', list.path);
+}
+
+function checkLambda(items: readonly Located[], path: DatumPath): Verdict {
+	if (items.length < 3) {
+		return takes('a parameter list and a body', path);
+	}
+	const parameters = parameterSlots(items[1]);
+	if (isFailure(parameters)) {
+		return parameters;
+	}
+	return (
+		checkNames(parameters, new Set()) ?? expressions(items.slice(2), 'body')
+	);
+}
+
+function checkBinding(binding: Located, seen: Set<string>): Verdict {
+	const parts = itemsOf(binding.datum, binding.path);
+	if (parts === null || parts.length !== 2) {
+		return fail(
+			'a binding is a list of a name and an expression',
+			binding.path,
+		);
+	}
+	return checkName(parts[0], seen) ?? expressions([parts[1]]);
+}
+
+function checkLet(items: readonly Located[], path: DatumPath): Verdict {
+	if (items.length < 3) {
+		return takes('a binding list and a body', path);
+	}
+	const bindings = itemsOf(items[1].datum, items[1].path);
+	if (bindings === null) {
+		return fail('the bindings are a list ending in ()', items[1].path);
+	}
+	const seen = new Set<string>();
+	const tasks: Task[] = [];
+	for (const binding of bindings) {
+		const verdict = checkBinding(binding, seen);
+		if (isFailure(verdict)) {
+			return verdict;
+		}
+		tasks.push(...verdict);
+	}
+	return [...tasks, ...expressions(items.slice(2), 'body')];
+}
+
+function checkDefine(items: readonly Located[], path: DatumPath): Verdict {
+	if (items.length < 3) {
+		return takes('a name and a value, or a header and a body', path);
+	}
+	const second = items[1];
+	if (!isPair(second.datum)) {
+		if (items.length !== 3) {
+			return takes('a name and one expression', path);
+		}
+		return checkName(second, new Set()) ?? expressions([items[2]]);
+	}
+	const header = itemsOf(second.datum, second.path);
+	if (header === null) {
+		return fail(REST_PARAMETERS, second.path);
+	}
+	return (
+		checkName(header[0], new Set()) ??
+		checkNames(header.slice(1), new Set()) ??
+		expressions(items.slice(2), 'body')
+	);
+}
+
+const RULES: ReadonlyMap<string, Rule> = new Map<string, Rule>([
+	['quote', checkQuote],
+	['delay', checkDelay],
+	['cons-stream', checkConsStream],
+	['if', checkIf],
+	['and', checkOperands],
+	['or', checkOperands],
+	['begin', checkBegin],
+	['set!', checkSet],
+	['cond', checkCond],
+	['lambda', checkLambda],
+	['let', checkLet],
+	['define', checkDefine],
+]);

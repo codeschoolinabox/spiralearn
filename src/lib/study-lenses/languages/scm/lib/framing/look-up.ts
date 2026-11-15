@@ -1,4 +1,7 @@
+import isPrimitiveName from '../evaluating/is-primitive-name.js';
+
 import type FrameStore from './types/frame-store.js';
+import type Frame from './types/frame.js';
 import type LookUpResult from './types/look-up-result.js';
 
 /**
@@ -38,9 +41,35 @@ import type LookUpResult from './types/look-up-result.js';
  *   constraints).
  */
 export default function lookUp(
-	_name: string,
-	_frameId: number,
-	_frames: FrameStore,
+	name: string,
+	frameId: number,
+	frames: FrameStore,
 ): LookUpResult {
-	throw new Error('not implemented — its slice writes the rules and tests');
+	let currentId: number | null = frameId;
+	let hops = 0;
+	while (currentId !== null) {
+		const frame: Frame | undefined = frames[currentId];
+		if (frame === undefined) {
+			throw new Error(`look-up: the frame store holds no frame ${currentId}`);
+		}
+		if (Object.hasOwn(frame.bindings, name)) {
+			return Object.freeze({
+				found: true,
+				value: frame.bindings[name],
+				frameId: currentId,
+				hops,
+			} as const);
+		}
+		currentId = frame.parent;
+		hops += 1;
+	}
+	if (isPrimitiveName(name)) {
+		return Object.freeze({
+			found: true,
+			value: Object.freeze({ type: 'primitive', name } as const),
+			frameId: null,
+			hops,
+		} as const);
+	}
+	return Object.freeze({ found: false } as const);
 }

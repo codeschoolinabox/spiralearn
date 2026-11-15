@@ -4,7 +4,7 @@ import lookUp from '../look-up.js';
 import type FrameStore from '../types/frame-store.js';
 
 describe('lookUp', () => {
-	describe.skip('zero — nothing binds the name', () => {
+	describe('zero — nothing binds the name', () => {
 		it('an empty global frame, an unknown name → not found', () => {
 			expect(
 				lookUp('x', 0, [{ id: 0, parent: null, bindings: {} }]),
@@ -30,7 +30,7 @@ describe('lookUp', () => {
 		});
 	});
 
-	describe.skip('one — a binding in the frame itself', () => {
+	describe('one — a binding in the frame itself', () => {
 		it('x bound in the global frame → found there, 0 hops', () => {
 			expect(
 				lookUp('x', 0, [
@@ -57,7 +57,7 @@ describe('lookUp', () => {
 		});
 	});
 
-	describe.skip('many — up the chain', () => {
+	describe('many — up the chain', () => {
 		it('a binding one frame up → 1 hop, found in the parent', () => {
 			expect(
 				lookUp('n', 1, [
@@ -147,7 +147,7 @@ describe('lookUp', () => {
 		});
 	});
 
-	describe.skip('boundaries — primitives beyond the global frame, and a long chain', () => {
+	describe('boundaries — primitives beyond the global frame, and a long chain', () => {
 		it('car, unbound, from the global frame → the primitive, 1 hop', () => {
 			expect(
 				lookUp('car', 0, [{ id: 0, parent: null, bindings: {} }]),
@@ -207,7 +207,7 @@ describe('lookUp', () => {
 		});
 	});
 
-	describe.skip('interfaces — own keys and purity', () => {
+	describe('interfaces — own keys and purity', () => {
 		it('toString inherited by a bindings record → not found', () => {
 			expect(
 				lookUp('toString', 0, [{ id: 0, parent: null, bindings: {} }]),
@@ -277,7 +277,7 @@ describe('lookUp', () => {
 		});
 	});
 
-	describe.skip('exceptions — a frame the store does not hold', () => {
+	describe('exceptions — a frame the store does not hold', () => {
 		it('a frameId past the store → throws', () => {
 			expect(() =>
 				lookUp('x', 3, [{ id: 0, parent: null, bindings: {} }]),

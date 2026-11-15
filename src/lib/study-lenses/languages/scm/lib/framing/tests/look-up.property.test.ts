@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import lookUp from '../look-up.js';
 import type FrameStore from '../types/frame-store.js';
 
-describe.skip('lookUp — properties', () => {
+describe('lookUp — properties', () => {
 	it('a name bound only at depth d of a straight chain is found d hops up', () => {
 		fc.assert(
 			fc.property(

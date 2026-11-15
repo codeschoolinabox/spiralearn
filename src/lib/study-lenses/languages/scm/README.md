@@ -5,9 +5,10 @@
 Scheme: the package's second language, named by its id, `scm` — never `scheme`
 or `sicp`. Today it holds the language's reading machinery, its shapes and
 drawings, a sandbox, its embodiment module, its six static levels and one
-machine lens; its evaluators are being built: the substitution model's machine
-is written, and no evaluator runs a program yet. The contracts its members
-satisfy or mirror are in [`../../contracts/`](../../contracts/README.md).
+machine lens; its evaluators are being built: the substitution evaluator runs a
+program end to end, and the environment model's is to come. The contracts its
+members satisfy or mirror are in
+[`../../contracts/`](../../contracts/README.md).
 
 ## What lives here
 

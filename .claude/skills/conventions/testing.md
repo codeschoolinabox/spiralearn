@@ -160,7 +160,10 @@ understandable.
 ### Minimal Logic in Tests
 
 Tests should contain only the function being tested and bare minimum data setup
-(inline). No `if`, no loops, no try-catch. For multiple values, use `it.each`:
+(inline). No `if`, no loops, no try-catch. To narrow a type, use plain
+`assert(cond)` imported from `vitest`, never an `if` that throws (`assert.isOk`,
+`assert.exists` and `assert.isDefined` do not narrow). For multiple values, use
+`it.each`:
 
 ```typescript
 // ✅ CORRECT

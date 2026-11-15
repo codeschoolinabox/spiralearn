@@ -80,9 +80,9 @@ flowchart TD
     state -->|"in the direct panel's root: gather for the shape on screen, then hand directly, pure"| drawprops["a drawing's properties"]
     pointer["the direct panel's pointer, empty for each shape and program"] --> drawprops
     drawprops -->|"the drawing reports a hover or selection, in its own grammar"| pointer
-    state -->|"in slot-fill's root: the courier's moves, pure, declines"| opening{"did the lens open?"}
+    state -->|"in each lens's root, slot-fill's then see-the-tree's: the courier's moves, pure, declines"| opening{"did the lens open?"}
     opening -->|"yes"| lensprops["the lens's properties"]
-    opening -->|"no: which refused, or an unanswered build"| unopened["said in slot-fill's panel"]
+    opening -->|"no: which refused, or an unanswered build"| unopened["said in that lens's panel"]
     exprops --> page["the page: one panel each"]
     drawprops --> page
     lensprops --> page
@@ -122,8 +122,8 @@ flowchart TD
   a run of `#;` before a form overflows the stack: a throw, which each panel
   that skims or builds catches and shows in its own place. A run of `'` before a
   form exhausts the heap instead, which ends the page: nothing throws, and no
-  panel can say so. A program the Scheme module or slot-fill refuses says which
-  refused, and a build that does not answer at once says so, in slot-fill's
+  panel can say so. A program the Scheme module or a lens refuses says which
+  refused, and a build that does not answer at once says so, in that lens's
   panel only.
 - Kept text from an older bench, or cleared storage, gives the initial state.
 
@@ -142,4 +142,5 @@ flowchart TD
 
 [`README.md`](./README.md) ·
 [`../components/drawings/shell/DOCS.md`](../components/drawings/shell/DOCS.md) ·
-[`../slot-fill/DOCS.md`](../slot-fill/DOCS.md)
+[`../slot-fill/DOCS.md`](../slot-fill/DOCS.md) ·
+[`../see-the-tree/DOCS.md`](../see-the-tree/DOCS.md)

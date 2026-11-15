@@ -72,6 +72,9 @@ The program and its pick are kept in session storage under
   in the lenses bench, each as `{ level, file, source }`; and
   `types/corpus-program.ts` is a copy of the lenses bench's. A change to the
   corpus's layout is made in all three.
+- **A kept pick shows the text kept, not the file's current text.** After
+  editing a corpus program on disk, the reload shows its old text under its
+  pick: pick `— type a program —`, then the program again, to load the new one.
 - **Printed lines are capped at 10,000.** The run goes on past the cap, and a
   last line counts the events not printed; the result's `events` count is the
   whole run.

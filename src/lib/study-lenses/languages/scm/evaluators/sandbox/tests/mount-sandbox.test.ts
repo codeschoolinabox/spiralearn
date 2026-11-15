@@ -226,7 +226,20 @@ describe('mountSandbox', () => {
 			it('applicability false → shown, and the run still goes on', async () => {
 				const host = mount();
 				await run(host, '(let* ((x 1)) x)');
-				expect(texts(control(host, 'result'))[0]).toBe('outcome: error');
+				expect([
+					control(host, 'applicability').textContent,
+					texts(control(host, 'result'))[0],
+				]).toEqual(['applicability: false', 'outcome: error']);
+			});
+
+			it('a second run → only its own lines', async () => {
+				const host = mount();
+				await run(host, '(+ 1 2)');
+				await run(host, '(');
+				expect([
+					texts(control(host, 'events')),
+					control(host, 'applicability').textContent,
+				]).toEqual([[], '']);
 			});
 
 			it('markup in the source → shown as text, no element made', async () => {
@@ -362,6 +375,14 @@ describe('mountSandbox', () => {
 			sessionStorage.setItem(
 				STORE_KEY,
 				JSON.stringify({ source: 5, pick: null }),
+			);
+			expect(control<HTMLTextAreaElement>(mount(), 'source').value).toBe('');
+		});
+
+		it('kept JSON with a pick that is neither a string nor null → the initial state', () => {
+			sessionStorage.setItem(
+				STORE_KEY,
+				JSON.stringify({ source: '(x)', pick: 5 }),
 			);
 			expect(control<HTMLTextAreaElement>(mount(), 'source').value).toBe('');
 		});

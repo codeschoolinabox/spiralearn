@@ -34,8 +34,7 @@ const CORPUS_DIRECTORY = join(REPOSITORY_ROOT, 'spiralearn', 'scheming');
 // `scm/lenses/sandbox/`'s; this bench takes 5183.
 const PORT = 5183;
 
-// A throw at mount — a stub still saying "not implemented" — is shown on the
-// page instead of leaving it blank.
+// A throw at mount is shown on the page instead of leaving it blank.
 const ENTRY = [
 	"import corpus from 'corpus';",
 	"import mountSandbox from './mount-sandbox.js';",

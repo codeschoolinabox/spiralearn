@@ -266,7 +266,11 @@ describe('mountSandbox', () => {
 					type(host, 'steps', '10005');
 					type(host, 'seconds', String(SETTLE_MS / 1000));
 					await run(host, '(define (f) (f)) (f)');
-					expect(texts(control(host, 'events')).slice(-2)).toEqual([
+					const events = control(host, 'events');
+					expect([
+						events.lastElementChild?.previousElementSibling?.textContent,
+						events.lastElementChild?.textContent,
+					]).toEqual([
 						'#10000 rewrite compound depth 0 $.0.1.1.0 (f) → (f)',
 						'… 5 more events not printed',
 					]);

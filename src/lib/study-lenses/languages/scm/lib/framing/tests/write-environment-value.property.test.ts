@@ -53,7 +53,7 @@ const anyHeap = () =>
 			),
 		);
 
-describe.skip('writeEnvironmentValue — properties', () => {
+describe('writeEnvironmentValue — properties', () => {
 	it("a heap with no cycle is written as the shelf's printer writes it", () => {
 		fc.assert(
 			fc.property(acyclicHeap(), (heap) => {

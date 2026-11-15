@@ -31,7 +31,7 @@ const write = (
 ): string => writeEnvironmentValue(value, heap, promises);
 
 describe('writeEnvironmentValue', () => {
-	describe.skip('zero — the shelf atoms, as the shelf writes them', () => {
+	describe('zero — the shelf atoms, as the shelf writes them', () => {
 		it.each([
 			['an exact integer', int(42), '42'],
 			['a negative integer', int(-7), '-7'],
@@ -55,7 +55,7 @@ describe('writeEnvironmentValue', () => {
 		);
 	});
 
-	describe.skip("one — this machine's procedures and promises", () => {
+	describe("one — this machine's procedures and promises", () => {
 		it('a named closure → #[compound-procedure 12 f]', () => {
 			expect(
 				write({
@@ -113,7 +113,7 @@ describe('writeEnvironmentValue', () => {
 		});
 	});
 
-	describe.skip('many — lists without a cycle', () => {
+	describe('many — lists without a cycle', () => {
 		it('(1 2 3)', () => {
 			expect(
 				write(pair(0), [
@@ -198,7 +198,7 @@ describe('writeEnvironmentValue', () => {
 		});
 	});
 
-	describe.skip('boundaries — cycles, as MIT 12.1 labels them', () => {
+	describe('boundaries — cycles, as MIT 12.1 labels them', () => {
 		it('x = (1 2 . x) → #0=(1 2 . #0#)', () => {
 			expect(
 				write(pair(0), [cell(int(1), pair(1)), cell(int(2), pair(0))]),
@@ -319,7 +319,7 @@ describe('writeEnvironmentValue', () => {
 		});
 	});
 
-	describe.skip('boundaries — size and depth', () => {
+	describe('boundaries — size and depth', () => {
 		it('a list of ten thousand elements', () => {
 			const heap = Array.from({ length: 10_000 }, (_, id) =>
 				cell(int(1), id === 9999 ? nil : pair(id + 1)),
@@ -348,7 +348,7 @@ describe('writeEnvironmentValue', () => {
 		});
 	});
 
-	describe.skip('interfaces — purity', () => {
+	describe('interfaces — purity', () => {
 		it('the heap is not written', () => {
 			const heap = [cell(int(1), pair(0))];
 			write(pair(0), heap);
@@ -362,7 +362,7 @@ describe('writeEnvironmentValue', () => {
 		});
 	});
 
-	describe.skip('exceptions — an id the stores do not hold', () => {
+	describe('exceptions — an id the stores do not hold', () => {
 		it('a pair the heap lacks → throws', () => {
 			expect(() => write(pair(3))).toThrow();
 		});

@@ -1,4 +1,5 @@
 import type Heap from '../evaluating/types/heap.js';
+import writeValue from '../evaluating/write-value.js';
 
 import type Closure from './types/closure.js';
 import type EnvironmentValue from './types/environment-value.js';
@@ -62,10 +63,171 @@ import type PromiseStore from './types/promise-store.js';
  * - A pair id the heap does not hold, or a promise id the store does not
  *   hold, is a defect of the machine, its caller, and throws.
  */
+/* eslint-disable functional/immutable-data -- local walk state (the task stack, the output parts, each entry's flags, the label numbers), made and dropped within one call; only the rendered string escapes */
 export default function writeEnvironmentValue(
-	_value: EnvironmentValue,
-	_heap: Heap<Closure | PromiseReference>,
-	_promises: PromiseStore,
+	value: EnvironmentValue,
+	heap: Heap<Closure | PromiseReference>,
+	promises: PromiseStore,
 ): string {
-	throw new Error('not implemented — its slice writes the rules and tests');
+	const parts: Part[] = [];
+	const entries = {
+		pair: new Map<number, Entry>(),
+		promise: new Map<number, Entry>(),
+	};
+	const stack: Task[] = [{ kind: 'value', value, tail: false }];
+	for (let task = stack.pop(); task !== undefined; task = stack.pop()) {
+		if (task.kind === 'emit') {
+			parts.push(task.part);
+		} else if (task.kind === 'done') {
+			task.entry.open = false;
+		} else {
+			step(task.value, task.tail, { heap, promises, entries, parts, stack });
+		}
+	}
+	return render(parts);
 }
+
+/**
+ * One occurrence of a pair or promise in the walk. `labeled` is set when the
+ * walk reaches the object again while this occurrence is still open.
+ */
+type Entry = { open: boolean; labeled: boolean };
+
+/** Output: text, or a spot whose text depends on whether its entry is labeled. */
+type Part =
+	| string
+	| {
+			readonly kind:
+				| 'definition'
+				| 'reference'
+				| 'tail-separator'
+				| 'tail-close';
+			readonly entry: Entry;
+	  };
+
+/** Pending work: output to emit, a value to write, or an entry whose walk ended. */
+type Task =
+	| { readonly kind: 'emit'; readonly part: Part }
+	| {
+			readonly kind: 'value';
+			readonly value: EnvironmentValue;
+			readonly tail: boolean;
+	  }
+	| { readonly kind: 'done'; readonly entry: Entry };
+
+/** What a step reads and writes: the stores, the entry tables, the output and the stack. */
+type Walk = {
+	readonly heap: Heap<Closure | PromiseReference>;
+	readonly promises: PromiseStore;
+	readonly entries: {
+		readonly pair: Map<number, Entry>;
+		readonly promise: Map<number, Entry>;
+	};
+	readonly parts: Part[];
+	readonly stack: Task[];
+};
+
+function step(value: EnvironmentValue, tail: boolean, walk: Walk): void {
+	const { parts, stack } = walk;
+	if (tail && value.type === 'empty-list') return;
+	if (value.type === 'pair') {
+		const known = walk.entries.pair.get(value.id);
+		if (known === undefined || !(known.open || known.labeled)) {
+			const cell = walk.heap[value.id];
+			if (cell === undefined) {
+				throw new Error(
+					`write-environment-value: the heap holds no pair ${value.id}`,
+				);
+			}
+			const entry: Entry = { open: true, labeled: false };
+			walk.entries.pair.set(value.id, entry);
+			if (tail) {
+				parts.push({ kind: 'tail-separator', entry });
+				stack.push(
+					{ kind: 'done', entry },
+					{ kind: 'emit', part: { kind: 'tail-close', entry } },
+				);
+			} else {
+				parts.push({ kind: 'definition', entry }, '(');
+				stack.push({ kind: 'done', entry }, { kind: 'emit', part: ')' });
+			}
+			stack.push(
+				{ kind: 'value', value: cell.cdr, tail: true },
+				{ kind: 'value', value: cell.car, tail: false },
+			);
+			return;
+		}
+		if (tail) parts.push(' . ');
+		known.labeled = true;
+		parts.push({ kind: 'reference', entry: known });
+		return;
+	}
+	if (tail) parts.push(' . ');
+	if (value.type === 'promise') {
+		stepPromise(value, walk);
+	} else if (value.type === 'closure') {
+		parts.push(
+			value.name === null
+				? `#[compound-procedure ${value.id}]`
+				: `#[compound-procedure ${value.id} ${value.name}]`,
+		);
+	} else {
+		parts.push(writeValue(value, [], () => ''));
+	}
+}
+
+function stepPromise(reference: PromiseReference, walk: Walk): void {
+	const { parts, stack } = walk;
+	const cell = walk.promises[reference.id];
+	if (cell === undefined) {
+		throw new Error(
+			`write-environment-value: the promise store holds no promise ${reference.id}`,
+		);
+	}
+	if (!cell.forced) {
+		parts.push(`#[promise ${reference.id} (unevaluated)]`);
+		return;
+	}
+	const known = walk.entries.promise.get(reference.id);
+	if (known !== undefined && (known.open || known.labeled)) {
+		known.labeled = true;
+		parts.push({ kind: 'reference', entry: known });
+		return;
+	}
+	const entry: Entry = { open: true, labeled: false };
+	walk.entries.promise.set(reference.id, entry);
+	parts.push(
+		{ kind: 'definition', entry },
+		`#[promise ${reference.id} (evaluated) `,
+	);
+	stack.push(
+		{ kind: 'done', entry },
+		{ kind: 'emit', part: ']' },
+		{ kind: 'value', value: cell.value, tail: false },
+	);
+}
+
+/** Writes the output, numbering each labeled entry in the order it is first written. */
+function render(parts: readonly Part[]): string {
+	const numbers = new Map<Entry, number>();
+	return parts
+		.map(function writePart(part) {
+			if (typeof part === 'string') return part;
+			const { kind, entry } = part;
+			if (kind === 'reference') return `#${labelOf(entry, numbers)}#`;
+			if (kind === 'tail-separator') {
+				return entry.labeled ? ` . #${labelOf(entry, numbers)}=(` : ' ';
+			}
+			if (kind === 'tail-close') return entry.labeled ? ')' : '';
+			return entry.labeled ? `#${labelOf(entry, numbers)}=` : '';
+		})
+		.join('');
+}
+
+function labelOf(entry: Entry, numbers: Map<Entry, number>): number {
+	const known = numbers.get(entry);
+	if (known !== undefined) return known;
+	numbers.set(entry, numbers.size);
+	return numbers.size - 1;
+}
+/* eslint-enable functional/immutable-data -- scoped mutation confined to the block above */

@@ -129,11 +129,15 @@
 
 import { spawnSync } from 'node:child_process';
 import {
+	chmodSync,
+	constants,
+	copyFileSync,
 	lstatSync,
 	mkdirSync,
 	readdirSync,
 	readFileSync,
 	readlinkSync,
+	statSync,
 	symlinkSync,
 } from 'node:fs';
 import path from 'node:path';
@@ -142,10 +146,12 @@ import isolateGitEnvironment from './lib/ci-act/isolate-git-environment.mjs';
 import judgeMakeFacts from './lib/worktree/judge-make-facts.mjs';
 import MAKE_LOCK_REASON from './lib/worktree/make-lock-reason.mjs';
 import parseWorktreeArguments from './lib/worktree/parse-worktree-arguments.mjs';
+import planHookCopy from './lib/worktree/plan-hook-copy.mjs';
 import planModuleLinks from './lib/worktree/plan-module-links.mjs';
 import escapeText from './lib/shared/escape-text.mjs';
 
 /** @typedef {import('./lib/worktree/types.mjs').MakeFacts} MakeFacts */
+/** @typedef {import('./lib/worktree/types.mjs').HookCopy} HookCopy */
 /** @typedef {import('./lib/worktree/types.mjs').WorktreeRefusal} WorktreeRefusal */
 /** @typedef {import('./lib/worktree/types.mjs').WorktreeExitCode} WorktreeExitCode */
 /**
@@ -482,6 +488,33 @@ function makeWorktree(facts, worktreePath, context) {
 			path.join(sharedModules, entry),
 			path.join(linkedModules, entry),
 		);
+	}
+
+	const hookCopy = planHookCopy(facts.hooksPath, facts.baseHookEntries);
+	if (hookCopy.kind === 'copy') {
+		copyHookFolder(topLevel, worktreePath, hookCopy);
+	}
+}
+
+/**
+ * The shared tree's hooks folder copied into the worktree: each entry with
+ * `COPYFILE_EXCL`, so a file already there, a link included, is an error and
+ * never overwritten or followed, then given the shared file's mode.
+ *
+ * @param {string} topLevel
+ * @param {string} worktreePath
+ * @param {Extract<HookCopy, { kind: 'copy' }>} hookCopy
+ */
+function copyHookFolder(topLevel, worktreePath, hookCopy) {
+	const sharedFolder = path.join(topLevel, hookCopy.folder);
+	const copiedFolder = path.join(worktreePath, hookCopy.folder);
+	mkdirSync(copiedFolder, { recursive: true });
+	for (const entry of hookCopy.entries) {
+		const shared = path.join(sharedFolder, entry);
+		const copied = path.join(copiedFolder, entry);
+		const mode = statSync(shared).mode & 0o7777;
+		copyFileSync(shared, copied, constants.COPYFILE_EXCL);
+		chmodSync(copied, mode);
 	}
 }
 

@@ -67,7 +67,7 @@ function worktreeOf(repo: TempRepo): string {
 }
 
 describe('the make command copies a relative hooks path', () => {
-	it.skip(
+	it(
 		'copies each file of .husky/_ with its mode, and the worktree stays clean',
 		() => {
 			const repo = huskyTree();
@@ -100,7 +100,7 @@ describe('the make command copies a relative hooks path', () => {
 		TIMEOUT,
 	);
 
-	it.skip(
+	it(
 		"a commit and a merge in the agent worktree run the branch's own hooks there",
 		() => {
 			const repo = huskyTree();
@@ -132,11 +132,14 @@ describe('the make command copies a relative hooks path', () => {
 		TIMEOUT,
 	);
 
-	it.skip(
+	it(
 		'the remove command still removes a merged worktree holding the copy',
 		() => {
 			const repo = huskyTree();
 			expect(make(repo, ['x']).status).toBe(0);
+			expect(existsSync(path.join(worktreeOf(repo), '.husky', '_', 'h'))).toBe(
+				true,
+			);
 			commitIn(repo, worktreeOf(repo), 'w.txt', 'w\n');
 			runGit(repo, ['merge', '--quiet', '--no-ff', '-m', 'x', 'refs/heads/x']);
 			const result = runWorktreeEntry(
@@ -152,7 +155,7 @@ describe('the make command copies a relative hooks path', () => {
 		TIMEOUT,
 	);
 
-	it.skip(
+	it(
 		'no .husky/_ in the shared tree → made, with the missing notice last',
 		() => {
 			const repo = huskyTree();
@@ -169,7 +172,7 @@ describe('the make command copies a relative hooks path', () => {
 		TIMEOUT,
 	);
 
-	it.skip(
+	it(
 		'an absolute hooks path → nothing copied, no hooks notice',
 		() => {
 			const repo = sharedTree();
@@ -183,7 +186,7 @@ describe('the make command copies a relative hooks path', () => {
 		TIMEOUT,
 	);
 
-	it.skip(
+	it(
 		'a link or a folder inside .husky/_ is not copied',
 		() => {
 			const repo = huskyTree();
@@ -200,6 +203,20 @@ describe('the make command copies a relative hooks path', () => {
 			expect(existsSync(path.join(worktreeOf(repo), '.husky', '_', 'ln'))).toBe(
 				false,
 			);
+		},
+		TIMEOUT,
+	);
+
+	it(
+		'a branch that tracks a file of .husky/_ → exit 2 on the clash, the worktree left half-made',
+		() => {
+			const repo = huskyTree();
+			runGit(repo, ['add', '-f', '--', '.husky/_/h']);
+			runGit(repo, ['commit', '--quiet', '-m', 'track h']);
+			const result = make(repo, ['x']);
+			expect(result.status).toBe(2);
+			expect(result.stderr).toMatch(/^make-worktree: could not run: .*EEXIST/);
+			expect(existsSync(worktreeOf(repo))).toBe(true);
 		},
 		TIMEOUT,
 	);

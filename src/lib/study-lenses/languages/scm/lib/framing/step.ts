@@ -1,3 +1,13 @@
+import isAtom from '../reading/is-atom.js';
+import isPair from '../reading/is-pair.js';
+import type { Atom, Datum, Pair } from '../reading/types.js';
+
+import checkForm from './check-form.js';
+import continueWith from './continue-with.js';
+import evalExpression from './eval-expression.js';
+import type ContinuationStack from './types/continuation-stack.js';
+import type Control from './types/control.js';
+import type LocatedDatum from './types/located-datum.js';
 import type MachineState from './types/machine-state.js';
 import type StepOutcome from './types/step-outcome.js';
 
@@ -53,6 +63,118 @@ import type StepOutcome from './types/step-outcome.js';
  * defect of the machine, its caller, and throw, writing nothing
  * ([`DOCS.md`](./DOCS.md) § Structural constraints).
  */
-export default function step(_state: MachineState): StepOutcome {
-	throw new Error('not implemented — its slice writes the rules and tests');
+export default function step(state: MachineState): StepOutcome {
+	const { control } = state;
+	if (control === null) {
+		if (state.stack !== null) {
+			throw new Error('step: a null control with work on the stack');
+		}
+		return takeUp(state);
+	}
+	if (control.kind === 'evaluate') {
+		return evalExpression(state, control.expression, control.frameId);
+	}
+	if (control.kind === 'continue') {
+		return continueWith(state, control.value);
+	}
+	const unexpected: { readonly kind: unknown } = control satisfies never;
+	throw new Error(`step: no such control kind '${String(unexpected.kind)}'`);
+}
+
+/** The symbol's name when `datum` is a symbol, else `null`. */
+function symbolName(datum: Datum): string | null {
+	return isAtom(datum) && datum.k === 'symbol' ? datum.l : null;
+}
+
+/** The form after `state.formIndex`, taken up in frame 0 — or done, or refused. */
+function takeUp(state: MachineState): StepOutcome {
+	const k = state.formIndex + 1;
+	if (k >= state.program.length) {
+		return Object.freeze<StepOutcome>({ kind: 'done', state });
+	}
+	const origin = `$.${k}`;
+	const form: LocatedDatum = Object.freeze({
+		datum: state.program[k],
+		path: origin,
+	});
+	const failure = checkForm(form);
+	if (failure !== null) {
+		return Object.freeze<StepOutcome>({ kind: 'error', failure, state });
+	}
+	const { datum } = form;
+	if (isPair(datum) && symbolName(datum[0]) === 'define' && isPair(datum[1])) {
+		const second = datum[1][0];
+		if (isPair(second)) {
+			return Object.freeze<StepOutcome>({
+				kind: 'move',
+				state: goOn(state, k, push(null, k, true), form),
+			});
+		}
+		// WHY the cast: checkForm passed the form, so `(define name e)` has its e.
+		const afterName = datum[1][1] as Pair;
+		const expression: LocatedDatum = Object.freeze({
+			datum: afterName[0],
+			path: `${origin}.1.1.0`,
+		});
+		const define = Object.freeze({
+			kind: 'define' as const,
+			frameId: 0,
+			// WHY the cast: checkForm passed the form, so the name is a symbol.
+			name: (second as Atom).l,
+			origin,
+		});
+		const stack: ContinuationStack = Object.freeze({
+			head: define,
+			tail: push(null, k, true),
+		});
+		return formMoment(goOn(state, k, stack, expression), k, expression, origin);
+	}
+	return formMoment(
+		goOn(state, k, push(null, k, false), form),
+		k,
+		form,
+		origin,
+	);
+}
+
+function formMoment(
+	next: MachineState,
+	formIndex: number,
+	expression: LocatedDatum,
+	origin: string,
+): StepOutcome {
+	return Object.freeze<StepOutcome>({
+		kind: 'form',
+		formIndex,
+		expression,
+		origin,
+		state: next,
+	});
+}
+
+/** A stack of `top` node over `tail`. */
+function push(
+	tail: ContinuationStack,
+	formIndex: number,
+	definition: boolean,
+): ContinuationStack {
+	return Object.freeze({
+		head: Object.freeze({ kind: 'top' as const, formIndex, definition }),
+		tail,
+	});
+}
+
+/** A new frozen state at form `k`, going on with `expression` in frame 0. */
+function goOn(
+	state: MachineState,
+	k: number,
+	stack: ContinuationStack,
+	expression: LocatedDatum,
+): MachineState {
+	const control: Control = Object.freeze({
+		kind: 'evaluate' as const,
+		expression,
+		frameId: 0,
+	});
+	return Object.freeze({ ...state, formIndex: k, control, stack });
 }

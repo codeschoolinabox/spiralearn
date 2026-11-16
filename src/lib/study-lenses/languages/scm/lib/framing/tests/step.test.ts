@@ -58,7 +58,7 @@ function values(source: string, limit = 100_000): string[] {
 }
 
 describe('step', () => {
-	describe.skip('zero — no form, nothing left', () => {
+	describe('zero — no form, nothing left', () => {
 		it('a program of no form → done at once, the state given', () => {
 			const state = loadProgram([]);
 			const outcome = step(state);
@@ -72,7 +72,7 @@ describe('step', () => {
 		});
 	});
 
-	describe.skip('one — taking up a form', () => {
+	describe('one — taking up a form', () => {
 		it('an expression form → a form moment, its top pushed, the form next in frame 0', () => {
 			const source = '(+ 1 2)';
 			const state = loadProgram(program(source));
@@ -185,7 +185,7 @@ describe('step', () => {
 		});
 	});
 
-	describe.skip('many — the second form, whole programs', () => {
+	describe('many — the second form, whole programs', () => {
 		it('the second form → index 1, its path $.1', () => {
 			const source = '1 (g 2)';
 			const state = { ...loadProgram(program(source)), formIndex: 0 };
@@ -333,7 +333,7 @@ describe('step', () => {
 		});
 	});
 
-	describe.skip('boundaries — spelling, depth', () => {
+	describe('boundaries — spelling, depth', () => {
 		it('(Define x 1) is no definition → an ordinary form, top not a definition', () => {
 			const outcome = step(loadProgram(program('(Define x 1)')));
 			expect(outcome).toMatchObject({ kind: 'form' });
@@ -362,7 +362,7 @@ describe('step', () => {
 		});
 	});
 
-	describe.skip('interfaces — the state after a take-up, freezing', () => {
+	describe('interfaces — the state after a take-up, freezing', () => {
 		it('a take-up keeps the stores and nextProcedureId, moves formIndex, writes nothing', () => {
 			const state = {
 				...loadProgram(program('1 (f 2)')),
@@ -422,7 +422,7 @@ describe('step', () => {
 		);
 	});
 
-	describe.skip('exceptions — defects throw', () => {
+	describe('exceptions — defects throw', () => {
 		it('a null control with work on the stack → throws', () => {
 			const state: MachineState = {
 				...loadProgram(program('1')),
@@ -443,6 +443,19 @@ describe('step', () => {
 					tail: null,
 				},
 			};
+			expect(() => step(state)).toThrow();
+		});
+
+		it('a control of no known kind with work on the stack → throws, not handed to continue-with', () => {
+			const state = {
+				...loadProgram(program('1')),
+				formIndex: 0,
+				control: { kind: 'jump', value: int(1) },
+				stack: {
+					head: { kind: 'top', formIndex: 0, definition: false },
+					tail: null,
+				},
+			} as unknown as MachineState;
 			expect(() => step(state)).toThrow();
 		});
 

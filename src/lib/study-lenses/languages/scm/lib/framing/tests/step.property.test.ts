@@ -89,7 +89,7 @@ function runMeasured(source: string): {
 
 const run = (source: string): StepOutcome[] => runMeasured(source).outcomes;
 
-describe.skip('step — properties', () => {
+describe('step — properties', () => {
 	it('each arithmetic form’s value is the value computed apart, and the run ends done', () => {
 		fc.assert(
 			fc.property(

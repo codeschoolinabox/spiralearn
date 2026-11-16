@@ -30,7 +30,9 @@
  * in the module. Keeping them apart also means `skim.ts` is not opened at all,
  * and its suite stays an untouched proof that the working surface did not move.
  * This is recorded duplication, not a claim that it is free: a change to frame,
- * prefix or marker semantics must be made in both files.
+ * prefix or marker semantics must be made in both files, but for what a dot
+ * does, which only this file folds as syntax (DOCS.md § Structural
+ * constraints).
  *
  * Structure: DOCS.md § Data flow.
  */
@@ -294,11 +296,16 @@ function fold(
 	 */
 	function refuseDangling(): void {
 		for (const token of [...pending, ...markers]) {
-			structural.push({ cause: 'dangling-prefix', span: token.span });
+			refuseDanglingToken(token);
 		}
 
 		pending.length = 0;
 		markers.length = 0;
+	}
+
+	/** Record one `dangling-prefix` at the token that had nothing to attach to. */
+	function refuseDanglingToken(token: Token): void {
+		structural.push({ cause: 'dangling-prefix', span: token.span });
 	}
 
 	/**
@@ -308,9 +315,44 @@ function fold(
 	 * stands. A SECOND dot in one frame is refused at the second — the first has
 	 * already been consumed and the frame cannot have two tails — and spoils the
 	 * frame, so it folds proper like every other frame a dot went wrong in.
+	 *
+	 * A DOT REACHED WHILE A PREFIX WAITS is refused where it stands, before any
+	 * of that is asked: the next sexp completed was due to the waiting prefixes,
+	 * and a `.` is no sexp. Waiting means pending in the fold when the dot
+	 * arrives — what a frame captured when it opened is not waiting inside it,
+	 * so `'( . a)` is the plain `(. a)` refusal. Every waiting abbreviation is
+	 * refused with it as `'dangling-prefix'` and discarded, and so is the
+	 * INNERMOST waiting datum comment, the last one pending, whose sexp the dot
+	 * would have been; any outer one keeps waiting and discards the next sexp
+	 * completed, so `#; #; . a b` is `['b']`. Inside a frame the dot then takes
+	 * the frame's dot slot if it is free and spoils the frame, so the frame
+	 * folds proper, its close stays silent, and every later dot is refused where
+	 * it stands — never dropped. At top level there is no frame state to touch.
 	 */
 	function markDotted(token: Token): void {
 		const frame = openFrame();
+		const waitingMarker = markers.pop();
+
+		if (pending.length > 0 || waitingMarker !== undefined) {
+			for (const prefix of pending) {
+				refuseDanglingToken(prefix);
+			}
+
+			pending.length = 0;
+
+			if (waitingMarker !== undefined) {
+				refuseDanglingToken(waitingMarker);
+			}
+
+			refuseDot(token);
+
+			if (frame.open !== null) {
+				frame.dotToken ??= token;
+				frame.spoiled = true;
+			}
+
+			return;
+		}
 
 		if (frame.open === null) {
 			refuseDot(token);
@@ -347,15 +389,17 @@ function fold(
 	 * A DOT IS WELL PLACED ONLY WHEN EXACTLY ONE SEXP FOLLOWS IT AND AT LEAST ONE
 	 * PRECEDES IT. Anything else — `(a . )`, `(. a)`, `(a . b c)`, a second dot —
 	 * is a `.` where a dotted tail cannot go, which is what `'misplaced-dot'`
-	 * means, and the frame folds PROPER. That is uniform across all four, so the
-	 * dot is never a node and never has a span, well placed or not, and a
-	 * refusal never shifts a sibling's address. `../reading/` APPLIES THE SAME
-	 * PREDICATE. It could afford to let `(a . b c)` migrate the dot to
-	 * `(a b . c)` silently, because it discards its datums whenever a failure is
-	 * recorded while this module publishes its tree beside them; it refuses
-	 * instead, since one rule across the region is worth more than the saved
-	 * branch. The two folds agree here; only their reasons for caring do not
-	 * transfer, and this one's is the stronger.
+	 * means, and the frame folds PROPER. That is uniform across all four, and
+	 * across the two refused where they stand — a dot at top level and a dot a
+	 * prefix was waiting at ({@link markDotted}) — so the dot is never a node and
+	 * never has a span, well placed or not, and a refusal never shifts a
+	 * sibling's address. `../reading/` APPLIES THE SAME PREDICATE to all of these
+	 * but the last, which it does not refuse yet. It could afford to let
+	 * `(a . b c)` migrate the dot to `(a b . c)` silently, because it discards
+	 * its datums whenever a failure is recorded while this module publishes its
+	 * tree beside them; it refuses instead, since one rule across the region is
+	 * worth more than the saved branch. The two folds agree here; only their
+	 * reasons for caring do not transfer, and this one's is the stronger.
 	 */
 	function closeCells(frame: Frame): ConsSexp {
 		const { dotAt, dotToken, elements, elementSpans, path, spoiled } = frame;
@@ -556,7 +600,11 @@ function foldFromTail(elements: readonly ConsSexp[], seed: ConsSexp): ConsSexp {
 type Frame = {
 	/** How many elements stood in this frame when its first `dot` arrived. */
 	dotAt: number;
-	/** The first `dot` token in this frame, which a close either honours or refuses. */
+	/**
+	 * The first `dot` token in this frame, which a close either honours or
+	 * refuses — or a dot already refused where it stood because a prefix was
+	 * waiting at it, which took the slot so that every later dot is refused.
+	 */
 	dotToken: Token | null;
 	elements: ConsSexp[];
 	/**
@@ -571,7 +619,11 @@ type Frame = {
 	path: string;
 	/** The abbreviations pending when this frame opened, which close over it. */
 	prefixes: readonly Token[];
-	/** Set by a SECOND dot: the frame folds proper whatever the first one asked. */
+	/**
+	 * Set by a dot refused where it stands — a SECOND dot, or one a prefix was
+	 * waiting at: the frame folds proper whatever its first dot asked, and its
+	 * close reports nothing more about it.
+	 */
 	spoiled: boolean;
 };
 

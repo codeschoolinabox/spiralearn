@@ -9,6 +9,7 @@ import eslintComments from '@eslint-community/eslint-plugin-eslint-comments';
 import { includeIgnoreFile } from '@eslint/compat';
 import eslintPluginUnicorn from 'eslint-plugin-unicorn';
 import tseslint from 'typescript-eslint';
+import vitest from '@vitest/eslint-plugin';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -105,6 +106,32 @@ const SHAPE_KEPT_FOR_IN_TREE_DISABLES = new Set([
 	'unicorn/relative-url-style',
 	'sonarjs/no-duplicate-string',
 ]);
+// Test files that held an `if` directly in a test body when
+// `vitest/no-conditional-in-test` arrived (2026-11-15): exempt, so the rule
+// blocks new ones without editing peers' files. A file leaves the list once its
+// `if`s are gone.
+const CONDITIONAL_IN_TEST_PREEXISTING = [
+	'scripts/tests/make-worktree-notice.test.ts',
+	'src/lib/study-lenses/evaluators-deprecated/danger/tests/index.test.ts',
+	'src/lib/study-lenses/languages/js/evaluators/intercept/tests/create-intercept-handle.test.ts',
+	'src/lib/study-lenses/languages/js/evaluators/intercept/tests/sandbox-flow-probe.claude-delete-if-stale.browser.test.ts',
+	'src/lib/study-lenses/languages/js/lib/distilling/tests/assemble-parse-facts.test.ts',
+	'src/lib/study-lenses/languages/js/lib/questioning/socratizing/tests/analyze-micro-decisions.test.ts',
+	'src/lib/study-lenses/languages/js/lib/scoping/tests/derive-scope-usage.test.ts',
+	'src/lib/study-lenses/languages/scm/evaluators/substitution/tests/create-source.test.ts',
+	'src/lib/study-lenses/languages/scm/evaluators/substitution/tests/index.test.ts',
+	'src/lib/study-lenses/languages/scm/lenses/sandbox/tests/harness-controls.test.tsx',
+	'src/lib/study-lenses/languages/scm/lib/shapes/translate-path.test.ts',
+	'src/lib/study-lenses/languages/scm/lib/substituting/tests/rewrite-redex.test.ts',
+	'src/lib/study-lenses/languages/scm/lib/substituting/tests/step.test.ts',
+	'src/lib/study-lenses/lib/local-llm/tests/classify-load-error.test.ts',
+	'src/lib/study-lenses/lib/local-llm/tests/make-local-llm.test.ts',
+	'src/lib/study-lenses/orchestrate/level-ui/tests/index.test.tsx',
+	'src/lib/study-lenses/orchestrate/lib/marking/tests/derive-assessments.test.ts',
+	'src/lib/study-lenses/orchestrate/phases-panel/tests/index.test.tsx',
+	'src/lib/study-lenses/orchestrate/rail/tests/index.test.tsx',
+	'src/lib/study-lenses/orchestrate/tests/index.test.tsx',
+];
 const keepsBugCatchers = (plugin, prefix, recommended) =>
 	Object.fromEntries(
 		Object.entries(recommended).filter(([id]) => {
@@ -715,7 +742,12 @@ export default tseslint.config(
 				vi: 'readonly',
 			},
 		},
+		plugins: { vitest },
 		rules: {
+			// testing.md § Minimal Logic in Tests, checked: an `if` directly in a
+			// `test`/`it` body (not a ternary, a loop, a nested `if` or a helper).
+			// Plain `assert(cond)` from vitest narrows a type without one.
+			'vitest/no-conditional-in-test': 'error',
 			'import/no-named-export': 'off',
 			'functional/immutable-data': 'off',
 			'arrow-body-style': 'off',
@@ -730,6 +762,10 @@ export default tseslint.config(
 			'@typescript-eslint/no-unsafe-return': 'off',
 			'@typescript-eslint/no-explicit-any': 'off',
 		},
+	},
+	{
+		files: CONDITIONAL_IN_TEST_PREEXISTING,
+		rules: { 'vitest/no-conditional-in-test': 'off' },
 	},
 
 	// --- Error types: class/this allowed per JS Error convention ---

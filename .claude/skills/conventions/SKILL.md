@@ -120,7 +120,8 @@ file you write, and read the scope before trusting a clean run.
   — in test files the five the test-file bullet names stay off.
 - `scripts/**/*.ts` and `eslint-rules/**/*.ts` get typescript-eslint's
   recommended rules only, `prefer-const` among them as an error, and the
-  test-file exceptions apply to their test files too.
+  test-file exceptions, and the one testing.md rule below, apply to their test
+  files too.
 - Files matching `**/*.js`, `**/*.mjs` or `**/*.jsx` — `scripts/**/*.mjs` among
   them — get only `no-undef`, `no-var`, `eqeqeq` and `no-duplicate-imports` as
   errors and `prefer-const` as a warning.
@@ -139,8 +140,12 @@ file you write, and read the scope before trusting a clean run.
   transforms).
 - No rule checks the type and folder rules either: one type per `types/` file,
   plain shapes there, or the index door.
-- No lint rule checks [testing.md](./testing.md): the eslint block for test
-  files only turns rules off and declares vitest's globals (`describe`, `it`,
-  `test`, `expect`, `vi` and the hooks), so lint passes a test that never
-  imports them; vitest, which sets no `globals`, rejects it, and so does tsc
-  under `src/`.
+- One lint rule checks [testing.md](./testing.md), in every test file:
+  `vitest/no-conditional-in-test` errors on an `if` directly in a `test`/`it`
+  body (§ Minimal Logic in Tests) — not a ternary, a loop, a `try`, a nested
+  `if` or one in a helper or hook — save in the files that held one when it
+  arrived (`CONDITIONAL_IN_TEST_PREEXISTING` in `eslint.config.mjs`). The rest
+  of testing.md is prose-only. The eslint block for test files declares vitest's
+  globals (`describe`, `it`, `test`, `expect`, `vi` and the hooks), so lint
+  passes a test that never imports them; vitest, which sets no `globals`,
+  rejects it, and so does tsc under `src/`.

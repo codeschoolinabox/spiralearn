@@ -18,7 +18,8 @@ only, and nothing tracks their changes: compare modification times
 
 **Paths:** `scm/…` is `src/lib/study-lenses/languages/scm/…`; `languages/…` is
 `src/lib/study-lenses/languages/…`; bare Scheme module names (`reading/`,
-`skimming/`, `read.ts`) are under `scm/lib/`; `lexing/` is under `scm/lib/lib/`.
+`skimming/`) are under `scm/lib/`; `lexing/` is under `scm/lib/lib/`; `read.ts`
+is `scm/lib/reading/read.ts`.
 
 **Before opening any handoff older than October 2026:**
 
@@ -119,7 +120,9 @@ exists" against `main`. Its prior record is
 until their end-state home exists"; the in-repo placeholder
 `language-agnostic-study-lenses/ORCHESTRATOR-REWRITE.md` says to move the
 handoff's text into the repo. Next: Phase 0, path B, on `orchestrate/` and
-`contracts/lenses/`. Owed to the human: its five open decisions, the start
+`contracts/lenses/`;
+`src/lib/study-lenses/orchestrate/PHASE-1-CHECKPOINT-LEDGER.md` holds deferred
+🔍 replays for the human. Owed to the human: its five open decisions, the start
 commit and the launch. When it reaches the snippet list, remind the human of the
 snippet-sources prior art (a web component):
 `~/.claude/plans/study-lenses-mental-model.md` § "Open questions", item 11
@@ -173,8 +176,9 @@ binds by several (SCM-R2: levels and evaluators map many-to-many), and
     fixed [measured: `git grep` under `scm/lib/lib/lexing/` finds no "before
     `reading/`"]): the now-unreachable end tie-break in `read.ts` §
     mergeFailures; a committed reader↔skimCons agreement property;
-    `reading/README.md` says skimming "reports eight"; `size: 'max'` in
-    `skim-cons.property.test.ts`; the root-only frame fields onto `OpenFrame`.
+    `reading/README.md` says skimming "reports eight"; adding `size: 'max'` to
+    `sources()` in `skim-cons.property.test.ts`; the root-only frame fields onto
+    `OpenFrame`.
   - Stale lines: `scm/lib/shapes/LOSS-LEDGER.md` "12 dropped" (now 14); a line
     in `languages/README.md` (the human's file, SCM-R24).
   - The L1 block-structure seam: substitution stops on an internal define, so L1
@@ -354,7 +358,7 @@ unless marked:
   `feature/loopguard-update`, which is unmerged;
 - `scm/sandbox/reader.bundle.js` (git-ignored);
 - `~/.claude/projects/-Users-master-Documents-0-teach-code-0-spiralearn-0-curriculum-committee-0-curricula/04c9ea95-d832-44eb-8498-9b7ea99f88b4/tool-results/webfetch-1794539449051-t9045m.pdf`,
-  7.4 MB [measured: `find … -name '*.pdf' -size +5M`];
+  7,416,886 bytes [measured: `ls -l`];
 - strays in `~/.claude/plans/scm-build/` (`s-levels-brief-collect-demands.md`,
   `s-embody-brief-sliceB.md`, `s-lens-plan.md.tmp-note`), `/tmp/dp.bak`,
   `/tmp/tsc.20455` [relayed: reader];

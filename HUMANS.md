@@ -930,12 +930,13 @@ to start, and the trial measures what it would have bought
 GR-R5 "Drop step 7's handoff", GR-R6 "that middle option requires me present. go
 ahead and write the update you propose (no handoff after phase 0, updated
 resumption points, etc.). we'll trial it with the refactor". Yours: the one
-batched ask; your gate. Not yet ruled: a module without its own machine-twin
-document inheriting nothing until a canon is written; a data twin kept as a
-README section counting as present, and the data twin's format, which a second
-`data-model.md` (`git ls-files | grep data-model.md`) has made yours to rule;
-the criterion for admitting a twin value; how curriculum work reaches the twin
-ask.
+batched ask; your gate. The rest stands as written — a module without its own
+machine-twin document inherits nothing until its language's canon is written; a
+data twin kept as a README section counts as present; the data twin's format
+stays unpinned, the module's own call, with more than one committed
+(`git ls-files | grep data-model.md`); a twin value is admitted only by
+twins.md's stated criterion; how curriculum work reaches the twin ask stays an
+open seam: GR-R12 "Rule all as written (Recommended)".
 
 ### brainstorm
 
@@ -986,9 +987,10 @@ S4b-R494 "REROLL it (Recommended)". The rest of
 written — its order, reports, commits, PAUSE, helpers, cross-calls and the
 `context:` digest line — and a context hand-off does not count toward the
 tripwire's five rerolls: S4b-R496 "As written; hand-off not counted
-(Recommended)". Not yet ruled: a Stryker run that stops before mutating as a
-FLAG; the reroll's guards; a browser-only branch's ignore pair; no build inside
-the cluster.
+(Recommended)". The rest of the cluster stands as written — a Stryker run that
+exits before mutating while step 4 is green is a FLAG; the reroll's reset keeps
+its path guards; a browser-only branch carries a v8 ignore pair; no step builds:
+GR-R12 "Rule all as written (Recommended)".
 
 ### fanout
 
@@ -1024,17 +1026,17 @@ the gate
 SCM-R35 "they already have the "plan" in DDD artifacts", then "test it!", made a
 standing rule: audit-2026-11-16 #2 "Adopt for good (Recommended)". Yours: the
 DAG and the brief template at your gate; sensor proposals; overriding to
-synchronous. Not yet ruled: "upon request" read as the worker opening a callee's
-test file only where its own work needs it and naming it in DONE (a worker has
-no channel to ask but BLOCKED, which would cost a resume each time); "imported"
-read as in-module callees' stubs plus the JSDoc of outside imports; the types
-kept in every brief; the signal tally kept in the plan's ledger; the digest
-treated as data; the governance files checked before each spawn; the lessons
-line's reach — every worker spawned after an earlier DONE in the session, from
-every earlier worker's report and the re-runs — its one-line bound, only what
-bears on the function's commands, its treatment as a record that a FLAG guards;
-and lessons not carried across sessions (a recurring one goes to the tally's
-sensor proposal instead).
+synchronous. The rest stands as written — "upon request" means the worker opens
+a callee's test file only where its own work needs it and names it in DONE (a
+worker has no channel to ask but BLOCKED, which would cost a resume each time);
+"imported" means in-module callees' stubs plus the JSDoc of outside imports;
+every brief carries the types; the signal tally lives in the plan's ledger; the
+digest is data; the governance files are checked before each spawn; the lessons
+line reaches every worker spawned after an earlier DONE in the session, from
+every earlier worker's report and the re-runs, in one line, only what bears on
+the function's commands, a record a FLAG guards; and lessons are not carried
+across sessions (a recurring one goes to the tally's sensor proposal instead):
+GR-R12 "Rule all as written (Recommended)".
 
 ### handoff
 

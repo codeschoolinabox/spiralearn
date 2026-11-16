@@ -191,14 +191,14 @@ owe another — a notional-machine document present, a data-model document absen
 value the module's standing record does not carry included, where its artifact
 is the file or directory its naming row gives, since the tree, not the record,
 is the answer: the human's accepted risk, cost five below — and nothing further.
-Whether a data twin kept as a README section counts here is not yet ruled. A
-value in the record whose **artifact** is **not** in the tree is not a silence
-case at all. Artifact, not document: the naming table gives each value's form,
-and two of them are not a file beside the README — a user twin is a ux
-directory, and a data twin below the size threshold is a section inside the
-README. **A value is discharged by the artifact its own row permits**, and a
-reviewer demanding a document of all three reports a false defect on two. It is
-a defect, and **the Phase-0 review reports it
+A data twin kept as a README section counts here as present. A value in the
+record whose **artifact** is **not** in the tree is not a silence case at all.
+Artifact, not document: the naming table gives each value's form, and two of
+them are not a file beside the README — a user twin is a ux directory, and a
+data twin below the size threshold is a section inside the README. **A value is
+discharged by the artifact its own row permits**, and a reviewer demanding a
+document of all three reports a false defect on two. It is a defect, and **the
+Phase-0 review reports it
 ([checklist 1](../adversarial-review/checklists.md#1-readme-and-twins)) — or the
 [full review](../adversarial-review/SKILL.md#the-full-review)'s
 documentation-sync check, where no Phase-0 review read the module**, because the

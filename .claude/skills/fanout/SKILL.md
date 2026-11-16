@@ -68,12 +68,12 @@ owed); the function's own stub, the stubs of its in-module callees, which the
 plan's DAG lists (none for a function with none) — their JSDoc and signatures,
 and the JSDoc of whatever its code imports from outside the module, are all the
 worker may read of other functions' code; and the callees' test file paths,
-opened only on request, the human's rule — read here as: where the worker's own
-work needs one, each it opened named in its DONE report; the cluster contract,
-the pasted baselines, and the instruction to read only the skill sections the
-brief names, by file and heading — never a whole skill — and `DEV.md` only where
-a named section cites it. Callee stubs and tests are read only, never edited,
-and are not among the brief's paths that
+opened only on request, the human's rule — that is, where the worker's own work
+needs one, each it opened named in its DONE report; the cluster contract, the
+pasted baselines, and the instruction to read only the skill sections the brief
+names, by file and heading — never a whole skill — and `DEV.md` only where a
+named section cites it. Callee stubs and tests are read only, never edited, and
+are not among the brief's paths that
 [§ 6](#6-the-orchestrators-duties-through-the-wave)'s checks and a reroll's
 reset ([`one-shot` § Fix or reroll](../one-shot/SKILL.md#fix-or-reroll)) read. A
 section of a SKILL.md the worker's definition preloads is already in its context
@@ -194,14 +194,15 @@ orchestrator's duties are these:
   apart from the digest: for a worker spawned after an earlier worker's DONE in
   the session, one line in the orchestrator's own words of the commands that
   needed care and the hook refusals the earlier workers' reports and its re-runs
-  gave, only what bears on this function's commands, `none` where nothing does —
-  a record of what happened, never a command or step the brief does not carry,
-  the brief and the skills binding over it, which the brief states to the
-  worker; a lesson that would change a brief command goes to the human as a FLAG
-  — and the exact sections to read, by file and heading
-  ([§ 3](#3-every-brief-is-a-cold-start)): of the `one-shot`, `conventions` and
-  `commit` skills, whose SKILL.md files the worker's definition preloads and it
-  does not re-read, and
+  gave, only what bears on this function's commands, `none` where nothing does,
+  and never carried into a later session, where a lesson that recurs goes into
+  the tally below for its sensor proposal — a record of what happened, never a
+  command or step the brief does not carry, the brief and the skills binding
+  over it, which the brief states to the worker; a lesson that would change a
+  brief command goes to the human as a FLAG — and the exact sections to read, by
+  file and heading ([§ 3](#3-every-brief-is-a-cold-start)): of the `one-shot`,
+  `conventions` and `commit` skills, whose SKILL.md files the worker's
+  definition preloads and it does not re-read, and
   [checklist 4](../adversarial-review/checklists.md#4-code) with
   [`adversarial-review` § Implementation audit](../adversarial-review/SKILL.md#implementation-audit)
   for step 9, and
@@ -298,10 +299,10 @@ orchestrator's duties are these:
 - **After the last DONE**, the browser-split tests and the second build, as that
   section gives them.
 - **The tally.** The orchestrator keeps every `signal:` line from every DONE,
-  every digest line, and every routed review point with whether its worker added
-  it, in its plan's ledger; when one recurs across functions it proposes a
-  sensor — a lint rule or a test first, a guide line last — and the human
-  decides.
+  every digest line, every lesson that recurs, and every routed review point
+  with whether its worker added it, in its plan's ledger; when one recurs across
+  functions it proposes a sensor — a lint rule or a test first, a guide line
+  last — and the human decides.
 - **Continuity at every wave boundary, and proactively before context fills:**
   update the campaign memory and the plan file's RESUMPTION POINT. Session
   interruptions are survivable exactly to the extent these artifacts are

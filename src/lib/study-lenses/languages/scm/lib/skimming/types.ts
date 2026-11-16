@@ -178,10 +178,11 @@ type SkimResult = {
 	readonly tree: SexpSequence;
 	readonly spans: SpansByPath;
 	/**
-	 * Every independent problem found, in source order — span start, then span
-	 * end, then lexing's before skimming's own. Skimming attempts no repair: it
-	 * never inserts a missing delimiter, never guesses an intended one, and
-	 * never re-skims under a different assumption.
+	 * Every independent problem found, in source order by span start — no two
+	 * share one, and the README's § Edge cases (the refusal map) says why and
+	 * which test measures it; lexing's are merged ahead of skimming's own.
+	 * Skimming attempts no repair: it never inserts a missing delimiter, never
+	 * guesses an intended one, and never re-skims under a different assumption.
 	 *
 	 * EIGHT of the lexical tier's nine causes can appear. `'misplaced-dot'`
 	 * cannot: a branch is an element list, so there is no position a `.` cannot
@@ -449,10 +450,11 @@ type SkimConsResult = {
 	readonly tree: ConsSequence;
 	readonly spans: ConsSpansByPath;
 	/**
-	 * Every independent problem found, in source order — span start, then span
-	 * end, then lexing's before skimming's own. No repair is attempted: nothing
-	 * inserts a missing delimiter, guesses an intended one, or re-folds under a
-	 * different assumption.
+	 * Every independent problem found, in source order by span start — no two
+	 * share one, as {@link SkimResult} states; lexing's are merged ahead of
+	 * skimming's own. No repair is attempted: nothing inserts a missing
+	 * delimiter, guesses an intended one, or re-folds under a different
+	 * assumption.
 	 *
 	 * ALL NINE of the lexical tier's causes can appear here, where
 	 * {@link SkimResult} can produce only eight. `'misplaced-dot'` is

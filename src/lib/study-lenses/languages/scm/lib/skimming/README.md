@@ -419,8 +419,14 @@ because it discards its datums whenever a failure was recorded, so that tree
 never reaches anybody. This module publishes its tree **beside** its failures,
 so a silent migration would draw a structure the learner did not write.
 
-**Failures arrive in source order** — by span start, then span end, then the
-seam's before this module's own.
+**Failures arrive in source order, by span start — and no two share one.** Every
+structural failure spans one token of its own — an open or close delimiter, a
+prefix or a dot — and the fold refuses each such token at most once; no lexical
+failure starts where one of those tokens does. So a start names exactly one
+failure [measured: `tests/skim-cons.property.test.ts` — "no two failures share a
+start", over both entries]. The seam's failures are merged ahead of this
+module's own, so were two ever to share a start, the sort's stability would keep
+the seam's first.
 
 **The five prefixes wait on one stack, in the order written, and resolve as
 `reading/` resolves them** [read: `../reading/data-model.md` § Invariants
@@ -506,7 +512,7 @@ skimming/
   skim-cons.ts              entry point: source text → cons cells, spans, failures
   tests/skim.test.ts        the element suite
   tests/skim-cons.test.ts   the cons suite
-  tests/skim-cons.property.test.ts  the cons suite's agreement with skim, by property
+  tests/skim-cons.property.test.ts  the cons suite's agreement with skim, and both entries' failure order, by property
 ```
 
 There is no twin document. `twin-doc: none` was the recorded answer at Phase 0

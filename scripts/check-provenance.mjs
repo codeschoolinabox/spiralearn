@@ -36,5 +36,202 @@
  * @remarks No Stryker: I/O glue.
  */
 
-process.stderr.write('check-provenance: not implemented\n');
-process.exitCode = 2;
+import { spawnSync } from 'node:child_process';
+import { lstatSync, readFileSync } from 'node:fs';
+import process from 'node:process';
+import isolateGitEnvironment from './lib/ci-act/isolate-git-environment.mjs';
+import findFlags from './lib/check-provenance/find-flags.mjs';
+import isInScope from './lib/check-provenance/is-in-scope.mjs';
+import renderListing from './lib/check-provenance/render-listing.mjs';
+import escapeText from './lib/shared/escape-text.mjs';
+
+/**
+ * @typedef {object} GitContext
+ * @property {string | undefined} cwd
+ * @property {Record<string, string | undefined>} environment
+ */
+
+// WHY above the call: an entry runs at load, and a const read by a function
+// it calls must already be initialised.
+const GIT_PREFIX = Object.freeze([
+	'--no-replace-objects',
+	'-c',
+	'core.fsmonitor=false',
+]);
+
+// WHY large: a git call's output is captured whole, and spawnSync's default
+// buffer would end a big listing as a failed call.
+const MAX_BUFFER = 256 * 1024 * 1024;
+
+main();
+
+function main() {
+	try {
+		process.exitCode = runCheck(process.argv.slice(2));
+	} catch (error) {
+		printCouldNotRun(error);
+		process.exitCode = 2;
+	}
+}
+
+/**
+ * @param {readonly string[]} args
+ * @returns {0 | 3}
+ */
+function runCheck(args) {
+	if (args.length > 0) {
+		printLine('refused: expected no arguments');
+		return 3;
+	}
+	const environment = isolateGitEnvironment(
+		process.env,
+		readLocalVariableNames(),
+	);
+	const topLevel = firstLine(
+		runGit(['rev-parse', '--show-toplevel'], { cwd: undefined, environment }),
+	);
+	const context = { cwd: topLevel, environment };
+
+	const flags = listTrackedPaths(context)
+		.filter(isInScope)
+		.flatMap((file) => flagsOf(file, topLevel));
+	renderListing(flags).forEach(printLine);
+	return 0;
+}
+
+/**
+ * The names git treats as repository-local, read bare: no option before
+ * `rev-parse`, and the environment as inherited, since this is what builds the
+ * isolated one.
+ *
+ * @returns {string[]}
+ */
+function readLocalVariableNames() {
+	const args = ['rev-parse', '--local-env-vars'];
+	const result = spawnSync('git', args, {
+		encoding: 'utf8',
+		maxBuffer: MAX_BUFFER,
+	});
+	assertGitStatus(result, args);
+	return result.stdout.split(/\s+/).filter((name) => name !== '');
+}
+
+/**
+ * @param {GitContext} context
+ * @returns {string[]} Every tracked path, in git's order.
+ */
+function listTrackedPaths(context) {
+	return runGit(['ls-files', '-z'], context)
+		.split('\0')
+		.filter((field) => field !== '');
+}
+
+/**
+ * @param {string} file Repository-relative.
+ * @param {string} topLevel
+ * @returns {import('./lib/check-provenance/types.mjs').Flag[]} None where the
+ *   working tree holds no regular file at the path.
+ */
+function flagsOf(file, topLevel) {
+	const text = readRegularFile(`${topLevel}/${file}`);
+	return text === undefined ? [] : findFlags(file, text);
+}
+
+/**
+ * @param {string} fullPath
+ * @returns {string | undefined} The file's UTF-8 text; undefined where nothing
+ *   regular is there (missing, a folder, a link).
+ */
+function readRegularFile(fullPath) {
+	try {
+		if (!lstatSync(fullPath).isFile()) {
+			return undefined;
+		}
+		return readFileSync(fullPath, 'utf8');
+	} catch (error) {
+		if (isMissing(error)) {
+			return undefined;
+		}
+		throw error;
+	}
+}
+
+/**
+ * @param {readonly string[]} args The arguments after git's own fixed options.
+ * @param {GitContext} context
+ * @returns {string} Git's standard output.
+ */
+function runGit(args, context) {
+	const result = spawnSync('git', [...GIT_PREFIX, ...args], {
+		cwd: context.cwd,
+		env: context.environment,
+		encoding: 'utf8',
+		maxBuffer: MAX_BUFFER,
+	});
+	assertGitStatus(result, args);
+	return result.stdout;
+}
+
+/**
+ * A git call that fails — a status other than 0, or a signal — fails closed.
+ *
+ * @param {import('node:child_process').SpawnSyncReturns<string>} result
+ * @param {readonly string[]} args
+ */
+function assertGitStatus(result, args) {
+	const isAnswer =
+		result.error === undefined && result.signal === null && result.status === 0;
+	if (!isAnswer) {
+		throw new Error(`git ${args.join(' ')} failed: ${describeFailure(result)}`);
+	}
+}
+
+/**
+ * @param {import('node:child_process').SpawnSyncReturns<string>} result
+ * @returns {string} The first line of git's stderr; where it wrote none, what
+ *   spawnSync knows.
+ */
+function describeFailure(result) {
+	const stderrLine = firstLine(result.stderr ?? '');
+	if (stderrLine !== '') {
+		return stderrLine;
+	}
+	// WHY the signal first: a call that overflows `maxBuffer` is killed and
+	// returns both its signal and an `ENOBUFS` error; the signal is the cause.
+	if (result.signal !== null) {
+		return `signal ${result.signal}`;
+	}
+	return result.error?.message ?? `exit status ${result.status}`;
+}
+
+/**
+ * @param {unknown} error
+ * @returns {boolean} Whether the file system reported nothing there.
+ */
+function isMissing(error) {
+	return (
+		error instanceof Error &&
+		/** @type {NodeJS.ErrnoException} */ (error).code === 'ENOENT'
+	);
+}
+
+/** @param {string} text */
+function printLine(text) {
+	process.stdout.write(`${escapeText(`check-provenance: ${text}`)}\n`);
+}
+
+/** @param {unknown} error */
+function printCouldNotRun(error) {
+	const message = error instanceof Error ? error.message : String(error);
+	process.stderr.write(
+		`${escapeText(`check-provenance: could not run: ${firstLine(message)}`)}\n`,
+	);
+}
+
+/**
+ * @param {string} text
+ * @returns {string}
+ */
+function firstLine(text) {
+	return text.split('\n')[0];
+}

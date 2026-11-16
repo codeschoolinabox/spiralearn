@@ -61,37 +61,50 @@ see [§ Structural constraints](#structural-constraints).
    - A **frame stack** holds the open branches. An `open` token pushes a frame;
      a matching `close` pops it, freezes its elements, records its span from
      open through close, and places it in the parent.
-   - A **pending-prefix list** holds abbreviation tokens. The next sexp placed
-     is wrapped as `[prefixLeaf, sexp]`, once per pending prefix.
-   - A **pending-marker list** holds datum-comment tokens. **Tokens, not a
-     count**: `dangling-prefix` carries a span like every other failure, and a
-     count cannot say where the `#;` was.
-   - **Both lists are captured by a frame when it opens**, and that capture is
-     what makes a prefix or a marker apply to the branch rather than to whatever
-     lands inside it first. Without it `'(1 2)` quotes the head instead of the
-     list, and `#;(a b)` discards `a` instead of the form.
-   - **A frame that closes with either list non-empty records one
-     `dangling-prefix` per token in it and discards them** — nothing reaches the
-     tree, because there is no sexp to wrap or to discard and inventing one
-     would be repair. In `skim-cons.ts` a dot also records one (the dot bullet
-     below).
-   - The marker list is consulted **first, at placement**, so the sexp discarded
-     is the next one COMPLETED. `#;'(1 2)` discards the whole quoted form rather
-     than the apostrophe because of the capture above, not because of any
-     ordering inside the placement itself — a consequence of where the marker is
-     resolved, not a rule of its own [read: `../reading/notional-machine.md`
+   - **One pending-prefix stack** holds the abbreviation and datum-comment
+     tokens, in the order written — **one stack, not one list per kind**,
+     because the order between the two kinds decides what each takes: `'#;a b`
+     quotes `b` and `#;'a b` discards `'a`. **Tokens, not a count**:
+     `dangling-prefix` carries a span like every other failure, and a count
+     cannot say where the prefix was.
+   - **The stack is resolved at placement, from the top**, so the sexp a prefix
+     takes is the next one COMPLETED. An abbreviation wraps it as
+     `[prefixLeaf, sexp]` and hands the result to the prefix below; a datum
+     comment discards it and STOPS, so whatever lies below keeps waiting for the
+     next sexp — `reading/`'s rule [read: `../reading/data-model.md` §
+     Invariants binding separately-held values at the same instant — "A wrap
+     cascades and a discard stops"]. `#;'(1 2)` discards the whole quoted form
+     rather than the apostrophe because the quote, written after the `#;`, sits
+     above it on the stack: it wraps first, and the `#;` discards what it built
+     — the capture below only makes both apply to the list rather than to `1`
+     [read: `../reading/notional-machine.md`
      [§ Why the datum comment lives in building, not lexing](../reading/notional-machine.md#why-the-datum-comment-lives-in-building-not-lexing)].
+   - **The whole stack is captured by a frame when it opens**, and that capture
+     is what makes a prefix apply to the branch rather than to whatever lands
+     inside it first. Without it `'(1 2)` quotes the head instead of the list,
+     and `#;(a b)` discards `a` instead of the form. **When the frame closes it
+     hands back what its own branch did not spend** — the prefixes below the
+     datum comment that discarded it — so in `#;#;(a)(b) c` the outer marker
+     takes `(b)`.
+   - **A frame that closes with prefixes still waiting inside it records one
+     `dangling-prefix` per token and discards them** — nothing reaches the tree,
+     because there is no sexp to wrap or to discard and inventing one would be
+     repair. That happens before the frame hands its captured prefixes back, so
+     a waiting prefix inside the frame is never confused with one outside it. In
+     `skim-cons.ts` a dot also records one (the dot bullet below).
    - Every other token becomes a leaf, `source.slice(span.start, span.end)`.
    - **In `skim.ts` a `dot` token is not special-cased**; it takes the leaf path
      like any other, which is why `misplaced-dot` cannot be constructed there.
      **In `skim-cons.ts` it is consumed syntax**: it marks the open frame, mints
      no leaf and no span, and a frame whose dot could not become a tail records
      `misplaced-dot` and folds PROPER. A second dot is refused at the second and
-     spoils the frame. A dot reached while an abbreviation or a marker waits is
-     refused where it stands, takes the frame's dot slot and spoils it, and
-     records one `dangling-prefix` for every waiting abbreviation and for the
-     innermost waiting marker. The root frame is the one frame a dot can never
-     mark.
+     spoils the frame. A dot reached while a prefix waits spends the stack as a
+     sexp would, and fails: from the top, each abbreviation records a
+     `dangling-prefix` and the cascade goes on, the first datum comment reached
+     records one too and the cascade stops, so whatever lies below it keeps
+     waiting — `reading/build.ts` § markDotted's rule. The dot is then refused
+     where it stands, takes the frame's dot slot and spoils it. The root frame
+     is the one frame a dot can never mark.
    - **`skim-cons.ts` folds a closed frame from its tail** rather than freezing
      an element list, seeding from the empty list for a proper frame and from
      the frame's own last element for a dotted one — one loop for both, because
@@ -104,9 +117,14 @@ see [§ Structural constraints](#structural-constraints).
      minted: a dotted frame's tail, placed as a proper list's last car and
      belonging one level shallower.
    - At the end of the tokens, each frame still open records its own
-     `unclosed-list` and is **then popped and placed anyway**. That last clause
-     is what makes the mode lenient, and it is the one place the fold does
-     something a stricter machine would not.
+     `unclosed-list` and is **then popped and placed anyway**, completed exactly
+     as its close would complete it — the prefixes waiting inside it refused,
+     its captured ones handed back and resolved — and anything left over after
+     the last frame is refused at the top level. That last clause is what makes
+     the mode lenient, and it is the one place the fold does something a
+     stricter machine would not: `reading/` never places an open frame, so the
+     failures here are the reader's for the same tokens with one matching close
+     appended per open frame, plus the `unclosed-list`s.
 
 3. **Settle** (sync, pure, total) — merges the two failure lists into one source
    order, freezes what it publishes, and returns. **It discards nothing.**
@@ -160,8 +178,8 @@ the boundary, before any of this runs.)
   already-published array.
 - **Values are built inner-out and paths are walked outer-in.** A prefix chain
   wraps from the innermost sexp outward, while its paths are only knowable from
-  the outermost index down. Two loops over the pending-prefix list, never
-  recursion — the chain's length is the source's.
+  the outermost index down. Two loops over the abbreviations a placement takes,
+  never recursion — the chain's length is the source's.
 - **Nothing here imports a member, and no member imports this.** The only import
   that crosses a directory is down into
   [`../lib/lexing/`](../lib/lexing/DOCS.md).
@@ -179,14 +197,14 @@ the boundary, before any of this runs.)
   [`skim-cons.ts`](./skim-cons.ts) are the two public surfaces; each path is its
   own contract, and there is no third file a consumer imports.
 - **The two folds are duplicated on purpose, and the duplication is owned.** A
-  change to frame, prefix or marker semantics must be made in BOTH files. The
-  dot is the exception, being one of the five points the folds differ at:
-  `skim.ts` has no dot syntax, so a rule about what a dot does to waiting
-  prefixes is `skim-cons.ts`'s alone, and `skim.ts`'s dot leaf already gives a
-  waiting prefix its datum. The element suite is the guard that the element
-  surface did not move while the cons surface changed, which is why `skim.ts`
-  was not opened when `skim-cons.ts` was written. Extracting a shared fold later
-  is a mechanical refactor with both suites behind it.
+  change to frame or prefix semantics must be made in BOTH files. The dot is the
+  exception, being one of the five points the folds differ at: `skim.ts` has no
+  dot syntax, so a rule about what a dot does to waiting prefixes is
+  `skim-cons.ts`'s alone, and `skim.ts`'s dot leaf already gives a waiting
+  prefix its datum. The element suite is the guard that the element surface did
+  not move while the cons surface changed, which is why `skim.ts` was not opened
+  when `skim-cons.ts` was written. Extracting a shared fold later is a
+  mechanical refactor with both suites behind it.
 - **A dotted tail's address is corrected by moving every old key before writing
   any new one.** The destination is a PREFIX of the source (`$.0.1` of
   `$.0.1.0`), so the ranges overlap and one subtree's new address is another's

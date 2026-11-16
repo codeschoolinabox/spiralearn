@@ -16,8 +16,8 @@ diagram**. Neither is the better answer and neither is derived from the other;
 both fold the same token sequence and a consumer picks the one its drawing
 needs.
 
-**The posture is what this module is, and it was never the shape** (human ruling
-2026-09-18): verbatim slices, nothing classified, LENIENT where the reader is
+**The posture is what this module is, and it was never the shape** (the human's
+choice): verbatim slices, nothing classified, LENIENT where the reader is
 all-or-nothing, and no reverse offset index. Everything it publishes is JSON: no
 classes, no cycles, nothing a `JSON.stringify` cannot carry into a page, a
 worker, or a file.
@@ -43,10 +43,10 @@ and each path IS its contract. Their lexical half is
 [`../lib/lexing/`](../lib/lexing/README.md), the sub-tier this module shares
 with [`../reading/`](../reading/README.md); their structural half is a fold
 inside each file. **The two folds are separate copies**, not one shared engine
-(human ruling 2026-09-18, velocity): they differ at five points and a shared
-fold would branch at every one of them. This is recorded duplication — a change
-to frame, prefix or marker semantics must be made in both files, but for what a
-dot does, which only `skim-cons.ts` folds as syntax
+(the human's choice, for velocity): they differ at five points and a shared fold
+would branch at every one of them. This is recorded duplication — a change to
+frame or prefix semantics must be made in both files, but for what a dot does,
+which only `skim-cons.ts` folds as syntax
 ([`DOCS.md` § Structural constraints](./DOCS.md#structural-constraints)).
 
 **It imports no member and no member imports it.** It reaches `scan` by going
@@ -74,7 +74,7 @@ second.** Both directories can produce cons cells; only one of them classifies a
 lexeme into `{ k, l }`, decodes a string literal's escapes, expands `'x` into
 `(quote x)`, and throws the whole program away on one missing bracket. A
 consumer drawing a program **as a learner types it** needs the posture,
-whichever shape it draws — and before 2026-09-18 it could have the posture or
+whichever shape it draws — and without `skimCons` it could have the posture or
 the pairs, never both.
 
 **Nothing here is derived from anything else.** All three fold `scan`'s tokens
@@ -94,6 +94,10 @@ claim is that they are pictures of equal standing.
 - **branch** — one bracketed form's elements, in written order.
 - **sexp** — a leaf or a branch. The thing this module is made of.
 - **form** — one top-level sexp. A source is a sequence of forms.
+- **prefix** — one of the five lexemes that wait for the next sexp completed:
+  the four abbreviations `'`, `` ` ``, `,` and `,@`, which wrap it, and the
+  datum comment `#;`, which discards it. They wait on one stack, in the order
+  written. The datum comment is also called a **marker**.
 - **span** — a half-open `[start, end)` range of source, with a line and column
   at each end.
 - **path** — a dot-delimited address for one sexp inside a result.
@@ -152,8 +156,8 @@ wants a decoded value brings its own codec — this module publishes neither, an
 would have to choose a numeric model to publish one.
 
 **Every pair of brackets is one array, and which bracket was written is not
-recorded.** `[1 2]` and `(1 2)` produce the same branch, matching the reader's
-ruling that the two are one datum.
+recorded.** `[1 2]` and `(1 2)` produce the same branch, matching the reader,
+where the two are one datum.
 
 ### Locating a sexp
 
@@ -167,10 +171,9 @@ for a car and `1` for a cdr, so `$.0.1.0` is the _second element_ of the first
 form. The index stays total over the tree, which now includes cells the source
 never wrote — a structural pair spans **what it contains**, and a synthesized
 terminator is **zero-width at the end of its sibling car**. Both rules are
-`reading/`'s, adopted verbatim; it stated them and has not yet built them, so
-this module implements them first and `reading/`'s eventual `byPath` must agree.
-**A `.` has no entry at all** — under `skimCons` it is consumed syntax, not a
-node.
+`reading/`'s, adopted verbatim; it states them and builds them too, and its
+`byPath` must agree with this module's `spans`. **A `.` has no entry at all** —
+under `skimCons` it is consumed syntax, not a node.
 
 `ConsPath` is **branded** where `SexpPath` and `reading/`'s `DatumPath` are bare
 strings, because the two grammars share a syntax and mean different things: a
@@ -213,8 +216,8 @@ of them are this module's, and both are deliberate rather than accidental.
   thing about two different trees; renaming one would hide that. **The key type
   is the only axis they differ on.** Both are built on a null prototype, so a
   missed lookup returns `undefined` in either — a rule `reading/` and this
-  module both carry rather than this module's choice (human ruling 2026-09-17;
-  stated in this module's [`DOCS.md`](./DOCS.md) and in `reading/`'s).
+  module both carry rather than this module's choice (the human's rule; stated
+  in this module's [`DOCS.md`](./DOCS.md) and in `reading/`'s).
 - **`SexpPath` and `DatumPath`** share the `$.0.1.0` syntax and **not its
   meaning**. A step is an element index here; there it is `0` for a car and `1`
   for a cdr, so the same string walks a cons chain. **Neither type can detect
@@ -264,7 +267,7 @@ its structure is [`./DOCS.md`](./DOCS.md).
   unbalanced one. Frames, matching, and every structural refusal below are this
   module's.
 - **Abbreviation and datum-comment resolution.** The seam passes `'` and `#;` on
-  as markers; deciding what they attach to is a structural question.
+  as tokens; deciding what they attach to is a structural question.
 - **The `spans` index's prototype.** It is built with `Object.create(null)`, so
   a path this module never minted reads as `undefined` rather than as an
   inherited `toString`. A consumer may hold an arbitrary string — one read out
@@ -345,23 +348,26 @@ constructed by this module and four arrive from the seam** [read:
 `../lib/lexing/README.md`
 [§ Nine causes, four of them this seam's](../lib/lexing/README.md#nine-causes-four-of-them-this-seams)]:
 
-| source            | result                                                                                                                  |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `(a b`            | `[['a','b']]` · one `unclosed-list`, spanning the open delimiter alone                                                  |
-| `(((`             | `[[[[]]]]` · **three** `unclosed-list`, one per open frame                                                              |
-| `)))`             | `[]` · **three** `unexpected-close`; each is recorded and discarded                                                     |
-| `(a]`             | `[['a']]` · **one** `delimiter-mismatch` — the close consumes the frame, so one typo yields one failure                 |
-| `'` / `#;` at end | one `dangling-prefix`, named for the condition so a dangling `,@` is not reported as a dangling quote                   |
-| `(a ')`           | `[['a']]` · one `dangling-prefix` — a frame closing with markers still pending reports one per marker and discards them |
-| `"foo (bar`       | one `unterminated-string`, and **no** spurious `unclosed-list` — the seam consumes the whole run and emits no `open`    |
-| `"a\qb"`          | one `invalid-escape`, and the string still completes                                                                    |
-| `#\| a`           | one `unterminated-block-comment`                                                                                        |
-| `1.2.3`           | one `unreadable-token`                                                                                                  |
-| `(1 2 . 3)`       | `[['1','2','.','3']]` · **no failure**                                                                                  |
-| `.`               | `['.']` · **no failure**                                                                                                |
-| `[1 2]`           | `[['1','2']]` — identical to `(1 2)`                                                                                    |
-| `; note`          | `[]` — comments carry no shape                                                                                          |
-| `#;(a) b`         | `['b']`                                                                                                                 |
+| source            | result                                                                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `(a b`            | `[['a','b']]` · one `unclosed-list`, spanning the open delimiter alone                                                   |
+| `(((`             | `[[[[]]]]` · **three** `unclosed-list`, one per open frame                                                               |
+| `)))`             | `[]` · **three** `unexpected-close`; each is recorded and discarded                                                      |
+| `(a]`             | `[['a']]` · **one** `delimiter-mismatch` — the close consumes the frame, so one typo yields one failure                  |
+| `'` / `#;` at end | one `dangling-prefix`, named for the condition so a dangling `,@` is not reported as a dangling quote                    |
+| `(a ')`           | `[['a']]` · one `dangling-prefix` — a frame closing with prefixes still waiting reports one per prefix and discards them |
+| `"foo (bar`       | one `unterminated-string`, and **no** spurious `unclosed-list` — the seam consumes the whole run and emits no `open`     |
+| `"a\qb"`          | one `invalid-escape`, and the string still completes                                                                     |
+| `#\| a`           | one `unterminated-block-comment`                                                                                         |
+| `1.2.3`           | one `unreadable-token`                                                                                                   |
+| `(1 2 . 3)`       | `[['1','2','.','3']]` · **no failure**                                                                                   |
+| `.`               | `['.']` · **no failure**                                                                                                 |
+| `[1 2]`           | `[['1','2']]` — identical to `(1 2)`                                                                                     |
+| `; note`          | `[]` — comments carry no shape                                                                                           |
+| `#;(a) b`         | `['b']`                                                                                                                  |
+| `'#;a b`          | `[["'",'b']]` · **no failure** — the quote reaches past the commented `a`                                                |
+| `' #; a`          | `[]` · one `dangling-prefix`, at the `'` — the `#;` took `a`, and nothing is left for the quote                          |
+| `(#;#;(a`         | `[[]]` · two `unclosed-list`, and one `dangling-prefix` at the first `#;`, which the completed `(a` left waiting         |
 
 **`misplaced-dot` is the one cause `skim` can never construct.** A branch is an
 element list, so there is no position a `.` cannot occupy and nothing to refuse.
@@ -370,19 +376,21 @@ element list, so there is no position a `.` cannot occupy and nothing to refuse.
 `skimCons` a `.` is consumed syntax building a dotted tail, so it has positions
 it cannot occupy:
 
-| source        | `skimCons` tree            | failure                                                                                                   |
-| ------------- | -------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `(a . b)`     | `[['a','b']]`              | none                                                                                                      |
-| `(1 2 . 3)`   | `[['1',['2','3']]]`        | none                                                                                                      |
-| `(1 . ())`    | `[['1',null]]`             | none — the written `()` is the seed                                                                       |
-| `(. a)`       | `[['a',null]]`             | one `misplaced-dot`, at the dot                                                                           |
-| `(a . )`      | `[['a',null]]`             | one `misplaced-dot`, at the dot                                                                           |
-| `(a . b c)`   | `[['a',['b',['c',null]]]]` | one `misplaced-dot`, at the dot                                                                           |
-| `(a . b . c)` | `[['a',['b',['c',null]]]]` | one, at the **second** dot                                                                                |
-| `. a`         | `['a']`                    | one `misplaced-dot`, at the dot                                                                           |
-| `(a ' . b)`   | `[['a',['b',null]]]`       | one `dangling-prefix` at the `'`, one `misplaced-dot` at the dot                                          |
-| `' . a`       | `['a']`                    | the same                                                                                                  |
-| `#; #; . a b` | `['b']`                    | one `dangling-prefix` at the second `#;`, one `misplaced-dot` at the dot — the first `#;` still takes `a` |
+| source           | `skimCons` tree            | failure                                                                                                   |
+| ---------------- | -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `(a . b)`        | `[['a','b']]`              | none                                                                                                      |
+| `(1 2 . 3)`      | `[['1',['2','3']]]`        | none                                                                                                      |
+| `(1 . ())`       | `[['1',null]]`             | none — the written `()` is the seed                                                                       |
+| `(. a)`          | `[['a',null]]`             | one `misplaced-dot`, at the dot                                                                           |
+| `(a . )`         | `[['a',null]]`             | one `misplaced-dot`, at the dot                                                                           |
+| `(a . b c)`      | `[['a',['b',['c',null]]]]` | one `misplaced-dot`, at the dot                                                                           |
+| `(a . b . c)`    | `[['a',['b',['c',null]]]]` | one, at the **second** dot                                                                                |
+| `. a`            | `['a']`                    | one `misplaced-dot`, at the dot                                                                           |
+| `(a ' . b)`      | `[['a',['b',null]]]`       | one `dangling-prefix` at the `'`, one `misplaced-dot` at the dot                                          |
+| `' . a`          | `['a']`                    | the same                                                                                                  |
+| `#; #; . a b`    | `['b']`                    | one `dangling-prefix` at the second `#;`, one `misplaced-dot` at the dot — the first `#;` still takes `a` |
+| `' #; . a`       | `[["'",['a',null]]]`       | one `dangling-prefix` at the `#;`, one `misplaced-dot` at the dot — the quote below it still takes `a`    |
+| `(x ' #; a . b)` | `[['x',['b',null]]]`       | one `dangling-prefix` at the `'`, one `misplaced-dot` — the `#;` took `a`, so the quote waits at the dot  |
 
 **A dot is well placed only when exactly one sexp follows it, at least one
 precedes it, and no prefix waits for its datum when it arrives. Everything else
@@ -390,11 +398,13 @@ folds the frame PROPER.** That is uniform across all six refusals, which is what
 keeps two rules exceptionless: the dot is never a node and never has a span, and
 a refusal never shifts a sibling's address.
 
-**A dot does not change a prefix's mind.** Under `skim` the dot leaf is the
-datum a waiting prefix takes; here the prefix is refused at the dot. Either way
-no prefix takes the sexp after a dot in the dot's place — an outer `#;` that was
-still waiting takes it under both — so a prefix never takes one sexp under
-`skim` and a different one here.
+**A dot does not change a prefix's mind.** Under `skim` the dot leaf is the sexp
+the waiting prefixes take; here the dot spends them the same way and they are
+refused. Either way the stack is spent from the top down to and including the
+first `#;` it reaches, or whole where none waits, and whatever was written
+before that `#;` — an abbreviation or another marker — keeps waiting and takes
+the sexp after the dot under both, so a prefix never takes one sexp under `skim`
+and a different one here.
 
 **One `misplaced-dot` per dot that goes wrong, never two for one.** A dot that
 spoils its frame — a second dot, or one a prefix was waiting at — and every dot
@@ -409,8 +419,26 @@ because it discards its datums whenever a failure was recorded, so that tree
 never reaches anybody. This module publishes its tree **beside** its failures,
 so a silent migration would draw a structure the learner did not write.
 
-**Failures arrive in source order** — by span start, then span end, then the
-seam's before this module's own.
+**Failures arrive in source order, by span start — and no two share one.** Every
+structural failure spans one token of its own — an open or close delimiter, a
+prefix or a dot — and the fold refuses each such token at most once; no lexical
+failure starts where one of those tokens does. So a start names exactly one
+failure [measured: `tests/skim-cons.property.test.ts` — "no two failures share a
+start", over both entries]. The seam's failures are merged ahead of this
+module's own, so were two ever to share a start, the sort's stability would keep
+the seam's first.
+
+**The five prefixes wait on one stack, in the order written, and resolve as
+`reading/` resolves them** [read: `../reading/data-model.md` § Invariants
+binding separately-held values at the same instant — "A wrap cascades and a
+discard stops"]. The next sexp completed is taken from the top down: each
+abbreviation wraps it and hands the result on, and a `#;` discards it and stops,
+so whatever was written before that `#;` keeps waiting for the sexp after.
+`'#;a b` is therefore `'b` — the way R7RS treats a datum comment as atmosphere —
+while `#;'a b` is `b`, and `' #; ' a b` spends the inner quote on the discarded
+`a` and the outer on `b`. A frame captures the whole stack when it opens, so a
+prefix applies to the branch rather than to what lands first inside it, and when
+it closes hands back what its own branch did not spend.
 
 **A commented-out form that is broken is still broken.** `#;(a` reports
 `unclosed-list`: the frame was opened and never closed, and no marker hides
@@ -421,6 +449,18 @@ refusal.** Two further behaviors follow from the same placement and need no rule
 of their own — `#;#;a b` discards two sexps, and `#;'(1 2)` discards the whole
 quoted form rather than the apostrophe [read: `../reading/notional-machine.md`
 [§ Why the datum comment lives in building, not lexing](../reading/notional-machine.md#why-the-datum-comment-lives-in-building-not-lexing)].
+
+**A branch left open is completed as its close would complete it**, every
+refusal that close would make included. So an unclosed source's tree is the one
+its tokens give with one matching close appended per open frame, and its
+failures are `reading/`'s for those tokens plus one `unclosed-list` per open
+frame — only the spans that end where an open branch ends differ: the branch's
+own, which ends at its last sexp rather than at a close, and every wrapper,
+structural pair, terminator or enclosing open branch that ends with it
+([`./types.ts`](./types.ts) § SpansByPath and § ConsSpansByPath). A prefix the
+completed branch hands back with nothing left to take it is refused, as in
+`(#;#;(a`, never carried up to the branch around it. `reading/` itself never
+completes an open frame, so there it reports the `unclosed-list` alone.
 
 ## Design commitments
 
@@ -473,7 +513,7 @@ skimming/
   skim-cons.ts              entry point: source text → cons cells, spans, failures
   tests/skim.test.ts        the element suite
   tests/skim-cons.test.ts   the cons suite
-  tests/skim-cons.property.test.ts  the cons suite's agreement with skim, by property
+  tests/skim-cons.property.test.ts  the cons suite's agreement with skim, and both entries' failure order, by property
 ```
 
 There is no twin document. `twin-doc: none` was the recorded answer at Phase 0

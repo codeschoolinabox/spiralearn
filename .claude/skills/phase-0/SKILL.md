@@ -523,10 +523,14 @@ Every check passes to the next one or fails into a choice:
 6. The human gate: the human reads the artifacts, the DAG of slices, the brief
    template and every reading the one-shot listed; changes asked send the work
    back to step 2.
-7. Approved: a handoff ([the `handoff` skill](../handoff/SKILL.md)), itself
-   reviewed at the `review` dial's setting; a fresh session runs the slices
-   ([§ Slices](#slices)), one fresh worker per function — or per wave batch at
-   `batch: wave` — by [the `one-shot` skill](../one-shot/SKILL.md).
+7. Approved: the same session runs the slices ([§ Slices](#slices)), one fresh
+   worker per function — or per wave batch at `batch: wave` — by
+   [the `one-shot` skill](../one-shot/SKILL.md) — on trial, the human's rule —
+   its RESUMPTION POINT brought current at the gate
+   ([the `handoff` skill § 1](../handoff/SKILL.md#1-update-the-plan-files-resumption-point)).
+   It hands off only where a handoff test fires, a new Phase 0 surfacing
+   mid-build among them, or where its context has become unhelpfully cluttered
+   ([the `handoff` skill § Handoff agency](../handoff/SKILL.md#handoff-agency--the-agent-owns-the-call)).
 
 ### Path B — a delta Phase 0
 

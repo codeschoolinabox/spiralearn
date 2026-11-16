@@ -72,8 +72,7 @@ flowchart TD
         AF -->|REROLL all artifacts| A1
         AF -->|HUMAN| AH[[human]]
         A6 -->|changes asked| A1
-        A6 -->|approved| A7[handoff skill]
-        A7 --> A8{{"REVIEW of the handoff · checklist 5, fresh"}}
+        A6 -->|approved| A7["the same session · RESUMPTION POINT current (on trial)"]
     end
 
     subgraph B["B · DELTA PHASE 0"]
@@ -92,7 +91,7 @@ flowchart TD
         B5 -->|changes asked| B0
     end
 
-    A8 -->|"pass, or must-fix applied once · MINORs to the plan · not re-validated · fresh session"| SLC
+    A7 --> SLC
     B4 -->|no| SLC
     B5 -->|approved| SLC
     L4 --> P1
@@ -215,7 +214,7 @@ flowchart TD
     classDef script fill:#d5f2d5,stroke:#2e7d32,color:#1a1a1a
     class A6,B5,PA,LH,AH,BH,SLX,TH,CH,DH,FL,SB,WH,VS,PUSH human
     class S,LQ,A0,B0,L0,A1,SLC,W1,W2,T1,C1,D1,A7,P1,SP,RR,J,UT,HO,VF,SX,FX,DCF agent
-    class ICE,L3,A3,A8,B2,SLR,W9,C3,D4,T3,VR,SR1,SR2,SV,FR,FV review
+    class ICE,L3,A3,B2,SLR,W9,C3,D4,T3,VR,SR1,SR2,SV,FR,FV review
     class L1,L2,A2,A4,B1,BU,SLG,W3,W4,W5,W6,FZ,W8,C2,D2,D3,T2,V1,V2,DC,L4,A5,B3,SLK,W10,C4,D5,T4 script
 ```
 
@@ -501,14 +500,16 @@ source; in the browser, you saw what the agent said you would.
 
 ## Session sizing rules
 
-- **One Phase 0 per session**, then a fresh session for its slices and workers;
-  the agent reminds you, and pushing through is your call.
+- **One Phase 0 per session** — on trial, the session that wrote it goes on,
+  after your gate, to run its slices and workers, its RESUMPTION POINT current
+  at the gate; a new Phase 0 surfacing mid-build goes to a fresh session;
+  pushing through is your call.
 - **No size bound** — no context size is a reason to hand off: a session runs on
   through compaction, its RESUMPTION POINT kept current, and resumes after a
   summary without stopping to check with you; only the handoff tests (design
-  ahead, absorbed reconciliations, a repeated lesson), a context the agent
-  judges unhelpfully cluttered and the handoff Phase 0 owes before its slices
-  call one, and it notes in its plan any slip it judges came from a compaction
+  ahead, absorbed reconciliations, a repeated lesson) and a context the agent
+  judges unhelpfully cluttered call one, and it notes in its plan any slip it
+  judges came from a compaction
   ([the `handoff` skill § Handoff agency](./.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call)).
   The context gauge (a UserPromptSubmit hook,
   [scripts/README.md § Context gauge](./scripts/README.md#context-gauge)) still
@@ -890,12 +891,20 @@ risks, its workflow steps and its diagram named — since the one-shot writes th
 artifacts your gate reads
 ([§ Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)):
 SCM-R36 "good idea", carried on as a trial: audit-2026-11-16 #3 "Trial into
-refactor (Recommended)". Yours: the one batched ask; your gate. Not yet ruled: a
-module without its own machine-twin document inheriting nothing until a canon is
-written; a data twin kept as a README section counting as present, and the data
-twin's format, which a second `data-model.md`
-(`git ls-files | grep data-model.md`) has made yours to rule; the criterion for
-admitting a twin value; how curriculum work reaches the twin ask.
+refactor (Recommended)". On trial, the session that wrote a Phase 0 runs its
+slices after your gate, with no handoff, its RESUMPTION POINT current at the
+gate, since a handoff there costs a context-free validator and a card you have
+to start, and the trial measures what it would have bought
+([§ Path A](./.claude/skills/phase-0/SKILL.md#path-a--a-new-module), step 7):
+GR-R5 "Drop step 7's handoff", GR-R6 "that middle option requires me present. go
+ahead and write the update you propose (no handoff after phase 0, updated
+resumption points, etc.). we'll trial it with the refactor". Yours: the one
+batched ask; your gate. Not yet ruled: a module without its own machine-twin
+document inheriting nothing until a canon is written; a data twin kept as a
+README section counting as present, and the data twin's format, which a second
+`data-model.md` (`git ls-files | grep data-model.md`) has made yours to rule;
+the criterion for admitting a twin value; how curriculum work reaches the twin
+ask.
 
 ### brainstorm
 

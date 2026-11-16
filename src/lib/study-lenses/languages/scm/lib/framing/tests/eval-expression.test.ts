@@ -76,7 +76,7 @@ const evaluate = (source: string, path: string, frameId = 0) => ({
 });
 
 describe('evalExpression', () => {
-	describe.skip('zero — the forms with nothing to evaluate', () => {
+	describe('zero — the forms with nothing to evaluate', () => {
 		it('an integer → a move handing on its value, nothing pushed', () => {
 			const state = stateOf();
 			const outcome = step('5', state);
@@ -184,7 +184,7 @@ describe('evalExpression', () => {
 		});
 	});
 
-	describe.skip('one — each rule once', () => {
+	describe('one — each rule once', () => {
 		it('a decimal, a string, a boolean → each its value', () => {
 			expect(step('1.5').state.control).toStrictEqual({
 				kind: 'continue',
@@ -561,7 +561,7 @@ describe('evalExpression', () => {
 		});
 	});
 
-	describe.skip('many — several items, frames and stacks', () => {
+	describe('many — several items, frames and stacks', () => {
 		it('(begin 1 2 3) → a sequence of the rest pushed, the first next', () => {
 			const source = '(begin 1 2 3)';
 			const outcome = step(source);
@@ -883,7 +883,7 @@ describe('evalExpression', () => {
 		});
 	});
 
-	describe.skip('boundaries — size, depth and spelling', () => {
+	describe('boundaries — size, depth and spelling', () => {
 		it('a combination of ten thousand operands → every operand held', () => {
 			const source = `(f ${Array.from({ length: 10_000 }, () => '1').join(' ')})`;
 			const outcome = step(source);
@@ -933,6 +933,38 @@ describe('evalExpression', () => {
 			});
 		});
 
+		it('a string that spells a keyword at the head → a combination: only a symbol is a keyword', () => {
+			for (const source of ['("if" 1)', '("else" 1)', '("apply" f)']) {
+				const outcome = step(source);
+				expect(outcome.state.stack?.head).toMatchObject({
+					kind: 'operands',
+					rule: 'call',
+				});
+				expect(outcome.state.control).toStrictEqual(
+					evaluate(source, item('$.0', 0)),
+				);
+			}
+		});
+
+		it('a cond clause headed by the string "else" → an ordinary clause, its cond pushed', () => {
+			const source = '(cond ("else" 1))';
+			expect(step(source).state.stack?.head).toMatchObject({
+				kind: 'cond',
+				body: [locate(source, item(item('$.0', 1), 1))],
+			});
+		});
+
+		it('an empty list as the operator, or as a cond test → not checked again: gone on with', () => {
+			const combination = '(() 1)';
+			expect(step(combination).state.control).toStrictEqual(
+				evaluate(combination, item('$.0', 0)),
+			);
+			const clause = '(cond (() 1))';
+			expect(step(clause).state.control).toStrictEqual(
+				evaluate(clause, item(item('$.0', 1), 0)),
+			);
+		});
+
 		it('(apply f), one operand → rule apply, nothing more held', () => {
 			expect(step('(apply f)').state.stack?.head).toMatchObject({
 				rule: 'apply',
@@ -949,7 +981,7 @@ describe('evalExpression', () => {
 		});
 	});
 
-	describe.skip('interfaces — the state after, purity, freezing', () => {
+	describe('interfaces — the state after, purity, freezing', () => {
 		it('a new state keeps the program, the form index and the three stores', () => {
 			for (const source of [
 				'1',
@@ -1096,7 +1128,7 @@ describe('evalExpression', () => {
 		});
 	});
 
-	describe.skip('exceptions — defects throw, writing nothing', () => {
+	describe('exceptions — defects throw, writing nothing', () => {
 		it('() → a RangeError', () => {
 			expect(() =>
 				evalExpression(stateOf(), { datum: null, path: '$.0' }, 0),
@@ -1114,6 +1146,20 @@ describe('evalExpression', () => {
 		it('a reserved keyword as a name → a RangeError', () => {
 			for (const keyword of ['if', 'define', 'else', 'cons-stream']) {
 				expect(() => step(keyword)).toThrow(RangeError);
+			}
+		});
+
+		it('a reserved keyword where a form names a variable, a parameter or a binding → a RangeError', () => {
+			for (const source of [
+				'(define if 1)',
+				'(set! define 1)',
+				'(lambda (if) 1)',
+				'(define (f else) 1)',
+				'(let ((cond 1)) 1)',
+			]) {
+				const state = stateOf();
+				expect(() => step(source, state)).toThrow(RangeError);
+				expect(state.frames).toHaveLength(1);
 			}
 		});
 

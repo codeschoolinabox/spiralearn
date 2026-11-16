@@ -2,10 +2,12 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import read from '../../reading/read.js';
-import type { ReadSuccess } from '../../reading/types.js';
+import type { Datum, ReadSuccess } from '../../reading/types.js';
 import evalExpression from '../eval-expression.js';
+import type ContinuationStack from '../types/continuation-stack.js';
 import type EnvironmentValue from '../types/environment-value.js';
 import type Frame from '../types/frame.js';
+import type LocatedDatum from '../types/located-datum.js';
 import type MachineState from '../types/machine-state.js';
 
 // WHY a grammar of well-shaped forms: eval-expression is only handed what
@@ -141,7 +143,7 @@ const run = (source: string, frameId: number) => {
 	return { state, before, outcome };
 };
 
-describe.skip('evalExpression — properties', () => {
+describe('evalExpression — properties', () => {
 	it('it never applies: every outcome is a move, a lookup, a procedure, a let, a delay or an error', () => {
 		fc.assert(
 			fc.property(expression(), fc.constantFrom(0, 1, 2), (source, frameId) => {
@@ -194,6 +196,33 @@ describe.skip('evalExpression — properties', () => {
 		);
 	});
 
+	it('a push makes one node on state.stack, a rule that pushes nothing keeps it; every located datum held is the datum the reader put at its path', () => {
+		const waiting: ContinuationStack = Object.freeze({
+			head: Object.freeze({
+				kind: 'top',
+				formIndex: 0,
+				definition: false,
+			} as const),
+			tail: null,
+		});
+		fc.assert(
+			fc.property(expression(), fc.constantFrom(0, 1, 2), (source, frameId) => {
+				const datum = (read(source) as ReadSuccess).datums[0];
+				const state = Object.freeze({ ...stateOf(), stack: waiting });
+				const outcome = evalExpression(state, { datum, path: '$.0' }, frameId);
+				const { stack, control } = outcome.state;
+				expect(stack === state.stack ? stack : stack?.tail).toBe(state.stack);
+				const held = [
+					...(control?.kind === 'evaluate' ? [control.expression] : []),
+					...(stack === state.stack ? [] : locatedIn(stack?.head)),
+				];
+				for (const { datum: found, path } of held) {
+					expect(found).toBe(datumAt(datum, path));
+				}
+			}),
+		);
+	});
+
 	it('the outcome is deep-frozen but for the three stores', () => {
 		fc.assert(
 			fc.property(expression(), fc.constantFrom(0, 1, 2), (source, frameId) => {
@@ -214,4 +243,21 @@ describe.skip('evalExpression — properties', () => {
 /** A store's cells are each deep-frozen; the store itself is the run's own. */
 function isDeepFrozenCells(store: readonly unknown[]): boolean {
 	return store.every((cell) => isDeepFrozen(cell));
+}
+
+/** Every located datum a continuation holds, in its fields and their arrays. */
+function locatedIn(value: unknown): readonly LocatedDatum[] {
+	if (Array.isArray(value)) return value.flatMap(locatedIn);
+	if (typeof value !== 'object' || value === null) return [];
+	if ('datum' in value && 'path' in value) return [value as LocatedDatum];
+	return Object.values(value).flatMap(locatedIn);
+}
+
+/** The datum at `path` (`$.0` then `.0`/`.1` steps) below the form `datum`. */
+function datumAt(datum: Datum, path: string): Datum {
+	let at = datum;
+	for (const step of path.split('.').slice(2)) {
+		at = (at as readonly [Datum, Datum])[step === '0' ? 0 : 1];
+	}
+	return at;
 }

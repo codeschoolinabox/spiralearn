@@ -12,16 +12,8 @@ import HOOK_SETTINGS from '../lib/pre-push/hook-settings.mjs';
 // step. It reads the dry run's job (RUN_SETTINGS.job) with the yaml parser,
 // not the pre-push hook's own ci.yml reader, which is a stub.
 describe('the merge steps, against this repository’s ci.yml', () => {
-	it.skip('no run step is one ci.yml lets fail', () => {
+	it('no run step is one ci.yml lets fail', () => {
 		expect(readRunSteps().filter((step) => step.continueOnError)).toEqual([]);
-	});
-
-	it('npm run lint is the only run step ci.yml lets fail', () => {
-		expect(
-			readRunSteps()
-				.filter((step) => step.continueOnError)
-				.map((step) => step.command),
-		).toEqual([['npm', 'run', 'lint']]);
 	});
 
 	it('every excluded command is one of the job’s run steps', () => {

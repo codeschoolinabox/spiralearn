@@ -24,7 +24,7 @@
 		"hook:pre-push": "node scripts/pre-push.mjs",
 		"repo:facts": "node scripts/repo-facts.mjs",
 		"context:gauge": "node scripts/context-gauge.mjs",
-		"lint:js": "eslint \"**/*.{js,mjs,jsx,ts,tsx}\"",
+		"lint:js": "eslint --max-warnings 244 \"**/*.{js,mjs,jsx,ts,tsx}\"",
 		"lint:md": "markdownlint-cli2 \"**/*.md\" \"#node_modules\"",
 		"lint:mdx": "eslint \"**/*.mdx\"",
 		"lint:names": "ls-lint",

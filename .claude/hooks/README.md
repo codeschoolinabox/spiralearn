@@ -103,9 +103,10 @@ and scoped by directory.
 
 `governance-guard.py` (PreToolUse, matcher `Bash`). Named rules, in registration
 order but for the declarative rows (items 2, 4, 5 and `hook-bypass`'s merge
-row), which run together in one step after `commit-pathspec`; **every rule that
-matches contributes its reason to the one decision** — a command tripping two
-rules teaches both corrections in one round-trip:
+row), which run together in one step after `commit-pathspec`, and items 10 to
+13, each of which says where it runs; **every rule that matches contributes its
+reason to the one decision** — a command tripping two rules teaches both
+corrections in one round-trip:
 
 1. **`commit-pathspec`** — denies a `git commit` that has no message flag
    (`-m`/`--message`/`-F`/`--file`, glued, `=`, or space-separated values all
@@ -285,8 +286,9 @@ rules teaches both corrections in one round-trip:
       have run when the next segment runs — for every segment after it, `;` or
       `&&` joining them, until another `cd`. A closed subshell before the
       segment, `( … )`, moves nothing, its own `cd` included, and its operators
-      are not the chain's. A `cd` before the segment in any other shape — after
-      a `;` or `||` otherwise, in a mixed chain but for the `;` and `&&` after a
+      are not the chain's. A `cd` before the segment in any other shape — first
+      in a subshell joined by `&&` (`( cd '<dir>' && … )`), after a `;` or `||`
+      otherwise, in a mixed chain but for the `;` and `&&` after a
       `cd '<dir>' || exit 1 ;`, holding any other `$` or a backtick — leaves the
       directory unknown, and only absolute targets are judged. **The hook's top
       level** is the folder holding the `.claude/` that holds the hook file —
@@ -295,8 +297,9 @@ rules teaches both corrections in one round-trip:
       `/private/tmp` agree). A relative target is read as typed, never
       normalized: one that climbs out of a folder with `..` and back into `src/`
       passes; a target holding any other `$` or a backtick, `${HOME}` included,
-      passes. A `cwd` anywhere else — inside `src/`, in another repository, or
-      none — judges absolute paths only.
+      passes. A directory anywhere else — the `cwd`, or where a `cd` moved it,
+      inside `src/` or in another repository, or none (no `cwd` and no absolute
+      `cd`) — judges absolute paths only.
     - **Not covered, by design**: `cp`, `mv`, `dd`, `install`, `rsync`, `ln`,
       `patch`, `git apply`, `git checkout -- src/x`, `prettier --write` and any
       other program that writes a file it is passed; deletes and renames from
@@ -320,17 +323,17 @@ rules teaches both corrections in one round-trip:
     **Cover**: the same path, or a folder holding it at a `/` boundary (`src`
     covers `src/a`, never `srcx/a`; a trailing `/` dropped, so `src/` covers it
     too); `.` covers every path; a leading `./` dropped from both; a path given
-    before the opener's `--` counts as no path; each side's paths end at its
-    first redirection (`<<`, `>`, `2>&1`, …), as `worktree-remove` reads its
-    targets. **Between** the opener and the commit only `&&` comes — a line
-    break straight after a `&&` is no operator of its own, and `&&` need not
-    join them directly. **Before** the opener, in the same command, no `git add`
-    names a path it covers, or a folder holding one of its paths (`git add src`
-    before an opener of `src/a`): an opener after such an add finds the working
-    tree equal to the index and proves nothing; the canonical form's own
-    `git add`, after the opener and before the commit, is the one it guards. A
-    path `git rm` removed is named to the opener too, where `diff --quiet`
-    passes. It is the opener of
+    before the opener's `--` is read as a revision, and the segment is no
+    opener; each side's paths end at its first redirection (`<<`, `>`, `2>&1`,
+    …), as `worktree-remove` reads its targets. **Between** the opener and the
+    commit only `&&` comes — a line break straight after a `&&` is no operator
+    of its own, and `&&` need not join them directly. **Before** the opener, in
+    the same command, no `git add` names a path it covers, or a folder holding
+    one of its paths (`git add src` before an opener of `src/a`): an opener
+    after such an add finds the working tree equal to the index and proves
+    nothing; the canonical form's own `git add`, after the opener and before the
+    commit, is the one it guards. A path `git rm` removed is named to the opener
+    too, where `diff --quiet` passes. It is the opener of
     [the `commit` skill § Shared-worktree commit form](../skills/commit/SKILL.md#shared-worktree-commit-form)
     made mechanical. A git hook cannot carry it: the pre-commit hook runs after
     the invocation's `git add`, and cannot tell whether the opener ran — after
@@ -338,11 +341,16 @@ rules teaches both corrections in one round-trip:
     the opener's first half is checked; its untracked-file test (`test -z`
     around a quoted `$(git ls-files --others …)`, one token) is not. Not read:
     the directory each side runs in (`git -C a diff … && git -C b commit …`
-    passes); plumbing such as `git diff-files`; `git stage` as an add. A
-    `{ …; }` or `||` between them denies. A commit with no `--`, or nothing
-    after it, is `commit-pathspec`'s. On a whole-command lex failure it is
-    silent, as `main-commit` is. Its reason prints the opener-led form, which is
-    the corrected form every reason here prints:
+    passes); plumbing such as `git diff-files`; `git stage` as an add; an opener
+    that qualifies but proves less than it seems — `! <opener>`,
+    `git diff --no-index`, a `GIT_INDEX_FILE=` prefix, or an option that narrows
+    what it compares, such as a `--diff-filter`, `-w` or an `--ignore-*` — or an
+    add that names its paths by a glob or `--pathspec-from-file`. A `{ …; }` or
+    `||` between them denies. A commit with no `--`, or nothing after it, is
+    `commit-pathspec`'s. On a whole-command lex failure it is silent, as
+    `main-commit` is. Its reason prints the opener-led form, which is the
+    corrected form every commit-shaped reason here prints (`commit-pathspec`'s,
+    `index-sweep`'s, `hook-bypass`'s and the coarse fallback's):
     `git --no-optional-locks diff --quiet --no-ext-diff -- <paths> && test -z "$(git ls-files --others --exclude-standard -- <paths>)" && git add <paths> && git diff --staged --name-only && git commit -m "…" -- <paths>`;
     every pass case of a pathspec commit in the suite gains the opener. It reads
     the command's segments in order, as `main-commit` does, in its own fail-open
@@ -395,9 +403,10 @@ on any exception. The governance-guard reads the payload's `tool_input.command`
 and, for `main-commit` and `src-shell-write`, its `cwd` — the hooks reference's
 common input field, the "Current working directory when the hook is invoked"
 (relayed from the Claude Code hooks reference, § Common input fields; not
-measured live); the rule reads it as where the command starts, whatever moved it
-there. The test layout deliberately differs — suites live in `tests/` per this
-repo's test-organization convention. Precedence semantics live in
+measured live); both rules read it as where the command starts, whatever moved
+it there — `src-shell-write` by its real path. The test layout deliberately
+differs — suites live in `tests/` per this repo's test-organization convention.
+Precedence semantics live in
 [../README.md § How settings compose](../README.md#how-settings-compose);
 measured: repo-settings denies and user-global hook denies both fire.
 

@@ -12,12 +12,13 @@
 1. **Ingest** (fail-open boundary) — the payload is read and its command
    extracted, with the payload's `cwd`; anything unreadable or absent ends in
    silence, but for a `cwd` that is absent or not an absolute path, which
-   silences `main-commit` and leaves `src-shell-write` judging absolute paths
-   only. It also reads the places, once: the `cwd`'s real path, the hook's top
-   level — the folder holding the `.claude/` that holds the hook file — by real
-   path, and `HOME`; a failure reading the places leaves them unknown, which
-   silences `src-shell-write` alone. Input: raw stdin bytes. Output: a command
-   string, a `cwd` or none, and the places, or an early silent exit.
+   silences `main-commit` and leaves `src-shell-write` judging absolute targets
+   only, but for relative ones after an absolute `cd` Locate places (README
+   roster item 12). It also reads the places, once: the `cwd`'s real path, the
+   hook's top level — the folder holding the `.claude/` that holds the hook file
+   — by real path, and `HOME`; a failure reading the places leaves them unknown,
+   which silences `src-shell-write` alone. Input: raw stdin bytes. Output: a
+   command string, a `cwd` or none, and the places, or an early silent exit.
 
 2. **Scan** (pure) — the raw command, before any other phase, is scanned for
    invisible characters by `invisible_characters.py`'s `find_invisible`, the one
@@ -53,14 +54,17 @@
    structurally absent. Input: token stream or raw pieces. Output: ordered
    segments.
 
-6. **Judge** (pure, per segment) — input: a segment — tokens, or an unparseable
-   raw piece. Rules run in registration order over the tokens; an unparseable
-   segment is judged only by the coarse fallback, anchored to the segment start.
-   **Every rule that matches contributes its reason**; nothing short-circuits.
-   `src-shell-write` is not among them: it judges each segment after Locate,
-   with the directory Locate gives that segment and the places, as data, in its
-   own fail-open boundary — an exception in it gives no reason and leaves every
-   other rule's. Output: the segment's reasons (possibly none).
+6. **Judge** (pure, per segment, but for `src-shell-write`'s real paths) —
+   input: a segment — tokens, or an unparseable raw piece. Rules run in
+   registration order over the tokens; an unparseable segment is judged only by
+   the coarse fallback, anchored to the segment start. **Every rule that matches
+   contributes its reason**; nothing short-circuits. `src-shell-write` is not
+   among them: it judges each segment after Locate, with the directory Locate
+   gives that segment and the places, as data, in its own fail-open boundary: an
+   exception in it gives no reason and leaves every other rule's. Its one
+   file-system read is the real path of each located directory and absolute
+   target (`os.path.realpath`, no subprocess). Output: the segment's reasons
+   (possibly none).
 
 7. **Locate** (pure but for `HOME`, read from the hook's environment) — the one
    phase that reads across segments and the operators between them: over the
@@ -70,17 +74,19 @@
    the typed text does not settle is unknown; README roster item 11 lists the
    shapes. A whole-command lex failure leaves every commit unknown, even where
    its piece re-lexes. It also gives each segment the directory its relative
-   paths are read at, for `src-shell-write` — the `cwd`, moved by a `cd` that
-   opens the segment's subshell, comes before it by `&&` alone, or is a
-   `cd '<dir>' || exit 1 ;` before it; a `cd` before it in any other shape
-   leaves it unknown (README roster item 12) — and reads, for each pathspec
-   `git commit`, whether an opener covering its paths comes before it with only
-   `&&` between, and no `git add` of those paths, or of a folder holding one,
-   before the opener (README roster item 13), in `commit-opener`'s own fail-open
-   boundary, apart from Probe's; where none does, the `commit-opener` reason. On
-   a whole-command lex failure both are silent. Input: the `cwd`, the normalized
-   command, `HOME`. Output: each commit's directory, or unknown; each segment's
-   directory, or unknown; and the pathspec commits, each opened or not.
+   paths are read at, for `src-shell-write` — the `cwd`, moved by a
+   `cd '<dir>' || exit 1 ;` that opens the segment's subshell or stands bare
+   before it, or by a `cd` before it by `&&` alone that does not open a
+   subshell; a `cd` before it in any other shape leaves it unknown (README
+   roster item 12) — and reads, for each pathspec `git commit`, whether an
+   opener covering its paths comes before it with only `&&` between, and no
+   `git add` of a path the opener covers, or of a folder holding one of the
+   opener's paths, before the opener (README roster item 13), in
+   `commit-opener`'s own fail-open boundary, apart from Probe's; where none
+   does, the `commit-opener` reason. On a whole-command lex failure both are
+   silent. Input: the `cwd`, the normalized command, `HOME`. Output: each
+   commit's directory, or unknown; each segment's directory, or unknown; and the
+   pathspec commits, each opened or not.
 
 8. **Probe** (I/O, its own fail-open boundary) — for each known directory, at
    most 2 s each, without the inherited `GIT_*` variables:
@@ -127,7 +133,7 @@ flowchart TD
     N -->|no, or a failed or slow call: no reason| H
     N -->|yes: main-commit reason| H
     C -->|tokens with operators| S[each segment's directory, or unknown]
-    W --> S
+    P --> S
     S -->|write targets under the top level's or a worktree's src/, own fail-open| SW[src-shell-write reasons]
     P --> SW
     SW -->|after the per-segment reasons| H
@@ -286,8 +292,10 @@ flowchart TD
   Without a `cwd` in the payload it is silent, never falling back to the hook's
   own directory — the suite's payloads carry none, and the suite runs on `main`
   in CI.
-- **Self-teaching reasons**: every reason prints the corrected command, which
-  opens with the `commit` skill's opener (README roster item 13); the
+- **Self-teaching reasons**: every reason teaches its correction, and each
+  commit-shaped one (`commit-pathspec`, `index-sweep`, `hook-bypass`,
+  `commit-opener`, the coarse fallback) prints the corrected commit, which opens
+  with the `commit` skill's opener (README roster item 13); the
   `commit-pathspec` reason also carries the working-tree-vs-staged caveat (a
   pathspec commit takes working-tree content — check `git status --short` on
   your paths first).

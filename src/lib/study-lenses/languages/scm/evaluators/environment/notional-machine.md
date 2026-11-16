@@ -164,9 +164,11 @@ and its expression is evaluated now in its frame.
 
 ### `remember`
 
-A promise forced for the first time has its value: it is remembered, so every
-later force gives it at once (§3.5.1's memoized promise). Carries its id, and
-the value and its text.
+A force that found its promise unforced has its value: the first such value is
+remembered, so every later force gives it at once (§3.5.1's memoized promise). A
+promise forced again inside its own first force gives one more `remember` for
+each such force, each after the first carrying the value the first one stored.
+Carries its id, and the value and its text.
 
 ### `value`
 
@@ -192,8 +194,8 @@ and where it happened.
   frame its closure was made in: that is what makes a procedure remember.
 - **It never forgets a frame.** Every frame stays, so any event's frame can be
   drawn at any later moment.
-- **It never evaluates a promise twice.** A forced promise gives its remembered
-  value.
+- **It never evaluates a forced promise again.** A forced promise gives its
+  remembered value.
 - **It never reorders.** Operands are evaluated left to right; two runs of one
   program take the same steps.
 

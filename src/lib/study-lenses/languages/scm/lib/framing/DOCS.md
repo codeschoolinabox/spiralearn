@@ -15,10 +15,13 @@
 2. **Evaluate** (sync, may allocate pairs, append a promise or append a frame) —
    one expression in one frame. A literal, a quotation, a name, a `lambda` or a
    `delay` (a new promise) gives its value, and a procedure `define` its
-   closure, its `define` work pushed; a `let` with no bindings makes its frame
-   and goes on with its body; any other form pushes the work waiting on its
-   first sub-expression and goes on with it. Input: an expression, its frame,
-   the state. Output: one step's outcome.
+   closure, its `define` work pushed; `(cond)`, `(and)` and `(or)` their value;
+   `apply` or `force` as an operator no frame binds, with no operand, an `arity`
+   failure; a `let` with no bindings makes its frame and goes on with its body;
+   any other form goes on with its first sub-expression, pushing the work
+   waiting on it where any waits — none for a `begin`, `and` or `or` of one
+   expression or a `cond` whose first clause is `else` with one expression.
+   Input: an expression, its frame, the state. Output: one step's outcome.
 3. **Continue** (sync, may write the stores) — a value meets the work on top of
    the stack: the work goes on with its next sub-expression, binds, assigns,
    remembers, makes a `let`'s frame once its values are all in, builds a
@@ -40,12 +43,14 @@ flowchart TD
   S0 -->|take up · shape checked| Q{"form well shaped?"}
   Q -->|no| F["failure"]
   Q -->|yes| EV["expression in a frame"]
-  EV -->|evaluate · literal, quotation, name, lambda, delay| V["value"]
+  EV -->|"evaluate · literal, quotation, name, lambda, delay, (cond), (and), (or)"| V["value"]
   EV -->|evaluate · a name with no binding| F
+  EV -->|evaluate · apply or force with no operand: arity| F
   EV -->|evaluate · a form waits| W["work pushed"]
   W --> EV
   V -->|continue · next sub-expression| EV
-  V -->|continue · binding made or changed, promise remembered| V
+  V -->|continue · binding made or changed, promise remembered, stream pair built| V
+  V -->|continue · a let's values all in: its new frame| EV
   V -->|continue · set! of a name no frame binds| F
   V -->|continue · all values in| A["procedure and arguments"]
   A -->|apply · primitive| V

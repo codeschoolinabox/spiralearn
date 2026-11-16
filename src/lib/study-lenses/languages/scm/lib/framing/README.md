@@ -73,9 +73,12 @@ frame**. Each form's shape is checked when it is taken up, then it is evaluated.
 - **Pairs.** `set-car!` and `set-cdr!` write a pair on the heap, seen through
   every reference to it.
 - **Promises.** `delay` makes a promise of its expression in the current frame;
-  `cons-stream` makes a pair whose cdr is such a promise. `force` evaluates a
-  promise's expression in its frame the first time, remembers the value, and
-  gives the remembered value every time after (§3.5.1's memoized promise).
+  `cons-stream` makes a pair whose cdr is such a promise. `force` evaluates an
+  unforced promise's expression in its frame, remembers the value, and gives the
+  remembered value every time after (§3.5.1's memoized promise). A promise its
+  own expression forces again before it has a value is evaluated once per such
+  force, and the first value to arrive is the one remembered, and the one every
+  one of those forces gives, as MIT 12.1 keeps it.
 - **`apply`** applies a procedure to the elements of a list. `apply` and `force`
   are rules of application: standing anywhere but as an operator, each is an
   ordinary name, unbound unless the program defines it — and a program that
@@ -121,7 +124,9 @@ frame**. Each form's shape is checked when it is taken up, then it is evaluated.
 - A pair whose cdr is a promise is written as a pair,
   `(1 . #[promise 13 (unevaluated)])`; MIT writes it as a stream, `{1 ...}`. No
   corpus program's value is a stream.
-- `force` of a value that is not a promise is an error, as MIT 12.1 reports it.
+- `force` of a value that is not a promise is an error, as in MIT 12.1, its
+  message in the machine's own terms
+  ([`apply-procedure.ts`](./apply-procedure.ts)).
 - What a `set!` and a `define` hand on, and the stated limits of `apply` and of
   `set!` on a primitive's name, are their stubs'
   ([`continue-with.ts`](./continue-with.ts),

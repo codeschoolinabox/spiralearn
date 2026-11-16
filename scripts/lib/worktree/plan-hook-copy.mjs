@@ -37,13 +37,66 @@
  */
 
 /**
- * @param {string | null} _hooksPath The shared tree's `core.hooksPath`, as git
+ * @param {string | null} hooksPath The shared tree's `core.hooksPath`, as git
  *   prints it; `null` when unset.
- * @param {readonly string[] | null} _entries The names of the regular files
+ * @param {readonly string[] | null} entries The names of the regular files
  *   directly in the folder it names, in the shared tree; `null` when there is
  *   no such folder or the path is not relative.
  * @returns {HookCopy}
  */
-export default function planHookCopy(_hooksPath, _entries) {
-	throw new Error('planHookCopy: not implemented');
+export default function planHookCopy(hooksPath, entries) {
+	const bad = entries?.find((entry) => !isOnePathSegment(entry));
+	if (bad !== undefined) {
+		throw new TypeError(
+			`the entry ${JSON.stringify(bad)} is not one path segment`,
+		);
+	}
+
+	if (
+		hooksPath === null ||
+		hooksPath.startsWith('/') ||
+		hooksPath.startsWith('~')
+	) {
+		return { kind: 'none' };
+	}
+
+	const folder = hooksPath.endsWith('/') ? hooksPath.slice(0, -1) : hooksPath;
+
+	if (!folder.split('/').every(isNamedSegment)) {
+		return {
+			kind: 'uncopied',
+			notice: `notice: git hooks will not run in this worktree: core.hooksPath, ${hooksPath}, is relative but holds an empty, "." or ".." segment, so make copies nothing (scripts/README.md § Agent worktrees, hooks copy)`,
+		};
+	}
+
+	if (entries === null) {
+		return {
+			kind: 'uncopied',
+			notice: `notice: git hooks will not run in this worktree: core.hooksPath, ${hooksPath}, names no folder in the shared tree to copy; the human's install there makes it (scripts/README.md § Agent worktrees, hooks copy)`,
+		};
+	}
+
+	return { kind: 'copy', folder, entries };
+}
+
+/**
+ * @param {string} segment
+ * @returns {boolean}
+ */
+function isNamedSegment(segment) {
+	return segment !== '' && segment !== '.' && segment !== '..';
+}
+
+/**
+ * @param {string} entry
+ * @returns {boolean}
+ */
+function isOnePathSegment(entry) {
+	return (
+		entry !== '' &&
+		entry !== '.' &&
+		entry !== '..' &&
+		!entry.includes('/') &&
+		!entry.includes('\u0000')
+	);
 }

@@ -9,14 +9,14 @@ const MISSING = (hooksPath: string) =>
 
 describe('planHookCopy', () => {
 	describe('zero — no hooks path', () => {
-		it.skip('unset → none, whatever the entries', () => {
+		it('unset → none, whatever the entries', () => {
 			expect(planHookCopy(null, null)).toEqual({ kind: 'none' });
 			expect(planHookCopy(null, ['h'])).toEqual({ kind: 'none' });
 		});
 	});
 
 	describe('one — the husky folder', () => {
-		it.skip('.husky/_ with its files → copy, the entries as given', () => {
+		it('.husky/_ with its files → copy, the entries as given', () => {
 			expect(
 				planHookCopy('.husky/_', ['h', 'pre-commit', '.gitignore']),
 			).toEqual({
@@ -26,7 +26,7 @@ describe('planHookCopy', () => {
 			});
 		});
 
-		it.skip('.husky/_ with no folder in the shared tree → uncopied, the missing notice', () => {
+		it('.husky/_ with no folder in the shared tree → uncopied, the missing notice', () => {
 			expect(planHookCopy('.husky/_', null)).toEqual({
 				kind: 'uncopied',
 				notice: MISSING('.husky/_'),
@@ -35,7 +35,7 @@ describe('planHookCopy', () => {
 	});
 
 	describe('one — the notice names the path as given', () => {
-		it.skip('a trailing slash stays in the missing notice', () => {
+		it('a trailing slash stays in the missing notice', () => {
 			expect(planHookCopy('hooks/', null)).toEqual({
 				kind: 'uncopied',
 				notice: MISSING('hooks/'),
@@ -44,7 +44,7 @@ describe('planHookCopy', () => {
 	});
 
 	describe('many — entries kept whole', () => {
-		it.skip('an empty folder → copy with no entries', () => {
+		it('an empty folder → copy with no entries', () => {
 			expect(planHookCopy('hooks', [])).toEqual({
 				kind: 'copy',
 				folder: 'hooks',
@@ -52,7 +52,7 @@ describe('planHookCopy', () => {
 			});
 		});
 
-		it.skip('repeated and unsorted entries are neither merged nor sorted', () => {
+		it('repeated and unsorted entries are neither merged nor sorted', () => {
 			expect(planHookCopy('hooks', ['z', 'a', 'z'])).toEqual({
 				kind: 'copy',
 				folder: 'hooks',
@@ -62,14 +62,14 @@ describe('planHookCopy', () => {
 	});
 
 	describe('boundaries — what counts as relative and plain', () => {
-		it.skip.each([['/abs/hooks'], ['/'], ['~/hooks'], ['~']])(
+		it.each([['/abs/hooks'], ['/'], ['~/hooks'], ['~']])(
 			'%s is read against no worktree → none',
 			(hooksPath) => {
 				expect(planHookCopy(hooksPath, ['h'])).toEqual({ kind: 'none' });
 			},
 		);
 
-		it.skip.each([['hooks/'], ['.husky/_/']])(
+		it.each([['hooks/'], ['.husky/_/']])(
 			'%s — a trailing slash is dropped from the folder',
 			(hooksPath) => {
 				expect(planHookCopy(hooksPath, ['h'])).toEqual({
@@ -80,7 +80,7 @@ describe('planHookCopy', () => {
 			},
 		);
 
-		it.skip.each([
+		it.each([
 			[''],
 			['.'],
 			['..'],
@@ -99,14 +99,22 @@ describe('planHookCopy', () => {
 			},
 		);
 
-		it.skip('the outside notice wins over a missing folder', () => {
+		it('the outside notice wins over a missing folder', () => {
 			expect(planHookCopy('../hooks', null)).toEqual({
 				kind: 'uncopied',
 				notice: OUTSIDE('../hooks'),
 			});
 		});
 
-		it.skip('a case-different name is not special', () => {
+		it('a NUL in a hooks path segment is not an outside segment', () => {
+			expect(planHookCopy('a\u0000b', ['h'])).toEqual({
+				kind: 'copy',
+				folder: 'a\u0000b',
+				entries: ['h'],
+			});
+		});
+
+		it('a case-different name is not special', () => {
 			expect(planHookCopy('.HUSKY/_', ['H'])).toEqual({
 				kind: 'copy',
 				folder: '.HUSKY/_',
@@ -116,7 +124,7 @@ describe('planHookCopy', () => {
 	});
 
 	describe('exceptions — an entry that is not one path segment', () => {
-		it.skip.each([[''], ['.'], ['..'], ['a/b'], ['a\u0000b']])(
+		it.each([[''], ['.'], ['..'], ['a/b'], ['a\u0000b']])(
 			'%j throws a TypeError naming it',
 			(entry) => {
 				expect(() => planHookCopy('.husky/_', ['h', entry])).toThrow(
@@ -127,7 +135,7 @@ describe('planHookCopy', () => {
 			},
 		);
 
-		it.skip('the bad entry throws even where the path is absolute', () => {
+		it('the bad entry throws even where the path is absolute', () => {
 			expect(() => planHookCopy('/abs', ['..'])).toThrow(TypeError);
 		});
 	});

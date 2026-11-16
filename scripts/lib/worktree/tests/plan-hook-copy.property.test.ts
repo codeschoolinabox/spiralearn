@@ -12,7 +12,7 @@ const OUTSIDE = (hooksPath: string) =>
 	`notice: git hooks will not run in this worktree: core.hooksPath, ${hooksPath}, is relative but holds an empty, "." or ".." segment, so make copies nothing (scripts/README.md § Agent worktrees, hooks copy)`;
 
 describe('planHookCopy', () => {
-	it.skip('a path starting with / or ~ is none, whatever the entries', () => {
+	it('a path starting with / or ~ is none, whatever the entries', () => {
 		fc.assert(
 			fc.property(
 				fc.constantFrom('/', '~'),
@@ -27,7 +27,7 @@ describe('planHookCopy', () => {
 		);
 	});
 
-	it.skip('a plain path, a trailing slash or not, copies its entries as given', () => {
+	it('a plain path, a trailing slash or not, copies its entries as given', () => {
 		fc.assert(
 			fc.property(PLAIN, fc.boolean(), ENTRIES, (folder, slash, entries) => {
 				expect(planHookCopy(slash ? `${folder}/` : folder, entries)).toEqual({
@@ -39,7 +39,7 @@ describe('planHookCopy', () => {
 		);
 	});
 
-	it.skip('a . or .. segment spliced in anywhere is the outside notice, entries or none', () => {
+	it('a . or .. segment spliced in anywhere is the outside notice, entries or none', () => {
 		fc.assert(
 			fc.property(
 				fc.array(SEGMENT, { maxLength: 3 }),
@@ -64,7 +64,7 @@ describe('planHookCopy', () => {
 		);
 	});
 
-	it.skip('one entry that is not one path segment throws, whatever the path', () => {
+	it('one entry that is not one path segment throws, whatever the path', () => {
 		fc.assert(
 			fc.property(
 				fc.option(fc.oneof(PLAIN, fc.constant('/abs'), fc.constant('..'))),

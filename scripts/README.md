@@ -32,9 +32,9 @@ provider, which `vitest.config.ts` names
 ([§ Child-process coverage](#child-process-coverage)).
 
 **Standing rule:** new checks get their own npm script — never added to
-`lint-all.mjs`, and never a blocking CI step while repo-wide lint debt burns
-down. A job that runs existing tests on another node, such as `gauge-node-20`,
-is not a new check.
+`lint-all.mjs`, and never a blocking CI step while `lint:js`'s `--max-warnings`
+cap is above 0. A job that runs existing tests on another node, such as
+`gauge-node-20`, is not a new check.
 
 ## Shared leaves
 

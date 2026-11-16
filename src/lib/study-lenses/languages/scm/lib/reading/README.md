@@ -617,6 +617,9 @@ evaluator must never be handed a partially-read program.
 | `(a . )`, `(. a)`, `( . )`, `a . b` at top level | one `misplaced-dot`                                                                                                                                                                                                        |
 | `(a . b . c)`                                    | one `misplaced-dot`, at the second dot                                                                                                                                                                                     |
 | `(a . b c)`                                      | one `misplaced-dot`, at the dot — a tail is **exactly one** datum, so more than one after the dot is a dot where a tail cannot go (human ruling 2026-09-18)                                                                |
+| `(a ' . b)`, `' . a`                             | one `dangling-prefix` at the prefix and one `misplaced-dot` — the prefix does not reach past the dot                                                                                                                       |
+| `#; #; . a b`                                    | `dangling-prefix` at the second `#;` and `misplaced-dot` — the first `#;` still discards `a`                                                                                                                               |
+| `' #; . a`                                       | `dangling-prefix` at the `#;` and `misplaced-dot` — the quote is outside the discard and takes `a`                                                                                                                         |
 | `"foo (bar`                                      | one `unterminated-string`. The `(` is string content, so **no** spurious `unclosed-list` — this is what lexing the whole source first buys                                                                                 |
 | `(foo "bar)`                                     | `unterminated-string` **and** `unclosed-list` — the string swallows the `)`, so the list really is unclosed. Two failures for one typo, and both are true                                                                  |
 | `#;(a`                                           | one `unclosed-list`. A datum comment discards a datum the builder **built**, so a malformed one still fails — commenting out broken code does not hide it                                                                  |
@@ -855,8 +858,9 @@ which one you meant.
   matching. What is this module's is `#;`, which arrives as a bare marker token
   and discards the next datum the **builder** completes. Placing `#;` here
   rather than below is what keeps the lexical stage free of structural
-  knowledge: `#;'(1 2)` and `#;` before a dotted tail both fall out of rules the
-  builder already has, and neither is answerable from characters alone.
+  knowledge: `#;'(1 2)` and `#;` inside a dotted tail, `(a . #;b c)`, both fall
+  out of rules the builder already has, and neither is answerable from
+  characters alone.
 - **Comments produce no datum at all.** No comment survives into the output in
   any form, and no comment text appears in any span. A consumer that needs
   comments needs a different stage.

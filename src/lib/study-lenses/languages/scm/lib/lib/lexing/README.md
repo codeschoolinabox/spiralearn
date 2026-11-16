@@ -347,20 +347,22 @@ second name this ruling was made to prevent.
   than a mismatch plus an unclosed list. `delimiter` here is the **bracket**
   sense, never the token sense — see **Token delimiter** in the glossary.
 - **`dangling-prefix`** — one of the **five** prefix forms with no datum after
-  it: the four abbreviations `'`, `` ` ``, `,`, `,@`, **or the datum comment
-  `#;`**. Five prefixes and four abbreviations are different counts of different
-  things, and this cause is named for the condition rather than for quote, so a
-  dangling `,@` is not reported as a dangling quote and a dangling `#;` is
-  reported at all. Note the asymmetry with `TokenKind`, which has an
-  `abbreviation` kind covering the four and a separate `datum-comment` kind for
-  `#;`: the token vocabulary splits where the failure vocabulary joins, because
-  they answer different questions — what did I just read, versus what went
-  wrong.
+  it — or only a dot where its datum should be (`(a ' . b)`): the four
+  abbreviations `'`, `` ` ``, `,`, `,@`, **or the datum comment `#;`**. Five
+  prefixes and four abbreviations are different counts of different things, and
+  this cause is named for the condition rather than for quote, so a dangling
+  `,@` is not reported as a dangling quote and a dangling `#;` is reported at
+  all. Note the asymmetry with `TokenKind`, which has an `abbreviation` kind
+  covering the four and a separate `datum-comment` kind for `#;`: the token
+  vocabulary splits where the failure vocabulary joins, because they answer
+  different questions — what did I just read, versus what went wrong.
 - **`misplaced-dot`** — a `.` where a dotted tail cannot go: `(a . )`, `(. a)`,
   more than one sexp after the dot (`(a . b c)`), a second dot in one list
-  (reported at the second), or a dot at top level. **The definition governs, not
-  the list** — `skimming/skim-cons.ts` refuses the third although an earlier
-  spelling of this bullet omitted it.
+  (reported at the second), a dot at top level, or a dot reached while a prefix
+  at its own level still waits for its datum (`(a ' . b)` — not `'(a . b)`,
+  whose quote waits outside the list). **The definition governs, not the list**
+  — `skimming/skim-cons.ts` refuses the third although an earlier spelling of
+  this bullet omitted it.
 
 **This tier owns the vocabulary, not every act of using it.** The alternative
 was a narrower union of four here and a second union in each member, and it was
@@ -391,12 +393,11 @@ One member was used by no consumer at all, and is now used by two.
 no improper list has no such position — in `skimming/`'s flat surface `.` is an
 ordinary leaf and `(1 2 . 3)` reads as four elements. **That is a fact about a
 SHAPE, not about a member.** `skimming/`'s cons surface has a tail slot and
-constructs the cause today (`skim-cons.ts`), before `reading/` — whose
-`exceptions` cluster is unwritten — constructs any of the five it owes. The
-member stayed through a period when nothing built it, on the ground that a cause
-is a fact about Scheme source text rather than about who happens to report it;
-this paragraph used to argue that it should stay anyway, and now records that
-the ruling was right.
+constructs the cause (`skim-cons.ts`), and so does `reading/`'s build stage
+(`build.ts`). The member stayed through a period when nothing built it, on the
+ground that a cause is a fact about Scheme source text rather than about who
+happens to report it; this paragraph used to argue that it should stay anyway,
+and now records that the ruling was right.
 
 ## The refusal map — this seam's rows
 

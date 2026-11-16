@@ -235,8 +235,8 @@ of another. The seam sits where the agreement stops.
   vindicated rather than merely held** (2026-09-18): the reason given for
   keeping `misplaced-dot` in a union no consumer then constructed it from was
   that a cause is a fact about Scheme source text, not a fact about who happens
-  to report it — and `skimming/`'s cons surface now constructs it, before
-  `reading/` does. A union split on the producers of the day would have had to
+  to report it — and `skimming/`'s cons surface constructed it first, and
+  `reading/` since. A union split on the producers of the day would have had to
   be rejoined. Had the union split, anyone holding both members would merge two
   failure types to report one list, and the region would carry two names for
   `unclosed-list`. **The membership test is that a cause is a fact about Scheme

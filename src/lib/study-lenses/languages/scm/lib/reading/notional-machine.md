@@ -164,17 +164,25 @@ backtracks to try a different reading.
   frame still on the stack records its own `unclosed-list`, at its own open
   delimiter.
 - **A refused dot folds its list proper.** A `.` is a tail only when **exactly
-  one** datum follows it and at least one precedes it. Anything else — `(a . )`,
-  `(. a)`, `( . )`, `(a . b c)`, or a second dot, which is refused at the second
-  — records `misplaced-dot` and the frame closes as an ordinary proper list. The
-  dot is never a node and has no path, well placed or not, so a refusal never
-  shifts a sibling's address.
+  one** datum follows it, at least one precedes it, and no prefix in its own
+  list is waiting for a datum when it arrives. Anything else — `(a . )`,
+  `(. a)`, `( . )`, `(a . b c)`, a second dot, refused at the second, or
+  `(a ' . b)`, refused at the dot — records `misplaced-dot` and the frame closes
+  as an ordinary proper list. A dot refused where it stands spoils its frame —
+  taking the frame's one dot if no earlier dot has — so every later dot is
+  refused too and the close says nothing more. The dot is never a node and has
+  no path, well placed or not, so a refusal never shifts a sibling's address.
 - **A dangling prefix is dropped, one failure each.** A prefix form still
-  waiting when its frame closes or when the tokens run out records
-  `dangling-prefix` at its own character and is discarded. `''` with nothing
-  after it is **two** failures, the way `((` is two unclosed lists. A prefix
-  that was adopted by a frame is not dangling — in `'(a` the quote has a datum
-  coming, and the list's own `unclosed-list` is the true report.
+  waiting when its frame closes or when the tokens run out, or one a dot spends
+  (below), records `dangling-prefix` at its own character and is discarded. `''`
+  with nothing after it is **two** failures, the way `((` is two unclosed lists.
+  A prefix that was adopted by a frame is not dangling — in `'(a` the quote has
+  a datum coming, and the list's own `unclosed-list` is the true report. A dot
+  is no datum, so it spends the waiting prefixes as a datum would and fails:
+  innermost first, each abbreviation is refused, and the first `#;` reached is
+  refused and stops it. A prefix outside that `#;` keeps waiting — `#; #; . a b`
+  refuses the second `#;` and the first takes `a`; `' #; . a` refuses the `#;`
+  and the quote takes `a`.
 - **A bad escape is taken literally.** `"a\qb"` records `invalid-escape` and the
   scan continues to the closing quote, so the rest of the string never leaks out
   and is never lexed as code.
@@ -366,6 +374,8 @@ anything, and each is checkable:
 | `#\|a (b "c\|#` `(+ 1 2)`                     | success — the block comment vanishes entirely, parens and quote included, and `(+ 1 2)` reads normally                                                                   |
 | `#;(a b) c`                                   | success — one datum, `c`. Predict that nothing of `a` or `b` survives the run                                                                                            |
 | `#;(a`                                        | REFUSED, `unclosed-list`. Predict that the comment does **not** suppress it — nothing was ever completed to discard                                                      |
+| `(12 ' . x)`                                  | REFUSED — one `dangling-prefix` at the `'` and one `misplaced-dot`. Predict the quote does not reach past the dot: never `(12 quote x)`                                  |
+| `#; #; . a b`                                 | REFUSED — `dangling-prefix` at the second `#;` and `misplaced-dot`; predict the first `#;` still takes `a`                                                               |
 | `(((`                                         | REFUSED with **three** failures, not one, and not one-at-a-time across three calls                                                                                       |
 | a 6-deep form missing its last `)`            | REFUSED with **six** `unclosed-list` failures. Predict six, not one — this is the machine's least flattering behavior and it is deliberate                               |
 | `"foo (bar`                                   | REFUSED with **one** failure. Predict that the `(` produces nothing: it is string content                                                                                |

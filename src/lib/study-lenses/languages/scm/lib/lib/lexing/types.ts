@@ -118,23 +118,25 @@ type SourceSpan = {
  *   and the only one whose span is narrower than the thing that produced it.
  * - `'unterminated-block-comment'` — a `#|` with no matching `|#`, counting
  *   nesting, before the end of the source.
- * - `'dangling-prefix'` — one of the FIVE prefix forms with no datum after it:
- *   the four abbreviations `'`, `` ` ``, `,`, `,@`, or the datum comment `#;`.
- *   Five prefixes and four abbreviations are different counts of different
- *   things. Named for the condition rather than for quote, so a dangling `,@` is
- *   not reported as a dangling quote and a dangling `#;` is reported at all.
+ * - `'dangling-prefix'` — one of the FIVE prefix forms with no datum after it
+ *   — or only a dot where its datum should be (`(a ' . b)`): the four
+ *   abbreviations `'`, `` ` ``, `,`, `,@`, or the datum comment `#;`. Five
+ *   prefixes and four abbreviations are different counts of different things.
+ *   Named for the condition rather than for quote, so a dangling `,@` is not
+ *   reported as a dangling quote and a dangling `#;` is reported at all.
  * - `'misplaced-dot'` — a `.` where a dotted tail cannot go: `(a . )`, `(. a)`,
  *   more than one sexp after the dot (`(a . b c)`), a second dot in one list
- *   (reported at the second), or a dot at top level. THE DEFINITION GOVERNS, NOT
- *   THE LIST — `skimming/skim-cons.ts` refuses the third although an earlier
- *   spelling here omitted it.
+ *   (reported at the second), a dot at top level, or a dot reached while a
+ *   prefix at its own level still waits for its datum (`(a ' . b)` — not
+ *   `'(a . b)`, whose quote waits outside the list). THE DEFINITION GOVERNS,
+ *   NOT THE LIST — `skimming/skim-cons.ts` refuses the third although an
+ *   earlier spelling here omitted it.
  *   Constructible by any consumer whose structure HAS a tail slot: not by a flat
  *   n-ary array, which has no position a `.` cannot occupy, but by `reading/`'s
- *   datums and by `skimming/`'s cons surface, which constructs it TODAY and
- *   before `reading/` does. It stayed in the union while no consumer built it at
- *   all, on the ground that a cause is a fact about source text rather than
- *   about who reports it — and that ruling is now vindicated rather than merely
- *   held (2026-09-18).
+ *   datums and by `skimming/`'s cons surface, both of which construct it. It
+ *   stayed in the union while no consumer built it at all, on the ground that a
+ *   cause is a fact about source text rather than about who reports it — and
+ *   that ruling is now vindicated rather than merely held (2026-09-18).
  * - `'unreadable-token'` — a character sequence this seam cannot classify.
  *   Covers the out-of-scope `#` forms (`#(`, `#\a`, `#x1F`, `#true`) and
  *   number-shaped non-numbers (`1.2.3`, `1e`, `1+`), and each bar of a

@@ -243,9 +243,17 @@ The type system cannot state these; the stages enforce them:
   prefixes must hand back whatever did not get its turn. A wrap before a discard
   still reaches past it: `('#;a b)` reads as `(quote b)`, the quote skipping the
   commented datum the way R7RS treats a datum comment as atmosphere. And the
-  rule is stated here because the suite does not force it — an independent wrap
-  stack beside a discard counter satisfies every committed test, discarding
-  being idempotent and order-free (human ruling 2026-09-18).
+  rule is stated here because no datum the suite places forces it — an
+  independent wrap stack beside a discard counter satisfies every test that
+  places a datum, discarding being idempotent and order-free (human ruling
+  2026-09-18); only a dot reached while prefixes wait, which refuses them in
+  stack order, tells the two apart.
+
+  A dot is no datum: it spends the stack as a datum would, and fails — from the
+  top, each wrap refused, the first discard refused and the cascade stopping —
+  so whatever lies below keeps waiting, the same reach-past `('#;a b)` shows,
+  and the one consequence `README.md` § Edge cases now reaches (`#; #; . a b`,
+  `' #; . a`) (human ruling 2026-11-15).
 
 ## What is never written down
 
@@ -265,15 +273,17 @@ contract precisely because no artifact shows them:
 - **The frame stack.** The builder's record of what is still open never leaves
   building; an unclosed frame becomes a failure, and the stack itself is
   discarded. **Each frame holds more than its elements** — the open delimiter's
-  own token, the prefixes it adopted, and the `.` it is waiting on, if one
-  arrived. The dot is held as its TOKEN rather than as a flag, because whether
-  it earned a tail is not known until the frame closes and the failure it may
-  become is located at the dot's own characters. **One genuine boolean sits
-  beside it** — whether a SECOND dot already reported — which is what keeps one
-  typo to one failure; it is the frame's only field that is a fact about what
-  has already been said rather than about what is still open. None of that is
-  published: a refused dot leaves a `misplaced-dot` and a proper list, and
-  nothing else records that a dot was ever there.
+  own token, the prefixes it adopted, and the first `.` that arrived in it — one
+  still to be judged, or one already refused where it stood. The dot is held as
+  its TOKEN rather than as a flag, because whether it earned a tail is not known
+  until the frame closes and the failure it may become is located at the dot's
+  own characters. **One genuine boolean sits beside it** — whether a dot in it
+  was already refused where it stood, a second dot or one a prefix was waiting
+  at — which is what keeps the close from reporting a dot that was already
+  reported; it is the frame's only field that is a fact about what has already
+  been said rather than about what is still open. None of that is published: a
+  refused dot leaves a `misplaced-dot` and a proper list, and nothing else
+  records that a dot was ever there.
 - **The located record, and the written/structural mark it carries.** Building
   folds a record — each datum with its span, its mark, and its two children —
   rather than a bare datum, because the mark is recoverable from nothing that is

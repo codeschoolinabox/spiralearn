@@ -19,11 +19,44 @@
  * @typedef {import('./types.mjs').Flag} Flag
  */
 
+const KINDS = /** @type {const} */ ([
+	'dated-ruling',
+	'measured-tag',
+	'stale-status',
+]);
+
+const TAIL =
+	'a file a branch touches owes none (DEV.md § No task references in module docs or code)';
+
 /**
- * @param {readonly Flag[]} _flags In the order found; a file's flags need not
+ * @param {readonly Flag[]} flags
+ * @returns {string}
+ */
+function countsOf(flags) {
+	const counts = KINDS.map(
+		(kind) => `${flags.filter((flag) => flag.kind === kind).length} ${kind}`,
+	);
+	return counts.join(', ');
+}
+
+/**
+ * @param {readonly Flag[]} flags In the order found; a file's flags need not
  *   be next to each other — its line comes where its first flag does.
  * @returns {string[]}
  */
-export default function renderListing(_flags) {
-	throw new Error('renderListing: not implemented');
+export default function renderListing(flags) {
+	/** @type {Map<string, Flag[]>} */
+	const byPath = new Map();
+	for (const flag of flags) {
+		const group = byPath.get(flag.path);
+		if (group === undefined) byPath.set(flag.path, [flag]);
+		else group.push(flag);
+	}
+	const fileLines = [...byPath].map(
+		([path, group]) => `${path}: ${group.length} (${countsOf(group)})`,
+	);
+	return [
+		...fileLines,
+		`${flags.length} flags in ${byPath.size} files (${countsOf(flags)}); ${TAIL}`,
+	];
 }

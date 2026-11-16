@@ -12,7 +12,7 @@ function flag(path: string, line: number, kind: Kind) {
 
 describe('renderListing', () => {
 	describe('zero', () => {
-		it.skip('no flags → the total line alone', () => {
+		it('no flags → the total line alone', () => {
 			expect(renderListing([])).toEqual([
 				`0 flags in 0 files (0 dated-ruling, 0 measured-tag, 0 stale-status); ${TAIL}`,
 			]);
@@ -20,7 +20,7 @@ describe('renderListing', () => {
 	});
 
 	describe('one', () => {
-		it.skip('one flag → its file line, then the total', () => {
+		it('one flag → its file line, then the total', () => {
 			expect(renderListing([flag('a.md', 3, 'measured-tag')])).toEqual([
 				'a.md: 1 (0 dated-ruling, 1 measured-tag, 0 stale-status)',
 				`1 flags in 1 files (0 dated-ruling, 1 measured-tag, 0 stale-status); ${TAIL}`,
@@ -29,7 +29,7 @@ describe('renderListing', () => {
 	});
 
 	describe('many', () => {
-		it.skip('files in the order their first flag comes, counts by kind', () => {
+		it('files in the order their first flag comes, counts by kind', () => {
 			expect(
 				renderListing([
 					flag('b.ts', 1, 'dated-ruling'),

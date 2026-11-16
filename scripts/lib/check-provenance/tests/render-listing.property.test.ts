@@ -17,7 +17,7 @@ const FLAG = fc.record({
 });
 
 describe('renderListing', () => {
-	it.skip('one line per distinct file, then the total', () => {
+	it('one line per distinct file, then the total', () => {
 		fc.assert(
 			fc.property(fc.array(FLAG, { maxLength: 12 }), (flags) => {
 				const files = new Set(flags.map((flag) => flag.path));
@@ -26,7 +26,7 @@ describe('renderListing', () => {
 		);
 	});
 
-	it.skip('the per-file counts sum to the total count', () => {
+	it('the per-file counts sum to the total count', () => {
 		fc.assert(
 			fc.property(fc.array(FLAG, { maxLength: 12 }), (flags) => {
 				const lines = renderListing(flags);

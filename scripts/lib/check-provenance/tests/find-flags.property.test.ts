@@ -5,7 +5,7 @@ import findFlags from '../find-flags.mjs';
 const CLEAN_LINE = fc.stringMatching(/^[a-npqs-vx-z ,.()]{0,60}$/);
 
 describe('findFlags', () => {
-	it.skip('finds nothing in text with no o, r or w, no digit and no bracket', () => {
+	it('finds nothing in text with no o, r or w, no digit and no bracket', () => {
 		fc.assert(
 			fc.property(fc.array(CLEAN_LINE, { maxLength: 8 }), (lines) => {
 				expect(findFlags('a.md', lines.join('\n'))).toEqual([]);
@@ -13,7 +13,7 @@ describe('findFlags', () => {
 		);
 	});
 
-	it.skip('a tag line inserted anywhere is found at its line number, alone', () => {
+	it('a tag line inserted anywhere is found at its line number, alone', () => {
 		fc.assert(
 			fc.property(
 				fc.array(CLEAN_LINE, { maxLength: 8 }),
@@ -38,7 +38,7 @@ describe('findFlags', () => {
 		);
 	});
 
-	it.skip('every flag is in line order, its text a substring of its line', () => {
+	it('every flag is in line order, its text a substring of its line', () => {
 		fc.assert(
 			fc.property(
 				fc.array(

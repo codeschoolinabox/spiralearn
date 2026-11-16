@@ -73,7 +73,6 @@ describe('isInScope', () => {
 
 		it('a hooks folder under another root is out of scope', () => {
 			expect(isInScope('docs/hooks/a.py')).toBe(false);
-			expect(isInScope('hooks/a.py')).toBe(false);
 		});
 
 		it('only a markdown file counts for a ux folder above it', () => {

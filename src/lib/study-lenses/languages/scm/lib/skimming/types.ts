@@ -448,26 +448,33 @@ type SkimConsResult = {
 	 * {@link SkimResult} can produce only eight. `'misplaced-dot'` is
 	 * constructible on this surface because a `.` is consumed syntax building a
 	 * dotted tail rather than an ordinary leaf, so there are positions it cannot
-	 * occupy. FIVE CONDITIONS, and the enumeration is the contract rather than an
+	 * occupy. SIX CONDITIONS, and the enumeration is the contract rather than an
 	 * illustration: `(a . )`, `(. a)`, MORE THAN ONE SEXP AFTER THE DOT
-	 * (`(a . b c)`), a second dot in one list — reported at the second — and a dot
-	 * at top level.
+	 * (`(a . b c)`), a second dot in one list — reported at the second — a dot
+	 * at top level, and A DOT REACHED WHILE A PREFIX WAITS FOR ITS DATUM
+	 * (`(a ' . b)`, `' . a`, `(a #; . b)`). The sixth is refused at the dot,
+	 * beside one `'dangling-prefix'` for every waiting abbreviation and for the
+	 * innermost waiting datum comment — the prefixes whose datum position the
+	 * dot took; an outer datum comment keeps waiting — and it spoils its frame
+	 * as a second dot does.
 	 *
 	 * The third is not in the lexical tier's own examples and is refused anyway,
 	 * because the cause's DEFINITION — a `.` where a dotted tail cannot go —
 	 * covers it. `../reading/build.ts` could afford to take `elements.at(-1)` as
 	 * the tail and read `(a . b c)` as `(a b . c)`, migrating the dot silently,
 	 * because it discards every datum whenever a failure is recorded, so that
-	 * tree would reach nobody. IT REFUSES TOO, and the five conditions above are
-	 * the region's, not this surface's alone. The argument does not transfer even
-	 * though the answer does: this surface publishes its tree BESIDE its
-	 * failures, where a silent migration would draw a structure the learner did
-	 * not write, and that is a reason `reading/` never had.
+	 * tree would reach nobody. IT REFUSES TOO: the first five conditions are the
+	 * region's, not this surface's alone. The sixth is not yet: `../reading/`
+	 * still lets a waiting prefix take the datum after the dot. The argument
+	 * does not transfer even though the answer does: this surface publishes its
+	 * tree BESIDE its failures, where a silent migration would draw a structure
+	 * the learner did not write, and that is a reason `reading/` never had.
 	 *
-	 * AT MOST ONE PER FRAME. A second dot spoils the frame and is reported; the
-	 * first dot's own condition is then not re-reported, for the same reason a
-	 * mismatched close yields one failure rather than a mismatch plus an unclosed
-	 * list — one typo, one refusal.
+	 * ONE PER DOT THAT GOES WRONG, NEVER TWO FOR ONE DOT. A dot that spoils its
+	 * frame — a second dot, or one a prefix was waiting at — and every dot after
+	 * it is reported where it stands; the frame's first dot is then not
+	 * re-reported, for the same reason a mismatched close yields one failure
+	 * rather than a mismatch plus an unclosed list — one typo, one refusal.
 	 *
 	 * A MALFORMED DOT IS REPORTED AND THE TREE STILL DRAWS. The frame folds as a
 	 * PROPER list and the dot contributes nothing, so `(. a)` is `['a']` beside

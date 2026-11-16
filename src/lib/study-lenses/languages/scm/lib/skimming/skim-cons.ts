@@ -121,7 +121,7 @@ function fold(
 		prefixes: [],
 		spoiled: false,
 	};
-	const stack: Frame[] = [root];
+	const stack: OpenFrame[] = [];
 	const pending: Token[] = [];
 	const markers: Token[] = [];
 	const structural: SourceFailure[] = [];
@@ -458,17 +458,17 @@ function fold(
 
 	/** Answer one close delimiter: refuse it, or pop the frame it closes. */
 	function closeFrame(token: Token): void {
-		const frame = stack.pop() ?? root;
-		const { open, path, prefixes } = frame;
+		const frame = stack.pop();
 
-		if (open === null) {
+		if (frame === undefined) {
 			// A close with no frame to close: recorded, and the token discarded.
 			// `)))` yields three.
 			structural.push({ cause: 'unexpected-close', span: token.span });
-			stack.push(frame);
 
 			return;
 		}
+
+		const { open, path, prefixes } = frame;
 
 		if (CLOSE_BY_OPEN.get(lexemeOf(open)) !== lexemeOf(token)) {
 			// A close of the wrong kind CONSUMES the frame, so one typo yields one
@@ -534,13 +534,8 @@ function fold(
 	// That last clause is what makes the mode lenient: a half-typed program still
 	// draws. Unwinding reaches the innermost open first, so source order is
 	// restored at the merge in `skimCons` rather than here.
-	while (stack.length > 1) {
-		const frame = stack.pop() ?? root;
+	for (let frame = stack.pop(); frame !== undefined; frame = stack.pop()) {
 		const { elementSpans, open, path, prefixes } = frame;
-
-		if (open === null) {
-			break;
-		}
 
 		// Spans the open delimiter ALONE. This module never re-reads the source,
 		// so it has no position for the end of it.
@@ -594,9 +589,10 @@ function foldFromTail(elements: readonly ConsSexp[], seed: ConsSexp): ConsSexp {
 }
 
 /**
- * One open branch: the elements placed into it so far, the delimiter that
- * opened it, and its own path. The root frame has no delimiter -- it is the
- * source, not a form in it, and is the one frame a dot can never mark.
+ * One branch of the fold: the elements placed into it so far, the delimiter
+ * that opened it, and its own path. The root frame has no delimiter -- it is the
+ * source, not a form in it, and is the one frame a dot can never mark -- and is
+ * never on the frame stack.
  */
 type Frame = {
 	/** How many elements stood in this frame when its first `dot` arrived. */
@@ -627,6 +623,13 @@ type Frame = {
 	 */
 	spoiled: boolean;
 };
+
+/**
+ * A frame a delimiter opened -- every frame on the stack. The root is kept off
+ * it, so a pop that finds nothing IS the close with no frame to close, and no
+ * frame popped has to be asked whether it is the root.
+ */
+type OpenFrame = Frame & { open: Token };
 
 /**
  * Both failure lists in one source order -- by span start, then span end, then

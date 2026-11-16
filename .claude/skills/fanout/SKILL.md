@@ -147,11 +147,14 @@ only as that section gives.
 Each worker runs [the `one-shot` skill](../one-shot/SKILL.md)'s cluster, and the
 orchestrator's duties are these:
 
-- **Plan mode first**, with its Plan-agent pass — short, because Phase 0 settled
-  the design: the DAG of slices and the template of the worker briefs, which the
-  human approves at the feature's gate — or, where no gate fires, on the lite
-  path or path B, in plan mode — before any worker spawns; each slice's briefs
-  are filled from that template and the slice's commit.
+- **No plan mode for a wave after a gated Phase 0** — its slices and their
+  workers — the human's rule. The DAG of slices and the template of the worker
+  briefs are approved before any worker spawns: at the feature's gate where it
+  fired, so each wave goes straight to its baselines (§ 2) and its decomposition
+  check (§ 4), with no plan mode and no Plan-agent pass; where no gate fires —
+  on the lite path, or on path B without its step-6 gate — in **plan mode
+  first**, with its Plan-agent pass, short because Phase 0 settled the design.
+  Each slice's briefs are filled from that template and the slice's commit.
 - **The session's worktree first**
   ([AGENTS.md § Git Policy](../../../AGENTS.md#git-policy)): made before any
   spawn, one per session, never per worker. Every brief and prompt names its

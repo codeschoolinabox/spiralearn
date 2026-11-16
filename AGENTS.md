@@ -70,7 +70,10 @@ encouragement. They cannot be overridden by momentum.
    Reading a missing review — or a step that produced no file — as license to
    reorder or drop an artifact inverts this invariant.
 3. **Plan before implementing** — enter plan mode for anything beyond a trivial
-   fix. Exception: user explicitly says "skip plan mode."
+   fix. Exceptions: the user explicitly says "skip plan mode"; and a fan-out
+   wave after a gated Phase 0, whose DAG and brief template the human approved
+   at that gate — the human's rule
+   ([the `fanout` skill § 6](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)).
 4. **One increment at a time** — a function with a Phase 0 suite is implemented
    whole against it
    ([the `one-shot` skill § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster)),
@@ -120,7 +123,8 @@ encouragement. They cannot be overridden by momentum.
     before exiting to request approval, spawn a Plan subagent to design and
     adversarially validate the approach. Never skip it because the design feels
     templated; the independent pass catches honesty, scope, and architecture
-    gaps the implementing agent rationalizes away. Only the human can waive it.
+    gaps the implementing agent rationalizes away. Only the human can waive it,
+    and has for a fan-out wave after a gated Phase 0 (invariant 3).
 11. **Invoke the machinery by name** — adversarial reviews run on the registered
     `reviewer`, at the review nodes and the full review
     ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
@@ -170,7 +174,8 @@ Before writing any code:
 - [ ] **Check the existing test files** — know what is covered and at what level
 - [ ] **Restate the task in one sentence** — flag ambiguities now, not after
       building the wrong thing
-- [ ] **Enter plan mode** — unless trivial or the user said "skip plan mode"
+- [ ] **Enter plan mode** — unless trivial, the user said "skip plan mode", or
+      the work is a fan-out wave after a gated Phase 0 (invariant 3)
 
 (This file reaches a session and its spawns through `CLAUDE.md`'s import;
 re-reading it mid-session is not required.)

@@ -884,13 +884,18 @@ recommended answer after 15 minutes unanswered
 ([§ Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)):
 SCM-R40 "great! write a prompt for the main session to start trialing these
 ASAP, even if it means rewriting governance", kept as a standing rule:
-audit-2026-11-16 #4 "Keep, drop 'on trial' (Recommended)". Yours: the one
-batched ask; your gate. Not yet ruled: a module without its own machine-twin
-document inheriting nothing until a canon is written; a data twin kept as a
-README section counting as present, and the data twin's format, which a second
-`data-model.md` (`git ls-files | grep data-model.md`) has made yours to rule;
-the criterion for admitting a twin value; how curriculum work reaches the twin
-ask.
+audit-2026-11-16 #4 "Keep, drop 'on trial' (Recommended)". On trial, a Phase 0's
+plan in plan mode is short — the scope, the path, the asks, a DAG sketch and the
+risks, its workflow steps and its diagram named — since the one-shot writes the
+artifacts your gate reads
+([§ Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)):
+SCM-R36 "good idea", carried on as a trial: audit-2026-11-16 #3 "Trial into
+refactor (Recommended)". Yours: the one batched ask; your gate. Not yet ruled: a
+module without its own machine-twin document inheriting nothing until a canon is
+written; a data twin kept as a README section counting as present, and the data
+twin's format, which a second `data-model.md`
+(`git ls-files | grep data-model.md`) has made yours to rule; the criterion for
+admitting a twin value; how curriculum work reaches the twin ask.
 
 ### brainstorm
 
@@ -969,8 +974,14 @@ commands that needed care, the hook refusals met: S4b-R459 "Own commit now", its
 benefit not yet measured. A wave batch is formed of functions ready together, in
 the DAG's order — on the lite path the plan's DAG standing for its slice — and
 its brief is the template's shared sections once and a block per function, with
-no new approval: S4b-R498 "Rule all as written (Recommended)". Yours: the DAG
-and the brief template at your gate; sensor proposals; overriding to
+no new approval: S4b-R498 "Rule all as written (Recommended)". After a gated
+Phase 0 a wave goes straight to its baselines and decomposition check, with no
+plan mode or Plan-agent pass, since you approved its DAG and brief template at
+the gate
+([§ 6](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)):
+SCM-R35 "they already have the "plan" in DDD artifacts", then "test it!", made a
+standing rule: audit-2026-11-16 #2 "Adopt for good (Recommended)". Yours: the
+DAG and the brief template at your gate; sensor proposals; overriding to
 synchronous. Not yet ruled: "upon request" read as the worker opening a callee's
 test file only where its own work needs it and naming it in DONE (a worker has
 no channel to ask but BLOCKED, which would cost a resume each time); "imported"

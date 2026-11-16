@@ -355,6 +355,16 @@ and test files its
 A trivial fix, a single-file edit with no public-API surface, or a correction
 inside an existing contract stays outside Phase 0.
 
+**A Phase 0's plan is short** — on trial, the human's rule. In plan mode it
+carries the scope, the path, the asks, a sketch of the DAG and the risks, with
+its workflow steps named and, where the change crosses modules or layers, its
+Mermaid diagram — the DAG sketch may be it
+([AGENTS.md § Non-Negotiable Invariants](../../../AGENTS.md#non-negotiable-invariants),
+invariant 6); not the glossary, the types or the test lists, which the Phase-0
+one-shot and the slices write, their reviews read, and the human gate, where one
+fires, reads of the one-shot's. The session records in its plan what the short
+plan saved and anything the gate caught that a fuller plan would have.
+
 ### Asks before the Phase-0 one-shot
 
 Before writing anything, the main session — before any fan-out across modules —

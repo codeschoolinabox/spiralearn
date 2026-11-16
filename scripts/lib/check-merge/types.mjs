@@ -25,6 +25,10 @@
  *   or one of its ancestors; `null` when the base has no tip.
  * @property {readonly string[]} uncleanPaths Each path the worktree holds
  *   modified, staged or untracked, as git names it.
+ * @property {readonly Flag[]} flags The flags in the files the branch
+ *   changes; `[]` where none are read.
+ *
+ * @typedef {import('../check-provenance/types.mjs').Flag} Flag
  *
  * @typedef {'invocation' | 'detached' | 'head-is-base' | 'base-not-branch' |
  *   'not-inside' | 'merged' | 'unclean' | 'provenance' | 'moved'} MergeRefusalKind Why the

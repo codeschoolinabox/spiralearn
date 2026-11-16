@@ -20,8 +20,8 @@
  */
 
 /**
- * @param {readonly Flag[]} _flags In the order found: files in listing order,
- *   each file's flags in line order.
+ * @param {readonly Flag[]} _flags In the order found; a file's flags need not
+ *   be next to each other — its line comes where its first flag does.
  * @returns {string[]}
  */
 export default function renderListing(_flags) {

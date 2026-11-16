@@ -101,6 +101,7 @@
  *   cause.
  *
  * @remarks No property tests: I/O glue.
+ * @remarks No Stryker: I/O glue.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -293,6 +294,7 @@ function readMergeFacts(base, context) {
 		isInside: baseSha === null ? null : isAncestor(baseSha, headSha, context),
 		isMerged: baseSha === null ? null : isAncestor(headSha, baseSha, context),
 		uncleanPaths: parseStatusPaths(runGit(STATUS_ARGUMENTS, context).stdout),
+		flags: [],
 	};
 }
 

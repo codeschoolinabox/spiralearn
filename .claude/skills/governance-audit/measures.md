@@ -80,8 +80,8 @@ for f in ~/.claude/projects/*0-curricula*/*.jsonl; do /usr/bin/jq -s -r --arg f 
 
 The Claude Code versions that wrote the session (the records' `version` field,
 not the CLI's `claude --version`), its last `cost-state`, then its main thread's
-requests, context peak and last, requests past the 600k hand-off bound, output,
-the first and last request past that bound, and compactions:
+requests, context peak and last, requests past 600k, output, the first and last
+request past 600k, and compactions:
 
 ```sh
 /usr/bin/jq -r 'select(.version) | .version' "$F" | sort | uniq -c

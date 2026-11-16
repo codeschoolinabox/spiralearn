@@ -291,9 +291,9 @@ actions. Edit boundaries and decision points are the two tiers of one autonomy
 rule: small and reversible → proceed and note; structural or irreversible →
 check in.
 
-**An unanswered reading goes ahead after 15 minutes** — on trial, the human's
-rule. Where a reading or an ambiguity of the agent's own — a wording, a
-grouping, a split, an ambiguity the lite path's one-shot or a slice finds
+**An unanswered reading goes ahead after 15 minutes** — the human's rule. Where
+a reading or an ambiguity of the agent's own — a wording, a grouping, a split,
+an ambiguity the lite path's one-shot or a slice finds
 ([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot),
 [§ Slices](./.claude/skills/phase-0/SKILL.md#slices)) — is put to the human, the
 session puts it with its recommendation in its turn's message or wrap-up, never

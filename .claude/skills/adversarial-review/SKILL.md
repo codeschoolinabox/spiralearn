@@ -1165,9 +1165,9 @@ merge commit is read with `git show --remerge-diff <sha>`: empty for a clean
 merge, and for a resolved one each resolution against its conflict, which each
 path's sentence is checked against. Its points are resolved as
 [§ Resolution Rules](#resolution-rules) gives, then `check:merge` runs again; a
-base that moves again means a new base merge and `check:merge`, and — on trial,
-the human's rule — a re-pass by the same reviewer only where the new base range
-and the branch touch a common path,
+base that moves again means a new base merge and `check:merge`, and — the
+human's rule — a re-pass by the same reviewer only where the new base range and
+the branch touch a common path,
 `comm -12 <(git diff --name-only <last reviewed base tip>..<new base tip> | sort) <(git diff --name-only <new base tip>..<new branch tip> | sort)`
 not empty: over `<last reviewed base tip>..<new base tip>` it reads what the
 first pass reads over its range — `git log --oneline`, `git diff --stat`, those

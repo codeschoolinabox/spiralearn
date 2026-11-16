@@ -202,10 +202,10 @@ orchestrator's own lifetime.
 - **A learned lesson repeats as an error → hand off at the next clean
   boundary.** Same-mistake-twice is the context-past-optimum tell.
 
-**No size bound: run on through compaction.** On trial, the human's rule: no
-context size, and no budget or boundary a plan sets, is by itself a reason to
-hand off — only the tests above, a context you judge unhelpfully cluttered, and
-a handoff a workflow step owes
+**No size bound: run on through compaction.** The human's rule: no context size,
+and no budget or boundary a plan sets, is by itself a reason to hand off — only
+the tests above, a context you judge unhelpfully cluttered, and a handoff a
+workflow step owes
 ([the `phase-0` skill § Path A](../phase-0/SKILL.md#path-a--a-new-module)'s
 step 7) are. A session runs on through compaction, keeps its RESUMPTION POINT
 current at every checkpoint so a summary loses nothing, and after a

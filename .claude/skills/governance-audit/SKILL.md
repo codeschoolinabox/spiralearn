@@ -139,8 +139,9 @@ human may rule on, or none. A proposed change follows
 - **Token waste** — a file read more than once
   ([§ 4](./measures.md#4-tool-calls-and-repeated-reads)), a brief that pastes
   what a path would carry ([§ 9](./measures.md#9-rounds-and-brief-sizes)), a
-  reviewer re-run, context past the hand-off bound
-  ([§ 3](./measures.md#3-cost-time-and-context)'s "past 600k").
+  reviewer re-run. Requests past 600k
+  ([§ 3](./measures.md#3-cost-time-and-context)) are reported as data, not as
+  waste: no context size is a reason to hand off.
 - **Escapes** — mistakes that got through governance and checks: a `fix:` commit
   against reviewed work ([§ 10](./measures.md#10-commits-and-fixes)), a finding
   the full review or a later session raised on an already-reviewed commit, a

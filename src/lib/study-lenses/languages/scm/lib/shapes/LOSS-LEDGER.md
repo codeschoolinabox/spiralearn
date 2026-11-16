@@ -115,19 +115,19 @@ A rule without its measurement is folklore. Each of these is carried into the
 docstring of the module it constrains; this table is the index, so a reviewer
 can check none went missing.
 
-| measurement                                                                                                                                                                                                                             | lives in                                                               |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| skeleton from real spans drew `22.22/37.04/22.22/3.70` where the synthetic drew `16.67/33.33/16.67/16.67`                                                                                                                               | `types/drawing-mode.ts`                                                |
-| renaming one variable moved **29 of 29** rectangles under character-weight, **0 of 29** under node-weight                                                                                                                               | `types/weight-metric.ts`                                               |
-| a dropped prefix inside a form is **owned** — `"(a ')"` gives index 3 to `$.0`; only a top-level one is inert                                                                                                                           | `types/residue.ts` and `index-source.ts`                               |
-| highlighting is by **offset containment, not path prefix**                                                                                                                                                                              | `index-source.ts`                                                      |
-| `'(a b) ; note'` leaves indices 5..11 unowned; `(a ; kept nothing⏎ b)` yields **12 dropped, 0 inert**                                                                                                                                   | `index-source.ts`                                                      |
-| segmentation is linear where the original was O(runs × sexps), and emits _fewer_ runs                                                                                                                                                   | `segment-source.ts`                                                    |
-| the crossing: **111 of 113 translate (98.2%), 2 declined, 0 wrong**; the declines are the dot alone                                                                                                                                     | `translate-path.ts`                                                    |
-| by hand over 23 sources: element→cons **148/157 (94.3%)**, cons→element **166/254 (65.4%)**; the second number is not a defect but the statement that the element grammar has fewer nodes                                               | `translate-path.ts`                                                    |
-| span alone is not enough: in a quoted atom the pair and the leaf both span `[1,2)`, so kind is load-bearing — **superseded 2026-11-13** by the round trip, which decides the quoted atom; the class now decides only around a stray dot | `cross-path.ts`                                                        |
-| `'()` folds to the same two-element form as `(quote ())` — a head substitution, not a structural invention                                                                                                                              | `display-leaf.ts`                                                      |
-| **3 of 8** drawings size a slot from the hidden lexeme                                                                                                                                                                                  | **DEFERS → increment 2**; recorded in `DOCS.md § Decisions` as unruled |
+| measurement                                                                                                                                                                                                                             | lives in                                                            |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| skeleton from real spans drew `22.22/37.04/22.22/3.70` where the synthetic drew `16.67/33.33/16.67/16.67`                                                                                                                               | `types/drawing-mode.ts`                                             |
+| renaming one variable moved **29 of 29** rectangles under character-weight, **0 of 29** under node-weight                                                                                                                               | `types/weight-metric.ts`                                            |
+| a dropped prefix inside a form is **owned** — `"(a ')"` gives index 3 to `$.0`; only a top-level one is inert                                                                                                                           | `types/residue.ts` and `index-source.ts`                            |
+| highlighting is by **offset containment, not path prefix**                                                                                                                                                                              | `index-source.ts`                                                   |
+| `'(a b) ; note'` leaves indices 5..11 unowned; `(a ; kept nothing⏎ b)` yields **12 dropped, 0 inert**                                                                                                                                   | `index-source.ts`                                                   |
+| segmentation is linear where the original was O(runs × sexps), and emits _fewer_ runs                                                                                                                                                   | `segment-source.ts`                                                 |
+| the crossing: **111 of 113 translate (98.2%), 2 declined, 0 wrong**; the declines are the dot alone                                                                                                                                     | `translate-path.ts`                                                 |
+| by hand over 23 sources: element→cons **148/157 (94.3%)**, cons→element **166/254 (65.4%)**; the second number is not a defect but the statement that the element grammar has fewer nodes                                               | `translate-path.ts`                                                 |
+| span alone is not enough: in a quoted atom the pair and the leaf both span `[1,2)`, so kind is load-bearing — **superseded 2026-11-13** by the round trip, which decides the quoted atom; the class now decides only around a stray dot | `cross-path.ts`                                                     |
+| `'()` folds to the same two-element form as `(quote ())` — a head substitution, not a structural invention                                                                                                                              | `display-leaf.ts`                                                   |
+| **3 of 8** drawings size a slot from the hidden lexeme                                                                                                                                                                                  | **DEFERS → increment 2**; recorded in `DOCS.md § Decisions` as open |
 
 ## What does not arrive
 
@@ -171,38 +171,36 @@ Numbering is continuous with the open list above rather than restarted, so an
 item keeps one number for its whole life. Item 5 is below as item 7: it was
 open, and it closed.
 
-6. **The path brand now reaches the structural crossings** (human ruling
-   2026-09-18). This ledger had marked it _"decide before Phase 1 implements the
-   crossing"_ — a gate Phase 1 passed without a decision, which AR-5 caught. One
-   crossing mints a `ConsPath` and the other accepts only one, so a crossing's
-   output cannot reach an element-grammar consumer by accident. The cost is the
-   cast upstream names, now here and in this module's tests rather than in any
-   consumer. ⚠ It guards one direction only, and does not reach the
-   span-matching crossing, which is in element terms on both sides by
-   construction.
+**6 —** **The path brand now reaches the structural crossings** (human ruling
+2026-09-18). This ledger had marked it _"decide before Phase 1 implements the
+crossing"_ — a gate Phase 1 passed without a decision, which AR-5 caught. One
+crossing mints a `ConsPath` and the other accepts only one, so a crossing's
+output cannot reach an element-grammar consumer by accident. The cost is the
+cast upstream names, now here and in this module's tests rather than in any
+consumer. ⚠ It guards one direction only, and does not reach the span-matching
+crossing, which is in element terms on both sides by construction.
 
-7. **A quoted form IS a level, and depth stays as it is** (human ruling
-   2026-09-19), closing what the bench had marked _"Unresolved on purpose"_ and
-   what this ledger had carried as an open ask for _"ONE human ruling here, not
-   a fudge per view"_.
+**7 —** **A quoted form IS a level, and depth stays as it is** (human ruling
+2026-09-19), closing what the bench had marked _"Unresolved on purpose"_ and
+what this ledger had carried as an open ask for _"ONE human ruling here, not a
+fudge per view"_.
 
-   The question arrived as _"doesn't the reader already desugar `'x`?"_ — and it
-   is half yes, which is what settles it. `skimming/README.md`'s own table:
-   under `reading/` the source `'x` **is** expanded to `(quote x)`; under `skim`
-   it stays `["'", "x"]`, because that module's posture is verbatim slices. This
-   module consumes `skimming/`.
+The question arrived as _"doesn't the reader already desugar `'x`?"_ — and it is
+half yes, which is what settles it. `skimming/README.md`'s own table: under
+`reading/` the source `'x` **is** expanded to `(quote x)`; under `skim` it stays
+`["'", "x"]`, because that module's posture is verbatim slices. This module
+consumes `skimming/`.
 
-   **But the level is there either way.** `(quote x)` is a two-element branch
-   and `["'", "x"]` is a two-element branch. Desugaring swaps the head _lexeme_;
-   it does not change the _nesting_. So depth 3 for the paren after the quote in
-   `(display '(1 2 (3 4)))` is correct under both readings — which is exactly
-   what the sugar ruling already measured: `'()` folds to the same two-element
-   branch as `(quote ())`, a one-lexeme head substitution rather than a
-   structural invention.
+**But the level is there either way.** `(quote x)` is a two-element branch and
+`["'", "x"]` is a two-element branch. Desugaring swaps the head _lexeme_; it
+does not change the _nesting_. So depth 3 for the paren after the quote in
+`(display '(1 2 (3 4)))` is correct under both readings — which is exactly what
+the sugar ruling already measured: `'()` folds to the same two-element branch as
+`(quote ())`, a one-lexeme head substitution rather than a structural invention.
 
-   There was never a choice between truthfulness and convenience here. Recorded
-   at length because the next reader will arrive with the same intuition and
-   deserves the same answer rather than a verdict.
+There was never a choice between truthfulness and convenience here. Recorded at
+length because the next reader will arrive with the same intuition and deserves
+the same answer rather than a verdict.
 
 ### Opened after this increment
 

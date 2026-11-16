@@ -30,8 +30,7 @@ That is one branch not taken, and it is the structural expression of the
 leniency
 [§ Edge cases (the refusal map)](./README.md#edge-cases-the-refusal-map) argues
 for. It is the POSTURE, not the shape, and it holds on both entries — which is
-why a second shape could land here rather than needing a member of its own
-(human ruling 2026-09-18).
+why a second shape lives here rather than needing a member of its own.
 
 **There are two entries and two folds, not one fold with a mode.** `skim.ts`
 folds into element arrays; `skim-cons.ts` folds into cons cells. The two differ
@@ -167,15 +166,14 @@ the boundary, before any of this runs.)
   that crosses a directory is down into
   [`../lib/lexing/`](../lib/lexing/DOCS.md).
 - **`spans` is built on a null prototype**, a rule `reading/` and this module
-  both carry rather than one minted here (human ruling 2026-09-17; `reading/`'s
-  DOCS states it too). `Object.create(null)`, so an unknown path is `undefined`
-  rather than an inherited member. Its keys are paths this module minted, but a
-  consumer may hold an arbitrary string — a lens reading one out of a DOM
-  attribute, say — and a `Record` lookup is the one place this module could hand
-  back something it never put there. On a plain object literal
-  `spans['toString']` is a function typed as a span, and the crash lands a frame
-  later on `.start` [measured: `node -e "console.log(typeof ({})['toString'])"`
-  → `function`].
+  both carry rather than one minted here (`reading/`'s DOCS states it too).
+  `Object.create(null)`, so an unknown path is `undefined` rather than an
+  inherited member. Its keys are paths this module minted, but a consumer may
+  hold an arbitrary string — a lens reading one out of a DOM attribute, say —
+  and a `Record` lookup is the one place this module could hand back something
+  it never put there. On a plain object literal `spans['toString']` is a
+  function typed as a span, and the crash lands a frame later on `.start`
+  [measured: `node -e "console.log(typeof ({})['toString'])"` → `function`].
 
 - **No barrel file.** [`skim.ts`](./skim.ts) and
   [`skim-cons.ts`](./skim-cons.ts) are the two public surfaces; each path is its
@@ -227,12 +225,11 @@ the boundary, before any of this runs.)
   architecture, and what it deliberately does not do for either consumer.
 - [`../reading/DOCS.md`](../reading/DOCS.md) — the sibling member's
   architecture, and the discard this one does not make.
-- **This module implements the region's cons-path span rulings FIRST.**
-  `reading/` stated them (`../reading/types.ts` § SpansByPath, human rulings
-  2026-09-16 and 2026-09-17) and has not built them — `byPath` is returned empty
-  at `../reading/build.ts`. Its eventual index must agree with what landed here:
-  a structural pair spans what it contains, and a synthesized terminator is
-  zero-width at the end of its sibling car. `misplaced-dot` it constructs too,
-  in `../reading/build.ts`, under the first five of the six conditions
-  `./types.ts` § SkimConsResult enumerates.
+- **This module and `reading/` implement the region's cons-path span rules
+  alike.** `reading/` states them (`../reading/types.ts` § SpansByPath) and
+  builds them in `../reading/build.ts`, and its index must agree with this
+  one's: a structural pair spans what it contains, and a synthesized terminator
+  is zero-width at the end of its sibling car. `misplaced-dot` it constructs
+  too, in `../reading/build.ts`, under all six conditions `./types.ts` §
+  SkimConsResult enumerates.
 - [`../README.md`](../README.md) — `languages/scm/lib/`, Scheme's helpers.

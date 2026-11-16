@@ -164,17 +164,25 @@ backtracks to try a different reading.
   frame still on the stack records its own `unclosed-list`, at its own open
   delimiter.
 - **A refused dot folds its list proper.** A `.` is a tail only when **exactly
-  one** datum follows it and at least one precedes it. Anything else — `(a . )`,
-  `(. a)`, `( . )`, `(a . b c)`, or a second dot, which is refused at the second
-  — records `misplaced-dot` and the frame closes as an ordinary proper list. The
-  dot is never a node and has no path, well placed or not, so a refusal never
-  shifts a sibling's address.
+  one** datum follows it, at least one precedes it, and no prefix in its own
+  list is waiting for a datum when it arrives. Anything else — `(a . )`,
+  `(. a)`, `( . )`, `(a . b c)`, a second dot, refused at the second, or
+  `(a ' . b)`, refused at the dot — records `misplaced-dot` and the frame closes
+  as an ordinary proper list. A dot refused where it stands spoils its frame —
+  taking the frame's one dot if no earlier dot has — so every later dot is
+  refused too and the close says nothing more. The dot is never a node and has
+  no path, well placed or not, so a refusal never shifts a sibling's address.
 - **A dangling prefix is dropped, one failure each.** A prefix form still
-  waiting when its frame closes or when the tokens run out records
-  `dangling-prefix` at its own character and is discarded. `''` with nothing
-  after it is **two** failures, the way `((` is two unclosed lists. A prefix
-  that was adopted by a frame is not dangling — in `'(a` the quote has a datum
-  coming, and the list's own `unclosed-list` is the true report.
+  waiting when its frame closes or when the tokens run out, or one a dot spends
+  (below), records `dangling-prefix` at its own character and is discarded. `''`
+  with nothing after it is **two** failures, the way `((` is two unclosed lists.
+  A prefix that was adopted by a frame is not dangling — in `'(a` the quote has
+  a datum coming, and the list's own `unclosed-list` is the true report. A dot
+  is no datum, so it spends the waiting prefixes as a datum would and fails:
+  innermost first, each abbreviation is refused, and the first `#;` reached is
+  refused and stops it. A prefix outside that `#;` keeps waiting — `#; #; . a b`
+  refuses the second `#;` and the first takes `a`; `' #; . a` refuses the `#;`
+  and the quote takes `a`.
 - **A bad escape is taken literally.** `"a\qb"` records `invalid-escape` and the
   scan continues to the closing quote, so the rest of the string never leaks out
   and is never lexed as code.
@@ -195,9 +203,8 @@ that itself; the machine will not decide it.
 When an atom is placed into the datum being assembled, the builder copies two
 things onto it from the token — **the kind lexing classified it as, and the
 lexeme lexing decoded** — freezes the record, and moves on. That is the whole of
-it. **Nothing is transformed** (human ruling 2026-09-17): `42` does not become a
-number here, `#t` does not become a boolean, and the module has no numeric model
-to apply.
+it. **Nothing is transformed**: `42` does not become a number here, `#t` does
+not become a boolean, and the module has no numeric model to apply.
 
 Three consequences a consumer can predict:
 
@@ -227,18 +234,17 @@ unreadable token spans the whole token — both measured by lexing, which is
 reading characters and knows where the source ends.
 
 **Two causes are exceptions, on different axes.** An **unclosed list** is the
-exception on location: it spans its open delimiter and nothing more (human
-ruling 2026-09-16), because building is what discovers it, building never sees a
-character, and a span reaching the end of the source would need a line and
-column for a place no token occupies. Predict the open bracket, not the tail of
-the file.
+exception on location: it spans its open delimiter and nothing more, because
+building is what discovers it, building never sees a character, and a span
+reaching the end of the source would need a line and column for a place no token
+occupies. Predict the open bracket, not the tail of the file.
 
 An **invalid escape** is the exception on extent, and the only cause whose span
 is NARROWER than the thing that produced it: it spans its own two characters and
-not the string around it (human ruling 2026-09-16). It is also the only cause
-recorded inside a token that still completes, so one string can carry several,
-each pointing at itself. Predict `"a\qb"` to yield one failure at the `\q`, not
-one covering the whole literal.
+not the string around it. It is also the only cause recorded inside a token that
+still completes, so one string can carry several, each pointing at itself.
+Predict `"a\qb"` to yield one failure at the `\q`, not one covering the whole
+literal.
 
 A **success** carries two projections over the same span shape. **By-path** maps
 every datum's dot-delimited address — `$.0.1.0` — to the span it occupies.
@@ -312,7 +318,7 @@ Scheme editor asks for most.
   vanish under JSON.
 - **Never transforms a lexeme into a value.** `42` stays the text `'42'` under
   the kind `'integer'`. The machine classifies, and what the classification is
-  worth is decided by whoever evaluates the datum (human ruling 2026-09-17).
+  worth is decided by whoever evaluates the datum.
 - **Never returns a partial reading.** A source with any failure returns
   failures only, even though the machine built and located datums past that
   failure to keep finding more. Those datums exist inside the run and never
@@ -366,6 +372,8 @@ anything, and each is checkable:
 | `#\|a (b "c\|#` `(+ 1 2)`                     | success — the block comment vanishes entirely, parens and quote included, and `(+ 1 2)` reads normally                                                                   |
 | `#;(a b) c`                                   | success — one datum, `c`. Predict that nothing of `a` or `b` survives the run                                                                                            |
 | `#;(a`                                        | REFUSED, `unclosed-list`. Predict that the comment does **not** suppress it — nothing was ever completed to discard                                                      |
+| `(12 ' . x)`                                  | REFUSED — one `dangling-prefix` at the `'` and one `misplaced-dot`. Predict the quote does not reach past the dot: never `(12 quote x)`                                  |
+| `#; #; . a b`                                 | REFUSED — `dangling-prefix` at the second `#;` and `misplaced-dot`; predict the first `#;` still takes `a`                                                               |
 | `(((`                                         | REFUSED with **three** failures, not one, and not one-at-a-time across three calls                                                                                       |
 | a 6-deep form missing its last `)`            | REFUSED with **six** `unclosed-list` failures. Predict six, not one — this is the machine's least flattering behavior and it is deliberate                               |
 | `"foo (bar`                                   | REFUSED with **one** failure. Predict that the `(` produces nothing: it is string content                                                                                |

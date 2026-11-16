@@ -7,15 +7,15 @@ sub-tier this module lives in and the rule that admitted it:
 [`../README.md`](../README.md). The region and its stage list:
 [`../../README.md`](../../README.md).
 
-This module has **no data twin and no machine twin** (`twin-doc: none`,
-2026-09-17). The one thing a data model would record here is the **ownership and
-freeze transfer at this module's boundary**, and [§ Decisions](#decisions)
-states it in full rather than in a document of its own. No other shape here has
-an identity or a lifetime worth a twin: a token is a flat record with no id, and
-a failure carries no ordinal because two failures with the same cause at the
-same span would be the same failure. The operational model a machine twin would
-carry is one monotonic cursor over one string, which
-[§ Execution phases](#execution-phases) states in full.
+This module has **no data twin and no machine twin** (`twin-doc: none`). The one
+thing a data model would record here is the **ownership and freeze transfer at
+this module's boundary**, and [§ Decisions](#decisions) states it in full rather
+than in a document of its own. No other shape here has an identity or a lifetime
+worth a twin: a token is a flat record with no id, and a failure carries no
+ordinal because two failures with the same cause at the same span would be the
+same failure. The operational model a machine twin would carry is one monotonic
+cursor over one string, which [§ Execution phases](#execution-phases) states in
+full.
 
 ## Why this module is not a member
 
@@ -24,26 +24,22 @@ The region's admission rule is
 
 > The admission rule: **a member speaks only Scheme.**
 
-**That is the whole rule since 2026-09-18** (human ruling), and the change cuts
-against this module: it used to also require owning a stage or a projection of
-one, and lexing owned neither. Lexing speaks only Scheme, so the rule as it now
-stands is **met in full** and would admit it. The conclusion below is unchanged
-and its ground is narrower — what settles this module is no longer one clause
-among several but the region's one remaining exclusion —
+**That is the whole rule**, and it does not keep this module out: lexing speaks
+only Scheme, so the rule is **met in full** and would admit it. What settles
+this module is the region's one exclusion —
 [§ What a projection is](../../README.md#what-a-projection-is-and-why-the-rule-names-one):
 
 > **A module producing only an INTERMEDIATE of a stage — something no consumer
 > receives on its own — is not a member.** It belongs in `lib/`.
 
-**That exclusion is what settles this module, and since the stage clause was
-struck there is no other part of the rule that could.** Tokens are the
-intermediate it names: built from the same source text and answering a different
-question about it, which is why the rule alone would let them in — but **no
-consumer in this region receives a token sequence.** `read` and `skim` each take
-a `string` and hand back datums and a tree-view array respectively, and neither
-publishes a token in any shape. _In this region_ is the operative scope: `scan`
-is exported, so a caller from outside `scheming/` can import it and receive one
-directly — and
+**That exclusion is what settles this module, and no other part of the rule
+could.** Tokens are the intermediate it names: built from the same source text
+and answering a different question about it, which is why the rule alone would
+let them in — but **no consumer in this region receives a token sequence.**
+`read` and `skim` each take a `string` and hand back datums and a tree-view
+array respectively, and neither publishes a token in any shape. _In this region_
+is the operative scope: `scan` is exported, so a caller from outside `scheming/`
+can import it and receive one directly — and
 [`../README.md` § The admission rule](../README.md#the-admission-rule)'s hoist
 trigger rules that the signal to move this module **up a tier**, never to make
 it a member here. The exclusion settles it mechanically rather than by argument,
@@ -201,8 +197,8 @@ of another. The seam sits where the agreement stops.
   states these.
 - **Freezing anything. The caller freezes.** See [§ Decisions](#decisions) —
   this is the largest obligation this module hands out and the only one with no
-  mechanical enforcement **yet** — an oracle is owed in the first commit after
-  the move
+  mechanical enforcement: no test asserts that `scan` freezes nothing, and one
+  is owed
   ([LOSS-LEDGER.md § Declined](./LOSS-LEDGER.md#declined-with-the-reason-recorded)).
 - **Holding the source.** The outcome does not carry it. A consumer wanting
   verbatim text slices the source by span and must still be holding the string
@@ -216,7 +212,7 @@ of another. The seam sits where the agreement stops.
   for this seam to produce. A consumer's fold mints them.
 - **Deciding what a refusal means to a reader.** This module records that a
   source condition holds. Whether it should stop a fold, degrade it, or be
-  reported and stepped over is each consumer's ruling — `reading/` is
+  reported and stepped over is each consumer's to decide — `reading/` is
   all-or-nothing and `skimming/` is lenient, from the same failure list.
 - **Any accommodation of a consumer.** No flag, no mode, no option. The
   challenge this rule invites is `Token.lexeme`: it is **decoded** for strings,
@@ -227,21 +223,18 @@ of another. The seam sits where the agreement stops.
 
 ## Decisions
 
-- **The failure union stays whole at nine, and is owned here** (human ruling
-  2026-09-17, reversing a 4/5 split ruled earlier the same day). The split
-  reasoned from what `scan` _emits_ — a producer fact — while the union's job is
-  to be what a consumer _reports_. `skimming/` **reports** eight of the nine
-  through `skim` and all nine through `skim-cons`. **The ruling has since been
-  vindicated rather than merely held** (2026-09-18): the reason given for
-  keeping `misplaced-dot` in a union no consumer then constructed it from was
-  that a cause is a fact about Scheme source text, not a fact about who happens
-  to report it — and `skimming/`'s cons surface now constructs it, before
-  `reading/` does. A union split on the producers of the day would have had to
-  be rejoined. Had the union split, anyone holding both members would merge two
-  failure types to report one list, and the region would carry two names for
-  `unclosed-list`. **The membership test is that a cause is a fact about Scheme
-  source text** — not the count, which is what looks wrong until it is
-  explained. The identifiers say the test out loud: `SourceFailure` and
+- **The failure union stays whole at nine, and is owned here.** A 4/5 split
+  would reason from what `scan` _emits_ — a producer fact — while the union's
+  job is to be what a consumer _reports_. `skimming/` **reports** eight of the
+  nine through `skim` and all nine through `skim-cons`. A cause belongs to the
+  union because it is a fact about Scheme source text, not a fact about who
+  happens to report it — `misplaced-dot` is constructed by `skimming/`'s cons
+  surface and by `reading/`, and a union split on its producers would have to be
+  rejoined whenever they change. Split, the union would make anyone holding both
+  members merge two failure types to report one list, and the region would carry
+  two names for `unclosed-list`. **The membership test is that a cause is a fact
+  about Scheme source text** — not the count, which is what looks wrong until it
+  is explained. The identifiers say the test out loud: `SourceFailure` and
   `SourceFailureCause`.
 - **The freeze obligation inverts at this boundary, and it is a PER-CALL rule.**
   `scan` freezes **nothing** [measured: on a returned outcome, `Object.isFrozen`
@@ -273,12 +266,10 @@ of another. The seam sits where the agreement stops.
 - **Offsets are UTF-16 code units**, which is what JavaScript's own `length`
   counts. Pinned in the contract because a consumer asserting an index's length
   against `source.length` would be quietly falsified by a code-point count.
-- **The lexical contract transported whole, not just its types** (2026-09-17).
-  The escape table, the refusal map, the grammar scope and the UTF-16 pin moved
-  with the file, because the transport is not done when the file moves — it is
-  done when the sentences describing the file move with it. A `types.ts` here
-  with its prose left behind in `reading/` would be a contract two members
-  import and neither can read.
+- **The lexical contract lives here whole, not just its types.** The escape
+  table, the refusal map, the grammar scope and the UTF-16 pin are stated here,
+  beside the types, because a `types.ts` here with its prose kept in `reading/`
+  would be a contract two members import and neither can read.
 - **The alternative was to duplicate the scanner, and it was rejected for a
   measured reason rather than a DRY reflex.** Two hand-written Scheme lexers
   would agree on almost everything and diverge silently at exactly one place:

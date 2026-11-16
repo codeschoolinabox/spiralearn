@@ -139,7 +139,8 @@ type SexpPath = string;
  * EVERY sexp in the tree has an entry, leaves included: a branch spans its open
  * delimiter through its close, and a leaf spans its own characters. A branch
  * left unclosed at the end of the source spans its open delimiter through the
- * last character its contents reached.
+ * end of the last sexp it holds, or its open delimiter alone when it holds
+ * nothing.
  *
  * The `| undefined` is hand-written because `noUncheckedIndexedAccess` is off
  * in this repo, and it is honest only because the index is built on a NULL
@@ -162,8 +163,9 @@ type SpansByPath = Readonly<Record<SexpPath, SourceSpan | undefined>>;
  * @remarks
  * LENIENT, unlike `reading/`: `tree` is ALWAYS present and `failures` may be
  * non-empty at the same time. A source that stops mid-form yields the forms it
- * did contain plus one failure per frame left open, so a consumer drawing a
- * half-typed program draws what is there.
+ * did contain plus one `unclosed-list` per frame left open, beside whatever its
+ * completion refuses, so a consumer drawing a half-typed program draws what is
+ * there.
  *
  * Frozen to the bottom. The tree is frozen branch-by-branch as each one closes,
  * never by recursing over the finished shape, because its depth is the source's
@@ -378,6 +380,14 @@ type ConsPath = string & { readonly [consPathBrand]: 'cons' };
  * written `()` in tail position, as in `(1 . ())`, is a written node under rule
  * 1 and keeps its own two characters.
  *
+ * A LIST LEFT UNCLOSED at the end of the source has no close to end it, so the
+ * node it folds to — its head pair, or the empty list when it holds nothing —
+ * spans its open delimiter through the end of the last sexp it holds, or its
+ * open delimiter alone — `(a bc` is `[0, 5)`, `(a #;bc` is `[0, 2)` and `(` is
+ * `[0, 1)`. Its structural pairs and its terminator follow rules 2 and 3
+ * unchanged, since neither reads the close.
+ * `reading/` builds no unclosed list, so this rule is this module's alone.
+ *
  * THE DOT HAS NO ENTRY AT ALL — it is consumed syntax here rather than a node.
  * See {@link SkimConsResult}.
  *
@@ -453,10 +463,11 @@ type SkimConsResult = {
 	 * (`(a . b c)`), a second dot in one list — reported at the second — a dot
 	 * at top level, and A DOT REACHED WHILE A PREFIX WAITS FOR ITS DATUM
 	 * (`(a ' . b)`, `' . a`, `(a #; . b)`). The sixth is refused at the dot,
-	 * beside one `'dangling-prefix'` for every waiting abbreviation and for the
-	 * innermost waiting datum comment — the prefixes whose datum position the
-	 * dot took; an outer datum comment keeps waiting — and it spoils its frame
-	 * as a second dot does.
+	 * which spends the waiting prefixes as a sexp would and fails: from the top,
+	 * one `'dangling-prefix'` for each abbreviation, and one for the first datum
+	 * comment reached, where the cascade stops — so whatever lies below that
+	 * datum comment keeps waiting, and `' #; . a` still quotes `a`. It spoils its
+	 * frame as a second dot does.
 	 *
 	 * The third is not in the lexical tier's own examples and is refused anyway,
 	 * because the cause's DEFINITION — a `.` where a dotted tail cannot go —
@@ -465,17 +476,18 @@ type SkimConsResult = {
 	 * because it discards every datum whenever a failure is recorded, so that
 	 * tree would reach nobody. IT REFUSES TOO: the six conditions are the
 	 * region's, not this surface's alone, and `../reading/` refuses each where
-	 * this surface does, with two exceptions. A frame still open at the end of
-	 * the tokens has its dot judged here as a close would judge it, and not
-	 * there: `(. a` reports `'unclosed-list'` alone in `../reading/`, though a dot
-	 * refused where it stands — `(a ' . b` — is refused in both. And where an
-	 * abbreviation waits outside a datum comment — the `'#;a b` divergence this
-	 * module owes — the `'dangling-prefix'` set beside the sixth differs, and so
-	 * can whether the sixth fires at all: `(x ' #; a . b)` is refused there and
-	 * draws here with no failure. The argument does not transfer even though the
-	 * answer does: this surface publishes its tree BESIDE its failures, where a
-	 * silent migration would draw a structure the learner did not write, and that
-	 * is a reason `reading/` never had.
+	 * this surface does, its prefixes spent in the same order on the same stack.
+	 * The one difference is a frame still open at the end of the tokens, which
+	 * is COMPLETED here as its close would complete it and is never placed
+	 * there: for an unclosed source the failures here are `../reading/`'s for
+	 * the same token sequence with one matching close appended per open frame,
+	 * plus one `'unclosed-list'` per open frame. So `(. a` reports a `'misplaced-dot'` here
+	 * and `'unclosed-list'` alone there, and `(#;#;(a` a `'dangling-prefix'` at
+	 * the marker the completed `(a` left waiting; a dot refused where it stands —
+	 * `(a ' . b` — is refused in both. The argument does not transfer even though
+	 * the answer does: this surface publishes its tree BESIDE its failures, where
+	 * a silent migration would draw a structure the learner did not write, and
+	 * that is a reason `reading/` never had.
 	 *
 	 * ONE PER DOT THAT GOES WRONG, NEVER TWO FOR ONE DOT. A dot that spoils its
 	 * frame — a second dot, or one a prefix was waiting at — and every dot after

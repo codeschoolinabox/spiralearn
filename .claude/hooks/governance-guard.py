@@ -61,11 +61,13 @@ CONFIG_WRITE_VERBS = {"set", "unset"}
 CONFIG_READ_FLAGS = {"--get", "--get-all", "--get-regexp", "get", "--list", "-l"}
 
 CORRECTED_FORM = (
-    "Correct form, in ONE invocation: git add <paths> && "
-    "git diff --staged --name-only && git commit -m \"...\" -- <paths>. A "
-    "pathspec commit takes WORKING-TREE content of those paths, not staged "
-    "content — in this shared worktree run `git status --short -- <paths>` "
-    "first and confirm every listed change is yours."
+    "Correct form, in ONE invocation: git --no-optional-locks diff --quiet "
+    "--no-ext-diff -- <paths> && test -z \"$(git ls-files --others "
+    "--exclude-standard -- <paths>)\" && git add <paths> && git diff "
+    "--staged --name-only && git commit -m \"...\" -- <paths>. A pathspec "
+    "commit takes WORKING-TREE content of those paths, not staged content — "
+    "in this shared worktree run `git status --short -- <paths>` first and "
+    "confirm every listed change is yours."
 )
 
 
@@ -950,6 +952,123 @@ def judge_main_commit(normalized, cwd):
     return []
 
 
+# the commit-opener rule (README roster item 13; DOCS.md phase 7 Locate).
+# Bespoke: it reads the operators between segments and path coverage.
+OPENER_PROOF_FLAGS = {"--quiet", "--exit-code"}
+OPENER_STAGED_FLAGS = {"--cached", "--staged", "--merge-base"}
+
+COMMIT_OPENER_REASON = (
+    "[commit-opener] a pathspec commit needs the commit skill's opener before "
+    "it, joined by `&&`: a `git diff --quiet` over the commit's paths proves "
+    "the working tree equals the index there, which a `git add` before the "
+    "opener makes vacuous. " + CORRECTED_FORM
+)
+
+
+def clean_path(path):
+    """A path as the cover rule reads it: a leading `./` dropped, a trailing
+    `/` dropped, the whole tree as `.`."""
+    while path.startswith("./"):
+        path = path[2:]
+    if path in ("", "."):
+        return "."
+    return path.rstrip("/") or "/"
+
+
+def covers(folder, path):
+    """`folder` is `path`, or holds it at a `/` boundary; `.` holds all."""
+    folder, path = clean_path(folder), clean_path(path)
+    return folder in (".", path) or path.startswith(folder + "/")
+
+
+def pathspec_after_dashes(args):
+    """The paths after the first bare `--` of `args`, up to the first
+    redirection; none where there is no `--`."""
+    if "--" not in args:
+        return []
+    return before_redirection(args[args.index("--") + 1 :])
+
+
+def opener_paths(tokens):
+    """The paths a `git diff` segment proves, or None where the segment is no
+    opener: `--quiet` or `--exit-code`, no staged-side flag, no revision or
+    path before its `--`, at least one path after it."""
+    invocation = git_invocation(tokens)
+    if invocation is None or invocation[0] != "diff":
+        return None
+    rest = invocation[1]
+    before = rest[: rest.index("--")] if "--" in rest else rest
+    paths = pathspec_after_dashes(rest)
+    if (
+        not paths
+        or not OPENER_PROOF_FLAGS & set(before)
+        or OPENER_STAGED_FLAGS & set(before)
+        or any(not arg.startswith("-") for arg in before)
+    ):
+        return None
+    return paths
+
+
+def added_paths(tokens):
+    """The paths a `git add` segment names: every non-option argument, and
+    everything after `--`, up to the first redirection."""
+    invocation = git_invocation(tokens)
+    if invocation is None or invocation[0] != "add":
+        return []
+    rest = before_redirection(invocation[1])
+    if "--" in rest:
+        split_at = rest.index("--")
+        return [a for a in rest[:split_at] if not a.startswith("-")] + rest[split_at + 1 :]
+    return [arg for arg in rest if not arg.startswith("-")]
+
+
+def commit_paths(tokens):
+    """The pathspec of a `git commit … -- <paths>` segment; none for any other
+    segment or a commit with no `--` or nothing after it (commit-pathspec's)."""
+    invocation = git_invocation(tokens)
+    if invocation is None or invocation[0] != "commit":
+        return []
+    return pathspec_after_dashes(invocation[1])
+
+
+def judge_commit_opener(normalized):
+    """The commit-opener rule (README roster item 13). Locate: for each
+    pathspec commit, an opener before it with only `&&` between whose paths
+    cover the commit's, and no `git add` overlapping the opener's paths
+    before the opener. One reason however many commits are unopened."""
+    chain = lex_chain(normalized)
+    for index, (_, tokens) in enumerate(chain):
+        paths = commit_paths(tokens)
+        if not paths:
+            continue
+        if not any(
+            opener_qualifies(chain, opener, index, paths) for opener in range(index)
+        ):
+            return [COMMIT_OPENER_REASON]
+    return []
+
+
+def opener_qualifies(chain, opener, commit, paths):
+    """Whether the segment at `opener` opens the commit at `commit`."""
+    proved = opener_paths(chain[opener][1])
+    if proved is None:
+        return False
+    for later in range(opener + 1, commit + 1):
+        gap = chain[later][0][len(chain[later - 1][0]) :]
+        if gap == ["&&", ";"]:
+            gap = ["&&"]  # a line break after `&&`: normalize made it a `;`
+        if gap != ["&&"]:
+            return False
+    if not all(any(covers(p, path) for p in proved) for path in paths):
+        return False
+    return not any(
+        covers(added, p) or covers(p, added)
+        for _, earlier in chain[:opener]
+        for added in added_paths(earlier)
+        for p in proved
+    )
+
+
 COARSE_COMMIT = re.compile(
     r"^\s*(?:\w+=\S*\s+)*(?:(?:sudo|env|npx|nice|nohup)\s+)*"
     r"\S*git\s+(?:-\S+\s+)*commit\b"
@@ -980,9 +1099,10 @@ RULES = [
 
 
 def decide(command, cwd=None):
-    """Judge every segment with every rule; aggregate all reasons, the
-    main-commit rule's last, in its own fail-open boundary and never on the
-    lex-failure path (every commit there is unknown). On a
+    """Judge every segment with every rule; aggregate all reasons, then the
+    main-commit rule's and, last, the commit-opener rule's, each in its own
+    fail-open boundary and neither on the lex-failure path (every commit
+    there is unknown). On a
     whole-command lex failure, each raw piece is RE-LEXED individually so
     one malformed segment never demotes its well-formed neighbours to the
     coarse fallback (segment-local judgment, DOCS.md). The Scan runs first,
@@ -1012,6 +1132,10 @@ def decide(command, cwd=None):
         reasons.extend(judge_main_commit(normalized, cwd))
     except Exception:
         pass  # fail-open for the main-commit rule alone
+    try:
+        reasons.extend(judge_commit_opener(normalized))
+    except Exception:
+        pass  # fail-open for the commit-opener rule alone
     return reasons
 
 

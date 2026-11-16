@@ -24,11 +24,38 @@ HOOK = str(pathlib.Path(__file__).resolve().parent.parent / "governance-guard.py
 # The commit-opener rows (README roster item 13) are written before the rule:
 # True until the slice that implements it, which sets it False in the same
 # change.
-COMMIT_OPENER_PENDING = True
+COMMIT_OPENER_PENDING = False
 # The src-shell-write rows (README roster item 12) are written before the
 # rule: True until the slice that implements it, which sets it False in the
 # same change.
 SRC_SHELL_WRITE_PENDING = True
+
+# the commit skill's opener, up to its paths (README roster item 13)
+OPENER = "git --no-optional-locks diff --quiet --no-ext-diff --"
+
+def opener_paths(command):
+    """The paths after the last ` -- ` of `command`, up to its first
+    redirection or operator; a heredoc (`<<` and after) is cut first, so an
+    odd-apostrophe body cannot fail the split."""
+    tail = command.split("<<", 1)[0].rpartition(" -- ")[2]
+    paths = []
+    for token in shlex.split(tail):
+        if set(token) & set("<>|&;"):
+            break
+        paths.append(token)
+    return paths
+
+
+def opener_led(command):
+    """`command`, a pathspec `git commit … -- <paths>`, led by the opener-led
+    form over the same paths: opener, untracked test, add, staged list."""
+    paths = " ".join(shlex.quote(path) for path in opener_paths(command))
+    return (
+        f"{OPENER} {paths} && "
+        f'test -z "$(git ls-files --others --exclude-standard -- {paths})" && '
+        f"git add {paths} && git diff --staged --name-only && {command}"
+    )
+
 
 # --- commit-pathspec rule ---------------------------------------------------
 
@@ -129,19 +156,19 @@ DENY = [
 
 ALLOW = [
     # the corrected form itself
-    "git commit -m 'x' -- DEV.md",
-    "git commit -m 'subject' -m 'body' -- a.md b.md",
-    "git commit --message='x' -- src/lib/a.ts",
-    "git commit --message x -- DEV.md",
-    "git commit -F msg.txt -- DEV.md",
-    "git commit --file msg.txt -- DEV.md",
+    opener_led("git commit -m 'x' -- DEV.md"),
+    opener_led("git commit -m 'subject' -m 'body' -- a.md b.md"),
+    opener_led("git commit --message='x' -- src/lib/a.ts"),
+    opener_led("git commit --message x -- DEV.md"),
+    opener_led("git commit -F msg.txt -- DEV.md"),
+    opener_led("git commit --file msg.txt -- DEV.md"),
     # -ma is -m with glued value "a" per git semantics, NOT bundled -a
-    "git commit -ma -- DEV.md",
+    opener_led("git commit -ma -- DEV.md"),
     # glued values of OTHER flags containing 'a' are not -a
-    "git commit -uall -m 'x' -- file.txt",
-    "git commit -Sabc123 -m 'x' -- file.txt",
+    opener_led("git commit -uall -m 'x' -- file.txt"),
+    opener_led("git commit -Sabc123 -m 'x' -- file.txt"),
     # mid-word '#' is literal, as in bash — commenters disabled
-    "git commit -m 'x' -- notes#1.md",
+    opener_led("git commit -m 'x' -- notes#1.md"),
     # a well-formed, correctly-scoped commit beside a malformed neighbour
     # stays allowed (per-piece re-lex: no cross-segment contamination)
     "git commit -m 'valid' -- file.txt && echo 'unterminated",
@@ -149,12 +176,13 @@ ALLOW = [
     "{ git status; }",
     # THE false-deny killer (sketch § Segment): a quoted multi-line message
     # quoting forbidden commands is ONE token and never splits
-    "git commit -m 'subject\n\nbody quoting git commit -m x and npx eslint --fix .' -- DEV.md",
+    opener_led("git commit -m 'subject\n\nbody quoting git commit -m x and npx eslint --fix .' -- DEV.md"),
     # a QUOTED command substitution with a heredoc is one token — a valid
     # commit shape (verified against real shlex)
+    f"{OPENER} DEV.md && git add DEV.md && "
     "git commit -m \"$(cat <<'EOF'\nsubject\nEOF\n)\" -- DEV.md",
     # backslash-newline continuation is normalized before segmentation
-    "git commit -m 'x' \\\n  -- DEV.md",
+    opener_led("git commit -m 'x' \\\n  -- DEV.md"),
     # prose mentioning the forbidden shape is not an invocation of it
     'grep "git commit" DEV.md',
     "echo git commit -m x",
@@ -169,7 +197,7 @@ ALLOW = [
 # -i/--include commits everything already staged beside the named paths.
 DENY_INCLUDE = [
     (
-        "git commit -i -m x -- a.md",
+        opener_led("git commit -i -m x -- a.md"),
         ("commit-pathspec", "-i/--include", "already staged", "never by", "correct form"),
     ),
     ("git commit --include -m x -- a.md", "-i/--include"),
@@ -194,19 +222,19 @@ DENY_INCLUDE = [
 
 ALLOW_INCLUDE = [
     # -mi is -m with the glued value "i"; -Fi reads the file named i
-    "git commit -mi -- a.md",
-    "git commit -Fi -- a.md",
+    opener_led("git commit -mi -- a.md"),
+    opener_led("git commit -Fi -- a.md"),
     # a detached message value is prose
-    'git commit -m "-i" -- a.md',
+    opener_led('git commit -m "-i" -- a.md'),
     # the negation, and git's default --only
-    "git commit --no-include -m x -- a.md",
-    "git commit -o -m x -- a.md",
+    opener_led("git commit --no-include -m x -- a.md"),
+    opener_led("git commit -o -m x -- a.md"),
     # after `--` everything is a path
-    "git commit -m x -- -i",
-    "git commit -m x -- --include",
+    opener_led("git commit -m x -- -i"),
+    opener_led("git commit -m x -- --include"),
     # git rejects --i and --in as ambiguous with --interactive
-    "git commit --in -m x -- a.md",
-    "git commit -m 'never git commit -i' -- a.md",
+    opener_led("git commit --in -m x -- a.md"),
+    opener_led("git commit -m 'never git commit -i' -- a.md"),
 ]
 
 DENY += DENY_INCLUDE
@@ -255,7 +283,7 @@ ALLOW_ESLINT = [
     "node scripts/lint-fix-study-lenses.mjs",
     # prose and quoted mentions are not invocations
     "echo npx eslint --fix",
-    "git commit -m 'ban eslint --fix everywhere' -- DEV.md",
+    opener_led("git commit -m 'ban eslint --fix everywhere' -- DEV.md"),
 ]
 
 DENY += DENY_ESLINT
@@ -337,9 +365,9 @@ ALLOW_WRITEFLAG = [
     # --output on a NON-read git subcommand is not this rule's business —
     # as a REAL token (kills unscoped scanning; commit-pathspec stays silent
     # because -m and the pathspec are present)
-    "git commit --output=/tmp/x -m 'x' -- src/lib/a.ts",
+    opener_led("git commit --output=/tmp/x -m 'x' -- src/lib/a.ts"),
     # a quoted mention is one token, not a flag
-    "git commit -m 'add --output support' -- src/lib/a.ts",
+    opener_led("git commit -m 'add --output support' -- src/lib/a.ts"),
     # a fourth subcommand pins the {diff,log,show} ALLOWLIST reading over a
     # not-commit denylist reading
     "git branch --output=/tmp/x",
@@ -383,7 +411,7 @@ ALLOW_STASH = [
     # prose and quoted mentions are not invocations
     'grep -n "git stash" DEV.md',
     "echo git stash",
-    "git commit -m 'never git stash' -- DEV.md",
+    opener_led("git commit -m 'never git stash' -- DEV.md"),
     "git log --grep=stash --oneline",
     # KNOWN LIMITATION, pinned (README § Threat model): a QUOTED command
     # substitution is one token — and must stay one, or the heredoc commit
@@ -472,7 +500,7 @@ ALLOW_SWEEP = [
     # redirections are not pathspecs
     "git add a.md 2>&1 | tail -1",
     # the corrected one-invocation form itself
-    "git add a.md b.md && git diff --staged --name-only && git commit -m 'x' -- a.md b.md",
+    opener_led("git add a.md b.md && git diff --staged --name-only && git commit -m 'x' -- a.md b.md"),
 ]
 
 DENY += DENY_SWEEP
@@ -535,21 +563,21 @@ DENY_BYPASS = [
 
 ALLOW_BYPASS = [
     # -mn is -m with the glued value "n"; -uno is -u with the value "no"
-    "git commit -mn -- a.md",
-    "git commit -uno -m x -- a.md",
+    opener_led("git commit -mn -- a.md"),
+    opener_led("git commit -uno -m x -- a.md"),
     # a DETACHED value of a required-value flag is not a cluster: messages
     # that start with '-' are prose
-    'git commit -m "- rename foo" -- a.md',
-    'git commit -m x -m "-nothing" -- a.md',
-    'git commit --message "-n" -- a.md',
-    'git commit -m "-am" -- a.md',
+    opener_led('git commit -m "- rename foo" -- a.md'),
+    opener_led('git commit -m x -m "-nothing" -- a.md'),
+    opener_led('git commit --message "-n" -- a.md'),
+    opener_led('git commit -m "-am" -- a.md'),
     # -u's value is optional and glued only: a detached -u leaves -m a flag
-    "git commit -u -m x -- a.md",
+    opener_led("git commit -u -m x -- a.md"),
     # the flags that re-enable hooks, and --no-* flags that are not bypasses
-    "git commit --verify -m x -- a.md",
-    "git commit --no-ver -m x -- a.md",
-    "git commit --no-verbose -m x -- a.md",
-    "git commit --no-post-rewrite -m x -- a.md",
+    opener_led("git commit --verify -m x -- a.md"),
+    opener_led("git commit --no-ver -m x -- a.md"),
+    opener_led("git commit --no-verbose -m x -- a.md"),
+    opener_led("git commit --no-post-rewrite -m x -- a.md"),
     # reading or naming a variable is not setting it
     "echo HUSKY=0",
     "grep -rn SKIP_GOVERNANCE_HOOKS scripts/",
@@ -558,9 +586,9 @@ ALLOW_BYPASS = [
     "env | grep HUSKY",
     "env -u HUSKY git status",
     "PATH=/x:$PATH git status",
-    "git commit -m 'HUSKY=0 and --no-verify are denied' -- a.md",
+    opener_led("git commit -m 'HUSKY=0 and --no-verify are denied' -- a.md"),
     # other config keys, and every read of core.hooksPath
-    "git -c user.name=x commit -m x -- a.md",
+    opener_led("git -c user.name=x commit -m x -- a.md"),
     "git config core.hooksPath",
     "git config --get core.hooksPath",
     "git config --get-all core.hooksPath",
@@ -675,7 +703,7 @@ ALLOW_ROWS = [
     "npm run worktree:remove -- b",
     "node scripts/remove-worktree.mjs b",
     # prose and quoted mentions are not invocations
-    "git commit -m 'git merge --no-commit and git worktree remove are denied' -- a.md",
+    opener_led("git commit -m 'git merge --no-commit and git worktree remove are denied' -- a.md"),
     'grep -n "worktree remove" AGENTS.md',
     # each row is scoped to its subcommand: the same words elsewhere pass
     "git remote remove origin",
@@ -766,9 +794,9 @@ ALLOW_INVISIBLE = [
     f"printf '%s' $'{BACKSLASH}xe2{BACKSLASH}x80{BACKSLASH}xae'",
     "python3 -c 'print(chr(0x202E))'",
     f"echo $'{BACKSLASH}u202e'",
-    "git commit -m 'docs: write U+202E by name' -- a.md",
+    opener_led("git commit -m 'docs: write U+202E by name' -- a.md"),
     # U+200D inside emoji ZWJ sequences
-    f"git commit -m 'docs: {TECHNOLOGIST} chapters' -- a.md",
+    opener_led(f"git commit -m 'docs: {TECHNOLOGIST} chapters' -- a.md"),
     f"echo {HEART_ON_FIRE}",
     f"echo {BLACK_CAT}",
     f"echo {HEAD_SHAKING}",
@@ -1161,46 +1189,19 @@ def check_main_commit():
     return found
 
 
-# --- commit-opener and src-shell-write rules (pending) ----------------------
+# --- commit-opener rule; src-shell-write (pending) --------------------------
 #
-# Both rules' rows are written before the rules, each behind its flag at the
-# top of this file. Once commit-opener denies, every ALLOW row above holding a
-# pathspec `git commit … -- <paths>` with no opener before it denies too: the
-# slice that implements the rule rewrites each such row to the opener-led
-# form, which `opener_led` builds, and CORRECTED_FORM changes in the same
-# slice — every reason prints the opener-led form (README roster item 13). A
-# bare commit the slice wants pinned both ways goes in
-# ALLOW_PATHSPEC_COMMITS_NEED_OPENER: it denies bare and passes led.
+# src-shell-write's rows are written before its rule, behind its flag at the
+# top of this file. commit-opener denies every pathspec `git commit … --
+# <paths>` with no opener before it, so every ALLOW row above holding one is
+# written in the opener-led form, which `opener_led` builds, and CORRECTED_FORM
+# prints it in every reason (README roster item 13). A bare commit pinned both
+# ways goes in ALLOW_PATHSPEC_COMMITS_NEED_OPENER: it denies bare and passes
+# led.
 
-# the commit skill's opener, up to its paths (README roster item 13)
-OPENER = "git --no-optional-locks diff --quiet --no-ext-diff --"
 COMMIT = "git commit -m x -- a.md"
 
 ALLOW_PATHSPEC_COMMITS_NEED_OPENER = []
-
-
-def opener_paths(command):
-    """The paths after the last ` -- ` of `command`, up to its first
-    redirection or operator; a heredoc (`<<` and after) is cut first, so an
-    odd-apostrophe body cannot fail the split."""
-    tail = command.split("<<", 1)[0].rpartition(" -- ")[2]
-    paths = []
-    for token in shlex.split(tail):
-        if set(token) & set("<>|&;"):
-            break
-        paths.append(token)
-    return paths
-
-
-def opener_led(command):
-    """`command`, a pathspec `git commit … -- <paths>`, led by the opener-led
-    form over the same paths: opener, untracked test, add, staged list."""
-    paths = " ".join(shlex.quote(path) for path in opener_paths(command))
-    return (
-        f"{OPENER} {paths} && "
-        f'test -z "$(git ls-files --others --exclude-standard -- {paths})" && '
-        f"git add {paths} && git diff --staged --name-only && {command}"
-    )
 
 
 def commit_opener_cases():
@@ -1256,6 +1257,10 @@ def commit_opener_cases():
         # every pathspec commit is judged: the second one has none of its own
         (opener_led(COMMIT) + " && git commit -m y -- b.md", "[commit-opener]"),
         (f"git -C /w {COMMIT[4:]}", "[commit-opener]"),
+        # a blank line after `&&` is more than one line break: it denies
+        (f"{OPENER} a.md &&\n\n{COMMIT}", "[commit-opener]"),
+        # an add naming the opener's path after `--` counts
+        (f"git add a.md -- b.md && {OPENER} a.md && {COMMIT}", "[commit-opener]"),
     ]
     allow = [
         # the opener-led form: one line, several paths, a redirection after

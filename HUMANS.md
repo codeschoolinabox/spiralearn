@@ -110,7 +110,7 @@ flowchart TD
     SLK --> P1["fanout skill: baselines measured · decomposition checked context-free · the build before the first worker"]
     P1 --> PA{{"human approval of the DAG + brief template · at the gate, or in plan mode where none fired"}}
     PA -->|changes asked| P1
-    PA -->|approved| SP["orchestrator spawns a FRESH tdd-worker per function (per wave batch at batch: wave; a reroll always per function), serial only along type edges<br/>brief: README + DOCS sections it touches + twins whole · types · its own and its callees' stubs · callees' tests on request · attempt digest, empty at first"]
+    PA -->|approved| SP["orchestrator spawns a FRESH tdd-worker per function (per wave batch at batch: wave; a reroll always per function), serial only along type edges<br/>brief: README + DOCS sections it touches + a twin section its JSDoc cites · types · its own and its callees' stubs · callees' tests on request · attempt digest, empty at first"]
     SP --> W1
 
     subgraph CL["CLUSTER · ⇉ one fresh worker per function or wave batch, never the orchestrator · steps 3–8 run cheapest first, the first failure stops the run, each pasted with its output · signal: lines"]
@@ -1003,9 +1003,11 @@ docs-commit batch: S4b-R482 "Keep `batch` (Recommended)". It is on trial: the
 first fan-out with four or more eligible functions in one wave runs them in two
 streams, per function and one wave batch: S4b-R480 "On trial (Recommended)" and
 S4b-R492 "≥4, two streams (Recommended)". A brief names exact skill sections,
-and of the module only the README's and DOCS' sections the function touches and
-the twins, whole, the types, the function's own stub and its callees' stubs,
-with the callees' tests on request, because a spawn pays for every word it reads
+and of the module only the README's and DOCS' sections the function touches, a
+twin section its JSDoc cites — never a twin whole, which the orchestrator and
+the Phase-0 reviewer read: GR-R7 "agreed!" — the types, the function's own stub
+and its callees' stubs, with the callees' tests on request, because a spawn pays
+for every word it reads
 ([the `fanout` skill](./.claude/skills/fanout/SKILL.md)): S4b-R365 "trim away!
 whole md files, only own and imported jsdocs. access to dependency's tests upon
 request", and S4b-R425 "cut it" (the whole README and DOCS read). A later

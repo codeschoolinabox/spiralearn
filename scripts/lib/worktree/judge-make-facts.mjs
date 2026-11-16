@@ -33,7 +33,9 @@
  * 2. where `planHookCopy(hooksPath, baseHookEntries)`
  *    (`lib/worktree/plan-hook-copy.mjs`) is `uncopied`, its notice.
  *
- * Neither applies → `notices` is empty.
+ * Neither applies → `notices` is empty. Where ready, `planHookCopy`'s
+ * `TypeError` for an entry that is not one path segment propagates (a
+ * directory listing never yields one).
  *
  * Each refusal's `failure` and `fix`, exactly (`<branch>` and `<topLevel>` as
  * the facts give them; the caller escapes every line it prints):

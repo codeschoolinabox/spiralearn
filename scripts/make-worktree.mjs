@@ -75,7 +75,8 @@
  *   `exit status <its exit status>` (for a signal, `signal <its name>`; for a
  *   git that could not be started, the error's message).
  * - **Judge** — `judgeMakeFacts(facts)`; refused → every refusal printed,
- *   exit 3.
+ *   exit 3. Its `TypeError`, from the hook plan, is an error it did not
+ *   expect: a directory listing never yields one.
  * - **Make** — `git worktree add --quiet --no-track --lock
  *   --reason=<MAKE_LOCK_REASON> -b <branch> .worktrees/<branch> <baseSha>`,
  *   the reason one argument, the default export of

@@ -19,7 +19,8 @@
  *   the merge check builds it), at `git rev-parse --show-toplevel`'s first
  *   line; its output split at NUL, the empty fields dropped. A failed git call
  *   is exit 2, its cause `git <its arguments after the fixed three> failed:
- *   <the first line of its stderr>`.
+ *   <the first line of its stderr>`, or, where that line is empty, `signal <its
+ *   name>`, the spawn error's message, or `exit status <n>`.
  * - **Select** — `isInScope` (lib/check-provenance/is-in-scope.mjs), in the
  *   listing's order.
  * - **Read** — each selected path from the working tree as UTF-8; a path with

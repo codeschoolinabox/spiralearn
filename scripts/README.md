@@ -1728,11 +1728,15 @@ check).
   without the hooks copy — by a make that lacked it, or by `git worktree add`
   itself — runs no git hook until the folder is copied in by hand (`mkdir`, then
   `cp -p` of each file, its `.gitignore` included) or an install runs there.
+- A hooks folder the branch tracks as a link, or one under a linked parent, is
+  followed: the copy is written where the link resolves — outside
+  `.worktrees/<branch>/`, past [§ Boundary](#boundary), where the link points
+  there — and a file already there stops make at it, exit 2.
 - The hooks copy assumes husky's shape: a folder the branch does not track,
   ignored by a `.gitignore` among its own files. A hooks folder the branch
-  tracks is checked out already, so make stops at its first file, exit 2; one
-  with no such `.gitignore` — or a copy cut short before it — leaves the
-  worktree unclean, and the remove command refuses it.
+  tracks as a folder is checked out already, so make stops at its first file,
+  exit 2; one with no such `.gitignore` — or a copy cut short before it — leaves
+  the worktree unclean, and the remove command refuses it.
 - A package added to the shared install after a worktree was made is missing
   from its folder of links until it is made again. A branch that changes
   `package.json` needs its own install, which these commands never run; what

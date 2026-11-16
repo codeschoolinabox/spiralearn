@@ -71,8 +71,9 @@ encouragement. They cannot be overridden by momentum.
    reorder or drop an artifact inverts this invariant.
 3. **Plan before implementing** — enter plan mode for anything beyond a trivial
    fix. Exceptions: the user explicitly says "skip plan mode"; and a fan-out
-   wave after a gated Phase 0, whose DAG and brief template the human approved
-   at that gate — the human's rule
+   wave after a gated Phase 0, whose DAG and brief template the human, or a
+   parent standing in ([§ Two-Tier Autonomy](#two-tier-autonomy)), approved at
+   that gate — the human's rule
    ([the `fanout` skill § 6](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)).
 4. **One increment at a time** — a function with a Phase 0 suite is implemented
    whole against it
@@ -287,7 +288,8 @@ The refactor boundary is mechanical, not judgment:
   its entry keeps its signature
   ([the `one-shot` skill § Growth](./.claude/skills/one-shot/SKILL.md#growth)).
 - A `DOCS.md`, where one is owed, is an architectural contract; updating it, or
-  whether one is owed, requires user approval.
+  whether one is owed, requires user approval — but for an edit that makes it
+  true to its code, where a parent stands in (below).
 
 The same shape applies to **conversational decision points**: pick reasonable
 defaults on naming, formatting, and mechanical choices — note them rather than
@@ -313,7 +315,29 @@ same. Nothing else defaults: every gate, FLAG, PAUSE, check-in, confirmation and
 escalation a rule sends to the human — among them a Phase-0 human gate, a
 contract change, a new dependency, a change touching governance, a push, the
 emergency brake and whatever guards against lost work — waits for the human as
-its rule gives.
+its rule gives, but for the three gates a parent stands in at, below.
+
+**A parent stands in for the human at three gates** — the human's rule, on
+unless the human switches it off. A session that started others — their parent —
+approves, for those sessions only: a plan, once its Plan-agent pass ran and its
+must-fixes are applied; a Phase-0 human gate, on its review's PROCEED or a
+CONSIDER resolved; a DOCS or type edit that makes a contract true to its code.
+Nothing else: a push, an amend or any history rewrite, a new dependency, a
+governance edit, deleting or abandoning work, an uncleared PAUSE, the emergency
+brake, a scope change, the dials, the twin ask, a `🔍 human` observation, every
+waiver and every harness permission prompt stay the human's. The parent logs
+each approval it gives, quoting this rule, in its own plan and the started
+session's; the started session acts only on that logged approval, never on its
+own `ExitPlanMode` result, which stays the harness's, and every harness prompt
+is answered by the human alone. Where a rule elsewhere says the human approves
+one of these three, a parent standing in satisfies it. The human's "delegation
+off", in any session, switches it off — said in a session another started, that
+session tells its parent at once, a report beside the three below; the parent
+records it, tells its sessions, each telling any it started, and sends those
+gates to the human — and "delegation on" switches it back. A session started by
+another reports to it only on MERGED, on BLOCKED, or with a question for the
+human — a gate its parent stands in at, a successor's start and its answer to
+the parent's own question count as one — and keeps its progress in its own plan.
 
 ## Plan Constraints
 

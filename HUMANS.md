@@ -352,7 +352,11 @@ flowchart TD
   ([`phase-0` § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite));
   never on the lite path. You read the README, any DOCS, the types and stubs,
   the DAG of slices and the brief template — approving the types is approving
-  what runs in parallel.
+  what runs in parallel. Unless you have switched it off, where another session
+  started the one that wrote the Phase 0, that parent stands in for you at this
+  gate, on PROCEED or a CONSIDER resolved
+  ([AGENTS.md § Two-Tier Autonomy](./AGENTS.md#two-tier-autonomy)); "delegation
+  off" brings it back to you.
 - **What stops work until you answer:** a reviewer's PAUSE; a FLAG — a
   user-visible change you marked `🔍 human`, or whose observation the agent
   cannot name, take, see or judge, or the plan never named, a test that adds to
@@ -423,6 +427,10 @@ reinterpretations do not ("let's just go" is not "skip plan mode").
 - **"trivial fix mode"** — a typo, lint or format fix in one file with no
   public-API surface; it does not apply to a public type, an exported signature,
   a peer-file contract or a DOCS data flow, and Always Works™ still applies.
+- **"delegation off"** / **"delegation on"** — in any session: whether a parent
+  stands in for you at its sessions' three delegated gates
+  ([AGENTS.md § Two-Tier Autonomy](./AGENTS.md#two-tier-autonomy)); on until you
+  say off.
 - **"meta mode"** — planning or reading, no code expected.
 - **"explore only, no edits"** — research; read and report.
 - **"script fan-out, my call"** — authorizes the probe run of a script-driven
@@ -650,7 +658,9 @@ by hunk — stand as written (S4b-R530, under
 - **Architectural decisions across modules** — ask for the implications of A vs
   B, then decide.
 - **The types at your gate** — they define the DAG the agent fans out over;
-  approve them deliberately, not as "just types".
+  approve them deliberately, not as "just types". A parent stands in at that
+  gate unless you switch it off: say "delegation off" for work whose types you
+  want to read yourself.
 - **Pushing and history** — the agent commits each increment, announced with its
   SHA, so you can audit and revert; it never pushes, and its own merges are
   `--no-ff` merge commits. Your own merge of this branch takes a merge commit or
@@ -1229,11 +1239,22 @@ off: audit-2026-11-16 #1 "Keep no bound (Recommended)". Yours:
   for the main session to start trialing these ASAP, even if it means rewriting
   governance", kept as a standing rule: audit-2026-11-16 #4 "Keep, drop 'on
   trial' (Recommended)". Every gate, FLAG, PAUSE, check-in, confirmation and
-  escalation stays yours with no default: GV-R1 "All of those (Recommended)".
-  The ask is made without holding the turn, a 15-minute timer behind it: GV-R2
-  "Non-blocking + timer (Recommended)"; a question sent to the session that
-  started it, for one digest, runs the same timer: GV-R5 "Yes, same timer
-  (Recommended)". Yours: answering within 15 minutes where it matters.
+  escalation stays yours with no default, but for the three a parent stands in
+  at (below): GV-R1 "All of those (Recommended)". The ask is made without
+  holding the turn, a 15-minute timer behind it: GV-R2 "Non-blocking + timer
+  (Recommended)"; a question sent to the session that started it, for one
+  digest, runs the same timer: GV-R5 "Yes, same timer (Recommended)". A parent
+  stands in for you at three gates of the sessions it started — a plan after its
+  Plan-agent pass, a Phase-0 gate on PROCEED or a CONSIDER resolved, a DOCS or
+  type edit that makes a contract true to its code — on unless you switch it
+  off, each approval logged in both plans, everything else yours:
+  audit-2026-11-16 #5 "what if I have to switch that off? and you ask me", then
+  "On unless I switch it off"; GR-R8 "Always on, closed list (Recommended)". A
+  session started by another reports to it only on MERGED, BLOCKED or a question
+  for you, its progress in its own plan, since the relay cost the parent most of
+  its context: audit-2026-11-16 #10 "Yes, only those (Recommended)". Yours:
+  answering within 15 minutes where it matters; "delegation off" where you want
+  a gate back.
 - [DEV.md § Ruling provenance](./DEV.md#ruling-provenance): governance states
   each rule's current form only — no campaign, session or module-in-progress
   specifics, rule history, dated measurement or example path, git keeping the

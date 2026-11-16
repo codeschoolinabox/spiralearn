@@ -82,10 +82,9 @@ import type {
  * same shape: a `.` that could not become a tail records `'misplaced-dot'` and
  * its frame folds PROPER, and a prefix still waiting when its frame closes or
  * when the tokens run out, or one a dot spends, records `'dangling-prefix'` and
- * is dropped. Every one
- * is recorded PER OCCURRENCE — per stray close, per open frame, per waiting
- * prefix — never counted, because a failure's identity is its cause and its span
- * together [read: `data-model.md` § Identity].
+ * is dropped. Every one is recorded PER OCCURRENCE — per stray close, per open
+ * frame, per waiting prefix — never counted, because a failure's identity is
+ * its cause and its span together [read: `data-model.md` § Identity].
  *
  * An atom is built AT THE MOMENT IT IS PLACED, by copying its token's kind and
  * lexeme — five kinds straight through, plus the four abbreviation symbols,
@@ -498,11 +497,11 @@ function placeDatum(
  * prefix to take; a discard produces nothing, so the prefixes still on the stack
  * keep waiting for whatever completes next.
  *
- * THE RULE IS STATED in `data-model.md` § A wrap cascades and a discard stops
- * (human ruling 2026-09-18). No datum the suite places forces it — an
- * independent wrap stack beside a discard COUNTER satisfies every test that
- * places one, since discarding is idempotent and order-free — but a dot reached
- * while prefixes wait spends them in stack order ({@link markDotted}), and the
+ * THE RULE IS STATED in `data-model.md` § A wrap cascades and a discard stops.
+ * No datum the suite places forces it — an independent wrap stack beside a
+ * discard COUNTER satisfies every test that places one, since discarding is
+ * idempotent and order-free — but a dot reached while prefixes wait spends them
+ * in stack order ({@link markDotted}), and the
  * `exceptions — a dot reached while a prefix waits` tests tell the two apart.
  * What recommends the shared stack is that it is the minimal extension of the
  * mechanism already here, and that it lands on R7RS's answer: `('#;a b)` reads
@@ -646,7 +645,7 @@ function spansByPath(walk: readonly PathEntry[]): SpansByPath {
  * source's length at any nesting depth. Painting every written span whole in
  * pre-order — last write wins — gets the same answer, but a list's head pair
  * spans everything inside it, so that costs depth × length: 1.8 s at 4000 deep
- * around a million characters [measured 2026-11-13, before this change].
+ * around a million characters [measured 2026-11-13].
  * Instead the walk runs BACKWARDS, deepest cover first, and a slot already
  * painted is never painted again — first write wins, which in reverse
  * pre-order is the same deepest cover.

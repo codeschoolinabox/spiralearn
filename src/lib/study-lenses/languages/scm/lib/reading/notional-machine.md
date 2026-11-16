@@ -203,9 +203,8 @@ that itself; the machine will not decide it.
 When an atom is placed into the datum being assembled, the builder copies two
 things onto it from the token — **the kind lexing classified it as, and the
 lexeme lexing decoded** — freezes the record, and moves on. That is the whole of
-it. **Nothing is transformed** (human ruling 2026-09-17): `42` does not become a
-number here, `#t` does not become a boolean, and the module has no numeric model
-to apply.
+it. **Nothing is transformed**: `42` does not become a number here, `#t` does
+not become a boolean, and the module has no numeric model to apply.
 
 Three consequences a consumer can predict:
 
@@ -235,18 +234,17 @@ unreadable token spans the whole token — both measured by lexing, which is
 reading characters and knows where the source ends.
 
 **Two causes are exceptions, on different axes.** An **unclosed list** is the
-exception on location: it spans its open delimiter and nothing more (human
-ruling 2026-09-16), because building is what discovers it, building never sees a
-character, and a span reaching the end of the source would need a line and
-column for a place no token occupies. Predict the open bracket, not the tail of
-the file.
+exception on location: it spans its open delimiter and nothing more, because
+building is what discovers it, building never sees a character, and a span
+reaching the end of the source would need a line and column for a place no token
+occupies. Predict the open bracket, not the tail of the file.
 
 An **invalid escape** is the exception on extent, and the only cause whose span
 is NARROWER than the thing that produced it: it spans its own two characters and
-not the string around it (human ruling 2026-09-16). It is also the only cause
-recorded inside a token that still completes, so one string can carry several,
-each pointing at itself. Predict `"a\qb"` to yield one failure at the `\q`, not
-one covering the whole literal.
+not the string around it. It is also the only cause recorded inside a token that
+still completes, so one string can carry several, each pointing at itself.
+Predict `"a\qb"` to yield one failure at the `\q`, not one covering the whole
+literal.
 
 A **success** carries two projections over the same span shape. **By-path** maps
 every datum's dot-delimited address — `$.0.1.0` — to the span it occupies.
@@ -320,7 +318,7 @@ Scheme editor asks for most.
   vanish under JSON.
 - **Never transforms a lexeme into a value.** `42` stays the text `'42'` under
   the kind `'integer'`. The machine classifies, and what the classification is
-  worth is decided by whoever evaluates the datum (human ruling 2026-09-17).
+  worth is decided by whoever evaluates the datum.
 - **Never returns a partial reading.** A source with any failure returns
   failures only, even though the machine built and located datums past that
   failure to keep finding more. Those datums exist inside the run and never

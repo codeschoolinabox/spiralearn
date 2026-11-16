@@ -54,16 +54,13 @@ requiring a check-in. Reshaping it now means rewriting **three** test suites
 rather than two — `scan`'s, `build`'s and `skimming`'s — and the third belongs
 to a module this one does not own.
 
-**Where that shape lives is no longer this module's to settle.** This section
-once read _it settles where that shape lives: in `types.ts`, exported_ — meaning
-this directory's `types.ts` — and that ruling is **overturned** (2026-09-17).
-The shape lives in [`../lib/lexing/`](../lib/lexing/README.md)'s `types.ts`,
-because two modules hold it and neither may import the other. What survives of
-the old argument is its premise: a shape that crosses a boundary must be
-exported, and no file on this tier exports a type except a `types.ts`. Only the
-directory changed. **This module's `types.ts` re-exports none of it** — a
-consumer imports `../lib/lexing/types.js` by path, because a re-export would
-give the region two names for one type.
+**Where that shape lives is not this module's to settle.** The shape lives in
+[`../lib/lexing/`](../lib/lexing/README.md)'s `types.ts`, because two modules
+hold it and neither may import the other — and a shape that crosses a boundary
+must be exported, and no file on this tier exports a type except a `types.ts`.
+**This module's `types.ts` re-exports none of it** — a consumer imports
+`../lib/lexing/types.js` by path, because a re-export would give the region two
+names for one type.
 
 ### Two divergences from Scheme, named because a reader will assume otherwise
 
@@ -195,14 +192,14 @@ They are not restated here; two notes about how this module _uses_ them are:
   and a string literal, and telling a variable reference from a literal is the
   difference between code and data.
 
-  **Why one letter each** (human ruling 2026-09-17). The atom is the
-  highest-multiplicity object in the graph and the only one written by hand in
-  every test literal, so its two field names are paid for once per element in
-  the wire size, in `postMessage` traffic, and in the assertion width § Testing
-  posture measures. The glossary keeps the full words — this entry, and **Atom
-  kind** below — and the fields carry their initials. The tier spells its
-  discriminant `kind` elsewhere, including this module's own `Token`, so this is
-  a departure and is recorded as one.
+  **Why one letter each.** The atom is the highest-multiplicity object in the
+  graph and the only one written by hand in every test literal, so its two field
+  names are paid for once per element in the wire size, in `postMessage`
+  traffic, and in the assertion width § Testing posture measures. The glossary
+  keeps the full words — this entry, and **Atom kind** below — and the fields
+  carry their initials. The tier spells its discriminant `kind` elsewhere,
+  including this module's own `Token`, so this is a departure and is recorded as
+  one.
 
 - **Atom kind** — which of **five** the reader classified a lexeme as: symbol,
   integer, decimal, string, boolean. Scheme has four kinds of atom, not five;
@@ -240,13 +237,12 @@ beneath both.
   path IS the access path, so a consumer splits on `.`, indexes the sequence
   with the first segment and the datum with the rest.
 
-  **A stale or mistyped path misses loudly** (human ruling 2026-09-17). An atom
-  is a record, not a bare string, so a path that descends into one reads
-  `undefined` rather than answering numeric indexing with a character.
-  `'foo'[0]` is `'f'` — itself a well-formed one-character symbol, and the wrong
-  answer dressed as a right one; `{ k: 'symbol', l: 'foo' }[0]` is nothing at
-  all. This was a named cost of spelling a pair `[car, cdr]`, and the atom
-  record repays it.
+  **A stale or mistyped path misses loudly.** An atom is a record, not a bare
+  string, so a path that descends into one reads `undefined` rather than
+  answering numeric indexing with a character. `'foo'[0]` is `'f'` — itself a
+  well-formed one-character symbol, and the wrong answer dressed as a right one;
+  `{ k: 'symbol', l: 'foo' }[0]` is nothing at all. This is a cost of spelling a
+  pair `[car, cdr]`, and the atom record repays it.
 
   **Use the exported guards, not a bare `Array.isArray`.** A `Datum` is a union
   of a record, `null`, and a readonly tuple, and `Array.isArray` does not narrow
@@ -275,11 +271,10 @@ beneath both.
   `$.0.1.1` for `(3)`, neither of which appears in the source. The empty list
   terminating a proper list is structural too — **unless the source wrote it**,
   as in `(1 . ())`, where it is an ordinary written datum keeping its own two
-  characters (human ruling 2026-09-16). Written and structural is a question
-  about whether a run of source text **is** this datum — never about the
-  position it occupies, and never about whether text happens to cover its span:
-  real text covers every offset of `$.0.1`'s span in `(1 2 3)`, and it is
-  structural all the same.
+  characters. Written and structural is a question about whether a run of source
+  text **is** this datum — never about the position it occupies, and never about
+  whether text happens to cover its span: real text covers every offset of
+  `$.0.1`'s span in `(1 2 3)`, and it is structural all the same.
 - **Located** — said of a datum _sequence_, never of a datum: accompanied by the
   two projections, so everything in it can be traced back to its source. A datum
   is never "located" in itself — it carries nothing. The sequence is located
@@ -306,22 +301,21 @@ Three rules, and the third is the one that keeps the index usable:
    `car`'s start to the end of the last element it holds — so `$.0.1` in
    `(1 2 3)` spans `2 3`, not `2 3)`. The terminating empty list **a close
    delimiter synthesizes — never a literally written `()`, which rule 1 governs
-   and which therefore keeps its own two characters and enters by-offset (human
-   ruling 2026-09-16)** — is zero-width **at the end of its sibling `car`**,
-   immediately after the last element (human ruling 2026-09-16). _Not_ at the
-   closing delimiter, which would put it outside its parent whenever anything
-   separates the last element from the close (`(1 2 )`, a close on its own line,
-   a trailing comment) and would have no answer at all for an abbreviation,
-   which has no closing delimiter. And _not_ at the end of its parent's span,
-   which names the same offset for every list of two or more elements and the
-   wrong one for a list of exactly one: in `(1)` the terminator's parent is the
-   written head pair, whose span ends at 3, just past the close — so the
-   sibling-`car` rule puts it at 2 and the parent-span rule puts it exactly
-   where the previous sentence forbids. **The projection is total over the paths
-   this result produced**: every path reachable by walking these datums resolves
-   to a span. The lookup's type still admits a miss, because its key is a string
-   a caller may have persisted from an earlier read — see § Both lookups can
-   miss.
+   and which therefore keeps its own two characters and enters by-offset** — is
+   zero-width **at the end of its sibling `car`**, immediately after the last
+   element. _Not_ at the closing delimiter, which would put it outside its
+   parent whenever anything separates the last element from the close (`(1 2 )`,
+   a close on its own line, a trailing comment) and would have no answer at all
+   for an abbreviation, which has no closing delimiter. And _not_ at the end of
+   its parent's span, which names the same offset for every list of two or more
+   elements and the wrong one for a list of exactly one: in `(1)` the
+   terminator's parent is the written head pair, whose span ends at 3, just past
+   the close — so the sibling-`car` rule puts it at 2 and the parent-span rule
+   puts it exactly where the previous sentence forbids. **The projection is
+   total over the paths this result produced**: every path reachable by walking
+   these datums resolves to a span. The lookup's type still admits a miss,
+   because its key is a string a caller may have persisted from an earlier read
+   — see § Both lookups can miss.
 3. **Only written datums enter by-offset.** Structural datums are reachable
    through by-path and are absent from the offset index — the same treatment the
    zero-width terminator gets, for the same reason: indexing something with no
@@ -362,12 +356,12 @@ writing the union by hand is what keeps the type from asserting something the
 
 - **A path names exactly one datum, and one datum has exactly one path.** Every
   atom is allocated fresh, so two occurrences of `foo` are two records that
-  compare equal and are not the same object. **Nothing here makes `eq?` hold**
-  (human ruling 2026-09-17): a consumer whose Scheme needs interned symbols or
-  shared numerals interns the lexeme itself, on ingest. Structural equality is
-  what the reader offers — two datums read from different sources, at different
-  offsets, in different calls, compare equal when they stand for the same Scheme
-  datum — and identity is what it deliberately does not.
+  compare equal and are not the same object. **Nothing here makes `eq?` hold**:
+  a consumer whose Scheme needs interned symbols or shared numerals interns the
+  lexeme itself, on ingest. Structural equality is what the reader offers — two
+  datums read from different sources, at different offsets, in different calls,
+  compare equal when they stand for the same Scheme datum — and identity is what
+  it deliberately does not.
 - **By-offset has holes, and cannot not have them.** Whitespace between forms
   and comment text belong to no datum. This is a real divergence from the index
   this module's vocabulary is modelled on, which promises every offset resolves
@@ -421,22 +415,19 @@ shape, and a joiner has to know where it stops:
   what can be wrong. Both are defined in
   [`../lib/lexing/README.md` § The material](../lib/lexing/README.md#the-material--ubiquitous-language),
   imported from `../lib/lexing/types.js`, and carried in **no** `types.ts` of
-  this module's. **This entry once read "a member of _the reader's_ closed
-  failure vocabulary… enumerated in the refusal map below and carried in
-  `types.ts`"**, and all three clauses are now false: the vocabulary is shared
-  with `skimming/`, the map below no longer enumerates the lexical rows, and
-  this directory's `types.ts` re-exports none of it. What is this module's is
-  **which five of the nine it constructs** — see § Owns.
+  this module's. The vocabulary is shared with `skimming/`, the refusal map
+  below does not enumerate the lexical rows, and this directory's `types.ts`
+  re-exports none of it. What is this module's is **which five of the nine it
+  constructs** — see § Owns.
 - **Lexical fault** — defined in
   [`../lib/lexing/README.md` § The material](../lib/lexing/README.md#the-material--ubiquitous-language):
   two kinds, **token-abandoning** and **in-token**, distinguished mechanically
-  by whether the token survives. Not restated here — it was, at length, and the
-  two copies had already drifted before either was committed. The consequence
-  this module depends on: an unterminated string has consumed the source to its
-  end, so `"foo (bar` yields **no tokens at all** rather than `(` and `bar`, and
-  **the open delimiter never reaches building to open a phantom frame**. That
-  last clause is the composition's and is why the entry is pointed at rather
-  than deleted.
+  by whether the token survives. Not restated here, because two copies of it
+  drift. The consequence this module depends on: an unterminated string has
+  consumed the source to its end, so `"foo (bar` yields **no tokens at all**
+  rather than `(` and `bar`, and **the open delimiter never reaches building to
+  open a phantom frame**. That last clause is the composition's and is why the
+  entry is pointed at rather than deleted.
 - **Structural fault** — a fault building finds: a token it cannot place, or a
   frame still open when the tokens run out. Never found by lexing, which holds
   no structural knowledge.
@@ -455,7 +446,7 @@ entry exists to prevent:
   does, end to end.
 - **Transforming** is **atom → a consumer's own value**: turning
   `{ k: 'integer', l: '42' }` into whatever kind of number that consumer's
-  Scheme has. **This module does not do it, at all** (human ruling 2026-09-17).
+  Scheme has. **This module does not do it, at all.**
 
 So a reader reads; a consumer transforms, once, on ingest. The reader stops at
 the classification because the choice a host makes — fixnum against bignum,
@@ -531,14 +522,11 @@ carry a consequence here that the shared entry does not state:
 
 ### Excludes
 
-- **Lexing, now that it is a module of its own.** Delimiters, atoms, comments,
-  string escapes, abbreviation prefixes and the datum-comment marker — deciding
-  where each token starts and ends, what kind it is, and what span it occupies —
-  were owned here and are now [`../lib/lexing/`](../lib/lexing/README.md)'s.
-  This bullet moved from **Owns** to **Excludes** on 2026-09-17 and is recorded
-  rather than deleted, because a reader who knew the old list needs to see that
-  the line moved rather than that the subject vanished. `read` still performs
-  it; this directory no longer implements it.
+- **Lexing, which is a module of its own.** Delimiters, atoms, comments, string
+  escapes, abbreviation prefixes and the datum-comment marker — deciding where
+  each token starts and ends, what kind it is, and what span it occupies — are
+  [`../lib/lexing/`](../lib/lexing/README.md)'s. `read` performs it; this
+  directory does not implement it.
 
 - **Evaluation, in every form.** Nothing here applies a procedure, looks up a
   binding, or runs anything. An evaluator is a future sibling in this region,
@@ -569,11 +557,10 @@ stated once, in
 [`../lib/lexing/README.md` § Scope of the syntax](../lib/lexing/README.md#scope-of-the-syntax):
 what is lexed, what refuses as `unreadable-token`, why a vector is a partial
 refusal rather than a whole one, and why the infinities and NaNs lex as ordinary
-symbols rather than refusing. **That last row corrects what this section used to
-claim** — `+inf.0`, `-inf.0`, `+nan.0` and `-nan.0` were listed here among the
-`unreadable-token` refusals, and they are not [measured: `scan('+inf.0')` → one
-`symbol` token, zero failures]. A consumer that wants them refused is adding a
-rule, not restoring one.
+symbols rather than refusing. **`+inf.0`, `-inf.0`, `+nan.0` and `-nan.0` are
+not `unreadable-token` refusals** [measured: `scan('+inf.0')` → one `symbol`
+token, zero failures]. A consumer that wants them refused is adding a rule to
+the grammar.
 
 What this module adds to that list is structural and is the whole of its
 addition:
@@ -616,7 +603,7 @@ evaluator must never be handed a partially-read program.
 | `''` with nothing after it, or `(a ')`           | **two** and **one** `dangling-prefix` — one per prefix left waiting, the way an unclosed open is reported per frame. `'(a` is **not** one: that prefix has a datum coming and the list's own `unclosed-list` is the report |
 | `(a . )`, `(. a)`, `( . )`, `a . b` at top level | one `misplaced-dot`                                                                                                                                                                                                        |
 | `(a . b . c)`                                    | one `misplaced-dot`, at the second dot                                                                                                                                                                                     |
-| `(a . b c)`                                      | one `misplaced-dot`, at the dot — a tail is **exactly one** datum, so more than one after the dot is a dot where a tail cannot go (human ruling 2026-09-18)                                                                |
+| `(a . b c)`                                      | one `misplaced-dot`, at the dot — a tail is **exactly one** datum, so more than one after the dot is a dot where a tail cannot go                                                                                          |
 | `(a ' . b)`, `' . a`                             | one `dangling-prefix` at the prefix and one `misplaced-dot` — the prefix does not reach past the dot                                                                                                                       |
 | `#; #; . a b`                                    | `dangling-prefix` at the second `#;` and `misplaced-dot` — the first `#;` still discards `a`                                                                                                                               |
 | `' #; . a`                                       | `dangling-prefix` at the `#;` and `misplaced-dot` — the quote is outside the discard and takes `a`                                                                                                                         |
@@ -656,22 +643,21 @@ which one you meant.
   wrapper** — it is the answer to "what did lexing decide this text was", which
   the reader had to compute in order to refuse `1.2.3`, and publishing it is
   cheaper for everyone than making each consumer re-derive it.
-- **Every pair is a pair — cons cells, spelled `[car, cdr]`** (human ruling
-  2026-09-16). A proper list is a chain of pairs ending in the empty list,
-  exactly as Scheme defines it, so `(1 2 3)` is `[1, [2, [3, null]]]` and
-  `(1 2 . 3)` is `[1, [2, 3]]`. Here `(1 . (2 3))` _is_ `(1 2 3)` because the
-  shape leaves no other way to write it, rather than because a rule normalizes
-  it.
+- **Every pair is a pair — cons cells, spelled `[car, cdr]`.** A proper list is
+  a chain of pairs ending in the empty list, exactly as Scheme defines it, so
+  `(1 2 3)` is `[1, [2, [3, null]]]` and `(1 2 . 3)` is `[1, [2, 3]]`. Here
+  `(1 . (2 3))` _is_ `(1 2 3)` because the shape leaves no other way to write
+  it, rather than because a rule normalizes it.
 
   **What is rejected, and what is not.** The rejected alternative is a flat
   array per proper list with a second shape for improper ones — that buys
   element indexing and pays for it with a normalization rule the reader has to
   apply and a consumer has to trust. An array as the CELL is a different thing
   entirely: it flattens nothing, so every property above survives untouched,
-  including the no-second-encoding one. **Both costs the earlier ruling accepted
-  are unchanged too** — a consumer still walks the cdr slot rather than indexing
-  elements, and hand-written test data still nests — which is the clearest
-  evidence that what moved is the spelling and not the model.
+  including the no-second-encoding one. **Both costs of the cons model stand
+  under it too** — a consumer walks the cdr slot rather than indexing elements,
+  and hand-written test data nests — which is the clearest evidence that the
+  array is a spelling of the model and not a different one.
 
   What it buys is that a datum path is a **literal access path** into the
   structure rather than a domain address needing translation, and that a pair
@@ -692,20 +678,18 @@ which one you meant.
   beside the pair and the atom rather than as a box invented to dodge a
   collision.
 
-- **Every atom is a record of a kind and a lexeme** (human ruling 2026-09-17,
-  reversing "a symbol is a bare string; a string is a one-key box" of
-  2026-09-16). `foo` reads as `{ k: 'symbol', l: 'foo' }`; `"foo"` reads as
-  `{ k: 'string', l: 'foo' }`. The earlier spelling distinguished those two with
-  a box on the string and left every other atom bare, which worked and cost one
-  asymmetry, one wrapper, and two hazards a caller could walk into. **What the
-  uniform record buys is not the distinction — the box already bought that — but
-  that the reader publishes its classification instead of consuming it.** Five
-  kinds, one shape, no wrapper that exists for one member, and `1` still
-  distinguishable from `1.0` at the far end of a `postMessage`.
-- **Reading produces structure and classification, not values** (human ruling
-  2026-09-17). This replaces the commitment that atoms are values here by
-  construction, and it is a narrowing of what the module claims rather than a
-  change of what it does with text. `read` yields the shape of the data and the
+- **Every atom is a record of a kind and a lexeme.** `foo` reads as
+  `{ k: 'symbol', l: 'foo' }`; `"foo"` reads as `{ k: 'string', l: 'foo' }`. The
+  earlier spelling distinguished those two with a box on the string and left
+  every other atom bare, which worked and cost one asymmetry, one wrapper, and
+  two hazards a caller could walk into. **What the uniform record buys is not
+  the distinction — the box already bought that — but that the reader publishes
+  its classification instead of consuming it.** Five kinds, one shape, no
+  wrapper that exists for one member, and `1` still distinguishable from `1.0`
+  at the far end of a `postMessage`.
+- **Reading produces structure and classification, not values.** Atoms are not
+  values here by construction, and that bounds what the module claims rather
+  than what it does with text. `read` yields the shape of the data and the
   reader's reading of every atom in it; **what an atom's text means is the
   consumer's**, decided once, on ingest. Two consequences a reader should hold
   rather than discover: `(equal? '(1 2) (list 1 2))` is a question about a
@@ -713,14 +697,14 @@ which one you meant.
   two sides of it are built by different machinery; and this module's output is
   not itself a Scheme value — it is a faithful account of one.
 
-  **This is not lexing moved downstream**, which is the failure the previous
-  commitment named and rejected. The lexing is done, here, once: the escape
-  table is applied, `1.2.3` and `1e` are refused, and the integer/decimal split
-  is decided and **published as `k`**. A consumer reads a classification; it
-  does not re-derive one. What moves is the transformation from a classified
-  lexeme to a number — the choice a _host_ makes, fixnum against bignum, exact
-  rational against IEEE double, which was never a reading decision and which a
-  reader cannot make for everyone at once.
+  **This is not lexing moved downstream**, which is a failure this module names
+  and rejects. The lexing is done, here, once: the escape table is applied,
+  `1.2.3` and `1e` are refused, and the integer/decimal split is decided and
+  **published as `k`**. A consumer reads a classification; it does not re-derive
+  one. What moves is the transformation from a classified lexeme to a number —
+  the choice a _host_ makes, fixnum against bignum, exact rational against IEEE
+  double, which was never a reading decision and which a reader cannot make for
+  everyone at once.
 
 - **Exactness survives reading, and nothing here decides it.** `1` reads as
   `{ k: 'integer', l: '1' }` and `1.0` as `{ k: 'decimal', l: '1.0' }`, so the
@@ -746,12 +730,10 @@ which one you meant.
   would record what an evaluator will do, which nothing at read time knows.
   Lexical facts are safe to publish; semantic ones are not.
 
-- **Locations live beside the datums, never on them** (human ruling 2026-09-16,
-  re-affirmed 2026-09-17 against a proposal to carry offsets on the atom). Every
-  datum in a successful result has a span, reachable through the by-path
-  projection and the by-offset index. None of it is stored _on_ a datum, and two
-  of the three original reasons are stronger than when they were written: a span
-  on a datum breaks structural equality between two identical datums read from
+- **Locations live beside the datums, never on them.** Every datum in a
+  successful result has a span, reachable through the by-path projection and the
+  by-offset index. None of it is stored _on_ a datum, for two reasons: a span on
+  a datum breaks structural equality between two identical datums read from
   different sources — `(1 . (2 3))` would stop equalling `(1 2 3)` — and it
   would have to be skipped by every walk a consumer writes. **A pair could not
   carry one even if this were wanted**: a pair is an array, and `JSON.stringify`
@@ -759,12 +741,10 @@ which one you meant.
   `JSON.stringify` drops it silently, and `structuredClone` keeps it [measured
   2026-09-17]. So a span on a pair would survive `postMessage` and vanish under
   JSON — inconsistent across two boundaries this module treats as equivalent,
-  which is a worse failure than losing it in both. The third reason no longer
-  holds and is recorded as spent — an atom is a record now, and could carry a
-  span; it does not, so that the projection stays the one shape that works for
-  every datum kind uniformly. The projection remains the shape that works for
-  every datum kind uniformly, and a consumer walking the tree accumulates the
-  path it needs for free.
+  which is a worse failure than losing it in both. An atom, being a record,
+  could carry a span; it does not. The projection remains the shape that works
+  for every datum kind uniformly, and a consumer walking the tree accumulates
+  the path it needs for free.
 - **The projection is shaped for entwining, deliberately.** `embody` already
   addresses AST nodes by a dot-delimited, `postMessage`-safe path and exposes
   `byPath` and `byOffset` over it
@@ -779,14 +759,14 @@ which one you meant.
   it"_.
 - **Domain failure is a value; a throw is an infrastructure fault.** Every
   malformed-source condition returns. The only throws are malformed calls.
-- **No caller code runs inside reading** (human ruling 2026-09-17). There is no
-  injection point, no factory, and no configuration — so every failure this
-  module reports is a fact about the source, and the failure vocabulary has no
-  member describing something a caller did. The earlier design took a set of
-  factories and classified an escaping throw as `'enlivening-failed'`; deleting
-  the seam deletes the cause with it. What the module gains is that its purity
-  is structural rather than promised: there is nothing to run, so there is
-  nothing to run badly.
+- **No caller code runs inside reading.** There is no injection point, no
+  factory, and no configuration — so every failure this module reports is a fact
+  about the source, and the failure vocabulary has no member describing
+  something a caller did. The earlier design took a set of factories and
+  classified an escaping throw as `'enlivening-failed'`; deleting the seam
+  deletes the cause with it. What the module gains is that its purity is
+  structural rather than promised: there is nothing to run, so there is nothing
+  to run badly.
 - **The result is frozen, with no exception anywhere.** Every object in it was
   built by this module **or handed to it by the lexical stage, which freezes
   nothing on purpose**, so there is no exception set for anything to consult.
@@ -825,17 +805,17 @@ which one you meant.
   mutable line number, which is the mistake this wording exists to foreclose.
 
 - **Serialization safety is a guarantee of the module, not a property of a
-  configuration** (human ruling 2026-09-17). The whole result is plain objects,
-  arrays, strings, numbers, booleans and `null` — always, because nothing else
-  can get in. The previous design could promise this of its defaults only: an
-  injected factory could return a `BigInt` and make `JSON.stringify` throw, and
-  return values were never validated. Two hazards go with it, both of which were
-  documented rather than prevented — a factory returning a bare array produced a
-  **pair**, since a pair IS a two-element array, so a rational spelled
-  `[numerator, denominator]` silently became `(numerator . denominator)`; and a
-  factory returning `null` produced the **empty list**, which
-  `Number(lexeme) || null` reaches on the input `0`. Neither is representable
-  now, because nothing outside this module writes a datum.
+  configuration.** The whole result is plain objects, arrays, strings, numbers,
+  booleans and `null` — always, because nothing else can get in. The previous
+  design could promise this of its defaults only: an injected factory could
+  return a `BigInt` and make `JSON.stringify` throw, and return values were
+  never validated. Two hazards go with it, both of which were documented rather
+  than prevented — a factory returning a bare array produced a **pair**, since a
+  pair IS a two-element array, so a rational spelled `[numerator, denominator]`
+  silently became `(numerator . denominator)`; and a factory returning `null`
+  produced the **empty list**, which `Number(lexeme) || null` reaches on the
+  input `0`. Neither is representable now, because nothing outside this module
+  writes a datum.
 
   One bound remains, and it is a **shape rather than a number**: under cons
   cells a list's **length is its object depth**, so serializing one long list
@@ -850,9 +830,9 @@ which one you meant.
   placed, and the only iteration is over flat containers whose element depth is
   fixed.
 
-- **Block comments and datum comments are read, not refused** (human ruling
-  2026-09-16). **That `#| ... |#` nests, counted by depth, is lexical and is
-  stated below the seam** — see
+- **Block comments and datum comments are read, not refused.** **That
+  `#| ... |#` nests, counted by depth, is lexical and is stated below the seam**
+  — see
   [`../lib/lexing/README.md` § What this seam excludes](../lib/lexing/README.md#what-this-seam-excludes),
   which is also where the reason lives: nesting is depth-counting, not bracket
   matching. What is this module's is `#;`, which arrives as a bare marker token
@@ -870,10 +850,9 @@ which one you meant.
   first — and a datum a datum comment discards is never placed, so no atom is
   ever built for text that was commented out.
 - **Reading is linear in the source's LENGTH and quadratic in its NESTING DEPTH,
-  and nothing is capped** (human ruling 2026-09-18, narrowing "linear in the
-  source" once the by-path projection was implemented and the claim measured
-  false). **The lexical half of this claim is stated below the seam** — one
-  monotonic cursor, no re-reading, lookahead bounded at two characters
+  and nothing is capped.** **The lexical half of this claim is stated below the
+  seam** — one monotonic cursor, no re-reading, lookahead bounded at two
+  characters
   ([`../lib/lexing/README.md` § Design commitments](../lib/lexing/README.md#design-commitments))
   — and that half is unqualified: **lexing is linear, full stop**. This bullet
   is the composition's, and the qualifier is the structural stage's alone.
@@ -956,13 +935,12 @@ would pass for as long as the seam holds and say nothing when it breaks.
 a whole-graph literal is written out every time — and under tagged atoms that is
 affordable only for small forms. The unit that matters is **lines, not
 characters**: `printWidth` is 80, so `(define (square x) (* x x))` lands as
-**thirteen lines** inside a `toStrictEqual`, against one for the bare-value
-spelling this module used to publish [measured 2026-09-17]. The per-spelling
-character comparison that the spine ruling turns on is in § Design commitments,
-where it is held at one variable; the figure here is what a suite actually reads
-like. **So: a whole-graph literal up to about three elements, and an accessor
-walk beyond that** (human ruling 2026-09-17). Choosing per-assertion by feel is
-what produces two styles in one suite.
+**thirteen lines** inside a `toStrictEqual`, against one for a bare-value
+spelling [measured 2026-09-17]. The per-spelling character comparison behind the
+cons-cell spelling is in § Design commitments, where it is held at one variable;
+the figure here is what a suite actually reads like. **So: a whole-graph literal
+up to about three elements, and an accessor walk beyond that.** Choosing
+per-assertion by feel is what produces two styles in one suite.
 
 **`toStrictEqual`, not `toEqual`.** `toEqual` ignores `undefined`-valued
 properties and does not compare prototypes, which is exactly the looseness the
@@ -979,8 +957,7 @@ of its members is indexable.
 **Where a spelling is contractual but the test that discriminates it is far
 off.** The published contract decides which spelling is written, not the nearest
 literal that passes the cluster in hand, and the construction site carries the
-reason (human ruling 2026-09-17). By-offset is the case the suites make: its two
-properties are stated in
+reason. By-offset is the case the suites make: its two properties are stated in
 [`data-model.md` § Invariants](./data-model.md#invariants-binding-separately-held-values-at-the-same-instant),
 and the cluster that first constructs it discriminates neither — the tests that
 tell a right spelling from a wrong one are `by-offset` and
@@ -988,13 +965,10 @@ tell a right spelling from a wrong one are `by-offset` and
 literal and rewriting it later is what leaves a published property standing
 unasserted in between.
 
-**One `describe` cluster is one increment** (human ruling 2026-09-16). These
-suites are un-skipped a cluster at a time, not a test at a time, which widens
-the unit `DEV.md` § Phase 1 step 5 states as its default — "exactly one test
-goes red per increment". Recorded here because it governs how this suite is
-consumed and because it had been cited across several commit bodies without a
-home; a ruling only a commit body carries is findable but not readable where it
-binds.
+**One `describe` cluster is one increment.** These suites are un-skipped a
+cluster at a time, not a test at a time, which widens the unit `DEV.md` § Phase
+1 step 5 states as its default — "exactly one test goes red per increment".
+Stated here because it governs how this suite is consumed.
 
 Two consequences follow, and both have already happened rather than being
 anticipated. A cluster's tests do not all fail on the un-skip — three of them

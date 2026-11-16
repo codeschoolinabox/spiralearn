@@ -16,15 +16,12 @@
  * consumer receives on its own is an intermediate, not a projection.
  *
  * THE FAILURE VOCABULARY IS WHOLE AT NINE, and only four of the nine are ever
- * constructed here (human ruling 2026-09-17, reversing a 4/5 split ruled earlier
- * the same day). The split reasoned from what `scan` EMITS — a producer fact —
- * while a union's job is to be what a consumer REPORTS. `skimming/` reports
- * eight of the nine through `skim` and all nine through `skim-cons`, and
- * `reading/` owes all nine, so splitting would force anyone holding both to
- * merge two failure types to report one list, and the region would carry two
- * names for `unclosed-list`. The ruling has since been vindicated: the cause it
- * kept for a consumer that did not construct it, `misplaced-dot`, is now
- * constructed by `skim-cons` (2026-09-18).
+ * constructed here. A 4/5 split would reason from what `scan` EMITS — a
+ * producer fact — while a union's job is to be what a consumer REPORTS.
+ * `skimming/` reports eight of the nine through `skim` and all nine through
+ * `skim-cons`, and `reading/` owes all nine, so splitting would force anyone
+ * holding both to merge two failure types to report one list, and the region
+ * would carry two names for `unclosed-list`.
  *
  * NOTHING HERE IS FROZEN, and that is a published obligation rather than an
  * omission. Every span and every failure `scan` returns is owned and frozen by
@@ -97,10 +94,9 @@ type SourceSpan = {
  *   when the tokens ran out. Reported ONCE PER OPEN FRAME, so a six-deep form
  *   missing its last close yields six, every one pointing at a syntactically
  *   correct open. The count is what the machine knows, not a guess at which one
- *   you meant. Spans that open delimiter ALONE (human ruling 2026-09-16),
- *   because no consumer converts an offset into a position — that happens once,
- *   here — so no fold has a position for the end of the source unless a token
- *   gave it one.
+ *   you meant. Spans that open delimiter ALONE, because no consumer converts
+ *   an offset into a position — that happens once, here — so no fold has a
+ *   position for the end of the source unless a token gave it one.
  * - `'unexpected-close'` — a close delimiter with no open frame. Recorded and
  *   discarded; `)))` yields three.
  * - `'delimiter-mismatch'` — a close of the wrong kind, `(a]` or `[a)`. The
@@ -113,9 +109,9 @@ type SourceSpan = {
  *   The escape is taken literally and the scan continues to the closing quote,
  *   so the rest of the string never leaks out to be lexed as code. SPANS THE
  *   TWO CHARACTERS OF THE ESCAPE, not the token around it, and one string
- *   holding several bad escapes yields one failure each (human ruling
- *   2026-09-16) — the only cause recorded inside a token that still completes,
- *   and the only one whose span is narrower than the thing that produced it.
+ *   holding several bad escapes yields one failure each — the only cause
+ *   recorded inside a token that still completes, and the only one whose span
+ *   is narrower than the thing that produced it.
  * - `'unterminated-block-comment'` — a `#|` with no matching `|#`, counting
  *   nesting, before the end of the source.
  * - `'dangling-prefix'` — one of the FIVE prefix forms with no datum after it
@@ -129,14 +125,12 @@ type SourceSpan = {
  *   (reported at the second), a dot at top level, or a dot reached while a
  *   prefix at its own level still waits for its datum (`(a ' . b)` — not
  *   `'(a . b)`, whose quote waits outside the list). THE DEFINITION GOVERNS,
- *   NOT THE LIST — `skimming/skim-cons.ts` refuses the third although an
- *   earlier spelling here omitted it.
+ *   NOT THE LIST — `skimming/skim-cons.ts` refuses the third.
  *   Constructible by any consumer whose structure HAS a tail slot: not by a flat
  *   n-ary array, which has no position a `.` cannot occupy, but by `reading/`'s
  *   datums and by `skimming/`'s cons surface, both of which construct it. It
- *   stayed in the union while no consumer built it at all, on the ground that a
- *   cause is a fact about source text rather than about who reports it — and
- *   that ruling is now vindicated rather than merely held (2026-09-18).
+ *   belongs in the union because a cause is a fact about source text rather
+ *   than about who reports it.
  * - `'unreadable-token'` — a character sequence this seam cannot classify.
  *   Covers the out-of-scope `#` forms (`#(`, `#\a`, `#x1F`, `#true`) and
  *   number-shaped non-numbers (`1.2.3`, `1e`, `1+`), and each bar of a
@@ -146,9 +140,8 @@ type SourceSpan = {
  *
  * NINE MEMBERS, and the membership test is that a cause is A FACT ABOUT SCHEME
  * SOURCE TEXT — not the count, which is what looks wrong until it is explained.
- * No member describes something a caller did, because no caller code runs here
- * (human ruling 2026-09-17, deleting `'enlivening-failed'` with the seam that
- * produced it). The identifier says the test out loud, which is why it keeps a
+ * No member describes something a caller did, because no caller code runs
+ * here. The identifier says the test out loud, which is why it keeps a
  * `Source` prefix where `Read` would have named a stage this seam is not.
  */
 type SourceFailureCause =

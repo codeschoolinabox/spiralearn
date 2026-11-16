@@ -3,11 +3,10 @@
 
 # reading — Data Model
 
-This document is the reader's **data twin** (`twin-doc: machine + data`, human
-ruling 2026-09-16, given once the module began returning a span projection as
-well as datums). Where the machine twin
-([`notional-machine.md`](./notional-machine.md)) models what does the
-processing, this document models what is processed: the shapes this module
+This document is the reader's **data twin** (`twin-doc: machine + data`, owed
+because the module returns a span projection as well as datums). Where the
+machine twin ([`notional-machine.md`](./notional-machine.md)) models what does
+the processing, this document models what is processed: the shapes this module
 produces, holds and hands on — their identity, their owners, their lifetimes,
 which are ground truth and which are restatements, the invariants binding two
 separately-held values at the same instant, and what is deliberately never
@@ -26,13 +25,10 @@ first instance
 - **A datum's identity is its datum path.** The path is the only identity that
   crosses the boundary: a plain dot-delimited string, `postMessage`-safe,
   persistable, comparable. **A path names exactly one datum, and one datum has
-  exactly one path** (human ruling 2026-09-17, reversing "the reverse is not a
-  function" of 2026-09-16). Every atom is a freshly allocated record, so two
+  exactly one path.** Every atom is a freshly allocated record, so two
   occurrences of `foo` are two objects that compare equal and are not the same
-  object; no two paths address one value any more. What changed is not the rule
-  but the shape it described — the old claim was true because a symbol was a
-  bare primitive string and an interning factory could hand one instance to two
-  paths, and neither of those exists now.
+  object; no two paths address one value. No atom is a bare primitive string and
+  no interning factory exists, so nothing can hand one instance to two paths.
 
   **Nothing here makes `eq?` hold, and nothing here is asked to.** A consumer
   whose Scheme needs interned symbols or shared numerals interns the lexeme
@@ -82,15 +78,15 @@ here means sole reference, not authorship:
   was measured by [`../lib/lexing/`](../lib/lexing/README.md), which freezes
   nothing on purpose. There is still no exception set, and the reason is
   narrower than authorship: nothing **foreign to the region** arrives, and what
-  does arrive comes with a published obligation to freeze it rather than a hope
-  (human ruling 2026-09-17). So freezing happens wherever it is cheapest rather
-  than wherever a value was made, bounded by one rule: **no freeze whose
-  recursion depth is a function of the input.** The structural stage freezes
-  each cell and each atom as it places one, because the graph's depth is the
-  source's. The entry freezes the result object, the four containers, and —
-  completely, per element, at a depth its type fixes — every span in the by-path
-  record and every failure in the merged list, each of which holds a span and
-  two position objects a one-level freeze would leave mutable.
+  does arrive comes with a published obligation to freeze it rather than a hope.
+  So freezing happens wherever it is cheapest rather than wherever a value was
+  made, bounded by one rule: **no freeze whose recursion depth is a function of
+  the input.** The structural stage freezes each cell and each atom as it places
+  one, because the graph's depth is the source's. The entry freezes the result
+  object, the four containers, and — completely, per element, at a depth its
+  type fixes — every span in the by-path record and every failure in the merged
+  list, each of which holds a span and two position objects a one-level freeze
+  would leave mutable.
 - **Never held at all**: the token sequence and the builder's frame stack. Both
   exist between the two stages and reach no result. **The token sequence is not
   this module's to begin with** — it arrives from
@@ -130,10 +126,9 @@ Which shapes carry an authority's own reading, and which the module could
 recompute:
 
 - **Given**: the source string, and nothing else. There is no configuration to
-  restate, and **the result restates the source in part** (human ruling
-  2026-09-17): every atom carries the lexeme it was built from. The earlier
-  shape restated neither, and made a result's usefulness conditional on a string
-  the result does not carry.
+  restate, and **the result restates the source in part**: every atom carries
+  the lexeme it was built from. The earlier shape restated neither, and made a
+  result's usefulness conditional on a string the result does not carry.
 - **The module's ground truth**: the datum sequence, every atom's kind and
   lexeme, the failure list, and the spans of **written** datums. Those spans are
   the load-bearing case. **Lexing measures each token against the one source —
@@ -190,18 +185,18 @@ The type system cannot state these; the stages enforce them:
   position restates the end.
 - **Containment.** A datum's span contains the span of every datum beneath it,
   the zero-width terminator included — which is why that terminator is anchored
-  at the end of its sibling `car` rather than at the closing delimiter (human
-  ruling 2026-09-16) — where "that terminator" means the one a close delimiter
-  synthesizes, a literally written `()` in tail position being a written datum
-  that keeps its own span. Anchored at the delimiter it would sit outside its
-  parent whenever anything separates the last element from the close, and
-  `(1 2 )` would falsify this line. Anchoring it at the end of its PARENT'S span
-  keeps containment and is therefore not caught here — the two rules name the
-  same offset for every list of two or more elements — but for a list of exactly
-  one the terminator's parent is the written head pair, so `(1)` would place it
-  at 3, just past the close, which is the placement this bullet's first sentence
-  rejects. Containment is what makes deepest-wins well-defined; a violation
-  would make by-offset ambiguous rather than merely wrong.
+  at the end of its sibling `car` rather than at the closing delimiter — where
+  "that terminator" means the one a close delimiter synthesizes, a literally
+  written `()` in tail position being a written datum that keeps its own span.
+  Anchored at the delimiter it would sit outside its parent whenever anything
+  separates the last element from the close, and `(1 2 )` would falsify this
+  line. Anchoring it at the end of its PARENT'S span keeps containment and is
+  therefore not caught here — the two rules name the same offset for every list
+  of two or more elements — but for a list of exactly one the terminator's
+  parent is the written head pair, so `(1)` would place it at 3, just past the
+  close, which is the placement this bullet's first sentence rejects.
+  Containment is what makes deepest-wins well-defined; a violation would make
+  by-offset ambiguous rather than merely wrong.
 - **Positions restate one source.** Every line and column on every span was
   computed against the same string the offsets index. A span assembled from two
   reads would satisfy the type and break this.
@@ -245,15 +240,14 @@ The type system cannot state these; the stages enforce them:
   commented datum the way R7RS treats a datum comment as atmosphere. And the
   rule is stated here because no datum the suite places forces it — an
   independent wrap stack beside a discard counter satisfies every test that
-  places a datum, discarding being idempotent and order-free (human ruling
-  2026-09-18); only a dot reached while prefixes wait, which refuses them in
-  stack order, tells the two apart.
+  places a datum, discarding being idempotent and order-free; only a dot reached
+  while prefixes wait, which refuses them in stack order, tells the two apart.
 
   A dot is no datum: it spends the stack as a datum would, and fails — from the
   top, each wrap refused, the first discard refused and the cascade stopping —
   so whatever lies below keeps waiting, the same reach-past `('#;a b)` shows,
   and the one consequence `README.md` § Edge cases now reaches (`#; #; . a b`,
-  `' #; . a`) (human ruling 2026-11-15).
+  `' #; . a`).
 
 ## What is never written down
 
@@ -265,11 +259,8 @@ contract precisely because no artifact shows them:
   refers to a token. Its TYPE, by contrast, is exported — from
   **`../lib/lexing/types.ts`**, not from this directory's. The shape crosses
   three files in two modules, so it cannot be file-local, and **where it lives
-  is no longer this module's ruling to make**:
-  [`README.md` § Where this sits](./README.md#where-this-sits) records the
-  earlier one — _it settles where that shape lives: in `types.ts`, exported_,
-  meaning this directory's — as **overturned** (2026-09-17). The premise
-  survives; only the directory changed.
+  is not this module's to settle**:
+  [`README.md` § Where this sits](./README.md#where-this-sits) says why.
 - **The frame stack.** The builder's record of what is still open never leaves
   building; an unclosed frame becomes a failure, and the stack itself is
   discarded. **Each frame holds more than its elements** — the open delimiter's
@@ -294,14 +285,12 @@ contract precisely because no artifact shows them:
   terminator and `(1 . ())`'s written `()` occupy the SAME path with different
   spans and different marks. The record is never frozen, is born and discarded
   inside one call, and what a consumer receives is spans keyed by path and
-  nothing more (human rulings 2026-09-16 for the mark, 2026-09-18 for the
-  record's shape). [`DOCS.md` § Execution phases](./DOCS.md#execution-phases)
-  names it as Index's input.
+  nothing more. [`DOCS.md` § Execution phases](./DOCS.md#execution-phases) names
+  it as Index's input.
 - **A lexeme that reached no atom.** Lexing produces one for every token,
   including those a datum comment discards and those a failing read throws away;
   only a lexeme that is placed survives, on its atom. **The lexeme of a placed
-  atom is written down** (human ruling 2026-09-17, replacing "handed to an
-  enlivener and dropped") — it is the atom's second field, and it is why the
+  atom is written down** — it is the atom's second field, and it is why the
   original text of an atom is recoverable without the source **in every case but
   two**: a string atom carries **decoded** content, so the four characters of
   `"a\nb"` cannot reproduce the six that were written, and the four synthesized

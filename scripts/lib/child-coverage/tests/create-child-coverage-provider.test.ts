@@ -280,12 +280,12 @@ describe('createChildCoverageProvider', () => {
 				expect(map.fileCoverageFor(fixture).getLineCoverage()[3]).toBe(2);
 			});
 
-			it.skip('two children ran different functions → each branch of one child that ran both, taken as there', async () => {
+			it('two children ran different functions → each branch of one child that ran both, taken as there', async () => {
 				const both = await takenBranchesOf('ab');
 				expect(await takenBranchesOf('a', 'b')).toMatchObject(both);
 			});
 
-			it.skip('two children ran different functions → a path neither took counts zero', async () => {
+			it('two children ran different functions → a path neither took counts zero', async () => {
 				expect(Object.values(await takenBranchesOf('a', 'b'))).toContain(false);
 			});
 
@@ -391,7 +391,7 @@ describe('createChildCoverageProvider', () => {
 				).toEqual([pathToFileURL(fixture).href]);
 			});
 
-			it.skip('two children ran the fixture → converted as one script', async () => {
+			it('two children ran the fixture → converted as one script', async () => {
 				const convert = vi.spyOn(
 					V8CoverageProvider.prototype as unknown as Record<
 						'convertCoverage',

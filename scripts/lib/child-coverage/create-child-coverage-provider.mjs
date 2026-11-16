@@ -1,4 +1,11 @@
 import path from 'node:path';
+// Not the bare name: vite resolves it to dist/lib/index.mjs, whose
+// extensionless imports node cannot load; this is the CommonJS file node
+// loads for it.
+import {
+	cloneScriptCov,
+	mergeProcessCovs,
+} from '@bcoe/v8-coverage/dist/lib/index.js';
 import { V8CoverageProvider } from '@vitest/coverage-v8/dist/provider.js';
 import CHILD_COVERAGE_CARRIER from './child-coverage-carrier.mjs';
 import readChildScripts from './read-child-scripts.mjs';
@@ -91,7 +98,7 @@ export default function createChildCoverageProvider() {
 		);
 		const childMap = await converter.convertCoverage.call(
 			provider,
-			{ result: scripts },
+			{ result: mergedByUrl(scripts) },
 			RAW_PROJECT,
 		);
 		const map = await stock().generateCoverage.call(provider, options);
@@ -110,6 +117,15 @@ export default function createChildCoverageProvider() {
 
 	function childFolder() {
 		return path.join(provider.coverageFilesDirectory, 'child-v8');
+	}
+
+	/** @param {readonly import('./types.mjs').ScriptCoverage[]} scripts */
+	function mergedByUrl(scripts) {
+		// `mergeProcessCovs` sorts and writes what it is given; the child scripts
+		// are frozen.
+		return mergeProcessCovs([
+			{ result: scripts.map((script) => cloneScriptCov(script)) },
+		]).result;
 	}
 
 	/** @param {string} file */

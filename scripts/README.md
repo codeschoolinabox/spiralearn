@@ -23,6 +23,7 @@ repo. Nothing here ships with the Docusaurus site build.
 | `make-worktree.mjs`         | Agent worktrees: makes `.worktrees/<branch>` from the shared tree's branch, with a folder of links for `node_modules/`                                                   | `npm run worktree:make -- <branch>`                                           |
 | `remove-worktree.mjs`       | Agent worktrees: removes a clean, merged agent worktree, never `--force`; the branch stays                                                                               | `npm run worktree:remove -- <branch>`                                         |
 | `pre-push-coverage.mjs`     | Push coverage check: lists each commit a push would carry that the human must see: unreadable settings lines, merges, trigger hits at `off`, every `diff` or `trace` one | `npm run check:push-coverage`                                                 |
+| `check-provenance.mjs`      | Provenance check: lists the task references module docs and code still hold, by file and kind                                                                            | `npm run check:provenance`                                                    |
 | `context-gauge.mjs`         | Context gauge: a UserPromptSubmit hook's command that prints the handoff notice once the session's context size reaches its bound, 600,000 tokens                        | `npm run context:gauge` (by hand; the hook's registration runs `node`)        |
 
 One more entry point has no npm script:
@@ -31,9 +32,9 @@ provider, which `vitest.config.ts` names
 ([§ Child-process coverage](#child-process-coverage)).
 
 **Standing rule:** new checks get their own npm script — never added to
-`lint-all.mjs`, and never a blocking CI step while repo-wide lint debt burns
-down. A job that runs existing tests on another node, such as `gauge-node-20`,
-is not a new check.
+`lint-all.mjs`, and never a blocking CI step while `lint:js`'s `--max-warnings`
+cap is above 0. A job that runs existing tests on another node, such as
+`gauge-node-20`, is not a new check.
 
 ## Shared leaves
 
@@ -1361,9 +1362,10 @@ check uses.
   branch adds nothing the base lacks.
 - **clean** — the worktree has no modified, staged or untracked path; an ignored
   path (`node_modules/`, `build/`, a cache) does not count.
-- **merge facts** — what the check reads from git for its judgement: HEAD's
-  branch and commit, the base's tip, whether the base is inside the branch and
-  whether the branch is merged, and each path the worktree holds uncommitted.
+- **merge facts** — what the check reads for its judgement: HEAD's branch and
+  commit, the base's tip, whether the base is inside the branch and whether the
+  branch is merged, each path the worktree holds uncommitted, and the flags in
+  the files the branch changes ([§ Provenance check](#provenance-check)).
 - **expected tips** — the merging branch, HEAD's commit and the base's tip as
   read before the merge steps, which the re-inspection's merge facts must still
   show.
@@ -1383,15 +1385,23 @@ check uses.
   - **merged** — the branch adds nothing to the base: HEAD is on the base's tip
     or behind it.
   - **unclean** — each path the worktree holds uncommitted, named.
+  - **provenance** — a file the branch changes still holds a task reference the
+    provenance check finds, each named with its line
+    ([§ Provenance check](#provenance-check)): DEV.md's rule binds a file on
+    touch, so the branch that touches it clears it.
   - **moved** — after the steps, HEAD's branch, HEAD's commit or the base's tip
     is not the one the check read before them.
 - **merge steps** — `npm run typecheck`, `npm run format:check`,
-  `npm run test:unit`, `npm run check:governance`, `npm run test:hooks` and
-  `npm run build`: the `validate` job's `run:` steps in ci.yml's order, less the
-  pre-push hook's excluded commands — the npm upgrade and `npm ci`, which would
-  reinstall npm on the machine and rewrite the shared install — and less
-  `npm run lint`, which ci.yml marks `continue-on-error: true` and so never
-  blocks CI. Each runs on the worktree with `CI=true`; the first that fails
+  `npm run test:unit`, `npm run lint`, `npm run check:governance`,
+  `npm run test:hooks` and `npm run build`: the `validate` job's `run:` steps in
+  ci.yml's order, less the pre-push hook's excluded commands — the npm upgrade
+  and `npm ci`, which would reinstall npm on the machine and rewrite the shared
+  install. ci.yml lets no step fail, so lint blocks the merge as it blocks CI:
+  ESLint errors, more warnings than `lint:js`'s `--max-warnings` allows (the
+  count the tree held when lint became blocking, lowered as warnings clear),
+  markdownlint errors and misnamed files. Lint adds about a minute to the check
+  [measured 2026-11-16, two runs of `npm run lint` in an agent worktree: 56 s
+  and 74 s]. Each runs on the worktree with `CI=true`; the first that fails
   stops the rest. A test pins the list against `validate`'s steps and the
   excluded commands. Where the branch changes no tooling path,
   `npm run test:unit` runs without the tooling tests.
@@ -1439,9 +1449,10 @@ check uses.
 
 ### Boundary
 
-- Reads git only, read-only, through plumbing — HEAD's branch and commit, the
-  base's tip, the two ancestry questions, the changed paths by `git diff-tree` —
-  and `git status` without its optional lock. Every git call runs with the
+- Reads git, read-only, through plumbing — HEAD's branch and commit, the base's
+  tip, the two ancestry questions, the changed paths by `git diff-tree` — and
+  `git status` without its optional lock; and, for the flags, the in-scope files
+  the branch changes, from the worktree, as UTF-8. Every git call runs with the
   file-system monitor off and replace refs ignored, and every git call and every
   merge step runs without the variables `git rev-parse --local-env-vars` lists
   as repository-local, as the pre-push hook's do.
@@ -1471,7 +1482,7 @@ check uses.
   checkout would fail.
 - Not covered: the time between the check's exit and the merge — a base that
   moves in between needs a new run, and the ready verdict prints the tips it
-  judged so the merging agent can compare them; lint; the browser test project;
+  judged so the merging agent can compare them; the browser test project;
   `.github/workflows/deploy.yml`; the `gauge-node-20` job, whose tests the check
   runs on the host's node, not on v20.11.0; GitHub's own run on a pull request's
   merge commit. It installs no signal handlers and has no time limit: a
@@ -1568,6 +1579,16 @@ each agent session makes and removes its own worktree under that policy. Sketch:
   left out, as per-worktree caches the tools make. The **link plan** is that
   split of the shared install's entry names: linked, copied, left out. The exact
   rule: `lib/worktree/plan-module-links.mjs`.
+- **hooks copy** — the agent worktree's own copy of the folder a relative
+  `core.hooksPath` names — husky's `.husky/_`, generated by the human's install
+  and ignored by its own `.gitignore` — each regular file copied with its mode.
+  Git reads a relative hooks path against the top level of the worktree a
+  command runs in, so without the copy no git hook runs in an agent worktree
+  [measured 2026-11-16, git 2.50.1]. A copy, not a link: a linked folder is an
+  untracked path, which makes the worktree unclean and git's removal refuse
+  [measured, the same day]. Where the hooks path is absolute or unset, the hooks
+  already run and nothing is copied. The exact rule:
+  `lib/worktree/plan-hook-copy.mjs`.
 - **governance exclude** — the line `"claudeMdExcludes": ["**/.worktrees/**"]`
   in the shared tree's `.claude/settings.local.json`, the human's. With it, a
   session launched in the shared tree, and a subagent it spawns, foreground or
@@ -1601,7 +1622,7 @@ each agent session makes and removes its own worktree under that policy. Sketch:
   - **not merged** — the branch adds commits the base lacks. Remove only.
 - **made** — `git worktree add` of the new branch at `.worktrees/<branch>`, from
   the base's tip, with no upstream, locked with the make lock; then the folder
-  of links, by the link plan.
+  of links, by the link plan; then the hooks copy, where one is owed.
 - **make lock** — git's lock on an agent worktree whose reason is exactly
   `lib/worktree/make-lock-reason.mjs`'s text: git then refuses a single
   `git worktree remove --force` on it [measured 2026-11-13, git 2.50.1], so an
@@ -1620,16 +1641,19 @@ each agent session makes and removes its own worktree under that policy. Sketch:
   call with the file-system monitor off and replace refs ignored, without the
   variables `git rev-parse --local-env-vars` lists, as the merge check's do. A
   branch name reaches only git's argv and standard input, and the printed lines.
-  Reads the shared install's listing and, for a notice only, the shared tree's
-  `.claude/settings.local.json`.
+  Reads the shared install's listing, the shared tree's `core.hooksPath` and the
+  listing of the folder a relative one names, and, for a notice only, the shared
+  tree's `.claude/settings.local.json`.
 - Writes only the new branch's ref, git's worktree record in the common git
   directory — the make lock in it included — and `.worktrees/<branch>/` — git's
-  checkout and the folder of links — with `.worktrees/` itself where git makes
-  it; removes only through git, and lifts no lock but the make lock. Never
-  `--force`, never a `git branch` subcommand, never a delete of its own, never
-  an install: the global hooks see only `npm run`, so each of these is a test (§
-  Tests).
-- Make prints a notice where the governance exclude is missing.
+  checkout, the folder of links and the hooks copy — with `.worktrees/` itself
+  where git makes it; removes only through git, and lifts no lock but the make
+  lock. Never `--force`, never a `git branch` subcommand, never a delete of its
+  own, never an install: the global hooks see only `npm run`, so each of these
+  is a test (§ Tests).
+- Make prints a notice where the governance exclude is missing, and one where a
+  relative hooks path names no folder to copy or holds an empty, `.` or `..`
+  segment.
 
 ### Output
 
@@ -1642,10 +1666,10 @@ its tip, and any notice; or, removed, the path and the branch left in place.
 
 - `0` — made, or removed.
 - `2` — the command could not run, or stopped part-way: a git call failed, a
-  link could not be made, or an error it did not expect (it catches every one).
-  A worktree left half-made is removed with the remove command. A removal git
-  refuses after the make lock was lifted leaves the worktree registered and
-  unlocked.
+  link or the hooks copy could not be made, or an error it did not expect (it
+  catches every one). A worktree left half-made is removed with the remove
+  command. A removal git refuses after the make lock was lifted leaves the
+  worktree registered and unlocked.
 - `3` — refused, before anything was written.
 
 ### Running
@@ -1699,6 +1723,20 @@ check).
   uncommitted work, since `.worktrees/` is ignored content [measured 2026-11-05,
   git 2.50.1]. Remove the agent worktrees first; the measured-facts oracle run
   in that shared tree lists them — run from another checkout, it does not.
+- The hooks copy is the shared folder's files as make read them: a later install
+  that rewrites them does not reach a worktree made before it. A worktree made
+  without the hooks copy — by a make that lacked it, or by `git worktree add`
+  itself — runs no git hook until the folder is copied in by hand (`mkdir`, then
+  `cp -p` of each file, its `.gitignore` included) or an install runs there.
+- A hooks folder the branch tracks as a link, or one under a linked parent, is
+  followed: the copy is written where the link resolves — outside
+  `.worktrees/<branch>/`, past [§ Boundary](#boundary), where the link points
+  there — and a file already there stops make at it, exit 2.
+- The hooks copy assumes husky's shape: a folder the branch does not track,
+  ignored by a `.gitignore` among its own files. A hooks folder the branch
+  tracks as a folder is checked out already, so make stops at its first file,
+  exit 2; one with no such `.gitignore` — or a copy cut short before it — leaves
+  the worktree unclean, and the remove command refuses it.
 - A package added to the shared install after a worktree was made is missing
   from its folder of links until it is made again. A branch that changes
   `package.json` needs its own install, which these commands never run; what
@@ -1741,12 +1779,15 @@ its `*-repo.ts` beside them — run it as a child process in throwaway
 repositories made by `scripts/tests/temp-repo.ts`: a folder of links, its `.bin`
 a link too, whose targets are a decoy folder, outlives a removal with the decoy
 intact; no git call the entries make carries `--force` or a `branch` subcommand;
-no install runs; no file is deleted except by git's removal; a worktree make
-made holds the make lock; the remove command unlocks before it removes, and only
-a make lock — another reason is refused and its lock left in place; a removal
-git refuses after the unlock leaves the worktree unlocked; every refusal leaves
-the repository's refs, worktrees and files as they were. Run with
-`npm run test:unit scripts/`; `npm run typecheck:scripts` enforces the typedefs.
+no install runs; no file is deleted except by git's removal; under a relative
+hooks path the hooks copy is made, leaves the worktree clean, runs the branch's
+own pre-commit and pre-merge-commit scripts, and the remove command still
+removes the worktree; a worktree make made holds the make lock; the remove
+command unlocks before it removes, and only a make lock — another reason is
+refused and its lock left in place; a removal git refuses after the unlock
+leaves the worktree unlocked; every refusal leaves the repository's refs,
+worktrees and files as they were. Run with `npm run test:unit scripts/`;
+`npm run typecheck:scripts` enforces the typedefs.
 
 ## Push coverage check
 
@@ -2170,3 +2211,85 @@ The pure steps are tested with injected values in a `tests/` folder beside them,
 beside property tests written with fast-check; the dump reading on a temporary
 folder; the provider in-process, with a fake vitest context and dumps a child
 `node` wrote. Run with `npm run test:unit scripts/lib/child-coverage/`.
+
+## Provenance check
+
+The check that finds the task references
+[DEV.md § No task references in module docs or code](../DEV.md#no-task-references-in-module-docs-or-code)
+forbids, where a pattern can: it lists them across the repository, and the merge
+check refuses a branch that leaves one in a file it changes
+([§ Merge check](#merge-check), the provenance refusal). DEV.md's rule binds on
+touch, per file, so a file nobody touches keeps its references; the branch that
+touches one clears it. Sketch:
+[DOCS.md § Provenance check](./DOCS.md#provenance-check).
+
+### Ubiquitous language
+
+- **in scope** — a path DEV.md's rule binds that the check reads: the root
+  `README.md`; and under `src/`, `scripts/`, `eslint-rules/` and
+  `.claude/hooks/`, every code file and every module document — a README, a
+  DOCS, a notional-machine or data-model document, or a Markdown file under a
+  folder named ux — less every path with `deprecated` in a segment, and less
+  this check's own module and tests, which quote the patterns. The exact rule:
+  `lib/check-provenance/is-in-scope.mjs`.
+- **flag** — one line of an in-scope file holding a task reference of a kind the
+  check knows, with its path, line and the text matched:
+  - **dated ruling** — the word ruling with a date beside it;
+  - **measured tag** — a sourced-claim tag's opening, the `measured` kind with
+    its colon, which module docs and code owe none of;
+  - **stale status** — a phrase saying a thing is not there yet.
+
+  The exact patterns: `lib/check-provenance/find-flags.mjs`. Each was sampled
+  for precision before it was fixed; words with many honest uses were left out.
+
+- **listing** — each file holding a flag, with its counts by kind, and the
+  total.
+
+### Boundary
+
+- Reads `git ls-files`, through git's plumbing in the merge check's isolated
+  environment, and the working tree's files; writes nothing.
+- Judges lines alone, by pattern: a reference split across two lines, or phrased
+  in words no pattern holds — a review's finding, a campaign's name, a ruling
+  with no date — is not found. The rule binds those too; the check is a floor,
+  never the rule.
+
+### Output
+
+On stdout, every line through the escape step of
+[§ Shared leaves](#shared-leaves): one line per file holding a flag, then the
+total; or, on exit 3, the refusal on stdout; or, on exit 2, the cause on stderr.
+
+### Exit
+
+- `0` — listed, whatever the count: the listing blocks nothing.
+- `2` — the command could not run.
+- `3` — refused: an argument was given.
+
+### Running
+
+`npm run check:provenance` (`node scripts/check-provenance.mjs`), from a
+worktree's top level. The merge check runs the same patterns over the files its
+branch changes.
+
+### Stated limits
+
+- A machine twin named other than notional-machine, or a module document outside
+  the four roots, is out of scope.
+- Code outside the four roots — the top level's configuration files, `stryker/`,
+  `vitest-stubs/` — and `.html`, `.css` and `.mdx` files are out of scope,
+  though DEV.md's rule binds all code.
+- A test fixture that must quote a pattern builds it from parts, as
+  `scripts/tests/check-merge-provenance.test.ts` does; the check exempts only
+  its own module.
+- A file the branch changes that git lists as deleted, or only moves with its
+  content unchanged, or that the worktree holds as no regular file, is not read.
+
+### Tests
+
+The pure steps — the scope, the flags and the listing — are tested with injected
+values in a `tests/` folder beside them in `lib/check-provenance/`, beside
+property tests written with fast-check; the entry as a child process in a
+throwaway repository, `scripts/tests/check-provenance.test.ts`; the merge
+check's provenance refusal beside its other process tests. Run with
+`npm run test:unit scripts/`.

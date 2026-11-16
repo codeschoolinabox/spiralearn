@@ -276,6 +276,62 @@ describe('judgeMergeState', () => {
 		});
 	});
 
+	describe('before the steps — the provenance refusal', () => {
+		const FLAGS = [
+			{ path: 'src/a/README.md', line: 3, kind: 'dated-ruling', text: 'x' },
+			{ path: 'src/a/README.md', line: 9, kind: 'measured-tag', text: 'y' },
+			{ path: 'scripts/b.mjs', line: 1, kind: 'stale-status', text: 'z' },
+		];
+
+		it('one flag → refused, provenance, naming it', () => {
+			expect(judgeMergeState(facts({ flags: FLAGS.slice(0, 1) }))).toEqual({
+				kind: 'refused',
+				refusals: [
+					{
+						kind: 'provenance',
+						failure:
+							'task references in files the branch changes: src/a/README.md:3 (dated-ruling: x)',
+						fix: "remove each as DEV.md § No task references in module docs or code gives — the reason stays, the who, the when and the task go — commit, then run the check again; npm run check:provenance lists every file's",
+					},
+				],
+			});
+		});
+
+		it('many flags → one refusal, each named in the order given', () => {
+			expect(first(judgeMergeState(facts({ flags: FLAGS }))).failure).toBe(
+				'task references in files the branch changes: src/a/README.md:3 (dated-ruling: x), src/a/README.md:9 (measured-tag: y), scripts/b.mjs:1 (stale-status: z)',
+			);
+		});
+
+		it('after unclean, last of the refusals before the steps', () => {
+			expect(
+				kinds(
+					judgeMergeState(
+						facts({ branchRef: null, uncleanPaths: ['a'], flags: FLAGS }),
+					),
+				),
+			).toEqual(['detached', 'unclean', 'provenance']);
+		});
+
+		// WHY these two can never be red first: they guard against an
+		// implementation that does too much, and pass against today's judge.
+		it('head-is-base still stands alone', () => {
+			expect(
+				kinds(
+					judgeMergeState(
+						facts({ branchRef: 'refs/heads/main', flags: FLAGS }),
+					),
+				),
+			).toEqual(['head-is-base']);
+		});
+
+		it('not judged at the re-inspection', () => {
+			expect(judgeMergeState(facts({ flags: FLAGS }), EXPECTED).kind).toBe(
+				'ready',
+			);
+		});
+	});
+
 	describe('at the re-inspection', () => {
 		it('nothing moved and a clean worktree → ready, with the expected tips', () => {
 			expect(judgeMergeState(facts({}), EXPECTED)).toEqual({
@@ -387,6 +443,7 @@ function facts(overrides: Record<string, unknown>) {
 		isInside: true,
 		isMerged: false,
 		uncleanPaths: [],
+		flags: [],
 		...overrides,
 	};
 }

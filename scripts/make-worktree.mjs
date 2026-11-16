@@ -59,6 +59,14 @@
  *     malformed JSON, `null` or another value that is not an object,
  *     `claudeMdExcludes` missing or not an array — gives `false`, never a
  *     failure.
+ *   - `hooksPath` — `git config --get core.hooksPath`: exit 0 → its first
+ *     line; exit 1 → `null` (unset).
+ *   - `baseHookEntries` — where `hooksPath` is not `null` and starts with
+ *     neither `/` nor `~`: the names `readdir` gives for
+ *     `<topLevel>/<hooksPath>`, in its order, kept where `lstat` reads a
+ *     regular file (a link or a folder there is left out); `null` where there
+ *     is no folder there (`ENOENT` or `ENOTDIR`); any other error is one it did
+ *     not expect. Otherwise `null`, and nothing is read.
  *
  *   A git call that fails — a non-zero exit it does not name above, or a
  *   signal — fails closed: exit 2, its cause `git <its arguments after
@@ -67,7 +75,8 @@
  *   `exit status <its exit status>` (for a signal, `signal <its name>`; for a
  *   git that could not be started, the error's message).
  * - **Judge** — `judgeMakeFacts(facts)`; refused → every refusal printed,
- *   exit 3.
+ *   exit 3. Its `TypeError`, from the hook plan, is an error it did not
+ *   expect: a directory listing never yields one.
  * - **Make** — `git worktree add --quiet --no-track --lock
  *   --reason=<MAKE_LOCK_REASON> -b <branch> .worktrees/<branch> <baseSha>`,
  *   the reason one argument, the default export of
@@ -93,6 +102,15 @@
  *     the target;
  *   - each `skip` entry — nothing.
  *
+ *   Then `planHookCopy(hooksPath, baseHookEntries)`; where it is `copy`, the
+ *   folder `<path>/<folder>` made with its parents (`.husky/` is the branch's
+ *   own, checked out), and each entry copied into it from
+ *   `<topLevel>/<folder>/<entry>` with `copyFileSync` and `COPYFILE_EXCL` — a
+ *   file already there, a link included, is an error it did not expect, never
+ *   overwritten or followed — then given the shared
+ *   file's mode with `chmodSync`; `none` and `uncopied` write nothing (the
+ *   notice came from the judgement).
+ *
  *   An error here is one it did not expect: exit 2, the worktree left
  *   half-made, nothing deleted (scripts/README.md § Agent worktrees › Exit).
  * - **Report** — on stdout, `make-worktree: made <quoted path>`, the path
@@ -112,11 +130,15 @@
 
 import { spawnSync } from 'node:child_process';
 import {
+	chmodSync,
+	constants,
+	copyFileSync,
 	lstatSync,
 	mkdirSync,
 	readdirSync,
 	readFileSync,
 	readlinkSync,
+	statSync,
 	symlinkSync,
 } from 'node:fs';
 import path from 'node:path';
@@ -125,10 +147,12 @@ import isolateGitEnvironment from './lib/ci-act/isolate-git-environment.mjs';
 import judgeMakeFacts from './lib/worktree/judge-make-facts.mjs';
 import MAKE_LOCK_REASON from './lib/worktree/make-lock-reason.mjs';
 import parseWorktreeArguments from './lib/worktree/parse-worktree-arguments.mjs';
+import planHookCopy from './lib/worktree/plan-hook-copy.mjs';
 import planModuleLinks from './lib/worktree/plan-module-links.mjs';
 import escapeText from './lib/shared/escape-text.mjs';
 
 /** @typedef {import('./lib/worktree/types.mjs').MakeFacts} MakeFacts */
+/** @typedef {import('./lib/worktree/types.mjs').HookCopy} HookCopy */
 /** @typedef {import('./lib/worktree/types.mjs').WorktreeRefusal} WorktreeRefusal */
 /** @typedef {import('./lib/worktree/types.mjs').WorktreeExitCode} WorktreeExitCode */
 /**
@@ -247,6 +271,7 @@ function readMakeFacts(branch, topLevel, context) {
 		pathExists: readPathExists(worktreePathOf(topLevel, branch)),
 		baseModuleEntries: readBaseModuleEntries(topLevel),
 		hasExclude: readHasExclude(topLevel),
+		...readHookFacts(topLevel, context),
 	};
 }
 
@@ -381,6 +406,48 @@ function readHasExclude(topLevel) {
 }
 
 /**
+ * @param {string} topLevel
+ * @param {GitContext} context
+ * @returns {Pick<MakeFacts, 'hooksPath' | 'baseHookEntries'>}
+ */
+function readHookFacts(topLevel, context) {
+	const { status, stdout } = runGit(
+		['config', '--get', 'core.hooksPath'],
+		context,
+		[0, 1],
+	);
+	const hooksPath = status === 0 ? firstLine(stdout) : null;
+	const isRelative =
+		hooksPath !== null &&
+		!hooksPath.startsWith('/') &&
+		!hooksPath.startsWith('~');
+	return {
+		hooksPath,
+		baseHookEntries: isRelative
+			? readRegularFileNames(path.join(topLevel, hooksPath))
+			: null,
+	};
+}
+
+/**
+ * @param {string} folder
+ * @returns {string[] | null} The names of the regular files directly in
+ *   `folder`, in `readdir`'s order; `null` where there is no folder there.
+ */
+function readRegularFileNames(folder) {
+	try {
+		return readdirSync(folder).filter((name) =>
+			lstatSync(path.join(folder, name)).isFile(),
+		);
+	} catch (error) {
+		if (isMissing(error) || isNotFolder(error)) {
+			return null;
+		}
+		throw error;
+	}
+}
+
+/**
  * `git worktree add`, then the folder of links by the link plan.
  *
  * @param {MakeFacts} facts
@@ -422,6 +489,33 @@ function makeWorktree(facts, worktreePath, context) {
 			path.join(sharedModules, entry),
 			path.join(linkedModules, entry),
 		);
+	}
+
+	const hookCopy = planHookCopy(facts.hooksPath, facts.baseHookEntries);
+	if (hookCopy.kind === 'copy') {
+		copyHookFolder(topLevel, worktreePath, hookCopy);
+	}
+}
+
+/**
+ * The shared tree's hooks folder copied into the worktree: each entry with
+ * `COPYFILE_EXCL`, so a file already there, a link included, is an error and
+ * never overwritten or followed, then given the shared file's mode.
+ *
+ * @param {string} topLevel
+ * @param {string} worktreePath
+ * @param {Extract<HookCopy, { kind: 'copy' }>} hookCopy
+ */
+function copyHookFolder(topLevel, worktreePath, hookCopy) {
+	const sharedFolder = path.join(topLevel, hookCopy.folder);
+	const copiedFolder = path.join(worktreePath, hookCopy.folder);
+	mkdirSync(copiedFolder, { recursive: true });
+	for (const entry of hookCopy.entries) {
+		const shared = path.join(sharedFolder, entry);
+		const copied = path.join(copiedFolder, entry);
+		const mode = statSync(shared).mode & 0o7777;
+		copyFileSync(shared, copied, constants.COPYFILE_EXCL);
+		chmodSync(copied, mode);
 	}
 }
 
@@ -518,6 +612,18 @@ function isMissing(error) {
 	return (
 		error instanceof Error &&
 		/** @type {NodeJS.ErrnoException} */ (error).code === 'ENOENT'
+	);
+}
+
+/**
+ * @param {unknown} error
+ * @returns {boolean} Whether the file system found a file where a folder was
+ *   asked for.
+ */
+function isNotFolder(error) {
+	return (
+		error instanceof Error &&
+		/** @type {NodeJS.ErrnoException} */ (error).code === 'ENOTDIR'
 	);
 }
 

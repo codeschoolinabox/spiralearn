@@ -221,7 +221,7 @@ describe('the merge check against throwaway repositories', () => {
 				const repo = toolingRepo('src/feature.md');
 				const fake = pathWithGit(
 					repo,
-					`case " $* " in *" diff-tree "*) printf 'boom\\n' >&2; exit 128;; esac\n`,
+					`case " $* " in *" diff-tree "*" --name-only "*) printf 'boom\\n' >&2; exit 128;; esac\n`,
 				);
 				const result = check(repo, ['main'], {
 					PATH: `${fake}:${process.env.PATH ?? ''}`,

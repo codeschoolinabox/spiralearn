@@ -35,6 +35,7 @@ function factsArbitrary() {
 			uncleanPaths: fc.array(fc.string({ minLength: 1, maxLength: 6 }), {
 				maxLength: 3,
 			}),
+			flags: fc.constant([]),
 		})
 		.map(({ tip, ...rest }) => ({
 			...rest,

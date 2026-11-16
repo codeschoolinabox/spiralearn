@@ -41,8 +41,10 @@ describe('the merge check against throwaway repositories', () => {
 				const repo = readyRepo({ failing: 'test:unit' });
 				check(repo, ['main']);
 				expect(
-					['check:governance', 'build'].map((name) => ranStep(repo, name)),
-				).toEqual([false, false]);
+					['lint', 'check:governance', 'build'].map((name) =>
+						ranStep(repo, name),
+					),
+				).toEqual([false, false, false]);
 			},
 			TIMEOUT,
 		);
@@ -64,7 +66,7 @@ describe('the merge check against throwaway repositories', () => {
 			() => {
 				const repo = readyRepo({ failing: 'test:unit' });
 				expect(check(repo, ['main']).stdout).toContain(
-					'check-merge: step npm run test:unit: failed\ncheck-merge: step npm run check:governance: not run',
+					'check-merge: step npm run test:unit: failed\ncheck-merge: step npm run lint: not run',
 				);
 			},
 			TIMEOUT,

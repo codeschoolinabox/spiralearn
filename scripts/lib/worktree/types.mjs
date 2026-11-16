@@ -26,6 +26,16 @@
  *   under the shared tree's `node_modules/`; `null` when it has none.
  * @property {boolean} hasExclude Whether the shared tree's
  *   `.claude/settings.local.json` lists the `.worktrees/` exclude.
+ * @property {string | null} hooksPath The shared tree's `core.hooksPath`, as
+ *   git prints it; `null` when unset.
+ * @property {readonly string[] | null} baseHookEntries The names of the regular
+ *   files directly in the folder a relative `hooksPath` names in the shared
+ *   tree; `null` when there is no such folder or the path is not relative.
+ *
+ * @typedef {{ kind: 'none' } | { kind: 'uncopied', notice: string } | { kind:
+ *   'copy', folder: string, entries: readonly string[] }} HookCopy The hook
+ *   plan: no copy owed, a copy owed but not made (with the notice to print), or
+ *   the folder to copy and its files.
  *
  * @typedef {object} RemoveFacts What the remove command read, as plain data
  *   for the judgement.

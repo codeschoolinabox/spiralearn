@@ -104,14 +104,14 @@ to realign.
 | **focus**          | draw only this subtree. The information-hiding channel, and what makes a breadcrumb load-bearing rather than decorative                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | **abbreviation**   | `'x` · `` `x `` · `,x` · `,@x`. The reader keeps them **as typed**: `'x` is `["'", "x"]`, a branch with no brackets                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
-⚠ **Three homonyms, resolved here rather than in review.** `SpansByPath` is one
-name for two types — `skimming/`'s, keyed by a sexp path, and `reading/`'s,
-keyed by a datum path; a module importing both must alias one. **A path names a
-different node under each shape** — `$.0.1` is the second _element_ of the first
-form under one grammar and the _tail_ of it under the other; both are well
-formed, both yield a span, so `ConsPath` is branded and the compiler answers it.
-And **`ViewMode` is already live** in `lenses/writeme/types.ts`, which is why
-this module's is `DrawingMode`.
+⚠ **Three homonyms, resolved here.** `SpansByPath` is one name for two types —
+`skimming/`'s, keyed by a sexp path, and `reading/`'s, keyed by a datum path; a
+module importing both must alias one. **A path names a different node under each
+shape** — `$.0.1` is the second _element_ of the first form under one grammar
+and the _tail_ of it under the other; both are well formed, both yield a span,
+so `ConsPath` is branded and the compiler answers it. And **`ViewMode` is
+already live** in `lenses/writeme/types.ts`, which is why this module's is
+`DrawingMode`.
 
 ## What is here
 
@@ -130,7 +130,7 @@ kept
 | `index-source.ts`   | which sexp owns each character, how deep it is, and its residue     |
 | `segment-source.ts` | the source as runs of one owner and one verdict — the span→DOM seam |
 
-**Walking and naming a tree**
+**Walking and naming a tree** — visiting sexps and addressing them by path
 
 | file                | answers                                                |
 | ------------------- | ------------------------------------------------------ |

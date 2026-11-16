@@ -269,10 +269,14 @@ Within scope, four kinds of documentation, with strict separation:
     narrative — that goes in the commit message or git history. The contract is
     in present tense.
 - **Plan files** (per-task scratchpad files; for the Claude Code workflow these
-  live at `~/.claude/plans/*.md`, other tools use their own location): context,
-  scope, review rounds, open questions, verification. Ephemeral; deleted or
-  archived when the task lands. May contain process narrative as long as it's
-  pruned aggressively
+  live at `~/.claude/plans/*.md`, other tools use their own location): the state
+  of the work, not its history — the human's rule: the RESUMPTION POINT, the
+  open items and readings, the rulings on the work, the ledger — SHAs, one
+  verdict line per review, pass lines, base tips and lists of what was dropped,
+  which the reviews read — a trial's owed record, and the fan-out's signal tally
+  and lessons line, which later briefs and sensor proposals read; no histories,
+  tallies or lessons blocks beyond those, git keeping what was done. Ephemeral;
+  deleted or archived when the task lands, pruned as it goes
   ([HUMANS.md § Plan-clutter discipline](./HUMANS.md#plan-clutter-discipline)
   covers the pruning).
 - **Handoff files** (`*-HANDOFF.md` at repo or directory root,

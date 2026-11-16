@@ -266,7 +266,12 @@ The session's SHA list
   one the per-commit security trigger fires on at `diff` or `trace` its pass
   line — at `off` none is owed
   ([the skill's § A pass per commit and a coverage check before a push](./SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push));
-  a missing one is a finding.
+  a missing one is a finding. No other finding is raised on the ledger's or the
+  plan's own form — a line's or a tag's form, review prose — the human's rule; a
+  drop missing from the list of what was dropped, and a false or unsupported
+  claim a later reader acts on
+  ([the pre-merge review's focus areas](./SKILL.md#pre-merge-review)), stay
+  findings.
 - A commit whose ledger review line is a re-verify line, or a raising review's
   line with `, proposals applied as written`, is fix-only
   ([the skill's § Resolution Rules](./SKILL.md#resolution-rules)): a change in

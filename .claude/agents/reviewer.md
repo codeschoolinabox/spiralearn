@@ -238,8 +238,10 @@ Run these two focus areas even when the prompt does not name them:
   the change's list of what was dropped, or — for an ordinary edit, which owes
   no list — still true and needed. Do this BEFORE judging style. Such a deletion
   is a finding even when the result reads better.
-- **Sourced claims** — every repo-state claim in the changeset's plans and
-  handoffs carries `[measured:]`, `[read:]`, or `[relayed:]` with its evidence.
+- **Sourced claims** — a repo-state claim a later reader acts on — in a
+  RESUMPTION POINT, a handoff or a review report — that is false, or that no
+  `[measured:]`, `[read:]` or `[relayed:]` evidence supports — a bare claim
+  among them — is a finding; a tag's or a line's form is not, the human's rule.
   Run the commands yourself rather than accepting a reported count.
 
 ### Review node

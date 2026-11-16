@@ -483,9 +483,11 @@ areas below.
 - Security: an OWASP Top 10 pass across the changed files, scaled to the
   changeset — no-op for pure content, thorough where code touches untrusted
   input or a trust boundary.
-- **Sourced claims**: across the whole changeset, every repo-state claim in the
-  changeset's plans and handoffs carries `[measured:]`/`[read:]`/`[relayed:]`
-  with its evidence ([§ Sourced claims](../../../DEV.md#sourced-claims)). Run
+- **Sourced claims**: across the whole changeset, a repo-state claim a later
+  reader acts on — in a RESUMPTION POINT, a handoff or a review report — that is
+  false, or that no `[measured:]`/`[read:]`/`[relayed:]` evidence supports — a
+  bare claim among them — is a finding; a tag's or a line's form is not, the
+  human's rule ([§ Sourced claims](../../../DEV.md#sourced-claims)). Run
   `npm run check:governance` yourself rather than accepting a reported count.
 - Non-Negotiable Invariants: confirm every invariant in
   [§ Non-Negotiable Invariants](../../../AGENTS.md#non-negotiable-invariants)

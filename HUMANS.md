@@ -558,8 +558,12 @@ A live plan is what we are doing now, not what we considered — its ledger of
 SHAs, verdicts, drops and work rulings is part of what is live. When a decision
 lands, prune the rejected alternatives and the history to git; on resume, ask
 whether a cold agent could act from the plan alone. Redirect an agent that adds
-"considered alternatives": _"Drop the history. Keep only what's still live."_
-End-state docs keep process out entirely
+"considered alternatives": _"Drop the history. Keep only what's still live."_ A
+plan holds no history, tallies or lessons blocks beyond a trial's record, the
+fan-out's signal tally and its lessons line, and no reviewer raises a finding on
+its form, only on a review that never ran or a false or unsupported claim a
+later reader acts on ([› DEV.md and AGENTS.md](#devmd-and-agentsmd)). End-state
+docs keep process out entirely
 ([DEV.md § What goes in docs vs. plans vs. handoffs](./DEV.md#what-goes-in-docs-vs-plans-vs-handoffs)).
 
 ---
@@ -757,11 +761,17 @@ several rulings from one ask batch: S4b-R507 "Plan approval ruled it
 S4b-R549 "All as recommended (Recommended)". No trial log of rounds and escaped
 defects is kept: the review lines with their rounds, in the session plan's
 ledger, the orchestrator's ledger of routed points and the SHA list are the
-record, since "git history can implicitly log what was done": S4b-R553 "ok". A
-point's severity sets what it owes — a BLOCKER or IMPORTANT point re-verified by
-its reviewer where the next sentence's rule owes it, a MINOR one logged in the
-plan or fixed with no re-verify, never re-reviewed — so a re-verify spends its
-tokens where a point can block
+record, since "git history can implicitly log what was done": S4b-R553 "ok". No
+finding is raised on a plan's or a ledger's form — a tag's or a line's form,
+review prose — only on a review that never ran or a false or unsupported claim a
+later reader acts on, in a RESUMPTION POINT, a handoff or a review report
+([checklist 8](./.claude/skills/adversarial-review/checklists.md#8-the-full-review)),
+since no record-form finding changed code, a check or a fact a later reader
+meets: audit-2026-11-16 #9 "Both (Recommended)", then "Both stands"; GR-R11
+"Both readings (Recommended)". A point's severity sets what it owes — a BLOCKER
+or IMPORTANT point re-verified by its reviewer where the next sentence's rule
+owes it, a MINOR one logged in the plan or fixed with no re-verify, never
+re-reviewed — so a re-verify spends its tokens where a point can block
 ([§ Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules)):
 SCM-R31 "ok". A path-B change of 50 source lines or fewer — tests and docs not
 counted — gets one merged review at the worker's step 9 in place of its delta's,
@@ -1264,6 +1274,14 @@ off: audit-2026-11-16 #1 "Keep no bound (Recommended)". Yours:
   its context: audit-2026-11-16 #10 "Yes, only those (Recommended)". Yours:
   answering within 15 minutes where it matters; "delegation off" where you want
   a gate back.
+- [DEV.md § What goes in docs vs. plans vs. handoffs](./DEV.md#what-goes-in-docs-vs-plans-vs-handoffs),
+  with
+  [the `handoff` skill § 1](./.claude/skills/handoff/SKILL.md#1-update-the-plan-files-resumption-point):
+  a plan holds the state of the work, not its history — git keeps what was done
+  — since a record kept for its own sake costs every later reader its reading;
+  the fan-out's signal tally and lessons line stay, being inputs:
+  audit-2026-11-16 #9 "Both (Recommended)", then "Both stands"; GR-R11 "Both
+  readings (Recommended)".
 - [DEV.md § Ruling provenance](./DEV.md#ruling-provenance): governance states
   each rule's current form only — no campaign, session or module-in-progress
   specifics, rule history, dated measurement or example path, git keeping the

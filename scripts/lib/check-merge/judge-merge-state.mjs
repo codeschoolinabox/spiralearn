@@ -83,6 +83,8 @@ const FIXES = {
 	merged: "nothing to merge; commit the branch's work first if it has any",
 	unclean:
 		'commit each path through the hooks, or ask the human about any path to discard, then run the check again',
+	provenance:
+		"remove each as DEV.md § No task references in module docs or code gives — the reason stays, the who, the when and the task go — commit, then run the check again; npm run check:provenance lists every file's",
 	moved: 'run the check again: the merge must take the tips it judged',
 };
 
@@ -132,7 +134,7 @@ function refusalsBeforeTheSteps(facts) {
 			fix: FIXES.merged,
 		});
 	}
-	return [...refusals, ...uncleanRefusals(facts)];
+	return [...refusals, ...uncleanRefusals(facts), ...provenanceRefusals(facts)];
 }
 
 /**
@@ -178,6 +180,26 @@ function uncleanRefusals(facts) {
 			kind: 'unclean',
 			failure: `uncommitted: ${facts.uncleanPaths.join(', ')}`,
 			fix: FIXES.unclean,
+		},
+	];
+}
+
+/**
+ * @param {MergeFacts} facts
+ * @returns {MergeRefusal[]}
+ */
+function provenanceRefusals(facts) {
+	if (facts.flags.length === 0) {
+		return [];
+	}
+	const named = facts.flags.map(
+		(flag) => `${flag.path}:${flag.line} (${flag.kind}: ${flag.text})`,
+	);
+	return [
+		{
+			kind: 'provenance',
+			failure: `task references in files the branch changes: ${named.join(', ')}`,
+			fix: FIXES.provenance,
 		},
 	];
 }

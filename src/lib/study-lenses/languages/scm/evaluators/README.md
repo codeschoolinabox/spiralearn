@@ -25,11 +25,9 @@ evaluators/
   default-steps.ts       the step cap when a spec names none
   lib/execution-handle/  the handle factory every evaluator here builds its handle with
   substitution/          SICP's substitution model (§1.1.5), its machine on ../lib/substituting/
+  environment/           ○ SICP's environment model (§3.2), its machine on ../lib/framing/ — designed, its code to come
   sandbox/               a live bench: a program, an evaluator and its options, its events and result
 ```
-
-The environment model (§3.2) joins as `environment/`, its machine on
-`../lib/framing/`.
 
 No DOCS.md: no data crosses this module's files.
 
@@ -54,9 +52,9 @@ An evaluator is an object of three readonly function properties:
   a throw.
 
 The **spec** carries the source text, the reader's success for it, and two
-optional bounds: `seconds`, the wall-clock budget, and `steps`, the cap on
-machine steps. An evaluator widens the spec only with optional members — its
-options, for one.
+optional bounds: `seconds`, the budget on the run's own time, and `steps`, the
+cap on machine steps. An evaluator widens the spec only with optional members —
+its options, for one.
 
 The **handle** is inert at creation and starts on the first of three touches —
 the first iterator pull, an `await` or `.then`, or a read of `.result` — and
@@ -120,7 +118,8 @@ evaluator here builds its handle with
 - **ok** — the result's boolean summary; each evaluator states its own truth
   table.
 - **refusal** — `main`'s answer instead of a handle, for a spec it cannot serve.
-- **budget** — `seconds`: wall-clock time, checked between steps.
+- **budget** — `seconds`: the run's own time — the wall-clock time it spends
+  stepping, never an emitted event's wait to be pulled — checked between steps.
 - **cap** — `steps`: the most machine steps a run may take.
 
 ## Navigation

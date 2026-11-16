@@ -38,11 +38,18 @@ import type SubstitutionSpec from './types/substitution-spec.js';
  * counts it, and emits its event if the event's gate is on. Then a step whose
  * outcome is `done`, `model-break` or `error` ends the run with that outcome
  * (`done` is `'complete'`); otherwise the run ends as `'iteration-limit'` once
- * the steps taken reach `bounds.steps`, or as `'timeout'` once the wall-clock
- * time since `start` reaches `bounds.seconds`; otherwise it goes on. Every
- * step counts toward the cap, emitted or not, the ending step included: `5`
- * takes three — `form`, `value`, `done` — so it completes under a cap of 3 and
- * ends as `'iteration-limit'` under a cap of 2.
+ * the steps taken reach `bounds.steps`, or as `'timeout'` once the run's own
+ * time reaches `bounds.seconds`; otherwise it goes on. **The run's own time**
+ * is the wall-clock time it spends stepping, summed over its stretches: the
+ * first from `start` until it hands back its first event or ends, each later
+ * one from the pull that resumes it until it hands back its next event or
+ * ends, turns it gives the event loop included. The time an emitted event
+ * waits to be pulled is not counted, so a run stepped by hand, one pull per
+ * click, times out only once its own steps have taken `bounds.seconds`; a run
+ * drained without pause, as a batch run is, counts nearly all the time since
+ * `start`. Every step counts toward the cap, emitted or not, the ending step
+ * included: `5` takes three — `form`, `value`, `done` — so it completes under
+ * a cap of 3 and ends as `'iteration-limit'` under a cap of 2.
  *
  * **Yielding.** After every 100 steps the run gives the event loop a turn,
  * through a message channel, not a zero timer
@@ -150,7 +157,8 @@ export default function createSource(
 		heap: initial.heap,
 		stepsTaken: 0,
 		value: null,
-		startedAt: 0,
+		spent: 0,
+		stretchStartedAt: 0,
 		stopRequested: false,
 		turnPending: false,
 		ended: false,
@@ -166,7 +174,7 @@ export default function createSource(
 	return Object.freeze<StreamingSource<SubstitutionEvent, SubstitutionResult>>({
 		start() {
 			// eslint-disable-next-line functional/immutable-data -- the run's own clock, set once at ignition
-			run.startedAt = performance.now();
+			run.stretchStartedAt = performance.now();
 		},
 		stop() {
 			// eslint-disable-next-line functional/immutable-data -- the run's own stop flag
@@ -204,7 +212,12 @@ type Run = {
 
 	/** The last top-level form's value, `null` after a definition. */
 	value: SubstitutionValue | null;
-	startedAt: number;
+
+	/** Milliseconds the run spent stepping in its closed stretches. */
+	spent: number;
+
+	/** When the open stretch began: at `start`, then at each resume. */
+	stretchStartedAt: number;
 	stopRequested: boolean;
 
 	/** True while the run waits for its turn on the event loop. */
@@ -265,7 +278,9 @@ async function* iterate(
 			const event = eventOf(outcome, state, scope);
 			if (event !== null) {
 				run.events.push(event);
+				run.spent += performance.now() - run.stretchStartedAt;
 				yield event;
+				run.stretchStartedAt = performance.now();
 				// WHY: a stop made while the event waited has settled the run.
 				if (run.ended) return;
 			}
@@ -365,7 +380,10 @@ function endingOf(
 		return endedAs('error', { error: outcome.failure });
 	}
 	if (run.stepsTaken >= bounds.steps) return endedAs('iteration-limit');
-	if (performance.now() - run.startedAt >= bounds.seconds * 1000) {
+	if (
+		run.spent + (performance.now() - run.stretchStartedAt) >=
+		bounds.seconds * 1000
+	) {
 		return endedAs('timeout');
 	}
 	return null;

@@ -20,8 +20,9 @@
 3. **Run** (async, on-thread) — the machine is stepped from its first state.
    Each step's outcome becomes an event if its gate is on, numbered among the
    emitted events; after each step the cap and the budget are checked and a
-   cancel is honoured; every so many steps the run gives the event loop a turn.
-   Input: the program's datums. Output: the event stream.
+   cancel is honoured — the budget being the run's own time, spent stepping,
+   never an emitted event's wait to be pulled; every so many steps the run gives
+   the event loop a turn. Input: the program's datums. Output: the event stream.
 4. **Settle** (sync) — the run's end becomes its result: the outcome, the
    events, the steps taken, the last value and its text, the error or the model
    break, and the heap.
@@ -53,6 +54,11 @@ flowchart TD
   clamped to milliseconds in the browser, which would make a long run hundreds
   of times slower. A cancel lands at a yield, so the run checks for it on every
   step after one.
+- A stop (`stop()`, which the handle's cancel calls) settles the run at once
+  when the run waits between steps — before its first, or while an emitted event
+  waits to be pulled: the handle's cancel and a `for await` loop's `break` pull
+  no further, so a stop that waited for a pull might never settle. A stop made
+  while the run gives the event loop a turn is seen at its next step.
 - An event's span is the reader's span for its datum path, both `null` together;
   the reader's span record is read as it is, a missing path never replaced by a
   default.

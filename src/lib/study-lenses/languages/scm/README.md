@@ -5,10 +5,10 @@
 Scheme: the package's second language, named by its id, `scm` — never `scheme`
 or `sicp`. Today it holds the language's reading machinery, its shapes and
 drawings, a sandbox, its embodiment module, its six static levels and one
-machine lens; its evaluators are being built: the substitution evaluator runs a
-program end to end, and the environment model's is designed, its code to come.
-The contracts its members satisfy or mirror are in
-[`../../contracts/`](../../contracts/README.md).
+machine lens; its evaluators are being built: the substitution evaluator and the
+environment evaluator each run a program end to end, and only the substitution
+evaluator is on a live bench so far. The contracts its members satisfy or mirror
+are in [`../../contracts/`](../../contracts/README.md).
 
 ## What lives here
 
@@ -33,7 +33,7 @@ scm/
   lenses/components/drawings/  the shared Scheme drawings and their shell — eight drawings, one shell
   embodiments/scm/       the Scheme embodiment module — a program's tokens, read, skim and expansion behind the module's mark; three phases
   levels/                six static levels, one per stage of SICP, each a filter on the learner's source
-  evaluators/            ○ one evaluator per semantic model — substitution runs programs, watched on a live bench; the environment model designed, its code to come
+  evaluators/            ○ one evaluator per semantic model — substitution runs programs, watched on a live bench; the environment model runs programs too, on no bench yet
 ```
 
 - [`lib/`](./lib/README.md) — the shelf: a place for Scheme's helpers. Its

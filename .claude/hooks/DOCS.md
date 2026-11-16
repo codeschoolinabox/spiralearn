@@ -71,10 +71,12 @@
    shapes. A whole-command lex failure leaves every commit unknown, even where
    its piece re-lexes. It also gives each segment the directory its relative
    paths are read at, for `src-shell-write` — the `cwd`, moved by a `cd` that
-   opens the segment's subshell or comes before it by `&&` alone (README roster
-   item 12) — and reads, for each pathspec `git commit`, whether an opener
-   covering its paths comes before it with only `&&` between and no `git add` of
-   those paths (README roster item 13), in `commit-opener`'s own fail-open
+   opens the segment's subshell, comes before it by `&&` alone, or is a
+   `cd '<dir>' || exit 1 ;` before it; a `cd` before it in any other shape
+   leaves it unknown (README roster item 12) — and reads, for each pathspec
+   `git commit`, whether an opener covering its paths comes before it with only
+   `&&` between, and no `git add` of those paths, or of a folder holding one,
+   before the opener (README roster item 13), in `commit-opener`'s own fail-open
    boundary, apart from Probe's; where none does, the `commit-opener` reason. On
    a whole-command lex failure both are silent. Input: the `cwd`, the normalized
    command, `HOME`. Output: each commit's directory, or unknown; each segment's

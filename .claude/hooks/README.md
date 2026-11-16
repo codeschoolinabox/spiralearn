@@ -243,18 +243,23 @@ rules teaches both corrections in one round-trip:
     - a redirection — `>`, `>>`, `>|`, `&>` or `&>>`, an fd number before it
       included (`2>`) — whose target is such a file;
     - `sed` with in-place editing — `i`, or BSD's `I`, in a short cluster before
-      its first value-taking letter, `e`, `f` or `l` (`-i`, `-Ei`, `-i.bak`,
-      `-i ''`, `-I ''`), `--in-place`, `--in-place=<suffix>` — and an operand
-      that is such a file;
+      its first value-taking letter, `e`, `f` or `l` (`-i`, `-Ei`, `-ni`,
+      `-i.bak`, `-i ''`, `-I ''`), `--in-place`, `--in-place=<suffix>` — and an
+      operand that is such a file;
     - `perl` with `i` in a short cluster before the first of its value-taking
-      letters, `e E I M m x 0 C d D F l` (`-i`, `-pi`, `-i.bak`; `-Ilib` and
-      `-Mstrict` are no in-place), and an operand that is such a file;
+      letters, `e E I M m x C D F`, and `d` only before `:` (`-d:Mod`,
+      `-dt:Mod`; `-dti` is in-place) (`-i`, `-pi`, `-i.bak`; `-Ilib` and
+      `-Mstrict` are no in-place) — `l` and `0` take only a run of digits, so
+      `-li`, `-0i` and `-0777i` are in-place — and an operand that is such a
+      file;
     - `tee` with an operand that is such a file;
     - `python`, `python3` or `node` with `-c` or `-e` code holding `src/` and a
-      write call — a mode string of `w`, `a` or `x`, with `b`, `t` or `+` beside
-      it, as `open(`'s second argument or `mode=`; `write_text`, `write_bytes`,
-      `writeFile`, `writeFileSync`, `appendFile`, `appendFileSync` — read where
-      relative paths are (below). `src/` is a substring of the code: code that
+      write call — a mode string holding `w`, `a`, `x` or `+` (`'w'`, `'wb'`,
+      `'r+'`, `'x+'`), `b` or `t` allowed beside it, as `open(`'s second
+      argument or `mode=`; `write_text`, `write_bytes`, `writeFile`,
+      `writeFileSync`, `appendFile`, `appendFileSync` — read where relative
+      paths are (below), so from any other directory it is silent, an absolute
+      path in the code included. `src/` is a substring of the code: code that
       reads `src/` and writes elsewhere denies, a known false deny, pinned.
 
     An operand is a token after the command that is no option and no option's
@@ -263,36 +268,49 @@ rules teaches both corrections in one round-trip:
     rule's and before `main-commit`'s. It has its own fail-open boundary: an
     exception in it gives no reason and leaves every other rule's.
     - **Such a file** is a relative path whose first segment, a leading `./`
-      dropped, is `src`, read where relative paths are; or an absolute path — a
-      leading `~`, `~/`, `$HOME` or `$HOME/` expanded from the hook's own
-      `HOME`, as item 11 reads them — under the `src/` of the hook's top level
-      or of an agent worktree in it. **Relative paths are read** at the
-      payload's `cwd`, moved by a `cd <dir>` that opens the segment's subshell —
-      `( cd '<dir>' || exit 1 ; … )`, the translation rule's form — or that
-      comes before it with only `&&` between; they count only where that
-      directory is the hook's top level or an agent worktree's
-      (`<top>/.worktrees/<name>`, `<name>` as `worktree-remove`'s pattern holds
-      it). **The hook's top level** is the folder holding the `.claude/` that
-      holds the hook file — the shared tree, for the registered hook. It, the
-      directory and every absolute target compare by real path
-      (`os.path.realpath`, so `/tmp` and `/private/tmp` agree). A relative
-      target is read as typed, never normalized: one that climbs out of a folder
-      with `..` and back into `src/` passes; a target holding any other `$` or a
-      backtick, `${HOME}` included, passes. A `cwd` anywhere else — inside
-      `src/`, in another repository, or none — judges absolute paths only.
+      dropped, is `src`, read where relative paths are, or, read at the hook's
+      top level only, whose first three are `.worktrees`, a `<name>` and `src`;
+      or an absolute path — a leading `~`, `~/`, `$HOME` or `$HOME/` expanded
+      from the hook's own `HOME`, as item 11 reads them — under the `src/` of
+      the hook's top level or of an agent worktree in it. **Relative paths are
+      read** at the payload's `cwd`, moved by a `cd <dir>` that opens the
+      segment's subshell — `( cd '<dir>' || exit 1 ; … )`, the translation
+      rule's form — or that comes before it with only `&&` between, not
+      necessarily next to it; a relative `<dir>` joined to the directory before
+      it and `~`, `~/…`, `$HOME` and `$HOME/…` expanded from the hook's own
+      `HOME`, as item 11 moves a commit; they count only where that directory is
+      the hook's top level or an agent worktree's (`<top>/.worktrees/<name>`,
+      `<name>` as `worktree-remove`'s pattern holds it). A
+      `cd '<dir>' || exit 1 ;` with no parentheses also moves it — it is sure to
+      have run when the next segment runs — for every segment after it, `;` or
+      `&&` joining them, until another `cd`. A closed subshell before the
+      segment, `( … )`, moves nothing, its own `cd` included, and its operators
+      are not the chain's. A `cd` before the segment in any other shape — after
+      a `;` or `||` otherwise, in a mixed chain but for the `;` and `&&` after a
+      `cd '<dir>' || exit 1 ;`, holding any other `$` or a backtick — leaves the
+      directory unknown, and only absolute targets are judged. **The hook's top
+      level** is the folder holding the `.claude/` that holds the hook file —
+      the shared tree, for the registered hook. It, the directory and every
+      absolute target compare by real path (`os.path.realpath`, so `/tmp` and
+      `/private/tmp` agree). A relative target is read as typed, never
+      normalized: one that climbs out of a folder with `..` and back into `src/`
+      passes; a target holding any other `$` or a backtick, `${HOME}` included,
+      passes. A `cwd` anywhere else — inside `src/`, in another repository, or
+      none — judges absolute paths only.
     - **Not covered, by design**: `cp`, `mv`, `dd`, `install`, `rsync`, `ln`,
       `patch`, `git apply`, `git checkout -- src/x`, `prettier --write` and any
       other program that writes a file it is passed; deletes and renames from
-      python or node; a `cd` in any other shape; a target built by a variable, a
-      glob or a command substitution; `xargs`, `find -exec`, `bash -c`; a
-      heredoc piped into `python3 -` or `node`; any write in a command that
-      cannot be lexed whole, a heredoc body with an odd count of apostrophes
-      included — the rule is silent there, as `main-commit` is. Reads pass:
-      `sed -n`, `cat src/x`, a redirection out of `src/` or onto `/dev/null`.
-      Two false denies are pinned: a heredoc body line holding `>` before a
-      `src/` path, prose included, and a quoted `">"`, which the lexer gives
-      back as the operator, in a read such as a `grep` for `">"` over a file
-      under `src/`.
+      python or node; `node -p`, `--print` or `--eval`; `Path(…).open('w')` and
+      other mode-first opens; `createWriteStream`; a `cd` that leaves the
+      directory unknown (above); a target built by a variable, a glob or a
+      command substitution; `xargs`, `find -exec`, `bash -c`; a heredoc piped
+      into `python3 -` or `node`; any write in a command that cannot be lexed
+      whole, a heredoc body with an odd count of apostrophes included — the rule
+      is silent there, as `main-commit` is. Reads pass: `sed -n`, `cat src/x`, a
+      redirection out of `src/` or onto `/dev/null`. Two false denies are
+      pinned: a heredoc body line holding `>` before a `src/` path, prose
+      included, and a quoted `">"`, which the lexer gives back as the operator,
+      in a read such as a `grep` for `">"` over a file under `src/`.
 
 13. **`commit-opener`** — denies a pathspec `git commit … -- <paths>` that no
     opener precedes in the same command. **The opener** is a `git … diff` (`-C`
@@ -300,14 +318,19 @@ rules teaches both corrections in one round-trip:
     `--cached`, `--staged`, `--merge-base` or revision before its `--`, and at
     least one path after it, whose paths cover every path the commit names.
     **Cover**: the same path, or a folder holding it at a `/` boundary (`src`
-    covers `src/a`, never `srcx/a`); `.` covers every path; a leading `./`
-    dropped from both; each side's paths end at its first redirection (`<<`,
-    `>`, `2>&1`, …), as `worktree-remove` reads its targets. **Between** the
-    opener and the commit only `&&` comes — a line break straight after a `&&`
-    is no operator of its own — and no `git add` naming a path the opener
-    covers: after the add the working tree equals the index, and the opener
-    proves nothing. A path `git rm` removed is named to the opener too, where
-    `diff --quiet` passes. It is the opener of
+    covers `src/a`, never `srcx/a`; a trailing `/` dropped, so `src/` covers it
+    too); `.` covers every path; a leading `./` dropped from both; a path given
+    before the opener's `--` counts as no path; each side's paths end at its
+    first redirection (`<<`, `>`, `2>&1`, …), as `worktree-remove` reads its
+    targets. **Between** the opener and the commit only `&&` comes — a line
+    break straight after a `&&` is no operator of its own, and `&&` need not
+    join them directly. **Before** the opener, in the same command, no `git add`
+    names a path it covers, or a folder holding one of its paths (`git add src`
+    before an opener of `src/a`): an opener after such an add finds the working
+    tree equal to the index and proves nothing; the canonical form's own
+    `git add`, after the opener and before the commit, is the one it guards. A
+    path `git rm` removed is named to the opener too, where `diff --quiet`
+    passes. It is the opener of
     [the `commit` skill § Shared-worktree commit form](../skills/commit/SKILL.md#shared-worktree-commit-form)
     made mechanical. A git hook cannot carry it: the pre-commit hook runs after
     the invocation's `git add`, and cannot tell whether the opener ran — after
@@ -315,11 +338,11 @@ rules teaches both corrections in one round-trip:
     the opener's first half is checked; its untracked-file test (`test -z`
     around a quoted `$(git ls-files --others …)`, one token) is not. Not read:
     the directory each side runs in (`git -C a diff … && git -C b commit …`
-    passes); plumbing such as `git diff-files`. A `{ …; }` or `||` between them
-    denies. A commit with no `--`, or nothing after it, is `commit-pathspec`'s.
-    On a whole-command lex failure it is silent, as `main-commit` is. Its reason
-    prints the opener-led form, which is the corrected form every reason here
-    prints:
+    passes); plumbing such as `git diff-files`; `git stage` as an add. A
+    `{ …; }` or `||` between them denies. A commit with no `--`, or nothing
+    after it, is `commit-pathspec`'s. On a whole-command lex failure it is
+    silent, as `main-commit` is. Its reason prints the opener-led form, which is
+    the corrected form every reason here prints:
     `git --no-optional-locks diff --quiet --no-ext-diff -- <paths> && test -z "$(git ls-files --others --exclude-standard -- <paths>)" && git add <paths> && git diff --staged --name-only && git commit -m "…" -- <paths>`;
     every pass case of a pathspec commit in the suite gains the opener. It reads
     the command's segments in order, as `main-commit` does, in its own fail-open

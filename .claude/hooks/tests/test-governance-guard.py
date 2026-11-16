@@ -12,6 +12,7 @@ and MALFORMED, also asserts exit == 0: fail-open is part of the contract.
 import json
 import os
 import pathlib
+import shlex
 import shutil
 import subprocess
 import sys
@@ -19,6 +20,15 @@ import tempfile
 import time
 
 HOOK = str(pathlib.Path(__file__).resolve().parent.parent / "governance-guard.py")
+
+# The commit-opener rows (README roster item 13) are written before the rule:
+# True until the slice that implements it, which sets it False in the same
+# change.
+COMMIT_OPENER_PENDING = True
+# The src-shell-write rows (README roster item 12) are written before the
+# rule: True until the slice that implements it, which sets it False in the
+# same change.
+SRC_SHELL_WRITE_PENDING = True
 
 # --- commit-pathspec rule ---------------------------------------------------
 
@@ -1151,6 +1161,483 @@ def check_main_commit():
     return found
 
 
+# --- commit-opener and src-shell-write rules (pending) ----------------------
+#
+# Both rules' rows are written before the rules, each behind its flag at the
+# top of this file. Once commit-opener denies, every ALLOW row above holding a
+# pathspec `git commit … -- <paths>` with no opener before it denies too: the
+# slice that implements the rule rewrites each such row to the opener-led
+# form, which `opener_led` builds, and CORRECTED_FORM changes in the same
+# slice — every reason prints the opener-led form (README roster item 13). A
+# bare commit the slice wants pinned both ways goes in
+# ALLOW_PATHSPEC_COMMITS_NEED_OPENER: it denies bare and passes led.
+
+# the commit skill's opener, up to its paths (README roster item 13)
+OPENER = "git --no-optional-locks diff --quiet --no-ext-diff --"
+COMMIT = "git commit -m x -- a.md"
+
+ALLOW_PATHSPEC_COMMITS_NEED_OPENER = []
+
+
+def opener_paths(command):
+    """The paths after the last ` -- ` of `command`, up to its first
+    redirection or operator; a heredoc (`<<` and after) is cut first, so an
+    odd-apostrophe body cannot fail the split."""
+    tail = command.split("<<", 1)[0].rpartition(" -- ")[2]
+    paths = []
+    for token in shlex.split(tail):
+        if set(token) & set("<>|&;"):
+            break
+        paths.append(token)
+    return paths
+
+
+def opener_led(command):
+    """`command`, a pathspec `git commit … -- <paths>`, led by the opener-led
+    form over the same paths: opener, untracked test, add, staged list."""
+    paths = " ".join(shlex.quote(path) for path in opener_paths(command))
+    return (
+        f"{OPENER} {paths} && "
+        f'test -z "$(git ls-files --others --exclude-standard -- {paths})" && '
+        f"git add {paths} && git diff --staged --name-only && {command}"
+    )
+
+
+def commit_opener_cases():
+    """(deny, allow): deny rows are (command, reason substrings), every
+    substring present; allow rows are (command, other), the commit-opener
+    reason absent and — `other` None — the whole decision silent, or `other`
+    the reason of the rule that owns the shape."""
+    deny = [
+        # no opener at all; the reason prints the opener-led form
+        (COMMIT, ("[commit-opener]", OPENER, "test -z", "git add")),
+        ("git add a.md && git diff --staged --name-only && " + COMMIT, "[commit-opener]"),
+        # an opener after the add of its paths proves nothing: the working
+        # tree equals the index there
+        (f"git add a.md && {OPENER} a.md && {COMMIT}", "[commit-opener]"),
+        (f"git add src/a.ts && {OPENER} src && git commit -m x -- src/a.ts", "[commit-opener]"),
+        # before the opener anywhere in the command, `&&` or not
+        (f"git add a.md && true && {OPENER} a.md && {COMMIT}", "[commit-opener]"),
+        (f"git add a.md; {OPENER} a.md && {COMMIT}", "[commit-opener]"),
+        # an add of a folder holding one of the opener's paths, `-C`, `./`, `--`
+        (f"git add src && {OPENER} src/a.ts && git commit -m x -- src/a.ts", "[commit-opener]"),
+        (f"git -C /w add a.md && {OPENER} a.md && {COMMIT}", "[commit-opener]"),
+        (f"git add ./a.md && {OPENER} a.md && {COMMIT}", "[commit-opener]"),
+        (f"git add -- a.md && {OPENER} a.md && {COMMIT}", "[commit-opener]"),
+        # `&` and a subshell between are no `&&`
+        ("git diff --quiet -- a.md & " + COMMIT, "[commit-opener]"),
+        ("( git diff --quiet -- a.md ) && " + COMMIT, "[commit-opener]"),
+        # the opener's paths must cover the commit's, at a `/` boundary
+        ("git diff --quiet -- srcx && git commit -m x -- src/a", "[commit-opener]"),
+        ("git diff --quiet -- src/a && git commit -m x -- src/ab", "[commit-opener]"),
+        ("git diff --quiet -- src/a && git commit -m x -- src", "[commit-opener]"),
+        ("git diff --quiet -- a.md && git commit -m x -- a.md b.md", "[commit-opener]"),
+        # no opener: the staged side, a revision, no --quiet/--exit-code, no
+        # path after `--`, plumbing
+        ("git diff --cached --quiet -- a.md && " + COMMIT, "[commit-opener]"),
+        ("git diff --staged --quiet -- a.md && " + COMMIT, "[commit-opener]"),
+        ("git diff --quiet HEAD -- a.md && " + COMMIT, "[commit-opener]"),
+        ("git diff --quiet --merge-base main -- a.md && " + COMMIT, "[commit-opener]"),
+        ("git diff -- a.md && " + COMMIT, "[commit-opener]"),
+        ("git diff --stat -- a.md && " + COMMIT, "[commit-opener]"),
+        ("git diff --quiet && " + COMMIT, "[commit-opener]"),
+        ("git diff --quiet -- && " + COMMIT, "[commit-opener]"),
+        ("git diff --quiet a.md && " + COMMIT, "[commit-opener]"),
+        ("git diff-files --quiet -- a.md && " + COMMIT, "[commit-opener]"),
+        # only `&&` between: `;`, `||`, `|`, a line break, a group
+        ("git diff --quiet -- a.md; " + COMMIT, "[commit-opener]"),
+        ("git diff --quiet -- a.md || " + COMMIT, "[commit-opener]"),
+        ("git diff --quiet -- a.md | " + COMMIT, "[commit-opener]"),
+        ("git diff --quiet -- a.md\n" + COMMIT, "[commit-opener]"),
+        ("git diff --quiet -- a.md && true; " + COMMIT, "[commit-opener]"),
+        ("{ git diff --quiet -- a.md; } && " + COMMIT, "[commit-opener]"),
+        # an opener after the commit opens nothing
+        (COMMIT + " && git diff --quiet -- a.md", "[commit-opener]"),
+        # every pathspec commit is judged: the second one has none of its own
+        (opener_led(COMMIT) + " && git commit -m y -- b.md", "[commit-opener]"),
+        (f"git -C /w {COMMIT[4:]}", "[commit-opener]"),
+    ]
+    allow = [
+        # the opener-led form: one line, several paths, a redirection after
+        (opener_led(COMMIT), None),
+        (opener_led("git commit -m x -- a.md b/c.md"), None),
+        (opener_led(COMMIT + " 2>&1") + " | tail -3", None),
+        # a line break straight after `&&` is no operator of its own
+        (
+            f"{OPENER} a.md &&\n"
+            '  test -z "$(git ls-files --others --exclude-standard -- a.md)" &&\n'
+            "  git add a.md &&\n"
+            "  git diff --staged --name-only &&\n"
+            f"  {COMMIT}",
+            None,
+        ),
+        # the translation rule: `git -C '<wt>'` on each
+        (
+            "git -C '/w' --no-optional-locks diff --quiet --no-ext-diff -- a.md && "
+            "test -z \"$(git -C '/w' ls-files --others --exclude-standard -- a.md)\" && "
+            "git -C '/w' add a.md && git -C '/w' diff --staged --name-only && "
+            "git -C '/w' commit -m x -- a.md",
+            None,
+        ),
+        # a heredoc message: the commit's paths end at `<<`
+        (
+            f"{OPENER} a.md && git add a.md && "
+            "git commit -F - -- a.md <<'EOF'\nsubject\n\nbody\nEOF",
+            None,
+        ),
+        # only the opener's first half is checked; --exit-code opens too; git
+        # global options before `diff`
+        ("git diff --quiet -- a.md && " + COMMIT, None),
+        ("git diff --exit-code -- a.md && " + COMMIT, None),
+        ("git --no-optional-locks -c core.quotepath=off diff --quiet -- a.md && " + COMMIT, None),
+        # `&&` need not join the opener and the commit directly
+        (f"{OPENER} a.md && true && {COMMIT}", None),
+        # cover: a folder at a `/` boundary, a trailing `/` dropped, `./`
+        # dropped from both, `.`
+        (f"{OPENER} src && git add src/a.ts && git commit -m x -- src/a.ts", None),
+        (f"{OPENER} src/ && git commit -m x -- src/a.ts", None),
+        (f"{OPENER} ./src && git commit -m x -- ./src/a.ts src/b.ts", None),
+        (f"{OPENER} . && git add a.md && git commit -m x -- a.md b/c.md", None),
+        # a path `git rm` removed is named to the opener and the commit
+        (f"git rm -q a.md && {OPENER} a.md b.md && git add b.md && git commit -m x -- a.md b.md", None),
+        (f"{OPENER} a.md && git rm -q a.md && {COMMIT}", None),
+        # an add before the opener of a path it does not cover
+        (f"git add other.md && {OPENER} a.md && {COMMIT}", None),
+        (f"git add srcx && {OPENER} src/a.ts && git commit -m x -- src/a.ts", None),
+        # prose is no add; the opener's paths end at its redirection
+        (f"echo git add a.md && {OPENER} a.md && {COMMIT}", None),
+        ("git diff --quiet -- a.md 2>/dev/null && " + COMMIT, None),
+        # KNOWN LIMITATION, pinned: the directory each side runs in is not read
+        (f"git -C /a diff --quiet -- a.md && git -C /b {COMMIT[4:]}", None),
+        # a commit with no `--`, or nothing after it, is commit-pathspec's
+        ("git commit -m x", "[commit-pathspec]"),
+        ("git commit -m x --", "[commit-pathspec]"),
+        # a whole-command lex failure: silent
+        ("git commit -F - -- a.md <<'EOF'\nsubject: it's done\nEOF", None),
+        (COMMIT + " && echo 'unterminated", None),
+        # prose is not a commit
+        ("echo " + COMMIT, None),
+        (f'grep -n "{COMMIT}" DEV.md', None),
+    ]
+    for command in ALLOW_PATHSPEC_COMMITS_NEED_OPENER:
+        deny.append((command, "[commit-opener]"))
+        allow.append((opener_led(command), None))
+    return deny, allow
+
+
+def check_commit_opener():
+    """Every commit-opener case, the corrected form every reason prints, and
+    the rule's reasons last."""
+    found = []
+    deny, allow = commit_opener_cases()
+    for command, expected in deny:
+        substrings = (expected,) if isinstance(expected, str) else expected
+        code, decision, reason = run(payload_for(command))
+        if code != 0:
+            found.append(f"commit-opener exit!=0 ({code}): {command!r}")
+        if decision != "deny":
+            found.append(f"commit-opener expected deny, got {decision!r}: {command!r}")
+            continue
+        for substring in substrings:
+            if substring not in reason:
+                found.append(f"commit-opener reason missing {substring!r}: {command!r} -> {reason!r}")
+    for command, other in allow:
+        code, decision, reason = run(payload_for(command))
+        if code != 0:
+            found.append(f"commit-opener exit!=0 ({code}): {command!r}")
+        if "[commit-opener]" in reason:
+            found.append(f"commit-opener wrong: {command!r} -> {reason!r}")
+        if other is None and decision is not None:
+            found.append(f"commit-opener expected silence, got {reason!r}: {command!r}")
+        if other is not None and other not in reason:
+            found.append(f"commit-opener: {other!r} missing: {command!r} -> {reason!r}")
+    # the corrected form every CORRECTED_FORM reason prints opens with the opener
+    for command in ("git commit -m x", "git commit -a -m x -- a.md", "git add -A",
+                    "HUSKY=0 " + COMMIT, "git commit -m 'unterminated",
+                    "git commit -i -m x -- a.md", "git commit -- a.md",
+                    "git commit -m x -- ."):
+        reason = run(payload_for(command))[2]
+        if OPENER not in reason:
+            found.append(f"corrected form lacks the opener: {command!r} -> {reason!r}")
+    # its reasons come last: after a per-segment rule's, and after main-commit's
+    reason = run(payload_for("git stash && " + COMMIT))[2]
+    if not 0 <= reason.find("[git-stash]") < reason.find("[commit-opener]"):
+        found.append(f"commit-opener reason not after git-stash's: {reason!r}")
+    root = tempfile.mkdtemp(prefix="guard-opener-")
+    try:
+        p = main_commit_fixture(root)
+        _, _, reason = run_copy(p["hook"], COMMIT, p["shared"])
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    if not 0 <= reason.find("[main-commit]") < reason.find("[commit-opener]"):
+        found.append(f"commit-opener reason not after main-commit's: {reason!r}")
+    return found
+
+
+def check_commit_opener_pending():
+    """While the rows are pending the rule must not exist: a hook that
+    already denies means the flag was left set."""
+    if "[commit-opener]" in run(payload_for(COMMIT))[2]:
+        return ["the commit-opener rule denies: set COMMIT_OPENER_PENDING = False"]
+    return []
+
+
+# src-shell-write runs a copy of the hook inside a throwaway shared tree: the
+# rule reads relative paths only at the hook's top level — the folder holding
+# the `.claude/` that holds the hook file — or an agent worktree in it, so each
+# case runs the copy at `<root>/top/.claude/hooks/`, never the real repository.
+# No git is needed: the top level and `.worktrees/<name>` are folders. HOME is
+# `<root>`, so `~/top` is the top level.
+
+# the write shapes, `{t}` the target
+SRC_WRITES = [
+    "sed -i '' s/a/b/ {t}",
+    "sed -Ei 's/a/b/' {t}",
+    "sed -i.bak s/a/b/ {t}",
+    "sed -i -e s/a/b/ {t}",
+    "sed -ni p {t}",
+    "sed --in-place s/a/b/ {t}",
+    "sed --in-place=.bak s/a/b/ {t}",
+    "sed -I '' s/a/b/ {t}",
+    "perl -pi -e 's/a/b/' {t}",
+    "perl -i.bak -pe 's/a/b/' {t}",
+    "perl -i -pe 's/a/b/' {t}",
+    # `l` and `0` take only digits: the `i` after them is in-place
+    "perl -li -pe 's/a/b/' {t}",
+    "perl -0i -pe 's/a/b/' {t}",
+    "perl -0777i -pe 's/a/b/' {t}",
+    # `d` takes a value only before `:` or `t`
+    "perl -di -pe 's/a/b/' {t}",
+    "perl -dti -pe 's/a/b/' {t}",
+    "tee {t}",
+    "echo x | tee -a {t}",
+    "echo x > {t}",
+    "echo x >{t}",
+    "echo x >> {t}",
+    "echo x >| {t}",
+    "echo x &> {t}",
+    "echo x &>> {t}",
+    "echo x 2> {t}",
+    "true && echo x > {t}",
+]
+# code that holds `src/` and a write call, read where relative paths are
+CODE_WRITES = [
+    "python3 -c \"open('{t}','w').write('')\"",
+    "python -c \"open('{t}', 'a').write('')\"",
+    "python3 -c \"open('{t}', mode='wb')\"",
+    "python3 -c \"open('{t}', 'x+')\"",
+    "python3 -c \"open('{t}','r+')\"",
+    "python3 -c \"open('{t}','wt')\"",
+    "python3 -c \"import pathlib; pathlib.Path('{t}').write_text('')\"",
+    "python3 -c \"import pathlib; pathlib.Path('{t}').write_bytes(b'')\"",
+    "node -e \"require('fs').writeFileSync('{t}','')\"",
+    "node -e \"require('fs').appendFileSync('{t}','')\"",
+    "node -e \"require('fs').writeFile('{t}','',()=>0)\"",
+    "node -e \"require('fs').appendFile('{t}','',()=>0)\"",
+]
+
+
+def src_shell_write_fixture(root):
+    """top: the shared tree, a copy of the hook inside; wt: its agent worktree
+    `.worktrees/x`; other: a folder elsewhere, a `src/` of its own."""
+    p = {"top": os.path.join(root, "top"), "other": os.path.join(root, "other")}
+    p["wt"] = os.path.join(p["top"], ".worktrees", "x")
+    for folder in (os.path.join(p["top"], "src"), os.path.join(p["wt"], "src"),
+                   os.path.join(p["wt"], "sub"), os.path.join(p["other"], "src")):
+        os.makedirs(folder)
+    p["hook"] = _hook_into(p["top"])
+    return p
+
+
+def src_shell_write_cases(root):
+    """(command, payload cwd, expect src-shell-write?) — `...` for no cwd."""
+    top, other = os.path.join(root, "top"), os.path.join(root, "other")
+    wt = os.path.join(top, ".worktrees", "x")
+    real_top = os.path.realpath(top)
+    rel = "src/x.ts"
+    rows = []
+    # relative targets, at the top level and at an agent worktree
+    for cwd in (top, wt):
+        for shape in SRC_WRITES + CODE_WRITES:
+            rows.append((shape.format(t=rel), cwd, True))
+    # the top level by its real path; `./` dropped
+    for cwd, target in ((real_top, rel), (top, "./src/x.ts"), (wt, "./src/a/b.ts")):
+        rows.append((f"echo x > {target}", cwd, True))
+        rows.append((f"sed -i '' s/a/b/ {target}", cwd, True))
+    # absolute targets, from anywhere and from no cwd
+    for target in (f"{top}/src/x.ts", f"{wt}/src/x.ts", f"{real_top}/src/x.ts",
+                   f"{real_top}/.worktrees/x/src/a/b.ts"):
+        for shape in SRC_WRITES:
+            rows.append((shape.format(t=f"'{target}'"), other, True))
+        rows.append((f"echo x > '{target}'", ..., True))
+    # `~` and `$HOME` expand from the hook's own HOME
+    rows += [
+        ("echo x > ~/top/src/x.ts", other, True),
+        ("sed -i '' s/a/b/ ~/top/.worktrees/x/src/x.ts", other, True),
+        ("tee $HOME/top/src/x.ts", other, True),
+        ("echo x >> $HOME/top/.worktrees/x/src/x.ts", other, True),
+        # any other `$` or a backtick passes, `${HOME}` included
+        ("echo x > ${HOME}/top/src/x.ts", other, False),
+        ("echo x > $DIR/src/x.ts", top, False),
+        ("echo x > `pwd`/src/x.ts", top, False),
+    ]
+    # the translation rule's subshell, and a `cd` before by `&&` alone
+    rows += [
+        (f"( cd '{wt}' || exit 1 ; sed -i '' s/a/b/ {rel} )", top, True),
+        (f"( cd '{wt}' || exit 1 ; sed -i '' s/a/b/ {rel} )", other, True),
+        (f"(cd '{wt}' || exit 1; echo x > {rel})", other, True),
+        (f"cd '{wt}' && echo x > {rel}", top, True),
+        (f"cd '{wt}' && echo x > {rel}", other, True),
+        (f"cd '{top}' && true && echo x > {rel}", other, True),
+        # the `cd` moves out of the top level: relative targets pass
+        (f"cd '{other}' && echo x > {rel}", top, False),
+        (f"( cd '{other}' || exit 1 ; echo x > {rel} )", top, False),
+        # a relative `cd` joins the directory before it; `~` expands
+        ("cd .worktrees/x && echo x > src/x.ts", top, True),
+        ("cd ../.worktrees/x && echo x > src/x.ts", os.path.join(top, "src"), True),
+        ("cd .. && echo x > src/x.ts", os.path.join(top, "src"), True),
+        ("cd ~/top/.worktrees/x && echo x > src/x.ts", other, True),
+        ("cd ~/top && sed -i '' s/a/b/ src/x.ts", other, True),
+        ("cd $HOME/top && echo x > src/x.ts", other, True),
+        ("cd ${HOME}/top && echo x > src/x.ts", other, False),
+        ("cd .worktrees && cd x && echo x > src/x.ts", top, True),
+        # `cd '<dir>' || exit 1 ;` with no parentheses moves it too
+        (f"cd '{wt}' || exit 1; echo x > {rel}", other, True),
+        # ...for every later segment, until another `cd` moves it
+        (f"cd '{wt}' || exit 1; true && echo x > {rel}", other, True),
+        (f"cd '{wt}' || exit 1; cd '{other}' && echo x > {rel}", top, False),
+        # a subshell's `cd` does not outlive it
+        (f"( cd '{other}' || exit 1 ; true ) && echo x > {rel}", top, True),
+        (f"( cd '{wt}' || exit 1 ; true ) && echo x > {rel}", other, False),
+        # a `cd` in any other shape leaves the directory unknown: absolute
+        # targets only
+        (f"cd '{wt}'; echo x > {rel}", other, False),
+        (f"cd '{wt}' || echo x > {rel}", other, False),
+        (f"cd '{other}'; echo x > {rel}", top, False),
+        (f'cd "$X" && echo x > {rel}', top, False),
+        # a worktree's src/ named from the top level only: `.worktrees`, a
+        # name, `src`
+        ("echo x > .worktrees/x/src/x.ts", top, True),
+        ("sed -i '' s/a/b/ ./.worktrees/x/src/x.ts", top, True),
+        ("echo x > .worktrees/x/other/y", top, False),
+        ("echo x > .worktrees/x/src/x.ts", wt, False),
+        # python or node code is read only where relative paths are: from any
+        # other directory it is silent, an absolute path in the code included
+        (f"python3 -c \"open('{top}/src/x.ts','w')\"", other, False),
+        (f"node -e \"require('fs').writeFileSync('{top}/src/x.ts','')\"", other, False),
+    ]
+    # relative targets from a cwd that is neither top level: inside src/,
+    # elsewhere, under `.worktrees/` but no worktree, inside a worktree, none,
+    # or not an absolute path (the hook process runs at the top level)
+    for cwd in (os.path.join(top, "src"), other, os.path.join(top, ".worktrees"),
+                os.path.join(wt, "sub"), ..., ".", "src", None):
+        rows.append((f"echo x > {rel}", cwd, False))
+        rows.append((f"sed -i '' s/a/b/ {rel}", cwd, False))
+        rows.append((CODE_WRITES[0].format(t=rel), cwd, False))
+    # reads, other targets and what is not covered, at the top level
+    for command in (
+        f"sed -n p {rel}",
+        f"sed 's/a/b/' {rel}",
+        f"sed -e 's/i/I/' {rel}",
+        f"sed -ei {rel}",
+        f"sed -fi {rel}",
+        f"perl -Ilib -ne 'print' {rel}",
+        f"perl -Mstrict -ne 'print' {rel}",
+        f"perl -ne 'print' {rel}",
+        f"perl -e 'print 1' {rel}",
+        # perl's value-taking letters before the `i`: it is their value
+        f"perl -Ci -ne 'print' {rel}",
+        f"perl -xi {rel}",
+        f"perl -Fi -ane 'print' {rel}",
+        f"perl -Ei {rel}",
+        f"perl -mi -e 1 {rel}",
+        f"perl -Di -e 1 {rel}",
+        f"perl -d:Fooi {rel}",
+        # sed's `l` takes a value: the `i` after it is that value
+        f"sed -li {rel}",
+        f"cat {rel} > /tmp/y",
+        f"grep -n x {rel} > /tmp/y",
+        f"tee /tmp/y < {rel}",
+        "echo x 2>/dev/null",
+        "echo x > /dev/null",
+        "echo x 2>&1",
+        "sed -i '' s/a/b/ /tmp/x.ts",
+        "echo x > srcx/a.ts",
+        "echo x > lib/src/a.ts",
+        "echo x > ../top/src/x.ts",
+        f"echo x > '{other}/src/x.ts'",
+        f"cp a {rel}",
+        f"mv a {rel}",
+        f"python3 -c \"print(open('{rel}').read())\"",
+        f"python3 -c \"open('{rel}', 'r')\"",
+        f"python3 -c \"open('{rel}')\"",
+        f"python3 -c \"open('{rel}', 'rb')\"",
+        "python3 -c \"open('/tmp/y','w')\"",
+        f"node -e \"require('fs').readFileSync('{rel}')\"",
+        # a whole-command lex failure: silent, a heredoc body with an
+        # apostrophe included
+        f"echo x > {rel} && echo 'unterminated",
+        f"cat > {rel} <<'EOF'\nit's\nEOF",
+    ):
+        rows.append((command, top, False))
+    rows.append(("echo x > ../src/x.ts", os.path.join(top, "src"), False))
+    # KNOWN FALSE DENIES, pinned: a heredoc body line holding `>` before a
+    # `src/` path; a quoted `">"`, which the lexer gives back as the operator;
+    # code that reads `src/` and writes elsewhere
+    rows += [
+        (f"git commit -F - -- a.md <<'EOF'\nsubject\n\na > {rel}\nEOF", top, True),
+        (f'grep ">" {rel}', top, True),
+        (f"python3 -c \"open('{rel}').read(); open('/tmp/y', 'w')\"", top, True),
+    ]
+    return rows
+
+
+def check_src_shell_write():
+    """Every src-shell-write case, and its reasons' place in the decision."""
+    found = []
+    root = tempfile.mkdtemp(prefix="guard-src-")
+    try:
+        p = src_shell_write_fixture(root)
+        env = {**os.environ, "HOME": root}
+        for command, cwd, denied in src_shell_write_cases(root):
+            code, decision, reason = run_copy(
+                p["hook"], command, cwd, env=env, process_cwd=p["top"])
+            if code != 0:
+                found.append(f"src-shell-write exit!=0 ({code}): {command!r} @ {cwd!r}")
+            if ("[src-shell-write]" in reason) != denied:
+                found.append(
+                    f"src-shell-write {'missing' if denied else 'wrong'}: "
+                    f"{command!r} @ {cwd!r} -> {reason!r}")
+            if denied and decision != "deny":
+                found.append(f"src-shell-write decision {decision!r}: {command!r}")
+        # after every per-segment rule's reasons, before commit-opener's
+        _, _, reason = run_copy(p["hook"], "echo x > src/x.ts && git stash",
+                                p["top"], env=env)
+        if not 0 <= reason.find("[git-stash]") < reason.find("[src-shell-write]"):
+            found.append(f"src-shell-write reason not after git-stash's: {reason!r}")
+        if not COMMIT_OPENER_PENDING:
+            _, _, reason = run_copy(p["hook"], f"echo x > src/x.ts && {COMMIT}",
+                                    p["top"], env=env)
+            if not 0 <= reason.find("[src-shell-write]") < reason.find("[commit-opener]"):
+                found.append(f"src-shell-write reason not before commit-opener's: {reason!r}")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    return found
+
+
+def check_src_shell_write_pending():
+    """While the rows are pending the rule must not exist: a hook that
+    already denies means the flag was left set."""
+    root = tempfile.mkdtemp(prefix="guard-src-")
+    try:
+        p = src_shell_write_fixture(root)
+        _, _, reason = run_copy(p["hook"], "echo x > src/x.ts", p["top"])
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    if "[src-shell-write]" in reason:
+        return ["the src-shell-write rule denies: set SRC_SHELL_WRITE_PENDING = False"]
+    return []
+
 
 DENY += DENY_INVISIBLE
 ALLOW += ALLOW_INVISIBLE
@@ -1234,6 +1721,16 @@ for command in ALLOW:
 failures.extend(check_exact_invisible())
 failures.extend(check_guard_without_module())
 failures.extend(check_main_commit())
+if COMMIT_OPENER_PENDING:
+    print("commit-opener cases: pending (README roster item 13, before the rule)")
+    failures.extend(check_commit_opener_pending())
+else:
+    failures.extend(check_commit_opener())
+if SRC_SHELL_WRITE_PENDING:
+    print("src-shell-write cases: pending (README roster item 12, before the rule)")
+    failures.extend(check_src_shell_write_pending())
+else:
+    failures.extend(check_src_shell_write())
 
 for payload_text in MALFORMED:
     code, decision, _ = run(payload_text)

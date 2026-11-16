@@ -28,7 +28,7 @@ COMMIT_OPENER_PENDING = False
 # The src-shell-write rows (README roster item 12) are written before the
 # rule: True until the slice that implements it, which sets it False in the
 # same change.
-SRC_SHELL_WRITE_PENDING = True
+SRC_SHELL_WRITE_PENDING = False
 
 # the commit skill's opener, up to its paths (README roster item 13)
 OPENER = "git --no-optional-locks diff --quiet --no-ext-diff --"
@@ -1411,7 +1411,7 @@ SRC_WRITES = [
     "perl -li -pe 's/a/b/' {t}",
     "perl -0i -pe 's/a/b/' {t}",
     "perl -0777i -pe 's/a/b/' {t}",
-    # `d` takes a value only before `:` or `t`
+    # `d` takes a value only where a `:` follows, directly or after `t`
     "perl -di -pe 's/a/b/' {t}",
     "perl -dti -pe 's/a/b/' {t}",
     "tee {t}",
@@ -1518,6 +1518,10 @@ def src_shell_write_cases(root):
         # targets only
         (f"cd '{wt}'; echo x > {rel}", other, False),
         (f"cd '{wt}' || echo x > {rel}", other, False),
+        # a bare `cd '<dir>' || exit 1 ;` is sure to have run only where
+        # nothing before it can skip it
+        (f"true || cd '{top}' || exit 1; echo x > {rel}", other, False),
+        (f"true | cd '{top}' || exit 1; echo x > {rel}", other, False),
         (f"cd '{other}'; echo x > {rel}", top, False),
         (f'cd "$X" && echo x > {rel}', top, False),
         # a worktree's src/ named from the top level only: `.worktrees`, a
@@ -1604,7 +1608,9 @@ def check_src_shell_write():
     try:
         p = src_shell_write_fixture(root)
         env = {**os.environ, "HOME": root}
-        for command, cwd, denied in src_shell_write_cases(root):
+        cases = src_shell_write_cases(root)
+        print(f"src-shell-write cases: {len(cases)}")
+        for command, cwd, denied in cases:
             code, decision, reason = run_copy(
                 p["hook"], command, cwd, env=env, process_cwd=p["top"])
             if code != 0:

@@ -51,7 +51,7 @@ const closure = (parameters: readonly string[]): Closure => ({
 	origin: '$.0',
 });
 
-describe.skip('applyProcedure — properties', () => {
+describe('applyProcedure — properties', () => {
 	it('apply of p to a… and a list of e… is the call of p on a… then e…, in one step', () => {
 		fc.assert(
 			fc.property(

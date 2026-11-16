@@ -99,7 +99,7 @@ function list(
 const ORIGIN = '$.0';
 
 describe('applyProcedure', () => {
-	describe.skip('zero — nothing to bind, nothing to spread', () => {
+	describe('zero — nothing to bind, nothing to spread', () => {
 		it('a closure of no parameter, no argument → a call: a new frame with no binding, its return pushed, its body next', () => {
 			const closure = closureOf({ parameters: [], body: [expr('1')] });
 			const state = stateOf({ stack: push(TOP) });
@@ -190,7 +190,7 @@ describe('applyProcedure', () => {
 		});
 	});
 
-	describe.skip('one — each rule once', () => {
+	describe('one — each rule once', () => {
 		it('car of a pair → a primitive moment, the car handed on', () => {
 			const heap: Cell[] = [{ car: int(1), cdr: NIL }];
 			const outcome = applyProcedure(
@@ -540,7 +540,7 @@ describe('applyProcedure', () => {
 		});
 	});
 
-	describe.skip('many — bodies, frames, tail position', () => {
+	describe('many — bodies, frames, tail position', () => {
 		it('a body of three expressions → a sequence of the last two pushed on its return, the first next', () => {
 			const body: [LocatedDatum, ...LocatedDatum[]] = [
 				expr('1 2 3', 0),
@@ -761,7 +761,7 @@ describe('applyProcedure', () => {
 		});
 	});
 
-	describe.skip('boundaries — lists that do not end, long lists', () => {
+	describe('boundaries — lists that do not end, long lists', () => {
 		it('apply whose last value is an improper list → wrong-type', () => {
 			const heap: Cell[] = [{ car: int(1), cdr: int(2) }];
 			expect(
@@ -887,7 +887,7 @@ describe('applyProcedure', () => {
 		});
 	});
 
-	describe.skip('interfaces — the state after, what it writes, freezing', () => {
+	describe('interfaces — the state after, what it writes, freezing', () => {
 		it('a new state keeps the program, the form index, the stores and nextProcedureId', () => {
 			const heap: Cell[] = [{ car: int(1), cdr: NIL }];
 			const cases: [MachineState, 'call' | 'force', EnvironmentValue[]][] = [];
@@ -1034,7 +1034,7 @@ describe('applyProcedure', () => {
 		});
 	});
 
-	describe.skip('exceptions — defects throw, writing nothing', () => {
+	describe('exceptions — defects throw, writing nothing', () => {
 		it('a call of no value → throws', () => {
 			expect(() => applyProcedure(stateOf(), 'call', [], 0, ORIGIN)).toThrow();
 		});

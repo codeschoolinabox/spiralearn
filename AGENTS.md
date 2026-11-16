@@ -300,24 +300,28 @@ actions. Edit boundaries and decision points are the two tiers of one autonomy
 rule: small and reversible → proceed and note; structural or irreversible →
 check in.
 
-**An unanswered reading goes ahead after 15 minutes** — the human's rule. Where
-a reading or an ambiguity of the agent's own — a wording, a grouping, a split,
-an ambiguity the lite path's one-shot or a slice finds
+**A question to the human waits for the answer** — the human's rule. Where a
+reading or an ambiguity of the agent's own — a wording, a grouping, a split, an
+ambiguity the lite path's one-shot or a slice finds
 ([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot),
 [§ Slices](./.claude/skills/phase-0/SKILL.md#slices)) — is put to the human, the
 session puts it with its recommendation in its turn's message or wrap-up, never
-AskUserQuestion, which holds the turn until answered; arms a 15-minute
-background timer; and on waking reads for an answer first. Unanswered, it
-proceeds on the recommendation and logs it in its plan as accepted by default;
-the reading is asked again in the next batched ask, and a later answer that
-differs is a change to the work, made as its kind owes. A session started by
-another session sends a question that is not urgent, with its recommendation, to
-that session, which sends the human one digest at a time; the timer runs the
-same. Nothing else defaults: every gate, FLAG, PAUSE, check-in, confirmation and
-escalation a rule sends to the human — among them a Phase-0 human gate, a
-contract change, a new dependency, a change touching governance, a push, the
-emergency brake and whatever guards against lost work — waits for the human as
-its rule gives, but for the three gates a parent stands in at, below.
+AskUserQuestion, which holds the turn until answered; goes on with the work that
+does not depend on it; and holds the part that does until the human answers —
+nothing proceeds on a recommendation by default, but where a rule states what
+silence takes: a dial's default, the twin ask's and the larger version's, and,
+on paths A and B, a reading the one-shot answers with its recommended answer,
+which the human gate asks again
+([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)).
+A later answer that differs from what the work assumed is a change to the work,
+made as its kind owes. A session started by another session sends a question
+that is not urgent, with its recommendation, to that session, which sends the
+human one digest at a time, and waits the same. Nothing else defaults: every
+gate, FLAG, PAUSE, check-in, confirmation and escalation a rule sends to the
+human — among them a Phase-0 human gate, a contract change, a new dependency, a
+change touching governance, a push, the emergency brake and whatever guards
+against lost work — waits for the human as its rule gives, but for the three
+gates a parent stands in at, below.
 
 **A parent stands in for the human at three gates** — the human's rule, on
 unless the human switches it off. A session that started others — their parent —

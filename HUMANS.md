@@ -361,7 +361,8 @@ flowchart TD
   user-visible change you marked `🔍 human`, or whose observation the agent
   cannot name, take, see or judge, or the plan never named, a test that adds to
   the contract, an inter-file contract change, a twin divergence; the tripwire;
-  an ambiguity a slice finds, for 15 minutes
+  an ambiguity a slice finds, and every question put to you whose rule states no
+  default, for the work that depends on it
   ([› DEV.md and AGENTS.md](#devmd-and-agentsmd)); a REROLL line whose failing
   signals are not `signal:` lines or whose tests fall outside the function's
   test files; an unproven or contested equivalent mutant; the 🔍 checkpoint when
@@ -912,15 +913,13 @@ well without the README and DOCS as with them (its figures at
 change"; markdownlint is passed only the session's own `.md` files, since it
 lints any file it is given as markdown: GR-R1 "Hook runs the opener,Close the
 prettier gap,Stryker timeout,markdownlint on .md only". An ambiguity the lite
-path's one-shot or a slice finds goes on with its recommended answer after 15
-minutes unanswered
+path's one-shot or a slice finds waits for your answer
 ([§ Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)):
-SCM-R40 "great! write a prompt for the main session to start trialing these
-ASAP, even if it means rewriting governance", kept as a standing rule:
-audit-2026-11-16 #4 "Keep, drop 'on trial' (Recommended)". On trial, a Phase 0's
-plan in plan mode is short — the scope, the path, the asks, a DAG sketch and the
-risks, its workflow steps and its diagram named — since the one-shot writes the
-artifacts your gate reads
+GR-R14 "yes, delegated approval.", to the proposal that every question wait,
+after your "wait, there's a timer on questions to me?! if you ask me something
+you wait for the answer". On trial, a Phase 0's plan in plan mode is short — the
+scope, the path, the asks, a DAG sketch and the risks, its workflow steps and
+its diagram named — since the one-shot writes the artifacts your gate reads
 ([§ Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)):
 SCM-R36 "good idea", carried on as a trial: audit-2026-11-16 #3 "Trial into
 refactor (Recommended)". On trial, the session that wrote a Phase 0 runs its
@@ -1255,27 +1254,26 @@ off: audit-2026-11-16 #1 "Keep no bound (Recommended)". Yours:
   (Recommended)"; the remove command lifting the make lock alone, any other lock
   still refused: DEL-R5 "Unlock make's own lock (Recommended)".
 - [AGENTS.md § Two-Tier Autonomy](./AGENTS.md#two-tier-autonomy): a reading or
-  ambiguity of the agent's own that you leave unanswered for 15 minutes goes
-  ahead on its recommendation, for the same pace: SCM-R40 "great! write a prompt
-  for the main session to start trialing these ASAP, even if it means rewriting
-  governance", kept as a standing rule: audit-2026-11-16 #4 "Keep, drop 'on
-  trial' (Recommended)". Every gate, FLAG, PAUSE, check-in, confirmation and
-  escalation stays yours with no default, but for the three a parent stands in
-  at (below): GV-R1 "All of those (Recommended)". The ask is made without
-  holding the turn, a 15-minute timer behind it: GV-R2 "Non-blocking + timer
-  (Recommended)"; a question sent to the session that started it, for one
-  digest, runs the same timer: GV-R5 "Yes, same timer (Recommended)". A parent
-  stands in for you at three gates of the sessions it started — a plan after its
-  Plan-agent pass, a Phase-0 gate on PROCEED or a CONSIDER resolved, a DOCS or
-  type edit that makes a contract true to its code — on unless you switch it
-  off, each approval logged in both plans, everything else yours:
-  audit-2026-11-16 #5 "what if I have to switch that off? and you ask me", then
-  "On unless I switch it off"; GR-R8 "Always on, closed list (Recommended)". A
-  session started by another reports to it only on MERGED, BLOCKED or a question
-  for you, its progress in its own plan, since the relay cost the parent most of
-  its context: audit-2026-11-16 #10 "Yes, only those (Recommended)". Yours:
-  answering within 15 minutes where it matters; "delegation off" where you want
-  a gate back.
+  ambiguity of the agent's own put to you waits for your answer, the session
+  going on with the work that does not depend on it: GR-R14 "yes, delegated
+  approval.", to the proposal that every question wait, after your "wait,
+  there's a timer on questions to me?! if you ask me something you wait for the
+  answer". Every gate, FLAG, PAUSE, check-in, confirmation and escalation stays
+  yours with no default, but for the three a parent stands in at (below): GV-R1
+  "All of those (Recommended)". The ask is made without holding the turn: GV-R2
+  "Non-blocking + timer (Recommended)", its timer gone by GR-R14; a question
+  sent to the session that started it goes to you in one digest: GV-R5 "Yes,
+  same timer (Recommended)", its timer gone by GR-R14. A parent stands in for
+  you at three gates of the sessions it started — a plan after its Plan-agent
+  pass, a Phase-0 gate on PROCEED or a CONSIDER resolved, a DOCS or type edit
+  that makes a contract true to its code — on unless you switch it off, each
+  approval logged in both plans, everything else yours: audit-2026-11-16 #5
+  "what if I have to switch that off? and you ask me", then "On unless I switch
+  it off"; GR-R8 "Always on, closed list (Recommended)". A session started by
+  another reports to it only on MERGED, BLOCKED or a question for you, its
+  progress in its own plan, since the relay cost the parent most of its context:
+  audit-2026-11-16 #10 "Yes, only those (Recommended)". Yours: answering what is
+  asked; "delegation off" where you want a gate back.
 - [DEV.md § What goes in docs vs. plans vs. handoffs](./DEV.md#what-goes-in-docs-vs-plans-vs-handoffs),
   with
   [the `handoff` skill § 1](./.claude/skills/handoff/SKILL.md#1-update-the-plan-files-resumption-point):

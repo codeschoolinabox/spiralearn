@@ -1,5 +1,20 @@
+import allocatePair from '../evaluating/allocate-pair.js';
+import isAtom from '../reading/is-atom.js';
+import isPair from '../reading/is-pair.js';
+import type { Datum, DatumPath } from '../reading/types.js';
+
+import applyProcedure from './apply-procedure.js';
+import assignName from './assign-name.js';
+import defineName from './define-name.js';
+import extendEnvironment from './extend-environment.js';
+import storeForced from './store-forced.js';
+import type ContinuationStack from './types/continuation-stack.js';
+import type Continuation from './types/continuation.js';
+import type Control from './types/control.js';
 import type EnvironmentValue from './types/environment-value.js';
+import type LocatedDatum from './types/located-datum.js';
 import type MachineState from './types/machine-state.js';
+import type PromiseReference from './types/promise-reference.js';
 import type StepOutcome from './types/step-outcome.js';
 
 /**
@@ -125,8 +140,391 @@ import type StepOutcome from './types/step-outcome.js';
  * thousand expressions is stepped without growing the JavaScript stack.
  */
 export default function continueWith(
-	_state: MachineState,
-	_value: EnvironmentValue,
+	state: MachineState,
+	value: EnvironmentValue,
 ): StepOutcome {
-	throw new Error('not implemented — its slice writes the rules and tests');
+	if (state.stack === null) {
+		throw new Error('continueWith: no work is waiting for a value');
+	}
+	const { head: work, tail: rest } = state.stack;
+	if (work.kind === 'top') return endForm(state, work, value, rest);
+	if (work.kind === 'operands') return takeOperand(state, work, value, rest);
+	if (work.kind === 'if') return chooseBranch(state, work, value, rest);
+	if (work.kind === 'cond') return chooseClause(state, work, value, rest);
+	if (work.kind === 'and' || work.kind === 'or') {
+		return shortCircuit(state, work, value, rest);
+	}
+	if (work.kind === 'sequence') {
+		return moved(goOnWithBody(state, work.remaining, work.frameId, rest));
+	}
+	if (work.kind === 'let') return bindLet(state, work, value, rest);
+	if (work.kind === 'define' || work.kind === 'assign') {
+		return work.kind === 'define'
+			? bindDefinition(state, work, value, rest)
+			: changeBinding(state, work, value, rest);
+	}
+	if (work.kind === 'cons-stream') return makeStream(state, work, value, rest);
+	if (work.kind === 'remember') return remember(state, work, value, rest);
+	// every other kind is taken above; tsc keeps the `and`/`or` and
+	// `define`/`assign` unions, whose kinds it cannot rule out one at a time
+	return returnValue(state, work as Work<'return'>, value, rest);
+}
+
+type Work<K extends Continuation['kind']> = Extract<Continuation, { kind: K }>;
+
+const UNSPECIFIED = Object.freeze({ type: 'unspecified' } as const);
+
+/** What follows a `cons-stream` form's path to reach its cdr: item 2. */
+const CDR_SUFFIX = '.1.1.0';
+
+/** Only the boolean `#f` is false. */
+function isFalse(value: EnvironmentValue): boolean {
+	return value.type === 'boolean' && !value.value;
+}
+
+/** The state after a step: `control` and `stack` as given, the rest as it was. */
+function stateAfter(
+	state: MachineState,
+	control: Control | null,
+	stack: ContinuationStack,
+): MachineState {
+	return Object.freeze({ ...state, control: Object.freeze(control), stack });
+}
+
+function evaluating(expression: LocatedDatum, frameId: number): Control {
+	return { kind: 'evaluate', expression, frameId };
+}
+
+function handing(value: EnvironmentValue): Control {
+	return { kind: 'continue', value };
+}
+
+/** A new stack node on `stack`. */
+function pushed(
+	stack: ContinuationStack,
+	head: Continuation,
+): ContinuationStack {
+	return Object.freeze({ head: Object.freeze(head), tail: stack });
+}
+
+/** A `move` to `state`. */
+function moved(state: MachineState): StepOutcome {
+	return Object.freeze<StepOutcome>({ kind: 'move', state });
+}
+
+function move(
+	state: MachineState,
+	control: Control,
+	stack: ContinuationStack,
+): StepOutcome {
+	return moved(stateAfter(state, control, stack));
+}
+
+/** The state going on with a body `expressions` in `frameId`, at least one. */
+function goOnWithBody(
+	state: MachineState,
+	expressions: readonly LocatedDatum[],
+	frameId: number,
+	stack: ContinuationStack,
+): MachineState {
+	const [first, ...others] = expressions;
+	if (others.length === 0) {
+		return stateAfter(state, evaluating(first, frameId), stack);
+	}
+	const [second, ...after] = others;
+	return stateAfter(
+		state,
+		evaluating(first, frameId),
+		pushed(stack, {
+			kind: 'sequence',
+			frameId,
+			remaining: Object.freeze([second, ...after]),
+		}),
+	);
+}
+
+function endForm(
+	state: MachineState,
+	work: Work<'top'>,
+	value: EnvironmentValue,
+	rest: ContinuationStack,
+): StepOutcome {
+	const after = stateAfter(state, null, rest);
+	if (work.definition) return moved(after);
+	return Object.freeze<StepOutcome>({
+		kind: 'value',
+		formIndex: work.formIndex,
+		value,
+		origin: `$.${work.formIndex}`,
+		state: after,
+	});
+}
+
+function takeOperand(
+	state: MachineState,
+	work: Work<'operands'>,
+	value: EnvironmentValue,
+	rest: ContinuationStack,
+): StepOutcome {
+	const evaluated = Object.freeze([...work.evaluated, value]);
+	if (work.remaining.length === 0) {
+		return applyProcedure(
+			Object.freeze({ ...state, stack: rest }),
+			work.rule,
+			evaluated,
+			work.frameId,
+			work.origin,
+		);
+	}
+	const [next, ...later] = work.remaining;
+	return move(
+		state,
+		evaluating(next, work.frameId),
+		pushed(rest, {
+			...work,
+			evaluated,
+			remaining: Object.freeze(later),
+		}),
+	);
+}
+
+function chooseBranch(
+	state: MachineState,
+	work: Work<'if'>,
+	value: EnvironmentValue,
+	rest: ContinuationStack,
+): StepOutcome {
+	const chosen = isFalse(value) ? work.alternative : work.consequent;
+	return move(
+		state,
+		chosen === null ? handing(UNSPECIFIED) : evaluating(chosen, work.frameId),
+		rest,
+	);
+}
+
+function chooseClause(
+	state: MachineState,
+	work: Work<'cond'>,
+	value: EnvironmentValue,
+	rest: ContinuationStack,
+): StepOutcome {
+	if (!isFalse(value)) {
+		if (work.body.length === 0) return move(state, handing(value), rest);
+		return moved(goOnWithBody(state, work.body, work.frameId, rest));
+	}
+	if (work.remaining.length === 0) {
+		return move(state, handing(UNSPECIFIED), rest);
+	}
+	const [clause, ...later] = work.remaining;
+	const [test, ...body] = clauseItems(clause);
+	if (isElse(test.datum)) {
+		if (body.length === 0) {
+			throw new Error('continueWith: an else clause with no expression');
+		}
+		return moved(goOnWithBody(state, body, work.frameId, rest));
+	}
+	return move(
+		state,
+		evaluating(test, work.frameId),
+		pushed(rest, {
+			kind: 'cond',
+			frameId: work.frameId,
+			body: Object.freeze(body),
+			remaining: Object.freeze(later),
+			origin: work.origin,
+		}),
+	);
+}
+
+/** A `cond` clause's items, along its cdrs; a defect unless a non-empty list. */
+function clauseItems(clause: LocatedDatum): LocatedDatum[] {
+	const items: LocatedDatum[] = [];
+	let datum: Datum = clause.datum;
+	let path: DatumPath = clause.path;
+	while (isPair(datum)) {
+		// eslint-disable-next-line functional/immutable-data -- local accumulator, returned to its one caller
+		items.push(Object.freeze({ datum: datum[0], path: `${path}.0` }));
+		path = `${path}.1`;
+		datum = datum[1];
+	}
+	if (datum !== null || items.length === 0) {
+		throw new Error('continueWith: a cond clause is not a non-empty list');
+	}
+	return items;
+}
+
+function isElse(datum: Datum): boolean {
+	return isAtom(datum) && datum.k === 'symbol' && datum.l === 'else';
+}
+
+function shortCircuit(
+	state: MachineState,
+	work: Work<'and' | 'or'>,
+	value: EnvironmentValue,
+	rest: ContinuationStack,
+): StepOutcome {
+	const decided = work.kind === 'and' ? isFalse(value) : !isFalse(value);
+	if (decided || work.remaining.length === 0) {
+		return move(state, handing(value), rest);
+	}
+	const [next, ...later] = work.remaining;
+	if (later.length === 0) {
+		return move(state, evaluating(next, work.frameId), rest);
+	}
+	return move(
+		state,
+		evaluating(next, work.frameId),
+		pushed(rest, {
+			kind: work.kind,
+			frameId: work.frameId,
+			remaining: Object.freeze(later),
+		}),
+	);
+}
+
+function bindLet(
+	state: MachineState,
+	work: Work<'let'>,
+	value: EnvironmentValue,
+	rest: ContinuationStack,
+): StepOutcome {
+	const evaluated = Object.freeze([...work.evaluated, value]);
+	if (work.remaining.length > 0) {
+		const [next, ...later] = work.remaining;
+		return move(
+			state,
+			evaluating(next, work.frameId),
+			pushed(rest, { ...work, evaluated, remaining: Object.freeze(later) }),
+		);
+	}
+	const frameId = extendEnvironment(
+		state.frames,
+		work.frameId,
+		work.names,
+		evaluated,
+	);
+	return Object.freeze<StepOutcome>({
+		kind: 'let',
+		frameId,
+		parent: work.frameId,
+		names: work.names,
+		values: evaluated,
+		origin: work.origin,
+		state: goOnWithBody(state, work.body, frameId, rest),
+	});
+}
+
+function bindDefinition(
+	state: MachineState,
+	work: Work<'define' | 'assign'>,
+	value: EnvironmentValue,
+	rest: ContinuationStack,
+): StepOutcome {
+	defineName(state.frames, work.frameId, work.name, value);
+	return Object.freeze<StepOutcome>({
+		kind: 'define',
+		frameId: work.frameId,
+		name: work.name,
+		value,
+		origin: work.origin,
+		state: stateAfter(state, handing(UNSPECIFIED), rest),
+	});
+}
+
+function changeBinding(
+	state: MachineState,
+	work: Work<'define' | 'assign'>,
+	value: EnvironmentValue,
+	rest: ContinuationStack,
+): StepOutcome {
+	const boundIn = assignName(state.frames, work.frameId, work.name, value);
+	if (boundIn === null) {
+		return Object.freeze<StepOutcome>({
+			kind: 'error',
+			failure: Object.freeze({
+				kind: 'unbound-name',
+				message: `Unbound variable: ${work.name}`,
+				origin: work.origin,
+			}),
+			state,
+		});
+	}
+	return Object.freeze<StepOutcome>({
+		kind: 'assign',
+		frameId: boundIn,
+		name: work.name,
+		value,
+		origin: work.origin,
+		state: stateAfter(state, handing(UNSPECIFIED), rest),
+	});
+}
+
+function makeStream(
+	state: MachineState,
+	work: Work<'cons-stream'>,
+	value: EnvironmentValue,
+	rest: ContinuationStack,
+): StepOutcome {
+	const promise: PromiseReference = Object.freeze({
+		type: 'promise',
+		id: state.promises.length,
+	});
+	// eslint-disable-next-line functional/immutable-data -- the run's own promise store: a new promise is appended
+	state.promises.push(
+		Object.freeze({
+			forced: false,
+			expression: work.cdr,
+			frameId: work.frameId,
+		} as const),
+	);
+	const pair = allocatePair(state.heap, value, promise);
+	return Object.freeze<StepOutcome>({
+		kind: 'delay',
+		promise,
+		frameId: work.frameId,
+		pair,
+		origin: work.cdr.path.slice(0, -CDR_SUFFIX.length),
+		state: stateAfter(state, handing(pair), rest),
+	});
+}
+
+function remember(
+	state: MachineState,
+	work: Work<'remember'>,
+	value: EnvironmentValue,
+	rest: ContinuationStack,
+): StepOutcome {
+	const cell = state.promises[work.promiseId];
+	if (cell === undefined) {
+		throw new Error(`continueWith: no promise ${String(work.promiseId)}`);
+	}
+	// the first value to arrive is the one remembered
+	const kept = cell.forced
+		? { value: cell.value, origin: null }
+		: { value, origin: cell.expression.path };
+	storeForced(state.promises, work.promiseId, value);
+	return Object.freeze<StepOutcome>({
+		kind: 'remember',
+		promise: Object.freeze({ type: 'promise', id: work.promiseId }),
+		value: kept.value,
+		origin: kept.origin,
+		state: stateAfter(state, handing(kept.value), rest),
+	});
+}
+
+function returnValue(
+	state: MachineState,
+	work: Work<'return'>,
+	value: EnvironmentValue,
+	rest: ContinuationStack,
+): StepOutcome {
+	return Object.freeze<StepOutcome>({
+		kind: 'return',
+		procedureId: work.procedureId,
+		frameId: work.frameId,
+		callerFrameId: work.callerFrameId,
+		value,
+		origin: null,
+		state: stateAfter(state, handing(value), rest),
+	});
 }

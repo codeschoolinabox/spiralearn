@@ -85,7 +85,7 @@ const E2 = locate(S, item('$.0', 2));
 const E3 = locate(S, item('$.0', 3));
 
 describe('continueWith', () => {
-	describe.skip('zero — the form ends, nothing left to evaluate', () => {
+	describe('zero — the form ends, nothing left to evaluate', () => {
 		it('top, not a definition → a value moment at the form, control null, the stack below it', () => {
 			const state = stateOf({
 				formIndex: 2,
@@ -155,7 +155,7 @@ describe('continueWith', () => {
 		});
 	});
 
-	describe.skip('one — each work once', () => {
+	describe('one — each work once', () => {
 		it('operands with expressions remaining → the value joins, the next expression next', () => {
 			const state = on({
 				kind: 'operands',
@@ -539,7 +539,7 @@ describe('continueWith', () => {
 		});
 	});
 
-	describe.skip('many — several remaining, chained work', () => {
+	describe('many — several remaining, chained work', () => {
 		it('operands, two remaining after a value in → the order kept', () => {
 			const outcome = continueWith(
 				on({
@@ -962,7 +962,26 @@ describe('continueWith', () => {
 		});
 	});
 
-	describe.skip('boundaries — truth, size', () => {
+	describe('boundaries — truth, size', () => {
+		it('cond, false, a clause headed by the string "else" next → an ordinary clause: its test next', () => {
+			const source = '(cond (p 1) ("else" 7))';
+			const second = item('$.0', 2);
+			const outcome = continueWith(
+				on({
+					kind: 'cond',
+					frameId: 0,
+					body: [locate(source, item(item('$.0', 1), 1))],
+					remaining: [locate(source, second)],
+					origin: '$.0',
+				}),
+				FALSE,
+			);
+			expect(outcome.state.control).toStrictEqual(
+				evaluate(locate(source, item(second, 0)), 0),
+			);
+			expect(outcome.state.stack?.head.kind).toBe('cond');
+		});
+
 		it('only #f is false: 0, (), "" and the unspecified value are true', () => {
 			for (const value of [
 				int(0),
@@ -1026,7 +1045,7 @@ describe('continueWith', () => {
 		});
 	});
 
-	describe.skip('interfaces — the state after, purity, freezing', () => {
+	describe('interfaces — the state after, purity, freezing', () => {
 		it('a new state keeps the program, the form index, the stores and nextProcedureId', () => {
 			for (const work of [
 				{ kind: 'if', frameId: 0, consequent: E1, alternative: null },
@@ -1182,7 +1201,7 @@ describe('continueWith', () => {
 		});
 	});
 
-	describe.skip('exceptions — defects throw, writing nothing', () => {
+	describe('exceptions — defects throw, writing nothing', () => {
 		it('an empty stack → throws', () => {
 			expect(() => continueWith(stateOf(), int(1))).toThrow();
 		});

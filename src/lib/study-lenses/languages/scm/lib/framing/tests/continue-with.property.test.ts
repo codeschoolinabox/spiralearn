@@ -52,7 +52,7 @@ function stateOf(stack: ContinuationStack): MachineState {
 	};
 }
 
-describe.skip('continueWith — properties', () => {
+describe('continueWith — properties', () => {
 	it('a let fed its values one step at a time binds each name to the value at its position', () => {
 		fc.assert(
 			fc.property(

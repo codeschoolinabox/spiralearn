@@ -122,6 +122,11 @@ frame**. Each form's shape is checked when it is taken up, then it is evaluated.
   `(1 . #[promise 13 (unevaluated)])`; MIT writes it as a stream, `{1 ...}`. No
   corpus program's value is a stream.
 - `force` of a value that is not a promise is an error, as MIT 12.1 reports it.
+- What a `set!` and a `define` hand on, and the stated limits of `apply` and of
+  `set!` on a primitive's name, are their stubs'
+  ([`continue-with.ts`](./continue-with.ts),
+  [`apply-procedure.ts`](./apply-procedure.ts),
+  [`assign-name.ts`](./assign-name.ts)): MIT 12.1 differs on each.
 - What a function here returns is deep-frozen whenever what it was handed is.
   Frames, closures, promise cells and continuations are frozen as they are
   built. A state is deep-frozen but for its three stores — the frame store, the

@@ -73,7 +73,7 @@ async function runOf(
 /** An event without its place among the emitted ones. */
 const unstamped = ({ step: _step, ...rest }: EnvironmentEvent) => rest;
 
-describe.skip('createSource — properties', () => {
+describe('createSource — properties', () => {
 	it('the pool reaches every moment and every ending the machine gives', async () => {
 		const results = await Promise.all(
 			PROGRAMS.map((program) => runOf(program)),

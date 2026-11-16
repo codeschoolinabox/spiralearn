@@ -141,7 +141,7 @@ const sketchOf = (event: EnvironmentEvent): string => {
 	return event.event;
 };
 
-describe.skip('createSource', () => {
+describe('createSource', () => {
 	describe('zero — nothing to run', () => {
 		it('the empty program completes at its first step, with no events, no value, and the loaded stores', async () => {
 			const { events, result } = await run('');

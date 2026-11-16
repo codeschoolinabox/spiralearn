@@ -28,6 +28,27 @@ const FIXTURE_SOURCE = [
 	'',
 ].join('\n');
 
+// Two functions, each with a path no run here takes (n > 0 always): the
+// argument names which functions a child calls.
+const TWO_FUNCTIONS_SOURCE = [
+	'function a(n) {',
+	'\tif (n > 0) {',
+	"\t\treturn 'a+';",
+	'\t}',
+	"\treturn 'a-';",
+	'}',
+	'function b(n) {',
+	'\tif (n > 0) {',
+	"\t\treturn 'b+';",
+	'\t}',
+	"\treturn 'b-';",
+	'}',
+	'const which = process.argv[2];',
+	"if (which.includes('a')) a(1);",
+	"if (which.includes('b')) b(1);",
+	'',
+].join('\n');
+
 const OPTIONS = { allTestsRun: true } as Options;
 
 let root: string;
@@ -115,6 +136,24 @@ function stubStock(counts: Record<string, Record<string, number>>) {
 	return vi
 		.spyOn(V8CoverageProvider.prototype, 'generateCoverage')
 		.mockResolvedValue(stockMapOf(counts));
+}
+
+// Each branch path of the fixture, keyed by its location: whether any run
+// took it. Starts from no child dump, so two calls in one test count apart.
+async function takenBranchesOf(...argumentsPerChild: string[]) {
+	rmSync(path.join(root, 'coverage'), { recursive: true, force: true });
+	writeFileSync(fixture, TWO_FUNCTIONS_SOURCE);
+	const provider = initialized();
+	for (const argument of argumentsPerChild) runChild(fixture, argument);
+	const coverage = (await provider.generateCoverage(OPTIONS)).fileCoverageFor(
+		fixture,
+	);
+	return Object.fromEntries(
+		Object.entries(coverage.b).map(([key, counts]) => [
+			JSON.stringify(coverage.branchMap[key].loc),
+			counts.some((count) => count > 0),
+		]),
+	);
 }
 
 describe('createChildCoverageProvider', () => {
@@ -241,6 +280,15 @@ describe('createChildCoverageProvider', () => {
 				expect(map.fileCoverageFor(fixture).getLineCoverage()[3]).toBe(2);
 			});
 
+			it.skip('two children ran different functions → each branch of one child that ran both, taken as there', async () => {
+				const both = await takenBranchesOf('ab');
+				expect(await takenBranchesOf('a', 'b')).toMatchObject(both);
+			});
+
+			it.skip('two children ran different functions → a path neither took counts zero', async () => {
+				expect(Object.values(await takenBranchesOf('a', 'b'))).toContain(false);
+			});
+
 			it('a stock file the children never ran → kept as the stock map has it', async () => {
 				const other = path.join(root, 'other.mjs');
 				stubStock({ [other]: { 0: 3 } });
@@ -335,6 +383,25 @@ describe('createChildCoverageProvider', () => {
 				writeFileSync(outside, FIXTURE_SOURCE);
 				runChild(outside, '2');
 				runChild(fixture, '2');
+				await provider.generateCoverage(OPTIONS);
+				expect(
+					(
+						convert.mock.calls[0][0] as { result: { url: string }[] }
+					).result.map((script) => script.url),
+				).toEqual([pathToFileURL(fixture).href]);
+			});
+
+			it.skip('two children ran the fixture → converted as one script', async () => {
+				const convert = vi.spyOn(
+					V8CoverageProvider.prototype as unknown as Record<
+						'convertCoverage',
+						(...args: unknown[]) => Promise<unknown>
+					>,
+					'convertCoverage',
+				);
+				const provider = initialized();
+				runChild(fixture, '2');
+				runChild(fixture, '3');
 				await provider.generateCoverage(OPTIONS);
 				expect(
 					(

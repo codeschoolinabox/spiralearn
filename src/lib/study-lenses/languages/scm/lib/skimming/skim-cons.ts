@@ -83,6 +83,9 @@ export default function skimCons(source: string): SkimConsResult {
 	});
 }
 
+/** The token kind of `#;`, which waits on the prefix stack beside abbreviations. */
+const DATUM_COMMENT = 'datum-comment';
+
 /** Which close delimiter each open delimiter is answered by. */
 const CLOSE_BY_OPEN = new Map([
 	['(', ')'],
@@ -116,7 +119,6 @@ function fold(
 		dotToken: null,
 		elements: [],
 		elementSpans: [],
-		markers: [],
 		open: null,
 		path: '$',
 		prefixes: [],
@@ -124,7 +126,6 @@ function fold(
 	};
 	const stack: OpenFrame[] = [];
 	const pending: Token[] = [];
-	const markers: Token[] = [];
 	const structural: SourceFailure[] = [];
 
 	const lexemeOf = (token: Token): string =>
@@ -197,20 +198,18 @@ function fold(
 	 * car, the structural pair in its cdr, and that pair's synthesized
 	 * terminator. `'x` is `["'", ["x", null]]`.
 	 */
-	function place(
-		sexp: ConsSexp,
-		span: SourceSpan,
-		prefixes: readonly Token[],
-		subtree?: string,
-	): void {
-		if (markers.length > 0) {
-			// The marker discards the next sexp COMPLETED, so the decision lands
-			// here rather than at the marker. `#;'(1 2)` discards the quoted form
-			// and not the apostrophe because the FRAME captured both lists when it
-			// opened -- not because of any ordering within this function, where
-			// `prefixes` is still an unconsumed argument. Nothing is placed and no
-			// span is recorded: a discarded sexp leaves no address behind.
-			markers.pop();
+	function place(sexp: ConsSexp, span: SourceSpan, subtree?: string): void {
+		const cut = pending.findLastIndex((token) => token.kind === DATUM_COMMENT);
+
+		if (cut !== -1) {
+			// The datum comment discards the next sexp COMPLETED, so the decision
+			// lands here rather than at the comment. `#;'(1 2)` discards the quoted
+			// form and not the apostrophe because the quote, written after the `#;`,
+			// sits above it on the stack and is spent on the form first. The cut
+			// takes the comment and every abbreviation above it: all of them are
+			// spent on the discarded sexp. Nothing is placed and no span is
+			// recorded: a discarded sexp leaves no address behind.
+			pending.splice(cut);
 
 			// A branch's contents minted their paths as they were placed, before
 			// anything knew the branch itself would be discarded. Those keys are
@@ -221,6 +220,7 @@ function fold(
 			return;
 		}
 
+		const prefixes = pending.splice(0);
 		const frame = openFrame();
 
 		// The span of the value at nesting level `i`: level `prefixes.length` is
@@ -314,12 +314,11 @@ function fold(
 	 * dangling `,@` is not reported as a dangling quote.
 	 */
 	function refuseDangling(): void {
-		for (const token of [...pending, ...markers]) {
+		for (const token of pending) {
 			refuseDanglingToken(token);
 		}
 
 		pending.length = 0;
-		markers.length = 0;
 	}
 
 	/** Record one `dangling-prefix` at the token that had nothing to attach to. */
@@ -352,17 +351,14 @@ function fold(
 	 */
 	function markDotted(token: Token): void {
 		const frame = openFrame();
-		const waitingMarker = markers.pop();
 
-		if (pending.length > 0 || waitingMarker !== undefined) {
-			for (const prefix of pending) {
-				refuseDanglingToken(prefix);
-			}
+		if (pending.length > 0) {
+			for (let top = pending.pop(); top !== undefined; top = pending.pop()) {
+				refuseDanglingToken(top);
 
-			pending.length = 0;
-
-			if (waitingMarker !== undefined) {
-				refuseDanglingToken(waitingMarker);
+				if (top.kind === DATUM_COMMENT) {
+					break;
+				}
 			}
 
 			refuseDot(token);
@@ -478,6 +474,19 @@ function fold(
 	}
 
 	/**
+	 * Complete one frame the fold is finished with: refuse every prefix still
+	 * waiting inside it, push back the prefixes it captured at open, and place
+	 * its cells under them, so what the form does not spend waits again in the
+	 * parent. A close and the end-of-tokens unwind share it, so a frame left
+	 * open is completed as its close would complete it.
+	 */
+	function completeFrame(frame: OpenFrame, span: SourceSpan): void {
+		refuseDangling();
+		pending.push(...frame.prefixes);
+		place(closeCells(frame), span, frame.path);
+	}
+
+	/**
 	 * Answer one close delimiter: refuse it, or pop the frame it closes and
 	 * complete it.
 	 *
@@ -502,7 +511,7 @@ function fold(
 			return;
 		}
 
-		const { open, path, prefixes } = frame;
+		const { open } = frame;
 
 		if (CLOSE_BY_OPEN.get(lexemeOf(open)) !== lexemeOf(token)) {
 			// A close of the wrong kind CONSUMES the frame, so one typo yields one
@@ -510,40 +519,31 @@ function fold(
 			structural.push({ cause: 'delimiter-mismatch', span: token.span });
 		}
 
-		refuseDangling();
-		markers.push(...frame.markers);
-		place(
-			closeCells(frame),
-			{
-				...open.span,
-				end: token.span.end,
-				endPosition: token.span.endPosition,
-			},
-			prefixes,
-			path,
-		);
+		completeFrame(frame, {
+			...open.span,
+			end: token.span.end,
+			endPosition: token.span.endPosition,
+		});
 	}
 
 	for (const token of tokens) {
 		if (token.kind === 'open') {
 			const frame = openFrame();
 
-			// The frame CAPTURES the pending prefixes. They belong to the branch
-			// about to open, not to whatever lands inside it first -- without this
-			// `'(1 2)` folds to `[['\'', '1'], '2']`, quoting the head instead of
-			// the list. Its path carries one `.1.0` step per captured prefix, so
-			// every path minted under it during the fold is already inside the
-			// wrappers that close over it.
+			// The frame CAPTURES the whole pending stack, abbreviations and datum
+			// comments alike. It belongs to the branch about to open, not to
+			// whatever lands inside it first -- without this `'(1 2)` folds to
+			// `[['\'', '1'], '2']`, quoting the head instead of the list, and
+			// `#;(1 2)` discards the `1`. Its path carries one `.1.0` step per
+			// captured prefix, so every path minted under it during the fold is
+			// already inside the wrappers that close over it.
 			const prefixes = pending.splice(0);
 
 			stack.push({
 				dotAt: 0,
 				dotToken: null,
-				// Captured for the same reason as the prefixes: a marker before a
-				// branch discards the branch, not its first element.
 				elements: [],
 				elementSpans: [],
-				markers: markers.splice(0),
 				open: token,
 				path: `${cursorFor(frame)}${'.1.0'.repeat(prefixes.length)}`,
 				prefixes,
@@ -551,36 +551,30 @@ function fold(
 			});
 		} else if (token.kind === 'close') {
 			closeFrame(token);
-		} else if (token.kind === 'abbreviation') {
+		} else if (token.kind === 'abbreviation' || token.kind === DATUM_COMMENT) {
 			pending.push(token);
-		} else if (token.kind === 'datum-comment') {
-			markers.push(token);
 		} else if (token.kind === 'dot') {
 			markDotted(token);
 		} else {
-			place(lexemeOf(token), token.span, pending.splice(0));
+			place(lexemeOf(token), token.span);
 		}
 	}
-
-	refuseDangling();
 
 	// Every frame still open records its own refusal and is THEN placed anyway.
 	// That last clause is what makes the mode lenient: a half-typed program still
 	// draws. Unwinding reaches the innermost open first, so source order is
 	// restored at the merge in `skimCons` rather than here.
 	for (let frame = stack.pop(); frame !== undefined; frame = stack.pop()) {
-		const { elementSpans, open, path, prefixes } = frame;
+		const { elementSpans, open } = frame;
 
 		// Spans the open delimiter ALONE. This module never re-reads the source,
 		// so it has no position for the end of it.
 		structural.push({ cause: 'unclosed-list', span: open.span });
-		markers.push(...frame.markers);
 
 		const reach = elementSpans.at(-1);
-		const cells = closeCells(frame);
 
-		place(
-			cells,
+		completeFrame(
+			frame,
 			reach === undefined
 				? open.span
 				: {
@@ -588,10 +582,13 @@ function fold(
 						end: reach.end,
 						endPosition: reach.endPosition,
 					},
-			prefixes,
-			path,
 		);
 	}
+
+	// Each frame's completion refused what waited inside it, so only what waits
+	// at the top level is left to refuse here: `(#;#;(a` refuses the marker the
+	// completed `(a` handed up, rather than discarding the outer frame with it.
+	refuseDangling();
 
 	return {
 		tree: Object.freeze(root.elements),
@@ -644,8 +641,6 @@ type Frame = {
 	 * own span reaches to, since there is no close delimiter to end it.
 	 */
 	elementSpans: SourceSpan[];
-	/** Datum-comment markers pending when this frame opened, which discard it. */
-	markers: readonly Token[];
 	open: Token | null;
 	path: string;
 	/**
@@ -670,29 +665,25 @@ type Frame = {
 type OpenFrame = Frame & { open: Token };
 
 /**
- * Both failure lists in one source order -- by span start, then span end, then
- * the seam's before this module's own.
+ * Both failure lists in one source order -- by span start.
  *
  * The two are found by different stages, at different times, against different
  * inputs; a consumer sees one list in one order, and this is where that happens.
+ *
+ * NO TWO FAILURES SHARE A START, so the start alone orders them: every
+ * structural failure spans one delimiter, prefix or dot token of its own and
+ * each is refused at most once, while no lexical failure starts where such a
+ * token does [measured: `./tests/skim-cons.property.test.ts`, "no two failures
+ * share a start"]. Were two ever to share one, `toSorted` is stable, so the
+ * seam's, which arrive first, would stay first.
  */
 function orderedFailures(
 	lexical: readonly SourceFailure[],
 	structural: readonly SourceFailure[],
 ): readonly SourceFailure[] {
-	const tagged = [
-		...lexical.map((failure) => ({ failure, seam: 0 })),
-		...structural.map((failure) => ({ failure, seam: 1 })),
-	];
-
-	return tagged
-		.toSorted(
-			(a, b) =>
-				a.failure.span.start - b.failure.span.start ||
-				a.failure.span.end - b.failure.span.end ||
-				a.seam - b.seam,
-		)
-		.map((entry) => entry.failure);
+	return [...lexical, ...structural].toSorted(
+		(a, b) => a.span.start - b.span.start,
+	);
 }
 
 /**

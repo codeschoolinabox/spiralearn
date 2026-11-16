@@ -44,6 +44,18 @@ function sources(): fc.Arbitrary<string> {
 		.map((tokens) => tokens.join(' '));
 }
 
+// The same soup with the lexical faults added -- an unterminated string, a
+// malformed number, an unterminated block comment and an unreadable hash form,
+// whose `\` also makes invalid escapes inside a string -- so the lexical
+// seam's failures meet the structural ones.
+function faultySources(): fc.Arbitrary<string> {
+	return fc
+		.array(fc.constantFrom(...TOKENS, '"open', '1.2.3', '#|', '#\\'), {
+			maxLength: 16,
+		})
+		.map((tokens) => tokens.join(' '));
+}
+
 function startAt(
 	spans: Readonly<Record<string, { readonly start: number } | undefined>>,
 	path: string,
@@ -194,6 +206,21 @@ describe('skimCons', () => {
 						elementFacts(source).leaves,
 					);
 				}),
+			);
+		});
+	});
+
+	describe('orders its failures by their starts', () => {
+		it('no two failures share a start', () => {
+			fc.assert(
+				fc.property(faultySources(), (source) => {
+					for (const result of [skim(source), skimCons(source)]) {
+						const starts = result.failures.map((failure) => failure.span.start);
+
+						expect(new Set(starts).size).toBe(starts.length);
+					}
+				}),
+				{ numRuns: 5000 },
 			);
 		});
 	});

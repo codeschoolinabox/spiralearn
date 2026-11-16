@@ -307,15 +307,15 @@ describe('skimCons', () => {
 	// but the guards reads otherwise on two lists, where a waiting marker
 	// discards the sexp together with every waiting abbreviation.
 	describe('boundaries — prefixes wait on one stack, in the order written', () => {
-		it.skip('a quote reaches past a datum comment to the sexp after it', () => {
+		it('a quote reaches past a datum comment to the sexp after it', () => {
 			expect(skimCons("'#;a b").tree).toStrictEqual([["'", ['b', null]]]);
 		});
 
-		it.skip('the quote that reached past reports nothing', () => {
+		it('the quote that reached past reports nothing', () => {
 			expect(skimCons("'#;a b").failures).toStrictEqual([]);
 		});
 
-		it.skip('the quote that reached past locates every level', () => {
+		it('the quote that reached past locates every level', () => {
 			const result = skimCons("'#;a b");
 
 			expect([
@@ -333,7 +333,7 @@ describe('skimCons', () => {
 			]);
 		});
 
-		it.skip('a quote left with nothing after the comment dangles', () => {
+		it('a quote left with nothing after the comment dangles', () => {
 			const result = skimCons("' #; a");
 
 			expect([result.tree, failuresAt(result)]).toStrictEqual([
@@ -342,31 +342,31 @@ describe('skimCons', () => {
 			]);
 		});
 
-		it.skip('the quotes above a comment are spent on the sexp it discards', () => {
+		it('the quotes above a comment are spent on the sexp it discards', () => {
 			expect(skimCons("' #; ' a b").tree).toStrictEqual([["'", ['b', null]]]);
 		});
 
-		it.skip('the innermost comment takes the first sexp, not the outermost', () => {
+		it('the innermost comment takes the first sexp, not the outermost', () => {
 			expect(skimCons("#; ' #; a b c").tree).toStrictEqual(['c']);
 		});
 
-		it.skip('a quote waits past two comments', () => {
+		it('a quote waits past two comments', () => {
 			expect(skimCons("' #; #; a b c").tree).toStrictEqual([
 				["'", ['c', null]],
 			]);
 		});
 
-		it.skip('a discarded branch hands the quote below its comment back', () => {
+		it('a discarded branch hands the quote below its comment back', () => {
 			expect(skimCons("' #; (a b) c").tree).toStrictEqual([["'", ['c', null]]]);
 		});
 
-		it.skip('a branch hands a quote back inside its parent', () => {
+		it('a branch hands a quote back inside its parent', () => {
 			expect(skimCons("(' #; (a) b)").tree).toStrictEqual([
 				[["'", ['b', null]], null],
 			]);
 		});
 
-		it.skip('a quote handed back with nothing left in its frame dangles', () => {
+		it('a quote handed back with nothing left in its frame dangles', () => {
 			const result = skimCons("(' #; a)");
 
 			expect([result.tree, failuresAt(result)]).toStrictEqual([
@@ -375,15 +375,15 @@ describe('skimCons', () => {
 			]);
 		});
 
-		it.skip('a marker before a quote still discards the quoted sexp', () => {
+		it('a marker before a quote still discards the quoted sexp', () => {
 			expect(skimCons("#;'a b").tree).toStrictEqual(['b']);
 		});
 
-		it.skip('an outer marker takes the branch after the one the inner discarded', () => {
+		it('an outer marker takes the branch after the one the inner discarded', () => {
 			expect(skimCons('#;#;(a)(b) c').tree).toStrictEqual(['c']);
 		});
 
-		it.skip('a quote before a stray close still takes the sexp after it', () => {
+		it('a quote before a stray close still takes the sexp after it', () => {
 			const result = skimCons("' ) x");
 
 			expect([result.tree, failuresAt(result)]).toStrictEqual([
@@ -884,7 +884,7 @@ describe('skimCons', () => {
 			]);
 		});
 
-		it.skip('a quote below the waiting datum comment is not refused, and still takes the sexp after the dot', () => {
+		it('a quote below the waiting datum comment is not refused, and still takes the sexp after the dot', () => {
 			const result = skimCons("' #; . x");
 
 			expect([result.tree, failuresAt(result)]).toStrictEqual([
@@ -893,7 +893,7 @@ describe('skimCons', () => {
 			]);
 		});
 
-		it.skip('a quote below the waiting datum comment inside a frame takes the sexp after the dot', () => {
+		it('a quote below the waiting datum comment inside a frame takes the sexp after the dot', () => {
 			const result = skimCons("(a ' #; . b)");
 
 			expect([result.tree, failuresAt(result)]).toStrictEqual([
@@ -902,7 +902,7 @@ describe('skimCons', () => {
 			]);
 		});
 
-		it.skip('a quote the datum comment left waiting is refused at a dot in its frame', () => {
+		it('a quote the datum comment left waiting is refused at a dot in its frame', () => {
 			const result = skimCons("(x ' #; a . b)");
 
 			expect([result.tree, failuresAt(result)]).toStrictEqual([
@@ -911,7 +911,7 @@ describe('skimCons', () => {
 			]);
 		});
 
-		it.skip('a quote a discarded branch handed back is refused at a dot', () => {
+		it('a quote a discarded branch handed back is refused at a dot', () => {
 			const result = skimCons("(a ' #; (b) . c)");
 
 			expect([result.tree, failuresAt(result)]).toStrictEqual([
@@ -1008,7 +1008,7 @@ describe('skimCons', () => {
 	// a prefix its completed branch hands back, with nothing left to take it,
 	// dangles — it is never carried up to wrap or discard the frame around it.
 	describe('exceptions — an open branch is completed as its close would complete it', () => {
-		it.skip('an open branch is wrapped by the quote it captured', () => {
+		it('an open branch is wrapped by the quote it captured', () => {
 			const result = skimCons("'(a");
 
 			expect([result.tree, failuresAt(result)]).toStrictEqual([
@@ -1017,7 +1017,7 @@ describe('skimCons', () => {
 			]);
 		});
 
-		it.skip('a marker left over by a completed inner branch dangles, and the outer branch still draws', () => {
+		it('a marker left over by a completed inner branch dangles, and the outer branch still draws', () => {
 			const result = skimCons('(#;#;(a');
 
 			expect([result.tree, failuresAt(result)]).toStrictEqual([
@@ -1026,7 +1026,7 @@ describe('skimCons', () => {
 			]);
 		});
 
-		it.skip('a quote left over by a completed inner branch dangles rather than quoting the outer', () => {
+		it('a quote left over by a completed inner branch dangles rather than quoting the outer', () => {
 			const result = skimCons("(' #; (a");
 
 			expect([result.tree, failuresAt(result)]).toStrictEqual([
@@ -1035,7 +1035,7 @@ describe('skimCons', () => {
 			]);
 		});
 
-		it.skip('a quote left over at the top level dangles', () => {
+		it('a quote left over at the top level dangles', () => {
 			const result = skimCons("' #; (a");
 
 			expect([result.tree, failuresAt(result)]).toStrictEqual([
@@ -1044,7 +1044,7 @@ describe('skimCons', () => {
 			]);
 		});
 
-		it.skip('a marker captured by the outer of two open branches discards the completed outer', () => {
+		it('a marker captured by the outer of two open branches discards the completed outer', () => {
 			const result = skimCons('#;((a');
 
 			expect([result.tree, failuresAt(result)]).toStrictEqual([
@@ -1079,11 +1079,11 @@ describe('skimCons', () => {
 			'#;((a',
 		];
 
-		it.skip.each(oneStack)('no path addresses nothing — %j', (source) => {
+		it.each(oneStack)('no path addresses nothing — %j', (source) => {
 			expect(orphanPaths(skimCons(source))).toStrictEqual([]);
 		});
 
-		it.skip.each(oneStack)('no node goes unlocated — %j', (source) => {
+		it.each(oneStack)('no node goes unlocated — %j', (source) => {
 			expect(unlocatedPaths(skimCons(source))).toStrictEqual([]);
 		});
 	});

@@ -233,6 +233,6 @@ the boundary, before any of this runs.)
   at `../reading/build.ts`. Its eventual index must agree with what landed here:
   a structural pair spans what it contains, and a synthesized terminator is
   zero-width at the end of its sibling car. `misplaced-dot` it constructs too,
-  in `../reading/build.ts`, under the first five of the six conditions
-  `./types.ts` § SkimConsResult enumerates.
+  in `../reading/build.ts`, under all six conditions `./types.ts` §
+  SkimConsResult enumerates.
 - [`../README.md`](../README.md) — `languages/scm/lib/`, Scheme's helpers.

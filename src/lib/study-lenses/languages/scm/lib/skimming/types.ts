@@ -463,12 +463,19 @@ type SkimConsResult = {
 	 * covers it. `../reading/build.ts` could afford to take `elements.at(-1)` as
 	 * the tail and read `(a . b c)` as `(a b . c)`, migrating the dot silently,
 	 * because it discards every datum whenever a failure is recorded, so that
-	 * tree would reach nobody. IT REFUSES TOO: the first five conditions are the
-	 * region's, not this surface's alone. The sixth is not yet: `../reading/`
-	 * still lets a waiting prefix take the datum after the dot. The argument
-	 * does not transfer even though the answer does: this surface publishes its
-	 * tree BESIDE its failures, where a silent migration would draw a structure
-	 * the learner did not write, and that is a reason `reading/` never had.
+	 * tree would reach nobody. IT REFUSES TOO: the six conditions are the
+	 * region's, not this surface's alone, and `../reading/` refuses each where
+	 * this surface does, with two exceptions. A frame still open at the end of
+	 * the tokens has its dot judged here as a close would judge it, and not
+	 * there: `(. a` reports `'unclosed-list'` alone in `../reading/`, though a dot
+	 * refused where it stands — `(a ' . b` — is refused in both. And where an
+	 * abbreviation waits outside a datum comment — the `'#;a b` divergence this
+	 * module owes — the `'dangling-prefix'` set beside the sixth differs, and so
+	 * can whether the sixth fires at all: `(x ' #; a . b)` is refused there and
+	 * draws here with no failure. The argument does not transfer even though the
+	 * answer does: this surface publishes its tree BESIDE its failures, where a
+	 * silent migration would draw a structure the learner did not write, and that
+	 * is a reason `reading/` never had.
 	 *
 	 * ONE PER DOT THAT GOES WRONG, NEVER TWO FOR ONE DOT. A dot that spoils its
 	 * frame — a second dot, or one a prefix was waiting at — and every dot after

@@ -20,8 +20,7 @@ is a **seam inside `read`**, the half that knows characters. `reading/` owns the
 a sibling, not the stage itself. `lib/` is not a member, so the region's
 non-composition rule — _members do not import each other_ — is untouched:
 members import **down** into it rather than across. The region's **admission**
-rule is a different matter, and this change set amends it rather than claiming
-it survives.
+rule is a different matter: it does not survive this tier unchanged.
 
 It holds **no structural knowledge**. It does not match delimiters, does not
 know what a datum is, and cannot tell a balanced source from an unbalanced one.
@@ -37,10 +36,10 @@ second member arrives, what the two genuinely share becomes discoverable by
 comparison.**
 
 A second member arrived — `skimming/`, a projection of Scheme source for views:
-flat n-ary arrays for a tree, and, since 2026-09-18, cons cells for a
-box-and-pointer diagram. The comparison returned the seven types and one
-function `reading/`'s scanner already declares; `skimming/`'s contract imports
-two of them today and its fold will need the rest.
+flat n-ary arrays for a tree, and cons cells for a box-and-pointer diagram. The
+comparison returned the seven types and one function `reading/`'s scanner
+already declares; `skimming/`'s contract imports two of them today and its fold
+will need the rest.
 
 **The alternative was to duplicate the scanner, and it was rejected for a
 measured reason rather than a DRY reflex.** Two hand-written Scheme lexers would
@@ -94,11 +93,11 @@ stated rather than left to the grammar:
   change `#(1 2)`: `(` is a terminator, so that scans as one refusal spanning
   the `#` alone plus the list's own four tokens — **one failure and four
   tokens** at this level, whatever a consumer later reports.
-- **A `|` refuses alone, one character** (human ruling 2026-09-16), unlike `#`,
-  which runs to the next terminator. `|foo bar|` is therefore two
-  `unreadable-token` failures at offsets 0 and 8 and two ordinary symbol tokens,
-  `foo` and `bar` — the failure points at the character that is actually
-  unreadable rather than swallowing a readable symbol into its span.
+- **A `|` refuses alone, one character**, unlike `#`, which runs to the next
+  terminator. `|foo bar|` is therefore two `unreadable-token` failures at
+  offsets 0 and 8 and two ordinary symbol tokens, `foo` and `bar` — the failure
+  points at the character that is actually unreadable rather than swallowing a
+  readable symbol into its span.
 - **A token-abandoning fault produces a failure and NO token.** An unreadable
   run, an unterminated string and an unterminated block comment each record a
   failure and contribute nothing to the token sequence, each for its own reason:
@@ -120,12 +119,12 @@ stated rather than left to the grammar:
   than the escape ending the string. A backslash at end-of-source is not an
   escape at all: `"a\` is one `unterminated-string` and no `invalid-escape`.
   **The failure spans the two characters of the escape**, not the string around
-  it, and a string holding several bad escapes yields one failure each (human
-  ruling 2026-09-16). It is the only fault recorded inside a token that still
-  completes, and so the only one whose span is narrower than the thing that
-  produced it — pointing at the whole token would make one bad `\q` highlight an
-  entire string. Because a string's lexeme is its _decoded_ content, this table
-  is part of the contract, not an implementation detail.
+  it, and a string holding several bad escapes yields one failure each. It is
+  the only fault recorded inside a token that still completes, and so the only
+  one whose span is narrower than the thing that produced it — pointing at the
+  whole token would make one bad `\q` highlight an entire string. Because a
+  string's lexeme is its _decoded_ content, this table is part of the contract,
+  not an implementation detail.
 
 ## The material — ubiquitous language
 
@@ -244,27 +243,25 @@ word.
 **The rename rule: a type is named for what it is ABOUT, never for the stage
 that happens to produce it.** `ReadFailure` and `ReadFailureCause` were named
 for `read`, and this seam is not `read` — nine causes are shared by two members,
-and since 2026-09-18 every one of the nine has a constructor in the region. They
-arrive as `SourceFailure` and `SourceFailureCause`, which is this page's own
-membership test spelled as an identifier: **a cause is admissible iff it is a
-fact about Scheme source text.** `SourceSpan` and `SourcePosition` keep `Source`
-for the same reason — it names the text they point into.
+and every one of the nine has a constructor in the region. They arrive as
+`SourceFailure` and `SourceFailureCause`, which is this page's own membership
+test spelled as an identifier: **a cause is admissible iff it is a fact about
+Scheme source text.** `SourceSpan` and `SourcePosition` keep `Source` for the
+same reason — it names the text they point into.
 
-**Stripping the prefix outright was the first instinct and was ruled against**
-(human ruling 2026-09-17, on AR-1's counter-proposal). `Failure` and
-`FailureCause` are the two most generic identifiers available: every other
-failure union in this package is prefixed (`LoadFailureCause`,
-`GenerationFailureCause` in `local-llm/types.ts`, the module `reading/` names as
-its idiom exemplar), a consumer under _import across, no re-exports_ would hold
-a bare `Failure` beside its own `ReadResult` or `SkimResult`, and the region
-would have **no name left** for the next vocabulary — an evaluator's, when
-`evaluate` lands as the region says it will. Two peers had already written the
-bare names to disk; one line in each is the whole cost of not shipping them.
+**Stripping the prefix outright is rejected.** `Failure` and `FailureCause` are
+the two most generic identifiers available: every other failure union in this
+package is prefixed (`LoadFailureCause`, `GenerationFailureCause` in
+`local-llm/types.ts`, the module `reading/` names as its idiom exemplar), a
+consumer under _import across, no re-exports_ would hold a bare `Failure` beside
+its own `ReadResult` or `SkimResult`, and the region would have **no name left**
+for the next vocabulary — an evaluator's, when `evaluate` lands as the region
+says it will.
 
 Nothing re-exports these. A consumer imports `../lib/lexing/types.js` by path —
 there is no barrel file here and none in `reading/`, and a re-export would give
-the region two names for one type, which is the exact cost the whole-union
-ruling below was made to avoid.
+the region two names for one type, which is the exact cost the whole union below
+exists to avoid.
 
 ## Homonyms, resolved here rather than in review
 
@@ -317,7 +314,7 @@ ruling below was made to avoid.
 **All nine are defined here, including the five this seam never constructs.**
 Owning a vocabulary means owning what its words mean; a member that constructs
 `unclosed-list` against a definition kept in its own directory would be the
-second name this ruling was made to prevent.
+second name one shared vocabulary exists to prevent.
 
 - **`unterminated-string`** — an opening `"` with no closing `"` before the end
   of the source. Spans the whole unclosed run.
@@ -333,13 +330,13 @@ second name this ruling was made to prevent.
   when the tokens run out. Reported **once per open frame**, so a six-deep form
   missing its last close yields six, every one pointing at a syntactically
   correct open: the count is what the machine knows, not a guess at which one
-  was meant. Spans that open delimiter **alone** (human ruling 2026-09-16). The
-  ruling's original reason was that the discovering stage reads no characters —
-  true of `reading/`'s fold and **false of `skimming/`'s**, which slices the
-  source itself. The reason that holds for both is the one this tier publishes:
-  **no consumer converts an offset into a line and column**; positions are
-  measured once, here, so no fold has a position for the end of the source
-  unless a token gave it one.
+  was meant. Spans that open delimiter **alone**. That the discovering stage
+  reads no characters is true of `reading/`'s fold and **false of
+  `skimming/`'s**, which slices the source itself, so it is not the reason. The
+  reason that holds for both is the one this tier publishes: **no consumer
+  converts an offset into a line and column**; positions are measured once,
+  here, so no fold has a position for the end of the source unless a token gave
+  it one.
 - **`unexpected-close`** — a close delimiter with no open frame. Recorded and
   discarded; `)))` yields three.
 - **`delimiter-mismatch`** — a close of the wrong kind, `(a]` or `[a)`. The
@@ -347,26 +344,26 @@ second name this ruling was made to prevent.
   than a mismatch plus an unclosed list. `delimiter` here is the **bracket**
   sense, never the token sense — see **Token delimiter** in the glossary.
 - **`dangling-prefix`** — one of the **five** prefix forms with no datum after
-  it: the four abbreviations `'`, `` ` ``, `,`, `,@`, **or the datum comment
-  `#;`**. Five prefixes and four abbreviations are different counts of different
-  things, and this cause is named for the condition rather than for quote, so a
-  dangling `,@` is not reported as a dangling quote and a dangling `#;` is
-  reported at all. Note the asymmetry with `TokenKind`, which has an
-  `abbreviation` kind covering the four and a separate `datum-comment` kind for
-  `#;`: the token vocabulary splits where the failure vocabulary joins, because
-  they answer different questions — what did I just read, versus what went
-  wrong.
+  it — or only a dot where its datum should be (`(a ' . b)`): the four
+  abbreviations `'`, `` ` ``, `,`, `,@`, **or the datum comment `#;`**. Five
+  prefixes and four abbreviations are different counts of different things, and
+  this cause is named for the condition rather than for quote, so a dangling
+  `,@` is not reported as a dangling quote and a dangling `#;` is reported at
+  all. Note the asymmetry with `TokenKind`, which has an `abbreviation` kind
+  covering the four and a separate `datum-comment` kind for `#;`: the token
+  vocabulary splits where the failure vocabulary joins, because they answer
+  different questions — what did I just read, versus what went wrong.
 - **`misplaced-dot`** — a `.` where a dotted tail cannot go: `(a . )`, `(. a)`,
   more than one sexp after the dot (`(a . b c)`), a second dot in one list
-  (reported at the second), or a dot at top level. **The definition governs, not
-  the list** — `skimming/skim-cons.ts` refuses the third although an earlier
-  spelling of this bullet omitted it.
+  (reported at the second), a dot at top level, or a dot reached while a prefix
+  at its own level still waits for its datum (`(a ' . b)` — not `'(a . b)`,
+  whose quote waits outside the list). **The definition governs, not the list**
+  — `skimming/skim-cons.ts` refuses the third.
 
-**This tier owns the vocabulary, not every act of using it.** The alternative
-was a narrower union of four here and a second union in each member, and it was
-ruled against (human ruling 2026-09-17): a consumer holding both members would
-then have to merge two failure types to report one list, and the region would
-carry two names for `unclosed-list`.
+**This tier owns the vocabulary, not every act of using it.** The alternative —
+a narrower union of four here and a second union in each member — is rejected: a
+consumer holding both members would then have to merge two failure types to
+report one list, and the region would carry two names for `unclosed-list`.
 
 **A cause is admissible iff it is a fact about Scheme source text.** That is the
 membership test, and it is what actually holds the nine together — not the
@@ -386,17 +383,13 @@ miss is three paragraphs up: **`scan` constructs exactly four.** A consumer
 merging lexical and structural failures into one list gets that assignment for
 free, because the list is already the union.
 
-One member was used by no consumer at all, and is now used by two.
 `misplaced-dot` marks a `.` where a dotted tail cannot go, and a structure with
 no improper list has no such position — in `skimming/`'s flat surface `.` is an
 ordinary leaf and `(1 2 . 3)` reads as four elements. **That is a fact about a
 SHAPE, not about a member.** `skimming/`'s cons surface has a tail slot and
-constructs the cause today (`skim-cons.ts`), before `reading/` — whose
-`exceptions` cluster is unwritten — constructs any of the five it owes. The
-member stayed through a period when nothing built it, on the ground that a cause
-is a fact about Scheme source text rather than about who happens to report it;
-this paragraph used to argue that it should stay anyway, and now records that
-the ruling was right.
+constructs the cause (`skim-cons.ts`), and so does `reading/`'s build stage
+(`build.ts`). A cause belongs to the vocabulary because it is a fact about
+Scheme source text, not because of who happens to report it.
 
 ## The refusal map — this seam's rows
 
@@ -471,13 +464,11 @@ categories:
 | `+2i`, `2+3i`, `1e5i`                  | one `unreadable-token`      |
 | `1/2`, `+1/2`, `-1/2`                  | one `unreadable-token`      |
 
-[measured: `scan()` on each of the twelve]. **Two claims that stood in
-`reading/README.md` § Scope of the syntax are corrected here**, not one: the
-infinities and NaNs were listed among the `unreadable-token` refusals, and
-"complex numbers" was listed without qualification while `+i` and `-i` are its
-two sign-led forms and neither refuses. Neither sentence was ever true of the
-scanner. A consumer that wants any of these refused must refuse it itself, and
-would be adding a rule rather than restoring one.
+[measured: `scan()` on each of the twelve]. **The infinities and NaNs are not
+`unreadable-token` refusals, and nor are `+i` and `-i`**, the two sign-led
+complex forms: complex numbers refuse only in their digit-bearing forms. A
+consumer that wants any of these refused must refuse it itself, and would be
+adding a rule to the grammar.
 
 ## What this seam excludes
 

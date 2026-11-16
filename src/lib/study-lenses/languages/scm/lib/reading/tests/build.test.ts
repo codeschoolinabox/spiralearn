@@ -4,6 +4,13 @@ import scan from '../../lib/lexing/scan.js';
 import build from '../build.js';
 import type { Atom, Pair } from '../types.js';
 
+/** Every failure a source's build records, as `<cause>@<start>`, in order. */
+function failuresOf(source: string): readonly string[] {
+	return build(scan(source).tokens, source.length).failures.map(
+		(failure) => `${failure.cause}@${failure.span.start}`,
+	);
+}
+
 describe('build', () => {
 	describe('zero — nothing to assemble', () => {
 		it('no tokens → no datums', () => {
@@ -726,6 +733,91 @@ describe('build', () => {
 
 		it('a form after a structural fault is still built', () => {
 			expect(build(scan(') (a)').tokens, 5).datums).toHaveLength(1);
+		});
+	});
+
+	// WHY: a dot is no datum, so a prefix waiting when one arrives has nothing
+	// to take — `build.ts` § markDotted, and `notional-machine.md` § How the
+	// machine recovers. Every row asserts the WHOLE failure list, cause and
+	// start, so a refusal that forgets to spoil the frame — and so reports the
+	// same dot again at the close — fails as surely as one that refuses
+	// nothing. Rows 1 to 12 read ok, or under-report, on the fold before the
+	// rule; the last three are guards that already hold and must keep holding.
+	describe('exceptions — a dot reached while a prefix waits', () => {
+		it.each([
+			["(12 ' . x)", ['dangling-prefix@4', 'misplaced-dot@6']],
+			["' . a", ['dangling-prefix@0', 'misplaced-dot@2']],
+			[
+				"' ' . x",
+				['dangling-prefix@0', 'dangling-prefix@2', 'misplaced-dot@4'],
+			],
+			['(a ` . b)', ['dangling-prefix@3', 'misplaced-dot@5']],
+			['(a #; . b c)', ['dangling-prefix@3', 'misplaced-dot@6']],
+			['(a , . b)', ['dangling-prefix@3', 'misplaced-dot@5']],
+			// WHY: the marker is NOT the token before the dot — it was handed back to
+			// the stack when the inner `#;`'s frame closed — so only a rule reading
+			// the pending stack, not the previous token, refuses it.
+			['#; #;(a) . b', ['dangling-prefix@0', 'misplaced-dot@9']],
+			// WHY: only the INNERMOST marker had the dot in its datum position;
+			// the outer one keeps waiting and takes `x`.
+			['#; #; . x y', ['dangling-prefix@3', 'misplaced-dot@6']],
+			[
+				"#; ' . x",
+				['dangling-prefix@0', 'dangling-prefix@3', 'misplaced-dot@5'],
+			],
+			// WHY: the row that pins the rule. The quote sits OUTSIDE the
+			// marker, so the dot's cascade stops at the marker and the quote
+			// reaches past the broken comment, as it reaches past `#;a` in
+			// `('#;a b)`. Refusing the quote too is the two-stack reading
+			// `data-model.md` § A wrap cascades and a discard stops rules out.
+			["' #; . x", ['dangling-prefix@2', 'misplaced-dot@5']],
+			// WHY: the refused dot takes the frame's one dot, so the second dot
+			// is refused where it stands rather than honoured as a tail.
+			[
+				"(a ' . b . c)",
+				['dangling-prefix@3', 'misplaced-dot@5', 'misplaced-dot@9'],
+			],
+			[
+				"x ( 12 ' . [",
+				[
+					'unclosed-list@2',
+					'dangling-prefix@7',
+					'misplaced-dot@9',
+					'unclosed-list@11',
+				],
+			],
+			// WHY: guards. An ADOPTED prefix is not waiting inside its frame, so
+			// `'( . a)` is the plain `(. a)` refusal; a refused prefix is also
+			// REMOVED, so the close does not report it a second time; and a
+			// marker after a well-placed dot is no prefix waiting at it.
+			["'( . a)", ['misplaced-dot@3']],
+			["(a ' . )", ['dangling-prefix@3', 'misplaced-dot@5']],
+			['(a . #;b c)', []],
+		])('%s → %j', (source, expected) => {
+			expect(failuresOf(source)).toStrictEqual(expected);
+		});
+
+		// WHY: the start alone holds for a one-character prefix too; `,@` is
+		// the one whose refusal must span both its characters.
+		it('a refused ,@ spans both its characters', () => {
+			expect(
+				build(scan('(a ,@ . b)').tokens, 10).failures[0]?.span,
+			).toMatchObject({ start: 3, end: 5 });
+		});
+
+		// WHY: the defect was a WRONG datum, not only a missing failure — the
+		// quote reached past the dot and wrapped `x`. The provisional datums show
+		// the quote dropped, though settling discards them.
+		it("the quote does not reach past the dot in (12 ' . x)", () => {
+			expect(build(scan("(12 ' . x)").tokens, 10).datums).toStrictEqual([
+				[{ k: 'integer', l: '12' }, [{ k: 'symbol', l: 'x' }, null]],
+			]);
+		});
+
+		it("the quote outside the refused marker takes x in ' #; . x", () => {
+			expect(build(scan("' #; . x").tokens, 8).datums).toStrictEqual([
+				[{ k: 'symbol', l: 'quote' }, [{ k: 'symbol', l: 'x' }, null]],
+			]);
 		});
 	});
 

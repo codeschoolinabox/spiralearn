@@ -393,13 +393,14 @@ function fold(
 	 * across the two refused where they stand — a dot at top level and a dot a
 	 * prefix was waiting at ({@link markDotted}) — so the dot is never a node and
 	 * never has a span, well placed or not, and a refusal never shifts a
-	 * sibling's address. `../reading/` APPLIES THE SAME PREDICATE to all of these
-	 * but the last, which it does not refuse yet. It could afford to let
-	 * `(a . b c)` migrate the dot to `(a b . c)` silently, because it discards
-	 * its datums whenever a failure is recorded while this module publishes its
-	 * tree beside them; it refuses instead, since one rule across the region is
-	 * worth more than the saved branch. The two folds agree here; only their
-	 * reasons for caring do not transfer, and this one's is the stronger.
+	 * sibling's address. `../reading/` APPLIES THE SAME PREDICATE to all of these,
+	 * with the exceptions `./types.ts` § SkimConsResult names. It could afford to
+	 * let `(a . b c)` migrate the dot to `(a b . c)` silently, because it
+	 * discards its datums whenever a failure is recorded while this module
+	 * publishes its tree beside them; it refuses instead, since one rule across
+	 * the region is worth more than the saved branch. The two folds agree here;
+	 * only their reasons for caring do not transfer, and this one's is the
+	 * stronger.
 	 */
 	function closeCells(frame: Frame): ConsSexp {
 		const { dotAt, dotToken, elements, elementSpans, path, spoiled } = frame;

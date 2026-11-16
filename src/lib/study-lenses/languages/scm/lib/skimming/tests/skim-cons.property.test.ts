@@ -218,6 +218,7 @@ describe('skimCons', () => {
 						const starts = result.failures.map((failure) => failure.span.start);
 
 						expect(new Set(starts).size).toBe(starts.length);
+						expect(starts).toStrictEqual(starts.toSorted((a, b) => a - b));
 					}
 				}),
 				{ numRuns: 5000 },

@@ -386,8 +386,8 @@ type ConsPath = string & { readonly [consPathBrand]: 'cons' };
  * spans its open delimiter through the end of the last sexp it holds, or its
  * open delimiter alone — `(a bc` is `[0, 5)`, `(a #;bc` is `[0, 2)` and `(` is
  * `[0, 1)`. Its structural pairs and its terminator follow rules 2 and 3
- * unchanged, since neither reads the close.
- * `reading/` builds no unclosed list, so this rule is this module's alone.
+ * unchanged, since neither reads the close. `reading/` builds no unclosed list,
+ * so this rule is this module's alone.
  *
  * THE DOT HAS NO ENTRY AT ALL — it is consumed syntax here rather than a node.
  * See {@link SkimConsResult}.
@@ -483,13 +483,13 @@ type SkimConsResult = {
 	 * is COMPLETED here as its close would complete it and is never placed
 	 * there: for an unclosed source the failures here are `../reading/`'s for
 	 * the same token sequence with one matching close appended per open frame,
-	 * plus one `'unclosed-list'` per open frame. So `(. a` reports a `'misplaced-dot'` here
-	 * and `'unclosed-list'` alone there, and `(#;#;(a` a `'dangling-prefix'` at
-	 * the marker the completed `(a` left waiting; a dot refused where it stands —
-	 * `(a ' . b` — is refused in both. The argument does not transfer even though
-	 * the answer does: this surface publishes its tree BESIDE its failures, where
-	 * a silent migration would draw a structure the learner did not write, and
-	 * that is a reason `reading/` never had.
+	 * plus one `'unclosed-list'` per open frame. So `(. a` reports a
+	 * `'misplaced-dot'` here and `'unclosed-list'` alone there, and `(#;#;(a` a
+	 * `'dangling-prefix'` at the marker the completed `(a` left waiting; a dot
+	 * refused where it stands — `(a ' . b` — is refused in both. The argument
+	 * does not transfer even though the answer does: this surface publishes its
+	 * tree BESIDE its failures, where a silent migration would draw a structure
+	 * the learner did not write, and that is a reason `reading/` never had.
 	 *
 	 * ONE PER DOT THAT GOES WRONG, NEVER TWO FOR ONE DOT. A dot that spoils its
 	 * frame — a second dot, or one a prefix was waiting at — and every dot after

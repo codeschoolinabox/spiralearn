@@ -16,8 +16,8 @@ diagram**. Neither is the better answer and neither is derived from the other;
 both fold the same token sequence and a consumer picks the one its drawing
 needs.
 
-**The posture is what this module is, and it was never the shape** (human ruling
-2026-09-18): verbatim slices, nothing classified, LENIENT where the reader is
+**The posture is what this module is, and it was never the shape** (the human's
+choice): verbatim slices, nothing classified, LENIENT where the reader is
 all-or-nothing, and no reverse offset index. Everything it publishes is JSON: no
 classes, no cycles, nothing a `JSON.stringify` cannot carry into a page, a
 worker, or a file.
@@ -43,10 +43,10 @@ and each path IS its contract. Their lexical half is
 [`../lib/lexing/`](../lib/lexing/README.md), the sub-tier this module shares
 with [`../reading/`](../reading/README.md); their structural half is a fold
 inside each file. **The two folds are separate copies**, not one shared engine
-(human ruling 2026-09-18, velocity): they differ at five points and a shared
-fold would branch at every one of them. This is recorded duplication — a change
-to frame or prefix semantics must be made in both files, but for what a dot
-does, which only `skim-cons.ts` folds as syntax
+(the human's choice, for velocity): they differ at five points and a shared fold
+would branch at every one of them. This is recorded duplication — a change to
+frame or prefix semantics must be made in both files, but for what a dot does,
+which only `skim-cons.ts` folds as syntax
 ([`DOCS.md` § Structural constraints](./DOCS.md#structural-constraints)).
 
 **It imports no member and no member imports it.** It reaches `scan` by going
@@ -74,7 +74,7 @@ second.** Both directories can produce cons cells; only one of them classifies a
 lexeme into `{ k, l }`, decodes a string literal's escapes, expands `'x` into
 `(quote x)`, and throws the whole program away on one missing bracket. A
 consumer drawing a program **as a learner types it** needs the posture,
-whichever shape it draws — and before 2026-09-18 it could have the posture or
+whichever shape it draws — and without `skimCons` it could have the posture or
 the pairs, never both.
 
 **Nothing here is derived from anything else.** All three fold `scan`'s tokens
@@ -156,8 +156,8 @@ wants a decoded value brings its own codec — this module publishes neither, an
 would have to choose a numeric model to publish one.
 
 **Every pair of brackets is one array, and which bracket was written is not
-recorded.** `[1 2]` and `(1 2)` produce the same branch, matching the reader's
-ruling that the two are one datum.
+recorded.** `[1 2]` and `(1 2)` produce the same branch, matching the reader,
+where the two are one datum.
 
 ### Locating a sexp
 
@@ -216,8 +216,8 @@ of them are this module's, and both are deliberate rather than accidental.
   thing about two different trees; renaming one would hide that. **The key type
   is the only axis they differ on.** Both are built on a null prototype, so a
   missed lookup returns `undefined` in either — a rule `reading/` and this
-  module both carry rather than this module's choice (human ruling 2026-09-17;
-  stated in this module's [`DOCS.md`](./DOCS.md) and in `reading/`'s).
+  module both carry rather than this module's choice (the human's rule; stated
+  in this module's [`DOCS.md`](./DOCS.md) and in `reading/`'s).
 - **`SexpPath` and `DatumPath`** share the `$.0.1.0` syntax and **not its
   meaning**. A step is an element index here; there it is `0` for a car and `1`
   for a cdr, so the same string walks a cons chain. **Neither type can detect
@@ -454,12 +454,13 @@ quoted form rather than the apostrophe [read: `../reading/notional-machine.md`
 refusal that close would make included. So an unclosed source's tree is the one
 its tokens give with one matching close appended per open frame, and its
 failures are `reading/`'s for those tokens plus one `unclosed-list` per open
-frame — only an open branch's own span differs, ending at its last sexp rather
-than at a close ([`./types.ts`](./types.ts) § SpansByPath and §
-ConsSpansByPath). A prefix the completed branch hands back with nothing left to
-take it is refused, as in `(#;#;(a`, never carried up to the branch around it.
-`reading/` itself never completes an open frame, so there it reports the
-`unclosed-list` alone.
+frame — only the spans that end where an open branch ends differ: the branch's
+own, which ends at its last sexp rather than at a close, and every wrapper,
+structural pair, terminator or enclosing open branch that ends with it
+([`./types.ts`](./types.ts) § SpansByPath and § ConsSpansByPath). A prefix the
+completed branch hands back with nothing left to take it is refused, as in
+`(#;#;(a`, never carried up to the branch around it. `reading/` itself never
+completes an open frame, so there it reports the `unclosed-list` alone.
 
 ## Design commitments
 

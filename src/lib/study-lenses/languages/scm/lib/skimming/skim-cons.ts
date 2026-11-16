@@ -30,10 +30,9 @@
  * in the module. Keeping them apart also means a change at one of those points
  * opens one file, and the other's suite stays an untouched proof that its
  * surface did not move.
- * This is recorded duplication, not a claim that it is free: a change to frame,
- * prefix or marker semantics must be made in both files, but for what a dot
- * does, which only this file folds as syntax (DOCS.md § Structural
- * constraints).
+ * This is recorded duplication, not a claim that it is free: a change to frame
+ * or prefix semantics must be made in both files, but for what a dot does,
+ * which only this file folds as syntax (DOCS.md § Structural constraints).
  *
  * Structure: DOCS.md § Data flow.
  */

@@ -105,12 +105,16 @@
  */
 
 import { spawnSync } from 'node:child_process';
+import { lstatSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import process from 'node:process';
 import judgeMergeState from './lib/check-merge/judge-merge-state.mjs';
 import findToolingPath from './lib/check-merge/find-tooling-path.mjs';
 import MERGE_STEPS from './lib/check-merge/merge-steps.mjs';
 import parseMergeArguments from './lib/check-merge/parse-merge-arguments.mjs';
 import parseStatusPaths from './lib/check-merge/parse-status-paths.mjs';
+import findFlags from './lib/check-provenance/find-flags.mjs';
+import isInScope from './lib/check-provenance/is-in-scope.mjs';
 import isolateGitEnvironment from './lib/ci-act/isolate-git-environment.mjs';
 import judgeFallback from './lib/pre-push/judge-fallback.mjs';
 import escapeText from './lib/shared/escape-text.mjs';
@@ -197,7 +201,10 @@ function runCheck(args) {
 		return printNotReady(1, []);
 	}
 
-	const rejudgement = judgeMergeState(readMergeFacts(base, context), tips);
+	const rejudgement = judgeMergeState(
+		readMergeFacts(base, context, false),
+		tips,
+	);
 	if (rejudgement.kind === 'refused') {
 		return printNotReady(3, rejudgement.refusals);
 	}
@@ -276,9 +283,11 @@ function readTopLevel(environment) {
 /**
  * @param {string} base
  * @param {GitContext} context
+ * @param {boolean} [withFlags] `false` on the re-inspection: no read, `flags`
+ *   is `[]`.
  * @returns {MergeFacts}
  */
-function readMergeFacts(base, context) {
+function readMergeFacts(base, context, withFlags = true) {
 	const headSha = firstLine(
 		runGit(
 			['rev-parse', '--verify', '--end-of-options', 'HEAD^{commit}'],
@@ -286,16 +295,113 @@ function readMergeFacts(base, context) {
 		).stdout,
 	);
 	const baseSha = readBaseSha(base, context);
+	const branchRef = readBranchRef(context);
+	const isInside =
+		baseSha === null ? null : isAncestor(baseSha, headSha, context);
+	const isMerged =
+		baseSha === null ? null : isAncestor(headSha, baseSha, context);
+	const uncleanPaths = parseStatusPaths(
+		runGit(STATUS_ARGUMENTS, context).stdout,
+	);
+	// WHY gated: the re-inspection and a branch the merge cannot take read no
+	// files; the tips unmoved and the worktree clean, the files are the ones
+	// already judged.
+	const flags =
+		withFlags && baseSha !== null && isInside === true && isMerged === false
+			? readFlags(baseSha, headSha, context)
+			: [];
 	return {
 		base,
-		branchRef: readBranchRef(context),
+		branchRef,
 		headSha,
 		baseSha,
-		isInside: baseSha === null ? null : isAncestor(baseSha, headSha, context),
-		isMerged: baseSha === null ? null : isAncestor(headSha, baseSha, context),
-		uncleanPaths: parseStatusPaths(runGit(STATUS_ARGUMENTS, context).stdout),
-		flags: [],
+		isInside,
+		isMerged,
+		uncleanPaths,
+		flags,
 	};
+}
+
+/**
+ * The task references in the files the branch touches: its changed paths, less
+ * deletions and content-preserving moves, each in scope and a regular file in
+ * the worktree, read as UTF-8, in git's order.
+ *
+ * @param {string} baseSha
+ * @param {string} headSha
+ * @param {GitContext} context
+ * @returns {import('./lib/check-provenance/types.mjs').Flag[]}
+ */
+function readFlags(baseSha, headSha, context) {
+	const { stdout } = runGit(
+		[
+			'diff-tree',
+			'-r',
+			'-z',
+			'--name-status',
+			'--find-renames=100%',
+			'--ignore-submodules=none',
+			baseSha,
+			headSha,
+		],
+		context,
+	);
+	// WHY the fallback: `cwd` is `undefined` only for the call that finds the
+	// top level, which has run by now; it only narrows the type.
+	const topLevel = context.cwd ?? '';
+	return parseNameStatus(stdout)
+		.filter(isInScope)
+		.filter((touched) => isRegularFile(path.join(topLevel, touched)))
+		.flatMap((touched) =>
+			findFlags(touched, readFileSync(path.join(topLevel, touched), 'utf8')),
+		);
+}
+
+/**
+ * Parses `--name-status -z` output — a status, NUL, a path, NUL; an `R` or `C`
+ * status is followed by two paths — into the paths the branch touches: each
+ * record's last path, less `D` and `R100` records.
+ *
+ * @param {string} stdout
+ * @returns {string[]}
+ */
+function parseNameStatus(stdout) {
+	const fields = stdout.split('\0').filter((field) => field !== '');
+	/** @type {string[]} */
+	const touched = [];
+	let index = 0;
+	while (index < fields.length) {
+		const status = fields[index];
+		const count = status.startsWith('R') || status.startsWith('C') ? 2 : 1;
+		const last = fields[index + count];
+		index += 1 + count;
+		if (status !== 'D' && status !== 'R100') {
+			touched.push(last);
+		}
+	}
+	return touched;
+}
+
+/**
+ * @param {string} file
+ * @returns {boolean} Whether a regular file, not a link, sits there; any other
+ *   error is one it did not expect.
+ */
+function isRegularFile(file) {
+	try {
+		return lstatSync(file).isFile();
+	} catch (error) {
+		// WHY these two: nothing, or a file where a directory was, is "no regular
+		// file there"; a permission error is one it did not expect.
+		const isAbsent =
+			error instanceof Error &&
+			'code' in error &&
+			(error.code === 'ENOENT' || error.code === 'ENOTDIR');
+		if (isAbsent) {
+			return false;
+		}
+		throw error;
+	}
 }
 
 /**

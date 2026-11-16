@@ -1,3 +1,11 @@
+import {
+	chmodSync,
+	mkdirSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync,
+} from 'node:fs';
+import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
@@ -20,7 +28,7 @@ const DATED = `(human ${'ruling'} ${'2026'}-08-13)`;
 const TAG = `[${'measured'}: a probe]`;
 
 describe('the merge check refuses a branch that leaves a task reference', () => {
-	it.skip(
+	it(
 		'a changed module README holding a dated ruling → provenance, exit 3, no step run',
 		() => {
 			const repo = readyRepo();
@@ -35,7 +43,7 @@ describe('the merge check refuses a branch that leaves a task reference', () => 
 		TIMEOUT,
 	);
 
-	it.skip(
+	it(
 		'each flag of each changed file is named, in git order',
 		() => {
 			const repo = readyRepo();
@@ -51,7 +59,7 @@ describe('the merge check refuses a branch that leaves a task reference', () => 
 
 	// WHY the exit-0 rows below can never be red first: they guard against an
 	// implementation that reads too much, and pass against today's check.
-	it.skip(
+	it(
 		'a flag in a file the branch does not change refuses nothing',
 		() => {
 			const repo = readyRepo();
@@ -64,7 +72,7 @@ describe('the merge check refuses a branch that leaves a task reference', () => 
 		TIMEOUT,
 	);
 
-	it.skip(
+	it(
 		'a flag in an out-of-scope file the branch changes refuses nothing',
 		() => {
 			const repo = readyRepo();
@@ -75,7 +83,7 @@ describe('the merge check refuses a branch that leaves a task reference', () => 
 		TIMEOUT,
 	);
 
-	it.skip(
+	it(
 		'a file the branch only moves is not read',
 		() => {
 			const repo = readyRepo();
@@ -90,7 +98,7 @@ describe('the merge check refuses a branch that leaves a task reference', () => 
 		TIMEOUT,
 	);
 
-	it.skip(
+	it(
 		'a base that moved past the branch refuses not-inside alone, never provenance',
 		() => {
 			const repo = readyRepo();
@@ -105,7 +113,7 @@ describe('the merge check refuses a branch that leaves a task reference', () => 
 		TIMEOUT,
 	);
 
-	it.skip(
+	it(
 		'a file the branch deletes is not read',
 		() => {
 			const repo = readyRepo();
@@ -116,6 +124,87 @@ describe('the merge check refuses a branch that leaves a task reference', () => 
 			runGit(repo, ['rm', '--quiet', '--', 'src/gone/README.md']);
 			runGit(repo, ['commit', '--quiet', '-m', 'gone']);
 			expect(check(repo, ['main']).status).toBe(0);
+		},
+		TIMEOUT,
+	);
+
+	it(
+		'a changed path the worktree holds as a link is skipped, not read',
+		() => {
+			const repo = readyRepo();
+			commitFile(repo, 'notes/plan.md', `${DATED}\n`);
+			mkdirSync(path.join(repo.worktree, 'src/a'), { recursive: true });
+			symlinkSync(
+				'../../notes/plan.md',
+				path.join(repo.worktree, 'src/a/README.md'),
+			);
+			runGit(repo, ['add', 'src/a/README.md']);
+			runGit(repo, ['commit', '--quiet', '-m', 'link']);
+			const result = check(repo, ['main']);
+			expect(result.status).toBe(0);
+			expect(result.stdout).not.toContain('(provenance)');
+		},
+		TIMEOUT,
+	);
+
+	it(
+		'a changed file the worktree no longer holds is skipped, not an error',
+		() => {
+			const repo = readyRepo();
+			commitFile(repo, 'src/a/README.md', `${DATED}\n`);
+			rmSync(path.join(repo.worktree, 'src/a/README.md'));
+			const result = check(repo, ['main']);
+			expect(result.status).toBe(3);
+			expect(result.stdout).not.toContain('(provenance)');
+			expect(result.stderr).toBe('');
+		},
+		TIMEOUT,
+	);
+
+	it(
+		'a changed path whose directory the worktree replaced with a file is skipped, not an error',
+		() => {
+			const repo = readyRepo();
+			commitFile(repo, 'src/a/README.md', `${DATED}\n`);
+			rmSync(path.join(repo.worktree, 'src/a'), { recursive: true });
+			writeFileSync(path.join(repo.worktree, 'src/a'), 'now a file\n');
+			const result = check(repo, ['main']);
+			expect(result.status).toBe(3);
+			expect(result.stdout).not.toContain('(provenance)');
+			expect(result.stderr).toBe('');
+		},
+		TIMEOUT,
+	);
+
+	it(
+		'a changed path under a directory the check cannot open → could not run, exit 2',
+		() => {
+			const repo = readyRepo();
+			commitFile(repo, 'src/a/README.md', 'fine\n');
+			const directory = path.join(repo.worktree, 'src/a');
+			chmodSync(directory, 0o000);
+			let result;
+			try {
+				result = check(repo, ['main']);
+			} finally {
+				chmodSync(directory, 0o755);
+			}
+			expect(result.status).toBe(2);
+			expect(result.stderr).toMatch(/^check-merge: could not run: EACCES/m);
+		},
+		TIMEOUT,
+	);
+
+	it(
+		'a changed in-scope file that cannot be read → could not run, exit 2',
+		() => {
+			const repo = readyRepo();
+			commitFile(repo, 'src/a/README.md', 'fine\n');
+			chmodSync(path.join(repo.worktree, 'src/a/README.md'), 0o000);
+			const result = check(repo, ['main']);
+			expect(result.status).toBe(2);
+			expect(result.stderr).toMatch(/^check-merge: could not run: EACCES/m);
+			expect(ranStep(repo, 'typecheck')).toBe(false);
 		},
 		TIMEOUT,
 	);

@@ -143,7 +143,7 @@ describe('judgeMakeFacts', () => {
 		);
 	});
 
-	it.skip("lists the exclude notice, then the hook plan's, each exactly when it applies", () => {
+	it("lists the exclude notice, then the hook plan's, each exactly when it applies", () => {
 		fc.assert(
 			fc.property(
 				readyFactsArbitrary(),

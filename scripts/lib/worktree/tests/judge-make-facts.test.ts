@@ -174,13 +174,13 @@ describe('judgeMakeFacts', () => {
 			});
 		});
 
-		it.skip('a relative hooks path with no folder → ready with the missing notice', () => {
+		it('a relative hooks path with no folder → ready with the missing notice', () => {
 			expect(
 				judgeMakeFacts(facts({ hooksPath: '.husky/_', baseHookEntries: null })),
 			).toEqual({ kind: 'ready', notices: [HOOKS_MISSING] });
 		});
 
-		it.skip('both apply → the exclude notice first, then the hooks notice', () => {
+		it('both apply → the exclude notice first, then the hooks notice', () => {
 			expect(
 				judgeMakeFacts(
 					facts({
@@ -192,7 +192,7 @@ describe('judgeMakeFacts', () => {
 			).toEqual({ kind: 'ready', notices: [NOTICE, HOOKS_MISSING] });
 		});
 
-		it.skip('a hooks copy owed and possible → no notice', () => {
+		it('a hooks copy owed and possible → no notice', () => {
 			expect(
 				judgeMakeFacts(
 					facts({ hooksPath: '.husky/_', baseHookEntries: ['h'] }),
@@ -200,7 +200,7 @@ describe('judgeMakeFacts', () => {
 			).toEqual({ kind: 'ready', notices: [] });
 		});
 
-		it.skip('a refusal carries no hooks notice', () => {
+		it('a refusal carries no hooks notice', () => {
 			const judgement = judgeMakeFacts(
 				facts({
 					isValidName: false,

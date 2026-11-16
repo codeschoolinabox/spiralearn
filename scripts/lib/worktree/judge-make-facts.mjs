@@ -56,6 +56,8 @@
  * @typedef {import('./types.mjs').WorktreeRefusal} WorktreeRefusal
  */
 
+import planHookCopy from './plan-hook-copy.mjs';
+
 const GOVERNANCE_EXCLUDE_NOTICE =
 	"notice: the shared tree's .claude/settings.local.json lacks the governance exclude, so a session launched there that reads under .worktrees/ also loads this worktree's CLAUDE.md and AGENTS.md; the line is the human's to add (scripts/README.md § Agent worktrees, governance exclude)";
 
@@ -69,10 +71,22 @@ export default function judgeMakeFacts(facts) {
 	if (refusals.length > 0) {
 		return { kind: 'refused', refusals };
 	}
-	return {
-		kind: 'ready',
-		notices: facts.hasExclude ? [] : [GOVERNANCE_EXCLUDE_NOTICE],
-	};
+	return { kind: 'ready', notices: listNotices(facts) };
+}
+
+/**
+ * The ready judgement's notices, in order: the governance exclude's, then the
+ * hook plan's `uncopied` one.
+ *
+ * @param {MakeFacts} facts
+ * @returns {string[]}
+ */
+function listNotices(facts) {
+	const plan = planHookCopy(facts.hooksPath, facts.baseHookEntries);
+	return [
+		...(facts.hasExclude ? [] : [GOVERNANCE_EXCLUDE_NOTICE]),
+		...(plan.kind === 'uncopied' ? [plan.notice] : []),
+	];
 }
 
 /**

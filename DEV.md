@@ -285,6 +285,10 @@ Within scope, four kinds of documentation, with strict separation:
   snapshots, cross-stream coordination all live here. Handoffs are transitional
   scaffolding, deleted when their migration completes (git history retains
   them); they are never a durable source of truth — the end-state docs are.
+  `.planning-handoffs/RESUME.md` is the one index of open threads, pointers only
+  — the human's rule: each entry names its thread, the file and section to
+  resume from and what the thread is, its status living in that file; a session
+  edits it only when it opens or closes a thread.
 - **Git history** (commit messages, `git log`, PR descriptions): what was
   changed and why, captured at commit time. Review history, rejected
   alternatives, prior attempts, "we tried Y before X" narratives — all go here.

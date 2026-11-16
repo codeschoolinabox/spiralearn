@@ -1284,6 +1284,12 @@ off: audit-2026-11-16 #1 "Keep no bound (Recommended)". Yours:
   the fan-out's signal tally and lessons line stay, being inputs:
   audit-2026-11-16 #9 "Both (Recommended)", then "Both stands"; GR-R11 "Both
   readings (Recommended)".
+- `.planning-handoffs/RESUME.md`, by
+  [DEV.md § What goes in docs vs. plans vs. handoffs](./DEV.md#what-goes-in-docs-vs-plans-vs-handoffs):
+  pointers only, each entry naming its thread's file and section, edited only
+  when a thread opens or closes, since a status kept in two places goes false in
+  one and every merge editing one shared index conflicts: GR-R4 "Pointers only
+  (Recommended)"; GR-R13 "Convert whole file now (Recommended)".
 - [DEV.md § Ruling provenance](./DEV.md#ruling-provenance): governance states
   each rule's current form only — no campaign, session or module-in-progress
   specifics, rule history, dated measurement or example path, git keeping the

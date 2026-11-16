@@ -743,7 +743,7 @@ describe('build', () => {
 	// same dot again at the close — fails as surely as one that refuses
 	// nothing. Rows 1 to 12 read ok, or under-report, on the fold before the
 	// rule; the last three are guards that already hold and must keep holding.
-	describe.skip('exceptions — a dot reached while a prefix waits', () => {
+	describe('exceptions — a dot reached while a prefix waits', () => {
 		it.each([
 			["(12 ' . x)", ['dangling-prefix@4', 'misplaced-dot@6']],
 			["' . a", ['dangling-prefix@0', 'misplaced-dot@2']],

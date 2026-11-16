@@ -240,7 +240,7 @@ export default function build(
 		}
 
 		if (token.kind === 'dot') {
-			markDotted(frames, token, failures);
+			markDotted(frames, pending, token, failures);
 			continue;
 		}
 
@@ -335,24 +335,43 @@ const CLOSE_BY_OPEN: ReadonlyMap<string, string> = new Map([
  */
 function markDotted(
 	frames: Frame[],
+	pending: Pending[],
 	token: Token,
 	failures: SourceFailure[],
 ): void {
 	const frame = frames.at(-1);
 
-	if (frame?.dotToken === null) {
+	if (pending.length === 0 && frame?.dotToken === null) {
 		frame.dotToken = token;
 		frame.dotAt = frame.elements.length;
 		return;
 	}
 
-	// WHY: the two refusals are ONE refusal. A dot with no frame and a dot in a
-	// frame that already has one are both a `.` that cannot become a tail, and
-	// both are reported where they stand rather than at a close. Only the second
-	// has a frame to spoil.
+	// WHY: popped in the loop header, not the body, so no branch inside handles
+	// an empty stack the header has already ruled out; with nothing waiting the
+	// body never runs.
+	for (
+		let prefix = pending.pop();
+		prefix !== undefined;
+		prefix = pending.pop()
+	) {
+		failures.push(refusal('dangling-prefix', prefix.span));
+
+		if (prefix.kind === 'discard') {
+			break;
+		}
+	}
+
+	// WHY: the refusals are ONE refusal. A dot with no frame, a dot in a frame
+	// that already has one, and a dot a prefix waited at are all a `.` that
+	// cannot become a tail, and all are reported where they stand rather than at
+	// a close. Only a dot in a frame has a frame to spoil; the slot goes to the
+	// first dot the frame sees, refused or not, so the guard above refuses every
+	// later dot — only the close of a spoiled frame never reads it.
 	failures.push(refusal('misplaced-dot', token.span));
 
 	if (frame !== undefined) {
+		frame.dotToken ??= token;
 		frame.spoiled = true;
 	}
 }

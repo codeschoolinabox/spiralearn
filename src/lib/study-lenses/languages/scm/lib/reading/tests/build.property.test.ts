@@ -58,7 +58,7 @@ function failuresAt(source: string, cause: string): readonly number[] {
 // unclosed frames, the root, other prefixes around it. Whatever comes before,
 // the prefix directly before the dot is the innermost one waiting, so the dot's
 // cascade always reaches it first (`build.ts` § markDotted).
-describe.skip('build — a dot reached while a prefix waits', () => {
+describe('build — a dot reached while a prefix waits', () => {
 	it('the prefix directly before a dot is refused', () => {
 		fc.assert(
 			fc.property(placed(), ({ source, prefixAt }) => {

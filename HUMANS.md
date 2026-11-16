@@ -763,12 +763,21 @@ its reviewer where the next sentence's rule owes it, a MINOR one logged in the
 plan or fixed with no re-verify, never re-reviewed — so a re-verify spends its
 tokens where a point can block
 ([§ Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules)):
-SCM-R31 "ok". A base that moves again before the merge is re-reviewed only where
-its new range and the branch share a path, reading what the first pass reads
-over that range, since git's moved-base check is the lock and `check:merge`
-re-runs over the merged tree; the risk you accept is a peer's change, with no
-common path, to a type or contract the branch uses that type-checks and passes
-the unit run but changes its meaning
+SCM-R31 "ok". A path-B change of 50 source lines or fewer — tests and docs not
+counted — gets one merged review at the worker's step 9 in place of its delta's,
+slices' and step 9's, the delta keeping its own where your step-6 gate fires,
+every check and the full review still run, since a fix that small does not repay
+three separate reviews beside its full review
+([§ Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)):
+audit-2026-11-16 #7 "[No preference]", then "Merge for small fixes"; GR-R9 "Keep
+delta review if gated (Recommended)"; GR-R10 "I'm ok with a line limit. would
+this still call for full static & dynamic gates though?", then "Keep all checks
+(Recommended)". A base that moves again before the merge is re-reviewed only
+where its new range and the branch share a path, reading what the first pass
+reads over that range, since git's moved-base check is the lock and
+`check:merge` re-runs over the merged tree; the risk you accept is a peer's
+change, with no common path, to a type or contract the branch uses that
+type-checks and passes the unit run but changes its meaning
 ([§ The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review)):
 SCM-R39 "great! write a prompt for the main session to start trialing these
 ASAP, even if it means rewriting governance", GV-R4 "First-pass shape

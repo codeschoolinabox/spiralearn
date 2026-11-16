@@ -455,7 +455,9 @@ own, in the order of the DAG the human approves.
 - **Each slice**, written by the orchestrator at the session's tier: the spike,
   where [§ Spike](#spike) requires one → each of its stubs' JSDoc, with its
   exact rules → their test files, skipped → the static gate and the unit run →
-  one reviewer, checklists 2 and 3 together → a commit → its workers, by
+  one reviewer, checklists 2 and 3 together — for a small path-B change, the
+  merged review at step 9 in its place ([§ Path B](#path-b--a-delta-phase-0),
+  step 6) — → a commit → its workers, by
   [the `one-shot` skill](../one-shot/SKILL.md), each brief filled from the
   template and the slice's commit.
 - **A slice has no human gate.** An ambiguity found in it waits 15 minutes for
@@ -548,7 +550,8 @@ Every check passes to the next one or fails into a choice:
    stay live.
 3. The static gate; then, if anything runnable was touched — code, types or
    tests — the whole unit project run against the baseline.
-4. The review (below).
+4. The review (below) — for a change of 50 source lines or fewer whose step-6
+   gate does not fire, the merged review at step 9 in its place (step 6).
 5. Commit the delta.
 6. If a contract changed — the types, the DOCS data-flow diagram (a first DOCS
    included), a structural constraint or an out-of-scope line of the DOCS
@@ -557,7 +560,10 @@ Every check passes to the next one or fails into a choice:
    answer came late, or the delta came from a slice and changes the README, the
    DOCS or the types ([§ Slices](#slices)), the human gate, as in path A's step
    6; otherwise its slices follow ([§ Slices](#slices)), and implementation by
-   [the `one-shot` skill](../one-shot/SKILL.md).
+   [the `one-shot` skill](../one-shot/SKILL.md). A change of 50 source lines or
+   fewer gets one merged review in place of the delta's, the slices' and step
+   9's, its delta keeping its own before a step-6 gate that fires
+   ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).
 
 ### The lite Phase 0
 
@@ -627,4 +633,7 @@ where the node wrote tests — a slice or a lite node; checklist 4 checks, at
 commit's security pass
 ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 
-The review comes after the deterministic checks and before the commit.
+The review comes after the deterministic checks and before the commit — but for
+a small path-B change, whose delta, slice and step-9 reviews run as one merged
+review at the worker's step 9, the human's rule
+([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).

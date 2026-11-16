@@ -208,7 +208,9 @@ checks it runs and the review it gets:
   — for a function's code, the cluster's steps 3 to 8; `check:security-trigger`
   on every commit. Review: the Phase-0 node
   ([`phase-0` § What the review checks at Phase 0](./.claude/skills/phase-0/SKILL.md#what-the-review-checks-at-phase-0)),
-  each slice's on paths A and B, and the cluster's step 9.
+  each slice's on paths A and B, and the cluster's step 9 — one merged review
+  for a path-B change of 50 source lines or fewer
+  ([`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
 - **Change existing code, or reshape a module, contract or region.** The same —
   path B, or the lite path at `ddd: off`.
 - **Make a trivial fix or a correction.** Read first:

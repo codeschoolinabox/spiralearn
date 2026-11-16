@@ -10,8 +10,10 @@ adds, recorded the same way, `checklist 6, fresh (with checklists 3 and 4): …`
 or, on a move, split or rename of a governance document, checklist 6 with
 checklist 7's items, `checklist 6, fresh (with checklist 7's items): …`, a move
 too large for one reader split by file group, each line naming its group; or, at
-`batch-review: wave`, checklist 4 over each function of a wave batch awaiting
-review when its reviewer spawns, one line per function,
+a small path-B change's merged review, the checklists its delta, slice and
+step-9 nodes run, `checklist 1–4, fresh (merged, <n> source lines; <SHAs>): …`;
+or, at `batch-review: wave`, checklist 4 over each function of a wave batch
+awaiting review when its reviewer spawns, one line per function,
 `checklist 4, fresh (wave batch <id>): …`; the reviewer reads each here whole,
 with the section it cites. Each checklist starts from what the node's
 deterministic checks printed — its `signal:` lines and its bundle — and spends
@@ -259,9 +261,10 @@ The session's SHA list
 - Across the list: each ruling is recorded where
   [DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance) puts it, and
   each in-force rule a commit replaces is removed, or carries a note naming its
-  replacement, in that commit. Each commit has its review line in the ledger,
-  and each one the per-commit security trigger fires on at `diff` or `trace` its
-  pass line — at `off` none is owed
+  replacement, in that commit. Each commit has its review line in the ledger — a
+  small path-B change's merged review line covering each SHA it names — and each
+  one the per-commit security trigger fires on at `diff` or `trace` its pass
+  line — at `off` none is owed
   ([the skill's § A pass per commit and a coverage check before a push](./SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push));
   a missing one is a finding.
 - A commit whose ledger review line is a re-verify line, or a raising review's

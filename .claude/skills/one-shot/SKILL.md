@@ -98,16 +98,20 @@ any other value is the human's to set.
    command for that run exists, the worker writes none, un-skips no browser test
    and edits no Stryker or vitest config: it reports a FLAG naming the pair in
    place of rerolling (§ What runs today).
-9. **The review.** First the worker runs
+9. **The review.** For a small path-B change this is its one merged review, over
+   the delta's and slices' SHAs too
+   ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).
+   First the worker runs
    [checklist 4](../adversarial-review/checklists.md#4-code) on its own work —
    self-review stays in the loop, though it is never the review — and stages
    each of its own paths that exists, each named (`git add -- <those paths>`).
    Then it reports
    `BLOCKED — REVIEW: <its files · the parent SHA · its signal: lines>` and
    stops — in a wave batch, as § The wave batch gives. The orchestrator spawns
-   one fresh reviewer on checklist 4 — at `batch-review: wave`, one for the wave
-   batch's functions awaiting review when it spawns — a review node, on the
-   `review` dial's model
+   one fresh reviewer on checklist 4 — for a small path-B change, the merged
+   review's checklists; at `batch-review: wave`, one for the wave batch's
+   functions awaiting review when it spawns — a review node, on the `review`
+   dial's model
    ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes));
    at `diff` or `trace` it first runs the trigger over the brief's own paths as
    staged,

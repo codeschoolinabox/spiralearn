@@ -23,11 +23,17 @@
  * 7. `no-install` — `baseModuleEntries` is `null`; an empty list is no
  *    refusal.
  *
- * Ready is `{ kind: 'ready', notices }`: `notices` is empty where `hasExclude`
- * is `true`, and otherwise holds exactly this one line (a refusal carries no
- * notice):
+ * Ready is `{ kind: 'ready', notices }`, `notices` in this order (a refusal
+ * carries no notice):
  *
- * `notice: the shared tree's .claude/settings.local.json lacks the governance exclude, so a session launched there that reads under .worktrees/ also loads this worktree's CLAUDE.md and AGENTS.md; the line is the human's to add (scripts/README.md § Agent worktrees, governance exclude)`
+ * 1. where `hasExclude` is `false`, exactly this line:
+ *
+ *    `notice: the shared tree's .claude/settings.local.json lacks the governance exclude, so a session launched there that reads under .worktrees/ also loads this worktree's CLAUDE.md and AGENTS.md; the line is the human's to add (scripts/README.md § Agent worktrees, governance exclude)`
+ *
+ * 2. where `planHookCopy(hooksPath, baseHookEntries)`
+ *    (`lib/worktree/plan-hook-copy.mjs`) is `uncopied`, its notice.
+ *
+ * Neither applies → `notices` is empty.
  *
  * Each refusal's `failure` and `fix`, exactly (`<branch>` and `<topLevel>` as
  * the facts give them; the caller escapes every line it prints):

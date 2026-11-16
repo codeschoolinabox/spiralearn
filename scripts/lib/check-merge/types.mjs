@@ -27,7 +27,7 @@
  *   modified, staged or untracked, as git names it.
  *
  * @typedef {'invocation' | 'detached' | 'head-is-base' | 'base-not-branch' |
- *   'not-inside' | 'merged' | 'unclean' | 'moved'} MergeRefusalKind Why the
+ *   'not-inside' | 'merged' | 'unclean' | 'provenance' | 'moved'} MergeRefusalKind Why the
  *   check refuses: as the arguments are read (`invocation`), before the merge
  *   steps, or at the re-inspection.
  *

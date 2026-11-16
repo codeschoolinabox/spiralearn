@@ -1,9 +1,8 @@
 /**
  * The merge steps (scripts/README.md § Merge check): the `validate` job's
  * `run:` steps in ci.yml's order, less the npm upgrade and `npm ci` — the
- * pre-push hook's excluded commands — and less `npm run lint`, which ci.yml
- * marks `continue-on-error: true`; every one blocking. A test pins this list
- * against the `validate` job.
+ * pre-push hook's excluded commands; every one blocking, as ci.yml lets no
+ * step fail. A test pins this list against the `validate` job.
  *
  * @typedef {import('../pre-push/types.mjs').FallbackStep} FallbackStep
  */

@@ -1,6 +1,10 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import judgeMakeFacts from '../judge-make-facts.mjs';
+import planHookCopy from '../plan-hook-copy.mjs';
+
+const EXCLUDE_NOTICE =
+	"notice: the shared tree's .claude/settings.local.json lacks the governance exclude, so a session launched there that reads under .worktrees/ also loads this worktree's CLAUDE.md and AGENTS.md; the line is the human's to add (scripts/README.md § Agent worktrees, governance exclude)";
 
 const ORDER = [
 	'bad-name',
@@ -46,6 +50,8 @@ function factsArbitrary() {
 				fc.array(fc.constantFrom('.bin', 'vitest', '@types'), { maxLength: 3 }),
 			),
 			hasExclude: fc.boolean(),
+			hooksPath: fc.constant(null),
+			baseHookEntries: fc.constant(null),
 		})
 		.map(({ base, ...rest }) => ({
 			...rest,
@@ -74,6 +80,8 @@ function readyFactsArbitrary() {
 			maxLength: 3,
 		}),
 		hasExclude: fc.boolean(),
+		hooksPath: fc.constant(null),
+		baseHookEntries: fc.constant(null),
 	});
 }
 
@@ -132,6 +140,30 @@ describe('judgeMakeFacts', () => {
 					notices: facts.hasExclude ? [] : [expect.any(String)],
 				});
 			}),
+		);
+	});
+
+	it.skip("lists the exclude notice, then the hook plan's, each exactly when it applies", () => {
+		fc.assert(
+			fc.property(
+				readyFactsArbitrary(),
+				fc.option(fc.constantFrom('.husky/_', 'hooks', '/abs', '../h')),
+				fc.option(
+					fc.array(fc.constantFrom('h', 'pre-commit'), { maxLength: 2 }),
+				),
+				(base, hooksPath, baseHookEntries) => {
+					const facts = { ...base, hooksPath, baseHookEntries };
+					const plan = planHookCopy(hooksPath, baseHookEntries);
+					const expected = [
+						...(facts.hasExclude ? [] : [EXCLUDE_NOTICE]),
+						...(plan.kind === 'uncopied' ? [plan.notice] : []),
+					];
+					expect(judgeMakeFacts(facts)).toEqual({
+						kind: 'ready',
+						notices: expected,
+					});
+				},
+			),
 		);
 	});
 

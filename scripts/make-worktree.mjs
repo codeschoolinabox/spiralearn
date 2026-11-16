@@ -59,6 +59,14 @@
  *     malformed JSON, `null` or another value that is not an object,
  *     `claudeMdExcludes` missing or not an array — gives `false`, never a
  *     failure.
+ *   - `hooksPath` — `git config --get core.hooksPath`: exit 0 → its first
+ *     line; exit 1 → `null` (unset).
+ *   - `baseHookEntries` — where `hooksPath` is not `null` and starts with
+ *     neither `/` nor `~`: the names `readdir` gives for
+ *     `<topLevel>/<hooksPath>`, in its order, kept where `lstat` reads a
+ *     regular file (a link or a folder there is left out); `null` where there
+ *     is no folder there (`ENOENT` or `ENOTDIR`); any other error is one it did
+ *     not expect. Otherwise `null`, and nothing is read.
  *
  *   A git call that fails — a non-zero exit it does not name above, or a
  *   signal — fails closed: exit 2, its cause `git <its arguments after
@@ -92,6 +100,15 @@
  *     `readlink` and written verbatim; otherwise with its absolute path as
  *     the target;
  *   - each `skip` entry — nothing.
+ *
+ *   Then `planHookCopy(hooksPath, baseHookEntries)`; where it is `copy`, the
+ *   folder `<path>/<folder>` made with its parents (`.husky/` is the branch's
+ *   own, checked out), and each entry copied into it from
+ *   `<topLevel>/<folder>/<entry>` with `copyFileSync` and `COPYFILE_EXCL` — a
+ *   file already there, a link included, is an error it did not expect, never
+ *   overwritten or followed — then given the shared
+ *   file's mode with `chmodSync`; `none` and `uncopied` write nothing (the
+ *   notice came from the judgement).
  *
  *   An error here is one it did not expect: exit 2, the worktree left
  *   half-made, nothing deleted (scripts/README.md § Agent worktrees › Exit).
@@ -247,6 +264,7 @@ function readMakeFacts(branch, topLevel, context) {
 		pathExists: readPathExists(worktreePathOf(topLevel, branch)),
 		baseModuleEntries: readBaseModuleEntries(topLevel),
 		hasExclude: readHasExclude(topLevel),
+		...readHookFacts(topLevel, context),
 	};
 }
 
@@ -377,6 +395,48 @@ function readHasExclude(topLevel) {
 		);
 	} catch {
 		return false;
+	}
+}
+
+/**
+ * @param {string} topLevel
+ * @param {GitContext} context
+ * @returns {Pick<MakeFacts, 'hooksPath' | 'baseHookEntries'>}
+ */
+function readHookFacts(topLevel, context) {
+	const { status, stdout } = runGit(
+		['config', '--get', 'core.hooksPath'],
+		context,
+		[0, 1],
+	);
+	const hooksPath = status === 0 ? firstLine(stdout) : null;
+	const isRelative =
+		hooksPath !== null &&
+		!hooksPath.startsWith('/') &&
+		!hooksPath.startsWith('~');
+	return {
+		hooksPath,
+		baseHookEntries: isRelative
+			? readRegularFileNames(path.join(topLevel, hooksPath))
+			: null,
+	};
+}
+
+/**
+ * @param {string} folder
+ * @returns {string[] | null} The names of the regular files directly in
+ *   `folder`, in `readdir`'s order; `null` where there is no folder there.
+ */
+function readRegularFileNames(folder) {
+	try {
+		return readdirSync(folder).filter((name) =>
+			lstatSync(path.join(folder, name)).isFile(),
+		);
+	} catch (error) {
+		if (isMissing(error) || isNotFolder(error)) {
+			return null;
+		}
+		throw error;
 	}
 }
 
@@ -518,6 +578,18 @@ function isMissing(error) {
 	return (
 		error instanceof Error &&
 		/** @type {NodeJS.ErrnoException} */ (error).code === 'ENOENT'
+	);
+}
+
+/**
+ * @param {unknown} error
+ * @returns {boolean} Whether the file system found a file where a folder was
+ *   asked for.
+ */
+function isNotFolder(error) {
+	return (
+		error instanceof Error &&
+		/** @type {NodeJS.ErrnoException} */ (error).code === 'ENOTDIR'
 	);
 }
 

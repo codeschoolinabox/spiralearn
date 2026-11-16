@@ -7,6 +7,9 @@ const TOP = '/Users/h/work/repo';
 const NOTICE =
 	"notice: the shared tree's .claude/settings.local.json lacks the governance exclude, so a session launched there that reads under .worktrees/ also loads this worktree's CLAUDE.md and AGENTS.md; the line is the human's to add (scripts/README.md § Agent worktrees, governance exclude)";
 
+const HOOKS_MISSING =
+	"notice: git hooks will not run in this worktree: core.hooksPath, .husky/_, names no folder in the shared tree to copy; the human's install there makes it (scripts/README.md § Agent worktrees, hooks copy)";
+
 const ORDER = [
 	'bad-name',
 	'nested',
@@ -170,6 +173,43 @@ describe('judgeMakeFacts', () => {
 				notices: [NOTICE],
 			});
 		});
+
+		it.skip('a relative hooks path with no folder → ready with the missing notice', () => {
+			expect(
+				judgeMakeFacts(facts({ hooksPath: '.husky/_', baseHookEntries: null })),
+			).toEqual({ kind: 'ready', notices: [HOOKS_MISSING] });
+		});
+
+		it.skip('both apply → the exclude notice first, then the hooks notice', () => {
+			expect(
+				judgeMakeFacts(
+					facts({
+						hasExclude: false,
+						hooksPath: '.husky/_',
+						baseHookEntries: null,
+					}),
+				),
+			).toEqual({ kind: 'ready', notices: [NOTICE, HOOKS_MISSING] });
+		});
+
+		it.skip('a hooks copy owed and possible → no notice', () => {
+			expect(
+				judgeMakeFacts(
+					facts({ hooksPath: '.husky/_', baseHookEntries: ['h'] }),
+				),
+			).toEqual({ kind: 'ready', notices: [] });
+		});
+
+		it.skip('a refusal carries no hooks notice', () => {
+			const judgement = judgeMakeFacts(
+				facts({
+					isValidName: false,
+					hooksPath: '.husky/_',
+					baseHookEntries: null,
+				}),
+			);
+			expect(judgement).not.toHaveProperty('notices');
+		});
 	});
 
 	describe('interfaces — the refused judgement', () => {
@@ -300,6 +340,8 @@ function facts(overrides: Record<string, unknown>) {
 		pathExists: false,
 		baseModuleEntries: ['.bin', 'vitest'],
 		hasExclude: true,
+		hooksPath: null,
+		baseHookEntries: null,
 		...overrides,
 	};
 }

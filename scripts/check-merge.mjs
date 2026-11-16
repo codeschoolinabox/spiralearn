@@ -41,6 +41,16 @@
  *     `git merge-base --is-ancestor <baseSha> <headSha>` and
  *     `… <headSha> <baseSha>`: exit 0 → `true`, exit 1 → `false`, anything
  *     else fails.
+ *   - `flags` — where `isInside` is `true` and `isMerged` is `false`, the
+ *     paths of one call, `diff-tree -r -z --name-status --find-renames=100%
+ *     --ignore-submodules=none <baseSha> <headSha>`, less each `D` record and
+ *     each `R100` record (a move that leaves the content unchanged is no
+ *     touch: DEV.md § No task references in module docs or code), each kept
+ *     where `isInScope` (lib/check-provenance/is-in-scope.mjs) holds and the
+ *     worktree has a regular file there, read as UTF-8 and given to `findFlags`
+ *     (lib/check-provenance/find-flags.mjs), concatenated in git's order; `[]`
+ *     otherwise, and no call is made. A read error other than no regular file
+ *     there is one it did not expect.
  *   - `uncleanPaths` — `parseStatusPaths` of `git --no-optional-locks status
  *     --porcelain=v1 -z --untracked-files=all --ignore-submodules=none
  *     --no-renames` (the `--no-optional-locks` is git's own option, placed
@@ -76,7 +86,9 @@
  *   (stdout) as `check-merge: step <line>`; exit code 1 → exit 1.
  * - **Re-inspect and judge again** — the merge facts read again, as in
  *   Inspect, at the same top level and in the same environment (neither read
- *   again); `judgeMergeState(facts, tips)` with the tips the first judgement
+ *   again) — but `flags`, which is `[]` there with no call made: with the tips
+ *   unmoved and the worktree clean, the files are the ones judged before the
+ *   steps; `judgeMergeState(facts, tips)` with the tips the first judgement
  *   gave; refused → every refusal printed, exit 3.
  * - **Report** — on stdout, `check-merge: ready — <branchRef> at <headSha>,
  *   base refs/heads/<base> at <baseSha>`, then `check-merge: merge with: git

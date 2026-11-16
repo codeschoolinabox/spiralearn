@@ -1547,8 +1547,8 @@ format or which tests run. Ubiquitous language, boundary and stated limits live
 in [README.md § Child-process coverage](./README.md#child-process-coverage);
 typedefs live in `lib/child-coverage/types.mjs`, and the carrier's name in
 `lib/child-coverage/child-coverage-carrier.mjs`. It imports
-`@vitest/coverage-v8` and nothing from another context, and nothing in
-`scripts/` imports it.
+`@vitest/coverage-v8` and `@bcoe/v8-coverage` and nothing from another context,
+and nothing in `scripts/` imports it.
 
 ### Phases
 
@@ -1566,11 +1566,13 @@ typedefs live in `lib/child-coverage/types.mjs`, and the carrier's name in
    the folder in turn and keeps its child scripts through
    `lib/child-coverage/select-child-scripts.mjs` (pure), so only the child
    scripts are held, never every dump at once.
-5. **Convert** — the stock `convertCoverage`, given a project with no
-   transforms, so it reads each file from disk: the raw conversion. It filters
-   by the run's include and exclude again; the Read phase's own filter is the
-   one that matters, keeping out `node:` URLs, which the stock filter cannot
-   take, and holding less.
+5. **Convert** — the child scripts, copied unfrozen, merged by URL with
+   `@bcoe/v8-coverage`'s `mergeProcessCovs`, as the stock report merges the
+   workers' dumps: one script per URL, every child's counts added. Then the
+   stock `convertCoverage`, given a project with no transforms, so it reads each
+   file from disk: the raw conversion. It filters by the run's include and
+   exclude again; the Read phase's own filter is the one that matters, keeping
+   out `node:` URLs, which the stock filter cannot take, and holding less.
 6. **Fill** — the stock report, unchanged; then each child-only file's entry —
    absent, or the all-zero one vitest writes for a file no test loaded —
    replaced by the child coverage map's.
@@ -1585,7 +1587,8 @@ flowchart TD
     C -->|exit| D[child dumps in .tmp/child-v8]
     D -->|read-child-scripts, one dump at a time; select-child-scripts with the run's include and exclude, pure| S[child scripts]
     D -.->|a dump that is not JSON, or holds no result list| X[the report fails, the dump named]
-    S -->|stock convertCoverage, no transforms| M[child coverage map]
+    S -->|mergeProcessCovs by URL, on a copy| U[one merged script per URL]
+    U -->|stock convertCoverage, no transforms| M[child coverage map]
     W[worker in-process coverage] -->|stock report, unchanged| R[stock coverage map]
     R -->|entries a test ran| F[report map]
     M -->|child-only files: absent from R, or all zero there| F
@@ -1615,6 +1618,13 @@ The diagram draws the data path only.
   of its shape — an untyped library boundary.
 - A child dump is parsed and filtered one at a time, so memory holds the child
   scripts, not the dumps.
+- Merged before converted: the stock `convertCoverage` converts each entry it is
+  given on its own and merges the istanbul maps, which counts as run a branch
+  that no child ran (measured 2026-11-16 on vitest 2.1.9, node 22.18.0: one file
+  whose two children each called a different function — unmerged, none of its 7
+  branches at zero; merged first, 6 branches, two at zero). The merge sorts and
+  writes the scripts it is given, so it runs on a copy of the frozen child
+  scripts.
 - The provider names itself `custom`: after `initialize`, vitest rebuilds the
   run's `coverage.provider` from the provider's `name` and sends that to the
   test workers, which load the stock v8 module for `v8` and this context's

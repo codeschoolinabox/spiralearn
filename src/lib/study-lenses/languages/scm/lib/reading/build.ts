@@ -81,7 +81,8 @@ import type {
  * ALL FIVE STRUCTURAL CAUSES ARE RECORDED HERE, and the other two follow the
  * same shape: a `.` that could not become a tail records `'misplaced-dot'` and
  * its frame folds PROPER, and a prefix still waiting when its frame closes or
- * when the tokens run out records `'dangling-prefix'` and is dropped. Every one
+ * when the tokens run out, or one a dot spends, records `'dangling-prefix'` and
+ * is dropped. Every one
  * is recorded PER OCCURRENCE — per stray close, per open frame, per waiting
  * prefix — never counted, because a failure's identity is its cause and its span
  * together [read: `data-model.md` § Identity].
@@ -315,6 +316,22 @@ const CLOSE_BY_OPEN: ReadonlyMap<string, string> = new Map([
  * Whether the remembered dot is well placed cannot be known here: it depends on
  * how many elements follow it, and that is not settled until the frame closes.
  * {@link isDotWellPlaced} answers it there.
+ *
+ * A DOT REACHED WHILE A PREFIX WAITS is refused where it stands, before any of
+ * that is asked, and the pending stack is its input too. Waiting means on the
+ * pending stack when the dot arrives — a prefix a frame ADOPTED when it opened
+ * is not waiting inside it, so `'( . a)` is the plain `(. a)` refusal. A dot is
+ * no datum, so it spends the stack as a datum would, and fails, under
+ * {@link applyPending}'s rule: popped from the top, each wrap is refused as
+ * `'dangling-prefix'` and the cascade goes on; the first discard reached is
+ * refused the same way and the cascade STOPS, so whatever lies below it keeps
+ * waiting — `#; #; . a b` refuses the second marker and the first takes `a`,
+ * and `' #; . a` refuses the marker and the quote takes `a`, as it reaches past
+ * `#;a` in `('#;a b)` (`data-model.md` § A wrap cascades and a discard stops).
+ * Then the dot itself records `'misplaced-dot'`. Inside a frame it takes the
+ * frame's dot slot if no earlier dot has, and SPOILS the frame, so the frame
+ * folds proper, its close says nothing more about it, and every later dot is
+ * refused where it stands; at top level there is no frame state to touch.
  */
 function markDotted(
 	frames: Frame[],
@@ -383,8 +400,9 @@ function refuseDangling(pending: Pending[], failures: SourceFailure[]): void {
  *
  * A dot that never became a tail is a `'misplaced-dot'`, reported HERE rather
  * than where it was read, because well-placedness depends on what followed it.
- * A SPOILED frame is silent: its second dot already reported, and one typo owes
- * one failure.
+ * A SPOILED frame is silent: a dot in it was already refused where it stood — a
+ * second dot, or one a prefix was waiting at — and the close does not report it
+ * again.
  *
  * The verdict is computed here and handed down rather than recomputed inside
  * {@link foldFrame}, which keeps every accumulator mutation on this side of the
@@ -461,13 +479,16 @@ function placeDatum(
  * prefix to take; a discard produces nothing, so the prefixes still on the stack
  * keep waiting for whatever completes next.
  *
- * THIS RULE IS STATED IN NO DOCUMENT, and the suite does not force it either —
- * an independent wrap stack beside a discard COUNTER satisfies both tests, since
- * discarding is idempotent and order-free. What recommends the shared stack is
- * that it is the minimal extension of the mechanism already here, and that it
- * lands on sensible answers where nothing is tested: `('#;a b)` reads as
- * `(quote b)`, the prefix skipping the commented datum the way R7RS treats a
- * datum comment as atmosphere. That is a probed property, not a specified one.
+ * THE RULE IS STATED in `data-model.md` § A wrap cascades and a discard stops
+ * (human ruling 2026-09-18). No datum the suite places forces it — an
+ * independent wrap stack beside a discard COUNTER satisfies every test that
+ * places one, since discarding is idempotent and order-free — but a dot reached
+ * while prefixes wait spends them in stack order ({@link markDotted}), and the
+ * `exceptions — a dot reached while a prefix waits` tests tell the two apart.
+ * What recommends the shared stack is that it is the minimal extension of the
+ * mechanism already here, and that it lands on R7RS's answer: `('#;a b)` reads
+ * as `(quote b)`, the prefix skipping the commented datum the way R7RS treats a
+ * datum comment as atmosphere.
  *
  * A WRAP BUILDS TWO PAIRS AND THREE RECORDS, not one. `'(1 2)` is
  * `[quote, [operand, null]]`, and the three spans differ: the minted symbol
@@ -700,11 +721,13 @@ function orderFailures(
 
 /**
  * Whether a frame's dot earned the tail it asked for. A DOT IS WELL PLACED ONLY
- * WHEN EXACTLY ONE SEXP FOLLOWS IT AND AT LEAST ONE PRECEDES IT.
+ * WHEN EXACTLY ONE SEXP FOLLOWS IT, AT LEAST ONE PRECEDES IT, AND NO PREFIX WAS
+ * WAITING AT IT.
  *
  * Anything else is a `.` where a dotted tail cannot go — `(a . )` with nothing
  * after, `(. a)` and `( . )` with nothing before, `(a . b c)` with more than one
- * after, and a second dot, which spoils the frame outright. That is what
+ * after, and a second dot or one a prefix was waiting at, either of which
+ * spoils the frame outright ({@link markDotted}). That is what
  * `'misplaced-dot'` MEANS [read: `../lib/lexing/types.ts` § SourceFailureCause —
  * "THE DEFINITION GOVERNS, NOT THE LIST"], and the peer applies the same
  * predicate for the same reason (`skimming/skim-cons.ts` § closeCells).
@@ -714,7 +737,7 @@ function orderFailures(
  * afford the migration, since it discards its datums whenever a failure is
  * recorded, but a uniform rule is not worth trading for a saved branch.
  *
- * A REFUSED FRAME FOLDS PROPER, uniformly across all five sources. The dot is
+ * A REFUSED FRAME FOLDS PROPER, uniformly across all six sources. The dot is
  * never a node and never has a span, well placed or not, so a refusal never
  * shifts a sibling's path.
  */
@@ -862,9 +885,12 @@ function locate(
  * THE DOT IS HELD AS ITS TOKEN, not as a flag. Three separate things need it at
  * close and none can be recovered from a boolean: the failure's SPAN is the
  * dot's own, `dotAt` says whether anything preceded it, and `elements.length`
- * against `dotAt` says whether exactly one thing followed. `spoiled` records
- * that a SECOND dot already reported, so the close stays silent about a typo
- * that owes one failure.
+ * against `dotAt` says whether exactly one thing followed. `dotToken` is the
+ * frame's FIRST dot — one still to be judged, or one already refused where it
+ * stood because a prefix was waiting at it, which took the slot so that every
+ * later dot is refused. `spoiled` records that a dot in the frame was already
+ * refused where it stood — a SECOND dot, or one a prefix was waiting at — so the
+ * close stays silent about a dot that was already reported.
  *
  * All four are PER FRAME rather than single values on the fold, because nested
  * dotted structures like `(1 . (2 . 3))` have two frames open at once and each

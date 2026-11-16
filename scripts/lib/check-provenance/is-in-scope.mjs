@@ -22,10 +22,66 @@
  * throws.
  */
 
+const CODE_EXTENSIONS = /\.(?:ts|tsx|js|jsx|mjs|cjs|py)$/;
+const MODULE_DOCUMENTS = new Set([
+	'README.md',
+	'DOCS.md',
+	'notional-machine.md',
+	'data-model.md',
+]);
+
 /**
- * @param {string} _path
+ * @param {string} path
  * @returns {boolean}
  */
-export default function isInScope(_path) {
-	throw new Error('isInScope: not implemented');
+export default function isInScope(path) {
+	if (path === 'README.md') return true;
+	const segments = path.split('/');
+	const last = segments[segments.length - 1];
+	return (
+		hasRoot(segments) &&
+		isCodeOrModuleDocument(segments, last) &&
+		!segments.some(isDeprecated) &&
+		!isTheCheckItself(path, segments, last)
+	);
+}
+
+/** @param {string[]} segments */
+function hasRoot(segments) {
+	const [first, second] = segments;
+	return (
+		first === 'src' ||
+		first === 'scripts' ||
+		first === 'eslint-rules' ||
+		(first === '.claude' && second === 'hooks')
+	);
+}
+
+/**
+ * @param {string[]} segments
+ * @param {string} last
+ */
+function isCodeOrModuleDocument(segments, last) {
+	if (CODE_EXTENSIONS.test(last) || MODULE_DOCUMENTS.has(last)) return true;
+	return last.endsWith('.md') && segments.slice(0, -1).includes('ux');
+}
+
+/** @param {string} segment */
+function isDeprecated(segment) {
+	return segment.includes('deprecated');
+}
+
+/**
+ * @param {string} path
+ * @param {string[]} segments
+ * @param {string} last
+ */
+function isTheCheckItself(path, segments, last) {
+	if (path.startsWith('scripts/lib/check-provenance/')) return true;
+	return (
+		segments.length === 3 &&
+		segments[0] === 'scripts' &&
+		segments[1] === 'tests' &&
+		last.startsWith('check-provenance')
+	);
 }

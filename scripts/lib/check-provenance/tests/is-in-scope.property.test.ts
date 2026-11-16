@@ -15,7 +15,7 @@ const CODE = fc.constantFrom(
 );
 
 describe('isInScope', () => {
-	it.skip('a code file under src/, scripts/, eslint-rules/ or .claude/hooks/ is in scope', () => {
+	it('a code file under src/, scripts/, eslint-rules/ or .claude/hooks/ is in scope', () => {
 		fc.assert(
 			fc.property(
 				fc.constantFrom('src', 'scripts', 'eslint-rules', '.claude/hooks'),
@@ -30,7 +30,7 @@ describe('isInScope', () => {
 		);
 	});
 
-	it.skip('a segment holding deprecated puts any path out of scope', () => {
+	it('a segment holding deprecated puts any path out of scope', () => {
 		fc.assert(
 			fc.property(FOLDERS, fc.nat(), SEGMENT, (folders, at, name) => {
 				const index = at % (folders.length + 1);
@@ -46,7 +46,7 @@ describe('isInScope', () => {
 		);
 	});
 
-	it.skip('a file name holding deprecated is out of scope', () => {
+	it('a file name holding deprecated is out of scope', () => {
 		fc.assert(
 			fc.property(FOLDERS, SEGMENT, CODE, (folders, name, extension) => {
 				expect(
@@ -58,7 +58,7 @@ describe('isInScope', () => {
 		);
 	});
 
-	it.skip('a path outside the four roots and not the top-level README is out of scope', () => {
+	it('a path outside the four roots and not the top-level README is out of scope', () => {
 		fc.assert(
 			fc.property(
 				fc.constantFrom(

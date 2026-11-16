@@ -3,13 +3,13 @@ import isInScope from '../is-in-scope.mjs';
 
 describe('isInScope', () => {
 	describe('zero', () => {
-		it.skip('the empty path is out of scope', () => {
+		it('the empty path is out of scope', () => {
 			expect(isInScope('')).toBe(false);
 		});
 	});
 
 	describe('one — each root and kind', () => {
-		it.skip.each([
+		it.each([
 			['README.md'],
 			['src/lib/a/README.md'],
 			['src/lib/a/DOCS.md'],
@@ -33,7 +33,7 @@ describe('isInScope', () => {
 	});
 
 	describe('boundaries — what is left out', () => {
-		it.skip.each([
+		it.each([
 			['DEV.md', 'a top-level document other than README.md'],
 			['AGENTS.md', 'governance'],
 			['.claude/skills/commit/SKILL.md', 'a skill'],
@@ -59,16 +59,36 @@ describe('isInScope', () => {
 			expect(isInScope(path)).toBe(false);
 		});
 
-		it.skip('a ux folder at any depth counts, once above the file', () => {
+		it('a ux folder at any depth counts, once above the file', () => {
 			expect(isInScope('scripts/ux/a.md')).toBe(true);
 			expect(isInScope('src/a/ux/b/c/d.md')).toBe(true);
 		});
 
-		it.skip('a check-provenance name elsewhere is not exempt', () => {
+		it('a check-provenance name elsewhere is not exempt', () => {
 			expect(isInScope('scripts/lib/other/check-provenance-like.mjs')).toBe(
 				true,
 			);
 			expect(isInScope('src/check-provenance.ts')).toBe(true);
+		});
+
+		it('a hooks folder under another root is out of scope', () => {
+			expect(isInScope('docs/hooks/a.py')).toBe(false);
+			expect(isInScope('hooks/a.py')).toBe(false);
+		});
+
+		it('only a markdown file counts for a ux folder above it', () => {
+			expect(isInScope('src/a/ux/b.json')).toBe(false);
+			expect(isInScope('src/a/ux/b.txt')).toBe(false);
+		});
+
+		it('the check-provenance process-test exemption covers scripts/tests/ itself only', () => {
+			expect(isInScope('scripts/tests/check-provenance.test.ts')).toBe(false);
+			expect(isInScope('scripts/tests/other.test.ts')).toBe(true);
+			expect(isInScope('scripts/tests/sub/check-provenance.test.ts')).toBe(
+				true,
+			);
+			expect(isInScope('scripts/other/check-provenance.test.ts')).toBe(true);
+			expect(isInScope('src/tests/check-provenance.test.ts')).toBe(true);
 		});
 	});
 });

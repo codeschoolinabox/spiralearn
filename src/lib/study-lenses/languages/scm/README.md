@@ -23,7 +23,7 @@ scm/
     shapes/              the shared Scheme shapes the drawings and lenses read
     evaluating/          the data the evaluators compute with — values, the heap, the primitives, the printer
     substituting/        the substitution model's machine — one expression rewritten a step at a time
-    framing/             ○ the environment model's machine — expressions evaluated in frames; designed, its code to come
+    framing/             the environment model's machine — expressions evaluated in frames, one step at a time
     lib/lexing/          the lexical seam reading and skimming share (the shelf's sub-tier)
     lib/README.md        the sub-tier's own document
   sandbox/               a live bench over reading, skimming, expanding and the embodiment, with the corpus to load

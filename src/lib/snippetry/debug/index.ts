@@ -111,6 +111,7 @@ async function* createDebugGenerator(
 				resolve();
 			}
 
+			// eslint-disable-next-line sonarjs/post-message -- onMessage checks event.source against this iframe's window, which an origin check cannot tell apart: the iframe is same-origin with the page
 			window.addEventListener('message', onMessage);
 
 			iframe.addEventListener('load', function onIframeLoad() {

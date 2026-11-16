@@ -486,12 +486,12 @@ On your own files, in this order: under `src/lib/study-lenses/**`,
 `npm run lint:fix:study-lenses -- <files>` (the allowlisted shape fixers; never
 `eslint --fix`) → `npx prettier --write` → `npx tsc --noEmit` (the root project,
 `src/**` only), then `npm run typecheck:scripts` for a file under `scripts/` →
-`npx eslint` → `npx markdownlint-cli2 --no-globs` → `npm run lint:names` (never
-`npx ls-lint`, which fetches an unrelated package where the local one is
-missing) → `npx prettier --check`. On an existing document, run
-`npx prettier --check` before `--write`: `--write` reflows a document that has
-drifted, and the plan file lists such a reflow as format-only. Deterministic
-checks run before anything that spends tokens.
+`npx eslint` → `npx markdownlint-cli2 --no-globs <your .md files>` →
+`npm run lint:names` (never `npx ls-lint`, which fetches an unrelated package
+where the local one is missing) → `npx prettier --check`. On an existing
+document, run `npx prettier --check` before `--write`: `--write` reflows a
+document that has drifted, and the plan file lists such a reflow as format-only.
+Deterministic checks run before anything that spends tokens.
 
 ### Fix or reroll
 

@@ -241,7 +241,7 @@ flowchart TD
   — under `src/lib/study-lenses/**`, `npm run lint:fix:study-lenses -- <files>`
   → `npx prettier --write` on own files → `npx tsc --noEmit` (and
   `npm run typecheck:scripts` for a file under `scripts/`) → `npx eslint` →
-  `npx markdownlint-cli2 --no-globs` → `npm run lint:names` →
+  `npx markdownlint-cli2 --no-globs <your .md files>` → `npm run lint:names` →
   `npx prettier --check`.
 - **Git hooks:** pre-commit and pre-merge-commit refuse a commit recording a
   file prettier would reformat or cannot parse; no hook checks the commit
@@ -880,8 +880,11 @@ well without the README and DOCS as with them (its figures at
 [The static gate](./.claude/skills/phase-0/SKILL.md#the-static-gate) runs
 `npm run typecheck:scripts` for a file under `scripts/`, the root `tsc` checking
 `src/**` only (`tsconfig.json`'s `include`): S4b-R424 "ok to the static wroding
-change". An ambiguity the lite path's one-shot or a slice finds goes on with its
-recommended answer after 15 minutes unanswered
+change"; markdownlint is passed only the session's own `.md` files, since it
+lints any file it is given as markdown: GR-R1 "Hook runs the opener,Close the
+prettier gap,Stryker timeout,markdownlint on .md only". An ambiguity the lite
+path's one-shot or a slice finds goes on with its recommended answer after 15
+minutes unanswered
 ([§ Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)):
 SCM-R40 "great! write a prompt for the main session to start trialing these
 ASAP, even if it means rewriting governance", kept as a standing rule:

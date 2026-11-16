@@ -2156,11 +2156,14 @@ in `lib/child-coverage/`. Sketch:
 ### Output
 
 The run's reports, as vitest writes them, with each child-only file's lines,
-functions and branches counted from the child dumps. Measured with the spike's
-provider on 2026-11-13: `SF:scripts/remove-worktree.mjs` with `LH:387` of 387,
-`BRH:55` of 56 — before the child scripts were merged
-([DOCS.md § Child-process coverage](./DOCS.md#child-process-coverage), Convert),
-so its branch counts may be wrong; re-measured once the merge lands.
+functions and branches counted from the child dumps. Measured 2026-11-16 with
+the merge, node 22.18.0, by a coverage run of each entry's process tests,
+`--coverage.include` the entry: `SF:scripts/remove-worktree.mjs` with `LH:387`
+of 387, `BRH:55` of 56, as before the merge; `SF:scripts/check-provenance.mjs`
+with `LH:238` of 238, `BRH:35` of 36, where unmerged it showed 38 of 38, a
+branch no child ran counted as run
+([DOCS.md § Child-process coverage](./DOCS.md#child-process-coverage),
+Constraints).
 
 ### Exit
 
@@ -2201,8 +2204,11 @@ among them.
   which the package exports but does not document; the package's exact peer pin
   on vitest 2.1.9 holds the two together, and an upgrade of either is
   re-measured here. The merge uses `@bcoe/v8-coverage`, pinned in `package.json`
-  to the version the stock provider uses, 0.2.3; an upgrade of either is
-  re-measured too.
+  to the version the stock provider uses, 0.2.3, and imported by its CommonJS
+  file `node_modules/@bcoe/v8-coverage/dist/lib/index.js`: vite resolves the
+  bare name to `node_modules/@bcoe/v8-coverage/dist/lib/index.mjs`, whose
+  extensionless imports node cannot load (measured 2026-11-16, node 22.18.0); an
+  upgrade of either is re-measured too, the import path with it.
 - The merge joins scripts by their exact `url`: one file loaded under two URLs
   (a `?query` added) stays two scripts, as in vitest's own provider; how they
   are then converted and counted is not measured.

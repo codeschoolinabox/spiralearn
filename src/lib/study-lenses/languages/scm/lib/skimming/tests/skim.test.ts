@@ -23,6 +23,13 @@ function orphanPaths(result: ReturnType<typeof skim>): readonly string[] {
 	});
 }
 
+/** Every failure as `cause@start`, in the order reported. */
+function failuresAt(result: ReturnType<typeof skim>): readonly string[] {
+	return result.failures.map(
+		(failure) => `${failure.cause}@${failure.span.start}`,
+	);
+}
+
 describe('skim', () => {
 	describe('zero — nothing to skim', () => {
 		it('empty source → an empty tree', () => {
@@ -302,6 +309,101 @@ describe('skim', () => {
 		});
 	});
 
+	// WHY: the five prefixes share ONE stack, popped from the top — an
+	// abbreviation wraps and the cascade goes on, a datum comment discards and
+	// stops — the reader's rule (`../reading/build.ts` § applyPending). Every row
+	// but the guards reads otherwise on two lists, where a waiting marker
+	// discards the sexp together with every waiting abbreviation.
+	describe('boundaries — prefixes wait on one stack, in the order written', () => {
+		it.skip('a quote reaches past a datum comment to the sexp after it', () => {
+			expect(skim("'#;a b").tree).toStrictEqual([["'", 'b']]);
+		});
+
+		it.skip('the quote that reached past reports nothing', () => {
+			expect(skim("'#;a b").failures).toStrictEqual([]);
+		});
+
+		it.skip('the quote that reached past spans from itself through its operand', () => {
+			const result = skim("'#;a b");
+
+			expect([
+				result.spans['$.0'],
+				result.spans['$.0.0'],
+				result.spans['$.0.1'],
+			]).toMatchObject([
+				{ start: 0, end: 6 },
+				{ start: 0, end: 1 },
+				{ start: 5, end: 6 },
+			]);
+		});
+
+		it.skip('a quote left with nothing after the comment dangles', () => {
+			const result = skim("' #; a");
+
+			expect([result.tree, failuresAt(result)]).toStrictEqual([
+				[],
+				['dangling-prefix@0'],
+			]);
+		});
+
+		it.skip('the quotes above a comment are spent on the sexp it discards', () => {
+			expect(skim("' #; ' a b").tree).toStrictEqual([["'", 'b']]);
+		});
+
+		it.skip('the innermost comment takes the first sexp, not the outermost', () => {
+			expect(skim("#; ' #; a b c").tree).toStrictEqual(['c']);
+		});
+
+		it.skip('a quote waits past two comments', () => {
+			expect(skim("' #; #; a b c").tree).toStrictEqual([["'", 'c']]);
+		});
+
+		it.skip('a discarded branch hands the quote below its comment back', () => {
+			expect(skim("' #; (a b) c").tree).toStrictEqual([["'", 'c']]);
+		});
+
+		it.skip('a discarded branch handing a quote back leaves no orphan', () => {
+			expect(orphanPaths(skim("' #; (a b) c"))).toStrictEqual([]);
+		});
+
+		it.skip('a branch hands a quote back inside its parent', () => {
+			expect(skim("(' #; (a) b)").tree).toStrictEqual([[["'", 'b']]]);
+		});
+
+		it.skip('a quote handed back with nothing left in its frame dangles', () => {
+			const result = skim("(' #; a)");
+
+			expect([result.tree, failuresAt(result)]).toStrictEqual([
+				[[]],
+				['dangling-prefix@1'],
+			]);
+		});
+
+		it.skip('a marker before a quote still discards the quoted sexp', () => {
+			expect(skim("#;'a b").tree).toStrictEqual(['b']);
+		});
+
+		it.skip('an outer marker takes the branch after the one the inner discarded', () => {
+			expect(skim('#;#;(a)(b) c').tree).toStrictEqual(['c']);
+		});
+
+		it.skip.each(["#;'a b", "#; ' #; a b c", "' #; ' a b", "' #; #; a b c"])(
+			'a sexp the cascade discards leaves no wrapper address behind — %j',
+			(source) => {
+				expect(orphanPaths(skim(source))).toStrictEqual([]);
+			},
+		);
+
+		it.skip('a quote before a stray close still takes the sexp after it', () => {
+			const result = skim("' ) x");
+
+			expect([result.tree, failuresAt(result)]).toStrictEqual([
+				[["'", 'x']],
+				['unexpected-close@2'],
+			]);
+		});
+	});
+
 	describe('interfaces — the JSON guarantee', () => {
 		it('the tree round-trips through JSON unchanged', () => {
 			const { tree } = skim('(define (square x) (* x x))');
@@ -423,6 +525,63 @@ describe('skim', () => {
 		it('a partially closed nest keeps the shape it reached', () => {
 			expect(skim('(a (b)').tree).toStrictEqual([['a', ['b']]]);
 		});
+	});
+
+	// WHY: a frame still open is completed as its close would complete it, so
+	// a prefix its completed branch hands back, with nothing left to take it,
+	// dangles — it is never carried up to wrap or discard the frame around it.
+	describe('exceptions — an open branch is completed as its close would complete it', () => {
+		it.skip('an open branch is wrapped by the quote it captured', () => {
+			const result = skim("'(a");
+
+			expect([result.tree, failuresAt(result)]).toStrictEqual([
+				[["'", ['a']]],
+				['unclosed-list@1'],
+			]);
+		});
+
+		it.skip('a marker left over by a completed inner branch dangles, and the outer branch still draws', () => {
+			const result = skim('(#;#;(a');
+
+			expect([result.tree, failuresAt(result)]).toStrictEqual([
+				[[]],
+				['unclosed-list@0', 'dangling-prefix@1', 'unclosed-list@5'],
+			]);
+		});
+
+		it.skip('a quote left over by a completed inner branch dangles rather than quoting the outer', () => {
+			const result = skim("(' #; (a");
+
+			expect([result.tree, failuresAt(result)]).toStrictEqual([
+				[[]],
+				['unclosed-list@0', 'dangling-prefix@1', 'unclosed-list@6'],
+			]);
+		});
+
+		it.skip('a quote left over at the top level dangles', () => {
+			const result = skim("' #; (a");
+
+			expect([result.tree, failuresAt(result)]).toStrictEqual([
+				[],
+				['dangling-prefix@0', 'unclosed-list@5'],
+			]);
+		});
+
+		it.skip('a marker captured by the outer of two open branches discards the completed outer', () => {
+			const result = skim('#;((a');
+
+			expect([result.tree, failuresAt(result)]).toStrictEqual([
+				[],
+				['unclosed-list@2', 'unclosed-list@3'],
+			]);
+		});
+
+		it.skip.each(["(' #; (a", '(#;#;(a', "' #; (a"])(
+			'every published path addresses a sexp in the tree — %j',
+			(source) => {
+				expect(orphanPaths(skim(source))).toStrictEqual([]);
+			},
+		);
 	});
 
 	describe('exceptions — a close with nothing to close', () => {

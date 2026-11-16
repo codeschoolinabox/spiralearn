@@ -27,8 +27,9 @@
  * at five points — the cursor formula, the abbreviation wrapper's shape, what a
  * frame close produces, the dot, and where structural spans are minted — so a
  * shared fold would branch at every interesting site inside the subtlest code
- * in the module. Keeping them apart also means `skim.ts` is not opened at all,
- * and its suite stays an untouched proof that the working surface did not move.
+ * in the module. Keeping them apart also means a change at one of those points
+ * opens one file, and the other's suite stays an untouched proof that its
+ * surface did not move.
  * This is recorded duplication, not a claim that it is free: a change to frame,
  * prefix or marker semantics must be made in both files, but for what a dot
  * does, which only this file folds as syntax (DOCS.md § Structural
@@ -166,12 +167,30 @@ function fold(
 	}
 
 	/**
-	 * Place one sexp in the open frame, wrapped once per pending abbreviation.
+	 * Place one sexp in the open frame, after the prefixes waiting on it have
+	 * had their turn.
+	 *
+	 * THE PREFIXES WAIT ON ONE STACK, in the order written, and the sexp spends
+	 * it from the top: each abbreviation wraps it and hands the result to the
+	 * prefix below, and the first datum comment reached discards it and STOPS,
+	 * so whatever lies below keeps waiting for the next sexp — the reader's rule
+	 * [read: `../reading/build.ts` § applyPending — "A WRAP CASCADES AND A
+	 * DISCARD STOPS"]. `'#;a b` quotes `b`, and `' #; ' a b` spends the inner
+	 * quote on the discarded `a` and the outer on `b`. A discarded sexp places
+	 * nothing and records no span, and a discarded branch's subtree is dropped.
+	 *
+	 * A FRAME'S CAPTURED STACK IS ALL OR NOTHING FOR ITS FORM: with a datum
+	 * comment anywhere in it the cascade reaches that comment and the form is
+	 * discarded, and without one every captured prefix wraps the form. That is
+	 * why a frame's path, minted at open with one step per captured prefix, is
+	 * right either way — the wrappers it counted all arrive, or the subtree
+	 * minted under it is dropped before any later sibling mints at that index.
 	 *
 	 * The value is built INNER-OUT and the paths are walked OUTER-IN, because a
 	 * wrapper's address is only knowable from its parent's index down while its
 	 * value is only buildable from the sexp it wraps outward. Two passes over the
-	 * pending list, never recursion -- the chain's length is the source's.
+	 * abbreviations it takes, never recursion -- the chain's length is the
+	 * source's.
 	 *
 	 * AN ABBREVIATION IS A PROPER TWO-ELEMENT LIST HERE, so one prefix mints four
 	 * addresses rather than two: the written head pair, the prefix leaf in its
@@ -318,13 +337,15 @@ function fold(
 	 *
 	 * A DOT REACHED WHILE A PREFIX WAITS is refused where it stands, before any
 	 * of that is asked: the next sexp completed was due to the waiting prefixes,
-	 * and a `.` is no sexp. Waiting means pending in the fold when the dot
-	 * arrives — what a frame captured when it opened is not waiting inside it,
-	 * so `'( . a)` is the plain `(. a)` refusal. Every waiting abbreviation is
-	 * refused with it as `'dangling-prefix'` and discarded, and so is the
-	 * INNERMOST waiting datum comment, the last one pending, whose sexp the dot
-	 * would have been; any outer one keeps waiting and discards the next sexp
-	 * completed, so `#; #; . a b` is `['b']`. Inside a frame the dot then takes
+	 * and a `.` is no sexp. Waiting means on the stack when the dot arrives —
+	 * what a frame captured when it opened is not waiting inside it, so
+	 * `'( . a)` is the plain `(. a)` refusal. The dot SPENDS THE STACK AS A SEXP
+	 * WOULD, AND FAILS, the reader's rule [read: `../reading/build.ts`
+	 * § markDotted — "it spends the stack as a datum would"]: popped from the
+	 * top, each abbreviation is refused as `'dangling-prefix'` and the cascade
+	 * goes on; the first datum comment reached is refused the same way and the
+	 * cascade STOPS, so whatever lies below it keeps waiting — `#; #; . a b` is
+	 * `['b']`, and `' #; . a` still quotes `a`. Inside a frame the dot then takes
 	 * the frame's dot slot if it is free and spoils the frame, so the frame
 	 * folds proper, its close stays silent, and every later dot is refused where
 	 * it stands — never dropped. At top level there is no frame state to touch.
@@ -394,8 +415,8 @@ function fold(
 	 * prefix was waiting at ({@link markDotted}) — so the dot is never a node and
 	 * never has a span, well placed or not, and a refusal never shifts a
 	 * sibling's address. `../reading/` APPLIES THE SAME PREDICATE to all of these,
-	 * with the exceptions `./types.ts` § SkimConsResult names. It could afford to
-	 * let `(a . b c)` migrate the dot to `(a b . c)` silently, because it
+	 * with the one difference `./types.ts` § SkimConsResult names. It could
+	 * afford to let `(a . b c)` migrate the dot to `(a b . c)` silently, because it
 	 * discards its datums whenever a failure is recorded while this module
 	 * publishes its tree beside them; it refuses instead, since one rule across
 	 * the region is worth more than the saved branch. The two folds agree here;
@@ -456,7 +477,20 @@ function fold(
 		);
 	}
 
-	/** Answer one close delimiter: refuse it, or pop the frame it closes. */
+	/**
+	 * Answer one close delimiter: refuse it, or pop the frame it closes and
+	 * complete it.
+	 *
+	 * COMPLETING A FRAME is three steps, in this order: every prefix still
+	 * waiting inside it is refused as `'dangling-prefix'`; the prefixes it
+	 * captured at open go back on the stack; and its cells are placed under
+	 * them, so what the form did not spend waits again in the parent. THE
+	 * END-OF-TOKENS UNWIND COMPLETES EACH OPEN FRAME THROUGH THE SAME STEPS, and
+	 * then refuses what is left at the top level — so in `(#;#;(a` the marker the
+	 * completed `(a` left over is refused, not carried up to discard the outer
+	 * frame [read: `./types.ts` § SkimConsResult — "COMPLETED here as its close
+	 * would complete it"].
+	 */
 	function closeFrame(token: Token): void {
 		const frame = stack.pop();
 
@@ -614,7 +648,11 @@ type Frame = {
 	markers: readonly Token[];
 	open: Token | null;
 	path: string;
-	/** The abbreviations pending when this frame opened, which close over it. */
+	/**
+	 * The prefixes — abbreviations and datum comments, in the order written —
+	 * waiting when this frame opened. They resolve against the frame's form when
+	 * it completes, and what the form does not spend goes back on the stack.
+	 */
 	prefixes: readonly Token[];
 	/**
 	 * Set by a dot refused where it stands — a SECOND dot, or one a prefix was

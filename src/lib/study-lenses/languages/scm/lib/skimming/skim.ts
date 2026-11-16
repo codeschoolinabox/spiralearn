@@ -113,12 +113,30 @@ function fold(
 	}
 
 	/**
-	 * Place one sexp in the open frame, wrapped once per pending abbreviation.
+	 * Place one sexp in the open frame, after the prefixes waiting on it have
+	 * had their turn.
+	 *
+	 * THE PREFIXES WAIT ON ONE STACK, in the order written, and the sexp spends
+	 * it from the top: each abbreviation wraps it and hands the result to the
+	 * prefix below, and the first datum comment reached discards it and STOPS,
+	 * so whatever lies below keeps waiting for the next sexp — the reader's rule
+	 * [read: `../reading/build.ts` § applyPending — "A WRAP CASCADES AND A
+	 * DISCARD STOPS"]. `'#;a b` quotes `b`, and `' #; ' a b` spends the inner
+	 * quote on the discarded `a` and the outer on `b`. A discarded sexp places
+	 * nothing and records no span, and a discarded branch's subtree is dropped.
+	 *
+	 * A FRAME'S CAPTURED STACK IS ALL OR NOTHING FOR ITS FORM: with a datum
+	 * comment anywhere in it the cascade reaches that comment and the form is
+	 * discarded, and without one every captured prefix wraps the form. That is
+	 * why a frame's path, minted at open with one step per captured prefix, is
+	 * right either way — the wrappers it counted all arrive, or the subtree
+	 * minted under it is dropped before any later sibling mints at that index.
 	 *
 	 * The value is built INNER-OUT and the paths are walked OUTER-IN, because a
 	 * wrapper's address is only knowable from its parent's index down while its
 	 * value is only buildable from the sexp it wraps outward. Two passes over the
-	 * pending list, never recursion -- the chain's length is the source's.
+	 * abbreviations it takes, never recursion -- the chain's length is the
+	 * source's.
 	 */
 	function place(
 		sexp: Sexp,
@@ -196,7 +214,20 @@ function fold(
 		markers.length = 0;
 	}
 
-	/** Answer one close delimiter: refuse it, or pop the frame it closes. */
+	/**
+	 * Answer one close delimiter: refuse it, or pop the frame it closes and
+	 * complete it.
+	 *
+	 * COMPLETING A FRAME is three steps, in this order: every prefix still
+	 * waiting inside it is refused as `'dangling-prefix'`; the prefixes it
+	 * captured at open go back on the stack; and its form is placed under them,
+	 * so what the form did not spend waits again in the parent. THE
+	 * END-OF-TOKENS UNWIND COMPLETES EACH OPEN FRAME THROUGH THE SAME STEPS, and
+	 * then refuses what is left at the top level — so in `(#;#;(a` the marker the
+	 * completed `(a` left over is refused, not carried up to discard the outer
+	 * frame [read: `./README.md` § Edge cases (the refusal map) — "A branch left
+	 * open is completed as its close would complete it"].
+	 */
 	function closeFrame(token: Token): void {
 		const frame = stack.pop();
 
@@ -310,7 +341,11 @@ type Frame = {
 	markers: readonly Token[];
 	open: Token | null;
 	path: string;
-	/** The abbreviations pending when this frame opened, which close over it. */
+	/**
+	 * The prefixes — abbreviations and datum comments, in the order written —
+	 * waiting when this frame opened. They resolve against the frame's form when
+	 * it completes, and what the form does not spend goes back on the stack.
+	 */
 	prefixes: readonly Token[];
 	/**
 	 * The span of the last sexp placed in this frame, or `null` while it is

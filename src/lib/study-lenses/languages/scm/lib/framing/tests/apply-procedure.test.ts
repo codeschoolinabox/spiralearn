@@ -741,6 +741,33 @@ describe('applyProcedure', () => {
 			});
 		});
 
+		it("apply in frame 2 → the call's caller frame is 2, as the call rule's", () => {
+			const heap: Cell[] = [];
+			const args = list(heap, [int(7)]);
+			const state = stateOf({
+				heap,
+				frames: [frame(0, null), frame(1, 0), frame(2, 0)],
+			});
+			const outcome = applyProcedure(
+				state,
+				'apply',
+				[closureOf(), args],
+				2,
+				ORIGIN,
+			);
+			expect(outcome).toMatchObject({
+				kind: 'call',
+				frameId: 3,
+				callerFrameId: 2,
+			});
+			expect(outcome.state.stack?.head).toStrictEqual({
+				kind: 'return',
+				procedureId: 3,
+				frameId: 3,
+				callerFrameId: 2,
+			});
+		});
+
 		it('apply whose spread gives the wrong count → the closure’s arity failure', () => {
 			const heap: Cell[] = [];
 			const rest = list(heap, [int(1), int(2)]);

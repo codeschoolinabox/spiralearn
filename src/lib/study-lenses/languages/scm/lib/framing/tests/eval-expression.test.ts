@@ -756,6 +756,8 @@ describe('evalExpression', () => {
 				'(let ((a 1)) a)',
 				'(cons-stream 1 2)',
 				'(f 1)',
+				'(force p)',
+				'(apply f l)',
 			]) {
 				const outcome = step(source, stateOf({ frames: [...frames] }), 2);
 				expect(outcome.state.stack?.head).toMatchObject({ frameId: 2 });

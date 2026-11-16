@@ -200,7 +200,7 @@ async function agreementOf(source: string): Promise<{
 	};
 }
 
-describe.skip('environment', () => {
+describe('environment', () => {
 	describe('the evaluator', () => {
 		it('is frozen, named environment, with applicability and main', () => {
 			expect(Object.isFrozen(environment)).toBe(true);

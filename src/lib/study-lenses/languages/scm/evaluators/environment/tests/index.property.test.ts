@@ -112,7 +112,7 @@ const SUBSTITUTION_GATES = {
 	error: false,
 };
 
-describe.skip('environment.main — properties', () => {
+describe('environment.main — properties', () => {
 	it('any finite positive seconds and positive whole steps → a handle echoing them', () => {
 		fc.assert(
 			fc.property(
@@ -127,7 +127,7 @@ describe.skip('environment.main — properties', () => {
 		);
 	});
 
-	it('any steps that is not a positive whole number → refused, whatever the seconds', () => {
+	it('any steps that is not a positive whole number → refused, under a valid seconds', () => {
 		fc.assert(
 			fc.property(
 				fc.oneof(
@@ -148,7 +148,7 @@ describe.skip('environment.main — properties', () => {
 		);
 	});
 
-	it('any seconds that is not a finite positive number → refused before steps is read', () => {
+	it('any seconds that is not a finite positive number → refused, ahead of an invalid steps', () => {
 		fc.assert(
 			fc.property(
 				fc.oneof(

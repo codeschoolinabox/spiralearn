@@ -187,6 +187,56 @@ describe('the make command copies a relative hooks path', () => {
 	);
 
 	it(
+		'an unset hooks path → made, nothing copied, no hooks notice',
+		() => {
+			const repo = sharedTree();
+			runGit(repo, ['config', '--unset', 'core.hooksPath']);
+			const result = make(repo, ['x']);
+			expect(result.status).toBe(0);
+			expect(result.stdout).not.toContain('git hooks will not run');
+			expect(existsSync(path.join(worktreeOf(repo), '.husky', '_'))).toBe(
+				false,
+			);
+		},
+		TIMEOUT,
+	);
+
+	it(
+		'a relative hooks path naming a regular file → made, with the missing notice last',
+		() => {
+			const repo = huskyTree();
+			runGit(repo, ['config', 'core.hooksPath', 'a.txt']);
+			const result = make(repo, ['x']);
+			expect(result.status).toBe(0);
+			expect(result.stdout.trimEnd().split('\n').at(-1)).toBe(
+				"make-worktree: notice: git hooks will not run in this worktree: core.hooksPath, a.txt, names no folder in the shared tree to copy; the human's install there makes it (scripts/README.md § Agent worktrees, hooks copy)",
+			);
+		},
+		TIMEOUT,
+	);
+
+	it(
+		'a relative hooks path naming a folder it cannot list → exit 2 on EACCES, nothing made',
+		() => {
+			const repo = huskyTree();
+			const locked = path.join(repo.worktree, 'locked-hooks');
+			mkdirSync(locked);
+			runGit(repo, ['config', 'core.hooksPath', 'locked-hooks']);
+			chmodSync(locked, 0o000);
+			try {
+				const result = make(repo, ['x']);
+				expect(result.status).toBe(2);
+				expect(result.stdout).toBe('');
+				expect(result.stderr).toMatch(/^make-worktree: could not run: EACCES/);
+				expect(existsSync(worktreeOf(repo))).toBe(false);
+			} finally {
+				chmodSync(locked, 0o755);
+			}
+		},
+		TIMEOUT,
+	);
+
+	it(
 		'a link or a folder inside .husky/_ is not copied',
 		() => {
 			const repo = huskyTree();

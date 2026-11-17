@@ -33,12 +33,13 @@ export const STEP_NAMES = [
 	'typecheck',
 	'format:check',
 	'test:unit',
+	'lint',
 	'check:governance',
 	'test:hooks',
 	'build',
 ];
 
-// The entry runs six `npm run` children; a loaded machine needs headroom.
+// The entry runs seven `npm run` children; a loaded machine needs headroom.
 export const TIMEOUT = 60_000;
 
 export const repos: TempRepo[] = [];
@@ -56,7 +57,7 @@ type RepoOptions = {
 // A base `main` two commits long (so `main~1` names a commit) and a branch one
 // commit ahead of it, checked out, clean: the
 // untracked `.prettierrc.json` createTempRepo writes is committed first, with
-// a package.json whose six scripts only write their markers.
+// a package.json whose seven scripts only write their markers.
 export function readyRepo(options: RepoOptions = {}): TempRepo {
 	const repo = createTempRepo([]);
 	repos.push(repo);

@@ -33,12 +33,9 @@ jobs:
       # The unit project only: the browser project (Playwright workers)
       # runs locally, not here.
       - run: npm run test:unit
-      # Lint is intentionally NON-BLOCKING: the repo carries pre-existing
-      # ESLint style debt slated for incremental burndown. Errors surface
-      # here but must not gate merge until the debt clears. Restore this as
-      # a required step once `npm run lint` is green.
+      # Blocking: lint:js caps ESLint warnings at the count the tree held when
+      # lint became blocking; lower the cap as warnings clear.
       - run: npm run lint
-        continue-on-error: true
       # npm audit signatures is left out: on a fresh install it asks the registry
       # for react-loadable@6.0.0, which exists only as Docusaurus's alias
       # @docusaurus/react-loadable.

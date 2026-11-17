@@ -9,7 +9,11 @@ declarative rules, every matching rule contributes its reason to one decision.
 
 Fail-open: any internal error ends in silence (exit 0, no output) — the
 human's workflow outranks guard coverage. A deny exists only as the
-hookSpecificOutput JSON on stdout; the exit code is always 0.
+hookSpecificOutput JSON on stdout; the exit code is always 0. Beyond the
+payload, the hook reads `HOME` and its own path, the repository's common
+directory and HEAD through git (main-commit), and real paths
+(`os.path.realpath`: Ingest's places and src-shell-write) — each in its own
+fail-open boundary.
 """
 
 import json
@@ -61,11 +65,13 @@ CONFIG_WRITE_VERBS = {"set", "unset"}
 CONFIG_READ_FLAGS = {"--get", "--get-all", "--get-regexp", "get", "--list", "-l"}
 
 CORRECTED_FORM = (
-    "Correct form, in ONE invocation: git add <paths> && "
-    "git diff --staged --name-only && git commit -m \"...\" -- <paths>. A "
-    "pathspec commit takes WORKING-TREE content of those paths, not staged "
-    "content — in this shared worktree run `git status --short -- <paths>` "
-    "first and confirm every listed change is yours."
+    "Correct form, in ONE invocation: git --no-optional-locks diff --quiet "
+    "--no-ext-diff -- <paths> && test -z \"$(git ls-files --others "
+    "--exclude-standard -- <paths>)\" && git add <paths> && git diff "
+    "--staged --name-only && git commit -m \"...\" -- <paths>. A pathspec "
+    "commit takes WORKING-TREE content of those paths, not staged content — "
+    "in this shared worktree run `git status --short -- <paths>` first and "
+    "confirm every listed change is yours."
 )
 
 
@@ -504,7 +510,8 @@ def judge_markdownlint_globs(tokens):
 
 # an agent worktree, relative or absolute: `.worktrees/<branch name>` — the
 # same pattern the user-global destructive-FS hook holds for `--force`
-AGENT_WORKTREE = re.compile(r"(?:^|/)\.worktrees/[A-Za-z0-9_][A-Za-z0-9._-]*/?$")
+WORKTREE_NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._-]*")
+AGENT_WORKTREE = re.compile(r"(?:^|/)\.worktrees/" + WORKTREE_NAME.pattern + r"/?$")
 
 
 def judge_worktree_remove(tokens):
@@ -950,6 +957,430 @@ def judge_main_commit(normalized, cwd):
     return []
 
 
+# the src-shell-write rule (README roster item 12; DOCS.md phases 1, 6, 7 and
+# 9). Bespoke: it reads the operators between segments, to place each
+# segment's directory, and a write's target.
+REDIRECTIONS_OUT = {">", ">>", ">|", "&>", "&>>"}
+SED_LONG_VALUES = {"--expression", "--file", "--line-length"}
+OPEN_MODE = re.compile(r"""\bopen\(\s*[^,()]+,\s*['"]([rwxabt+]+)['"]""")
+KEYWORD_MODE = re.compile(r"""\bmode\s*=\s*['"]([rwxabt+]+)['"]""")
+WRITE_CALL = re.compile(
+    r"\b(?:write_text|write_bytes|writeFile|writeFileSync|appendFile|appendFileSync)\("
+)
+
+SRC_SHELL_WRITE_REASON = (
+    "[src-shell-write] a shell write onto a file under src/ — a redirection, "
+    "`sed -i`, `perl -i`, `tee`, or python or node code that writes it. Change "
+    "a file there with the Edit and Write tools: they read the file first, and "
+    "the governance-advisory reads what they wrote."
+)
+
+
+def read_places(cwd):
+    """Ingest's read of the places, once: the payload's `cwd` by real path (None
+    unless it is an absolute path), the hook's top level — the folder holding
+    the `.claude/` that holds the hook file — by real path, and `HOME`. Its own
+    fail-open boundary: any failure gives None, which silences `src-shell-write`
+    alone. The one place the hook file's own path is read for that rule."""
+    try:
+        folder = os.path.dirname(os.path.abspath(__file__))
+        while os.path.basename(folder) != ".claude":
+            parent = os.path.dirname(folder)
+            if parent == folder:
+                return None
+            folder = parent
+        here = os.path.realpath(cwd) if isinstance(cwd, str) and os.path.isabs(cwd) else None
+        return {
+            "cwd": here,
+            "top": os.path.realpath(os.path.dirname(folder)),
+            "home": os.environ.get("HOME"),
+        }
+    except Exception:
+        return None
+
+
+def lex_items(command):
+    """The normalized command's tokens as ("op", operator) and ("seg", tokens)
+    items in order, operators kept; a `;` straight after a `&&` — a line break
+    after `&&`, which normalize made a `;` — is dropped, so it reads as the
+    `&&` alone, within this rule only. Raises ValueError on unlexable input."""
+    lexer = new_lexer(command)
+    items = []
+    current = []
+    while True:
+        token = lexer.get_token()
+        if token is None:
+            break
+        if token not in SEGMENT_OPERATORS:
+            current.append(token)
+            continue
+        if current:
+            items.append(("seg", current))
+            current = []
+        if token == ";" and items and items[-1] == ("op", "&&"):
+            continue
+        items.append(("op", token))
+    if current:
+        items.append(("seg", current))
+    return items
+
+
+def still_placed(directory, mode, operator):
+    """The directory and mode a segment keeps after `operator`: a `cd` before
+    it by `&&` alone keeps its directory only across `&&`, and a bare
+    `cd '<dir>' || exit 1 ;` across `;` and `&&`; any other operator leaves it
+    unknown. Where no `cd` has moved it ("start") every operator keeps it."""
+    if mode == "and" and operator not in ("&&", "("):
+        return None, "unknown"
+    if mode == "bare" and operator not in (";", "&&", "("):
+        return None, "unknown"
+    return directory, mode
+
+
+def cd_target(directory, tokens, home):
+    """Where a `cd` segment leaves the shell, or None where it is unsettled or
+    relative to an unknown directory."""
+    moved = cd_directory(directory or "", tokens, home)
+    return moved if moved is not None and os.path.isabs(moved) else None
+
+
+def located_segments(items, places):
+    """(tokens, directory) for each segment of `items`, the directory its
+    relative paths are read at — the payload's `cwd` moved by a `cd` that opens
+    its subshell as `( cd '<dir>' || exit 1 ; …`, comes before it by `&&`
+    alone (never as a subshell's first segment: `( cd '<dir>' && …` leaves it
+    unknown), or is a bare `cd '<dir>' || exit 1 ;` before it — or None where the
+    typed text does not settle it (README roster item 12). A closed subshell
+    moves nothing."""
+    home = places["home"]
+    directory, mode = places["cwd"], "start"
+    stack = []
+    operator = None
+    located = []
+    index = 0
+    while index < len(items):
+        kind, value = items[index]
+        index += 1
+        if kind == "op":
+            if value == "(":
+                directory, mode = still_placed(directory, mode, operator)
+                stack.append((directory, mode))
+            elif value == ")" and stack:
+                directory, mode = stack.pop()
+            operator = value
+            continue
+        directory, mode = still_placed(directory, mode, operator)
+        located.append((value, directory))
+        stripped = strip_runners(value)
+        if stripped and stripped[0] in ("pushd", "popd"):
+            directory, mode = None, "unknown"
+        elif not stripped or stripped[0] != "cd":
+            pass
+        elif len(stripped) != len(value):
+            directory, mode = None, "unknown"
+        else:
+            target = cd_target(directory, value, home)
+            if items[index : index + 3] == [
+                ("op", "||"), ("seg", ["exit", "1"]), ("op", ";")
+            ]:
+                directory, mode = (
+                    (target, "bare")
+                    if operator in (None, "(", ";", "&&")
+                    else (None, "unknown")
+                )
+                index += 3
+                operator = ";"
+                continue
+            joined = operator is None or operator == "&&" or (
+                mode == "bare" and operator == ";"
+            )
+            directory, mode = (target, "and") if joined else (None, "unknown")
+    return located
+
+
+def relative_base(directory, top):
+    """"top" where `directory`, by real path, is the hook's top level,
+    "worktree" where it is an agent worktree in it, otherwise None."""
+    if directory is None:
+        return None
+    real = os.path.realpath(directory)
+    if real == top:
+        return "top"
+    parts = real[len(top) + 1 :].split("/") if real.startswith(top + "/") else []
+    if len(parts) == 2 and parts[0] == ".worktrees" and WORKTREE_NAME.fullmatch(parts[1]):
+        return "worktree"
+    return None
+
+
+def src_parts(parts, base):
+    """Whether path `parts` name a file under a `src/`: the first segment is
+    `src` and one follows; at the top level `.worktrees`, a name and `src`."""
+    if len(parts) >= 2 and parts[0] == "src" and parts[1]:
+        return True
+    return (
+        base == "top"
+        and len(parts) >= 4
+        and parts[0] == ".worktrees"
+        and WORKTREE_NAME.fullmatch(parts[1]) is not None
+        and parts[2] == "src"
+        and bool(parts[3])
+    )
+
+
+def is_src_file(word, directory, places):
+    """Whether `word`, a write's target, is a file under the `src/` of the
+    hook's top level or of an agent worktree in it. A leading `~`, `~/`,
+    `$HOME` or `$HOME/` expands from `places`' HOME; any other `$` or a
+    backtick passes. An absolute path compares by real path; a relative one is
+    read as typed, at `directory`."""
+    target = expand_home(word, places["home"])
+    if not target:
+        return False
+    top = places["top"]
+    if os.path.isabs(target):
+        real = os.path.realpath(target)
+        if not real.startswith(top + "/"):
+            return False
+        return src_parts(real[len(top) + 1 :].split("/"), "top")
+    while target.startswith("./"):
+        target = target[2:]
+    base = relative_base(directory, top)
+    return base is not None and src_parts(target.split("/"), base)
+
+
+def sed_cluster(cluster):
+    """(in place, takes the next token) of a sed short cluster: `i` or `I`
+    before the first value-taking letter `e`, `f` or `l`; that letter takes
+    the next token where it ends the cluster, its glued rest otherwise."""
+    for position, char in enumerate(cluster):
+        if char in "iI":
+            return True, False
+        if char in "efl":
+            return False, position == len(cluster) - 1
+    return False, False
+
+
+def perl_cluster(cluster):
+    """(in place, takes the next token) of a perl short cluster: `i` before
+    the first of `e E I M m x C D F`, and `d` only before `:` (directly or
+    after `t`); `l` and `0` take only a run of digits."""
+    position = 0
+    while position < len(cluster):
+        char = cluster[position]
+        if char == "i":
+            return True, False
+        if char in "eEIMmxCDF":
+            return False, char in "eEI" and position == len(cluster) - 1
+        if char == "d" and cluster[position + 1 :].startswith((":", "t:")):
+            return False, False
+        position += 1
+        if char in "l0":
+            while position < len(cluster) and cluster[position].isdigit():
+                position += 1
+    return False, False
+
+
+def plain_cluster(cluster):
+    return False, False
+
+
+def option_operands(args, read_cluster, long_flags=frozenset(), long_values=frozenset()):
+    """(in place, operands) of a command's arguments, which end at the first
+    redirection: an operand is a token that is no option and no option's
+    value; everything after `--` is one."""
+    in_place = False
+    operands = []
+    done = False
+    index = 0
+    while index < len(args):
+        arg = args[index]
+        index += 1
+        if done or arg == "-" or not arg.startswith("-"):
+            operands.append(arg)
+        elif arg == "--":
+            done = True
+        elif arg.startswith("--"):
+            name = arg.split("=", 1)[0]
+            in_place = in_place or name in long_flags
+            index += 1 if name in long_values and "=" not in arg else 0
+        else:
+            flag, takes_next = read_cluster(arg[1:])
+            in_place = in_place or flag
+            index += 1 if takes_next else 0
+    return in_place, operands
+
+
+def writes_code(args, flag):
+    """Whether the code after `flag` (`-c` for python, `-e` for node) holds
+    `src/` and a write call: a mode string holding `w`, `a`, `x` or `+` as
+    `open(`'s second argument or `mode=`, or a write method's call."""
+    if flag not in args or args.index(flag) + 1 >= len(args):
+        return False
+    code = args[args.index(flag) + 1]
+    modes = OPEN_MODE.findall(code) + KEYWORD_MODE.findall(code)
+    return "src/" in code and (
+        any(set(mode) & set("wax+") for mode in modes) or WRITE_CALL.search(code) is not None
+    )
+
+
+def writes_src(tokens, directory, places):
+    """Whether one segment, at `directory`, writes a file under a `src/`: a
+    redirection across the whole segment; `sed` or `perl` in place, or `tee`,
+    with such an operand; python or node code holding `src/` and a write call,
+    read where relative paths are."""
+    for index, token in enumerate(tokens[:-1]):
+        if token in REDIRECTIONS_OUT and is_src_file(tokens[index + 1], directory, places):
+            return True
+    basename, args = invocation_of(tokens)
+    args = before_redirection(args)
+    if basename == "sed":
+        in_place, operands = option_operands(
+            args, sed_cluster, {"--in-place"}, SED_LONG_VALUES
+        )
+    elif basename == "perl":
+        in_place, operands = option_operands(args, perl_cluster)
+    elif basename == "tee":
+        in_place, operands = True, option_operands(args, plain_cluster)[1]
+    elif basename in ("python", "python3", "node"):
+        flag = "-e" if basename == "node" else "-c"
+        return relative_base(directory, places["top"]) is not None and writes_code(args, flag)
+    else:
+        return False
+    return in_place and any(is_src_file(operand, directory, places) for operand in operands)
+
+
+def judge_src_shell_write(normalized, places):
+    """The src-shell-write rule (README roster item 12). Locate gives each
+    segment its directory; each is judged there. One reason however many
+    segments write. Silent where `places` is None. Its one filesystem read is
+    `os.path.realpath` on a located directory and on an absolute target — no
+    subprocess; it reads nothing from the payload, `os.environ` or `__file__`,
+    which Ingest's `places` carry."""
+    if places is None:
+        return []
+    for tokens, directory in located_segments(lex_items(normalized), places):
+        if writes_src(tokens, directory, places):
+            return [SRC_SHELL_WRITE_REASON]
+    return []
+
+
+# the commit-opener rule (README roster item 13; DOCS.md phase 7 Locate).
+# Bespoke: it reads the operators between segments and path coverage.
+OPENER_PROOF_FLAGS = {"--quiet", "--exit-code"}
+OPENER_STAGED_FLAGS = {"--cached", "--staged", "--merge-base"}
+
+COMMIT_OPENER_REASON = (
+    "[commit-opener] a pathspec commit needs the commit skill's opener before "
+    "it, joined by `&&`: a `git diff --quiet` over the commit's paths proves "
+    "the working tree equals the index there, which a `git add` before the "
+    "opener makes vacuous. " + CORRECTED_FORM
+)
+
+
+def clean_path(path):
+    """A path as the cover rule reads it: a leading `./` dropped, a trailing
+    `/` dropped, the whole tree as `.`."""
+    while path.startswith("./"):
+        path = path[2:]
+    if path in ("", "."):
+        return "."
+    return path.rstrip("/") or "/"
+
+
+def covers(folder, path):
+    """`folder` is `path`, or holds it at a `/` boundary; `.` holds all."""
+    folder, path = clean_path(folder), clean_path(path)
+    return folder in (".", path) or path.startswith(folder + "/")
+
+
+def pathspec_after_dashes(args):
+    """The paths after the first bare `--` of `args`, up to the first
+    redirection; none where there is no `--`."""
+    if "--" not in args:
+        return []
+    return before_redirection(args[args.index("--") + 1 :])
+
+
+def opener_paths(tokens):
+    """The paths a `git diff` segment proves, or None where the segment is no
+    opener: `--quiet` or `--exit-code`, no staged-side flag, no revision or
+    path before its `--`, at least one path after it."""
+    invocation = git_invocation(tokens)
+    if invocation is None or invocation[0] != "diff":
+        return None
+    rest = invocation[1]
+    before = rest[: rest.index("--")] if "--" in rest else rest
+    paths = pathspec_after_dashes(rest)
+    if (
+        not paths
+        or not OPENER_PROOF_FLAGS & set(before)
+        or OPENER_STAGED_FLAGS & set(before)
+        or any(not arg.startswith("-") for arg in before)
+    ):
+        return None
+    return paths
+
+
+def added_paths(tokens):
+    """The paths a `git add` segment names: every non-option argument, and
+    everything after `--`, up to the first redirection."""
+    invocation = git_invocation(tokens)
+    if invocation is None or invocation[0] != "add":
+        return []
+    rest = before_redirection(invocation[1])
+    if "--" in rest:
+        split_at = rest.index("--")
+        return [a for a in rest[:split_at] if not a.startswith("-")] + rest[split_at + 1 :]
+    return [arg for arg in rest if not arg.startswith("-")]
+
+
+def commit_paths(tokens):
+    """The pathspec of a `git commit … -- <paths>` segment; none for any other
+    segment or a commit with no `--` or nothing after it (commit-pathspec's)."""
+    invocation = git_invocation(tokens)
+    if invocation is None or invocation[0] != "commit":
+        return []
+    return pathspec_after_dashes(invocation[1])
+
+
+def judge_commit_opener(normalized):
+    """The commit-opener rule (README roster item 13). Locate: for each
+    pathspec commit, an opener before it with only `&&` between whose paths
+    cover the commit's, and no `git add` overlapping the opener's paths
+    before the opener. One reason however many commits are unopened."""
+    chain = lex_chain(normalized)
+    for index, (_, tokens) in enumerate(chain):
+        paths = commit_paths(tokens)
+        if not paths:
+            continue
+        if not any(
+            opener_qualifies(chain, opener, index, paths) for opener in range(index)
+        ):
+            return [COMMIT_OPENER_REASON]
+    return []
+
+
+def opener_qualifies(chain, opener, commit, paths):
+    """Whether the segment at `opener` opens the commit at `commit`."""
+    proved = opener_paths(chain[opener][1])
+    if proved is None:
+        return False
+    for later in range(opener + 1, commit + 1):
+        gap = chain[later][0][len(chain[later - 1][0]) :]
+        if gap == ["&&", ";"]:
+            gap = ["&&"]  # a line break after `&&`: normalize made it a `;`
+        if gap != ["&&"]:
+            return False
+    if not all(any(covers(p, path) for p in proved) for path in paths):
+        return False
+    return not any(
+        covers(added, p) or covers(p, added)
+        for _, earlier in chain[:opener]
+        for added in added_paths(earlier)
+        for p in proved
+    )
+
+
 COARSE_COMMIT = re.compile(
     r"^\s*(?:\w+=\S*\s+)*(?:(?:sudo|env|npx|nice|nohup)\s+)*"
     r"\S*git\s+(?:-\S+\s+)*commit\b"
@@ -979,10 +1410,15 @@ RULES = [
 ]
 
 
-def decide(command, cwd=None):
-    """Judge every segment with every rule; aggregate all reasons, the
-    main-commit rule's last, in its own fail-open boundary and never on the
-    lex-failure path (every commit there is unknown). On a
+def decide(command, cwd=None, places=None):
+    """Judge every segment with every rule; aggregate all reasons, then the
+    src-shell-write rule's, the main-commit rule's and, last, the
+    commit-opener rule's, each in its own fail-open boundary and none on the
+    lex-failure path (every commit is unknown there, and no segment has a
+    directory). `places` is Ingest's read of the cwd's real path, the hook's
+    top level and HOME (`read_places`); None silences src-shell-write, whose
+    one filesystem read is `os.path.realpath` on a located directory and on an
+    absolute target. On a
     whole-command lex failure, each raw piece is RE-LEXED individually so
     one malformed segment never demotes its well-formed neighbours to the
     coarse fallback (segment-local judgment, DOCS.md). The Scan runs first,
@@ -1009,9 +1445,17 @@ def decide(command, cwd=None):
         for rule in RULES:
             reasons.extend(rule(segment))
     try:
+        reasons.extend(judge_src_shell_write(normalized, places))
+    except Exception:
+        pass  # fail-open for the src-shell-write rule alone
+    try:
         reasons.extend(judge_main_commit(normalized, cwd))
     except Exception:
         pass  # fail-open for the main-commit rule alone
+    try:
+        reasons.extend(judge_commit_opener(normalized))
+    except Exception:
+        pass  # fail-open for the commit-opener rule alone
     return reasons
 
 
@@ -1021,7 +1465,7 @@ def main():
         command = payload.get("tool_input", {}).get("command", "")
         if not isinstance(command, str) or not command:
             sys.exit(0)
-        reasons = decide(command, payload.get("cwd"))
+        reasons = decide(command, payload.get("cwd"), read_places(payload.get("cwd")))
         if reasons:
             print(
                 json.dumps(

@@ -15,8 +15,8 @@ import { fileURLToPath } from 'node:url';
 
 import noIterableSpread from './eslint-rules/no-iterable-spread.mjs';
 
-// Lint keeps the bug-catchers and drops pure-shape rules, the human's ruling of
-// 2026-11-14: a shape rule stays only where its fixer is safe and agents follow
+// Lint keeps the bug-catchers and drops pure-shape rules, the human's rule: a
+// shape rule stays only where its fixer is safe and agents follow
 // it unprompted, and eslint.fix.config.mjs fixes it in the static gate. Cold-
 // start agents paid a fix round trip on correct code for every other shape
 // rule. From the unicorn and sonarjs recommended sets, a rule survives if its
@@ -90,8 +90,8 @@ const BUG_CATCHING_SUGGESTIONS = new Set([
 	'unicorn/require-array-join-separator',
 	'unicorn/throw-new-error',
 ]);
-// Typed `problem`, but seen firing on correct code in the S-eval wave of
-// 2026-11-14: a point-free `.map(fn)` call, and a deliberate `_x` discard
+// Typed `problem`, but firing on correct code: a point-free `.map(fn)` call,
+// and a deliberate `_x` discard
 // (`@typescript-eslint/no-unused-vars` already reads its `^_` pattern).
 const FIRES_ON_CORRECT_CODE = new Set([
 	'unicorn/no-array-callback-reference',
@@ -107,7 +107,7 @@ const SHAPE_KEPT_FOR_IN_TREE_DISABLES = new Set([
 	'sonarjs/no-duplicate-string',
 ]);
 // Test files that held an `if` directly in a test body when
-// `vitest/no-conditional-in-test` arrived (2026-11-15): exempt, so the rule
+// `vitest/no-conditional-in-test` arrived: exempt, so the rule
 // blocks new ones without editing peers' files. A file leaves the list once its
 // `if`s are gone.
 const CONDITIONAL_IN_TEST_PREEXISTING = [
@@ -192,7 +192,7 @@ const STUDY_LENSES_LIB_EXCEPTIONS = {
 // the shelf test (eslint-rules/tests/study-lenses-shelves.test.ts) reads this
 // list, lets each edge through, and fails on a listed edge no import uses. The
 // Scheme embodiment publishes the program's tokens, and scan.js is their only
-// producer (human ruling 2026-11-13; languages/scm/lib/lib/README.md § One
+// producer (the human's rule; languages/scm/lib/lib/README.md § One
 // consumer outside this region, by ruling).
 const STUDY_LENSES_SHELF_EDGE_EXCEPTIONS = [
 	{
@@ -488,7 +488,7 @@ export default tseslint.config(
 			// was reporting the CORRECT form as the violation, and its
 			// auto-fix rewrote working code into the bug. That has cost this
 			// repo two production defects: the event-bus dispatch snapshot
-			// (`95d0e66`, 2026-06-11) and the tokens fact stage, which
+			// and the tokens fact stage, which
 			// reported `ok` for source that does not lex because the wrapped
 			// tokenizer never ran and so never threw. Turning it off is what
 			// stops a third.
@@ -653,7 +653,9 @@ export default tseslint.config(
 	// Zone 2d: study-lenses type-safety gate
 	// =========================================================================
 	// The type-safety rules are `warn` globally in Zone 2b so the trees outside
-	// study-lenses/ stay visible but non-blocking. The study-lenses/ tree is held
+	// study-lenses/ stay visible without failing lint per violation — lint:js's
+	// `--max-warnings` blocks only a warning count above its cap. The
+	// study-lenses/ tree is held
 	// to all of them, so `error` here makes them a blocking gate for it — the
 	// same scoping principle as Zone 2c. A tree that moves into study-lenses/
 	// inherits the gate.

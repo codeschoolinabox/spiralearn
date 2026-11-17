@@ -17,6 +17,11 @@
  *    its ancestors) — whatever `isInside` says, so a HEAD on the base's tip is
  *    `merged`, never `not-inside`.
  * 6. `unclean` — `uncleanPaths` is not empty.
+ * 7. `provenance` — `flags` is not empty: a file the branch changes still holds
+ *    a task reference (DEV.md § No task references in module docs or code).
+ *    One refusal, naming each flag in the order given. `flags` is `[]` unless
+ *    the base is inside the branch and the branch is not merged (the entry
+ *    reads none).
  *
  * **At the re-inspection** (`expected` given): only these, in this order;
  * none applies → ready with `expected` as its tips. A tip that stayed put keeps
@@ -38,6 +43,7 @@
  * | `not-inside`      | `the base, <base>, has commits the branch lacks`                           | `bring the base into the branch with a merge of the base, through the hooks — a merge too, under the same policy — then run the check again`        |
  * | `merged`          | `the branch adds nothing to the base, <base>: HEAD is on its tip or behind` | `nothing to merge; commit the branch's work first if it has any`                                                                                     |
  * | `unclean`         | `uncommitted: <each path, joined by ", ">`                                 | `commit each path through the hooks, or ask the human about any path to discard, then run the check again`                                             |
+ * | `provenance`      | `task references in files the branch changes: <each flag as <path>:<line> (<kind>: <text>), joined by ", ">` | `remove each as DEV.md § No task references in module docs or code gives — the reason stays, the who, the when and the task go — commit, then run the check again; npm run check:provenance lists every file's` |
  * | `moved`           | `moved during the merge steps: <each that moved, of branch, HEAD, base, in that order, joined by ", ">` | `run the check again: the merge must take the tips it judged`                                                                          |
  *
  * The `merged` fix never tells an agent to delete a branch or a worktree.
@@ -77,6 +83,8 @@ const FIXES = {
 	merged: "nothing to merge; commit the branch's work first if it has any",
 	unclean:
 		'commit each path through the hooks, or ask the human about any path to discard, then run the check again',
+	provenance:
+		"remove each as DEV.md § No task references in module docs or code gives — the reason stays, the who, the when and the task go — commit, then run the check again; npm run check:provenance lists every file's",
 	moved: 'run the check again: the merge must take the tips it judged',
 };
 
@@ -126,7 +134,7 @@ function refusalsBeforeTheSteps(facts) {
 			fix: FIXES.merged,
 		});
 	}
-	return [...refusals, ...uncleanRefusals(facts)];
+	return [...refusals, ...uncleanRefusals(facts), ...provenanceRefusals(facts)];
 }
 
 /**
@@ -172,6 +180,26 @@ function uncleanRefusals(facts) {
 			kind: 'unclean',
 			failure: `uncommitted: ${facts.uncleanPaths.join(', ')}`,
 			fix: FIXES.unclean,
+		},
+	];
+}
+
+/**
+ * @param {MergeFacts} facts
+ * @returns {MergeRefusal[]}
+ */
+function provenanceRefusals(facts) {
+	if (facts.flags.length === 0) {
+		return [];
+	}
+	const named = facts.flags.map(
+		(flag) => `${flag.path}:${flag.line} (${flag.kind}: ${flag.text})`,
+	);
+	return [
+		{
+			kind: 'provenance',
+			failure: `task references in files the branch changes: ${named.join(', ')}`,
+			fix: FIXES.provenance,
 		},
 	];
 }

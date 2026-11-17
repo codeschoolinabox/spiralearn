@@ -95,7 +95,7 @@ anything; the drawings read these shapes and are documented next door.
 
 ## Structural constraints
 
-**Degrade gracefully**
+### Degrade gracefully
 
 - **No source, no classification.** Asked to classify a tree nobody typed, the
   answer is an empty result and the caller colours by structure instead.
@@ -112,8 +112,9 @@ anything; the drawings read these shapes and are documented next door.
   it is discarded only when both sides of it were, so a comment reads as one run
   rather than as runs with holes where its blanks fall. The three residue states
   are not disjoint sets of owners, and four drawings would each have to compute
-  the distinction themselves for want of a channel that said so. **Decline
-  rather than guess**
+  the distinction themselves for want of a channel that said so.
+
+### Decline rather than guess
 
 - **The crossing drops what it cannot translate.** A mistranslated mark puts a
   learner's target on the wrong cell _silently_, which is worse than an absent
@@ -131,7 +132,7 @@ anything; the drawings read these shapes and are documented next door.
   around a stray dot — `( . )` is a branch holding the dot in one and `()` in
   the other. The exact rules are `cross-path.ts`'s.
 
-**Fail at compile time**
+### Fail at compile time
 
 - **The two path grammars may not be mixed.** The same text names a different
   node under each, both resolve, and both yield a span — so nothing at runtime
@@ -142,7 +143,7 @@ anything; the drawings read these shapes and are documented next door.
   in one render is in one shape's terms, chosen together**. Mixing the grammars
   is forbidden; choosing one is not.
 
-**Hold unconditionally**
+### Hold unconditionally
 
 - **A shape drawn without lexemes must be derivable from the tree alone** — not
   for text, not for geometry, not for weight.
@@ -158,16 +159,15 @@ anything; the drawings read these shapes and are documented next door.
 
 ## Decisions
 
-Three were put to the human and ruled on; the fourth is a standing obligation
-that applying them uncovered. The measurements are in the frozen bench's
-`FINDINGS.md`.
+Three are settled; the fourth, which applying them uncovered, stays open. The
+measurements are in the frozen bench's `FINDINGS.md`.
 
-| decision                                                  | ruling                              | why it is not arbitrary                                                                                                                                                                                                                                                                                     |
-| --------------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Sugar** — is a quoted form a shape or a spelling?       | Drawings **may** expand it by name  | `'()` and `(quote ())` fold to the _same_ two-element form, so this is a one-lexeme head substitution, not a structural invention. It also settled the depth question: a quoted form genuinely _is_ a level, and now the level has a name                                                                   |
-| **Leaf colour** — where does a kind come from?            | From the lexer, **never** a regex   | The lexer already publishes the real classification for the same characters. A hand-rolled one implies a lexical judgement the reader deliberately refuses to publish                                                                                                                                       |
-| **Weight** — what makes a form big?                       | Node count by default               | Under character count, renaming one variable moved **29 of 29** rectangles in a test drawing; under node count, **0 of 29**                                                                                                                                                                                 |
-| **Blank width** — may a slot be as wide as what it hides? | **Unruled.** Reported, not enforced | Neutrality and alignment genuinely conflict: a neutral-width slot moves every following character, which breaks the premise of every drawing made on the text. For exactly this reason it is reported as a note rather than enforced as a gate, a posture this region holds rather than inventing an answer |
+| decision                                                  | choice                             | why it is not arbitrary                                                                                                                                                                                                                                                                                     |
+| --------------------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Sugar** — is a quoted form a shape or a spelling?       | Drawings **may** expand it by name | `'()` and `(quote ())` fold to the _same_ two-element form, so this is a one-lexeme head substitution, not a structural invention. It also settled the depth question: a quoted form genuinely _is_ a level, and now the level has a name                                                                   |
+| **Leaf colour** — where does a kind come from?            | From the lexer, **never** a regex  | The lexer already publishes the real classification for the same characters. A hand-rolled one implies a lexical judgement the reader deliberately refuses to publish                                                                                                                                       |
+| **Weight** — what makes a form big?                       | Node count by default              | Under character count, renaming one variable moved **29 of 29** rectangles in a test drawing; under node count, **0 of 29**                                                                                                                                                                                 |
+| **Blank width** — may a slot be as wide as what it hides? | **Open.** Reported, not enforced   | Neutrality and alignment genuinely conflict: a neutral-width slot moves every following character, which breaks the premise of every drawing made on the text. For exactly this reason it is reported as a note rather than enforced as a gate, a posture this region holds rather than inventing an answer |
 
 ## Out of scope
 

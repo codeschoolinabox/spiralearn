@@ -1,4 +1,11 @@
 import path from 'node:path';
+// Not the bare name: vite resolves it to dist/lib/index.mjs, whose
+// extensionless imports node cannot load; this is the CommonJS file node
+// loads for it.
+import {
+	cloneScriptCov,
+	mergeProcessCovs,
+} from '@bcoe/v8-coverage/dist/lib/index.js';
 import { V8CoverageProvider } from '@vitest/coverage-v8/dist/provider.js';
 import CHILD_COVERAGE_CARRIER from './child-coverage-carrier.mjs';
 import readChildScripts from './read-child-scripts.mjs';
@@ -41,12 +48,18 @@ import readChildScripts from './read-child-scripts.mjs';
  *   1. the child scripts — `read-child-scripts.mjs` over that same folder
  *      (the instance's own, never re-read from `process.env`), with
  *      `isIncluded` = the instance's `testExclude.shouldInstrument`;
- *   2. the child coverage map — the stock `convertCoverage` of
- *      `{ result: <the child scripts> }` with a project whose `vitenode` has
- *      an empty `fetchCache` and a `transformRequest` that resolves to
- *      `undefined`, and no transform mode (never `'browser'`, whose branch
- *      writes each entry's `url` and would throw on the frozen child
- *      scripts), so each file is read from disk: the raw conversion;
+ *   2. the child coverage map — the child scripts, copied unfrozen
+ *      (`mergeProcessCovs` sorts and writes what it is given, even a single
+ *      script), merged by `url` with `@bcoe/v8-coverage`'s
+ *      `mergeProcessCovs`, as the stock `generateCoverage` merges the
+ *      workers' dumps: one script per URL, every child's counts added.
+ *      Converted unmerged, each child's branch map is merged by istanbul, and
+ *      a branch that no child ran can count as run. Then the stock
+ *      `convertCoverage` of `{ result: <the merged scripts> }` with a project
+ *      whose `vitenode` has an empty `fetchCache` and a `transformRequest`
+ *      that resolves to `undefined`, and no transform mode (never
+ *      `'browser'`, whose branch rewrites each entry's `url` under the
+ *      project root), so each file is read from disk: the raw conversion;
  *   3. the stock map — the stock `generateCoverage` with `options`;
  *   4. the child-only files — each file of the child map that the stock map
  *      lacks, or holds with every statement count zero (`s`; an entry with no
@@ -58,7 +71,8 @@ import readChildScripts from './read-child-scripts.mjs';
  * - **No child-dump folder, or no child script** — the stock map, unchanged.
  * - **Throws** — whatever `read-child-scripts.mjs` throws (a dump not JSON, or
  *   with no `result` list, named), before the stock map is built; and
- *   whatever the stock methods throw, unchanged.
+ *   whatever the stock methods throw, unchanged; and whatever
+ *   `mergeProcessCovs` throws on an entry node did not write.
  *
  * @remarks No property tests: I/O glue.
  * @returns {import('@vitest/coverage-v8/dist/provider.js').V8CoverageProvider}
@@ -84,7 +98,7 @@ export default function createChildCoverageProvider() {
 		);
 		const childMap = await converter.convertCoverage.call(
 			provider,
-			{ result: scripts },
+			{ result: mergedByUrl(scripts) },
 			RAW_PROJECT,
 		);
 		const map = await stock().generateCoverage.call(provider, options);
@@ -103,6 +117,15 @@ export default function createChildCoverageProvider() {
 
 	function childFolder() {
 		return path.join(provider.coverageFilesDirectory, 'child-v8');
+	}
+
+	/** @param {readonly import('./types.mjs').ScriptCoverage[]} scripts */
+	function mergedByUrl(scripts) {
+		// `mergeProcessCovs` sorts and writes what it is given; the child scripts
+		// are frozen.
+		return mergeProcessCovs([
+			{ result: scripts.map((script) => cloneScriptCov(script)) },
+		]).result;
 	}
 
 	/** @param {string} file */

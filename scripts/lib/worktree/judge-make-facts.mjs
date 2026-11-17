@@ -23,11 +23,19 @@
  * 7. `no-install` — `baseModuleEntries` is `null`; an empty list is no
  *    refusal.
  *
- * Ready is `{ kind: 'ready', notices }`: `notices` is empty where `hasExclude`
- * is `true`, and otherwise holds exactly this one line (a refusal carries no
- * notice):
+ * Ready is `{ kind: 'ready', notices }`, `notices` in this order (a refusal
+ * carries no notice):
  *
- * `notice: the shared tree's .claude/settings.local.json lacks the governance exclude, so a session launched there that reads under .worktrees/ also loads this worktree's CLAUDE.md and AGENTS.md; the line is the human's to add (scripts/README.md § Agent worktrees, governance exclude)`
+ * 1. where `hasExclude` is `false`, exactly this line:
+ *
+ *    `notice: the shared tree's .claude/settings.local.json lacks the governance exclude, so a session launched there that reads under .worktrees/ also loads this worktree's CLAUDE.md and AGENTS.md; the line is the human's to add (scripts/README.md § Agent worktrees, governance exclude)`
+ *
+ * 2. where `planHookCopy(hooksPath, baseHookEntries)`
+ *    (`lib/worktree/plan-hook-copy.mjs`) is `uncopied`, its notice.
+ *
+ * Neither applies → `notices` is empty. Where ready, `planHookCopy`'s
+ * `TypeError` for an entry that is not one path segment propagates (a
+ * directory listing never yields one).
  *
  * Each refusal's `failure` and `fix`, exactly (`<branch>` and `<topLevel>` as
  * the facts give them; the caller escapes every line it prints):
@@ -50,6 +58,8 @@
  * @typedef {import('./types.mjs').WorktreeRefusal} WorktreeRefusal
  */
 
+import planHookCopy from './plan-hook-copy.mjs';
+
 const GOVERNANCE_EXCLUDE_NOTICE =
 	"notice: the shared tree's .claude/settings.local.json lacks the governance exclude, so a session launched there that reads under .worktrees/ also loads this worktree's CLAUDE.md and AGENTS.md; the line is the human's to add (scripts/README.md § Agent worktrees, governance exclude)";
 
@@ -63,10 +73,22 @@ export default function judgeMakeFacts(facts) {
 	if (refusals.length > 0) {
 		return { kind: 'refused', refusals };
 	}
-	return {
-		kind: 'ready',
-		notices: facts.hasExclude ? [] : [GOVERNANCE_EXCLUDE_NOTICE],
-	};
+	return { kind: 'ready', notices: listNotices(facts) };
+}
+
+/**
+ * The ready judgement's notices, in order: the governance exclude's, then the
+ * hook plan's `uncopied` one.
+ *
+ * @param {MakeFacts} facts
+ * @returns {string[]}
+ */
+function listNotices(facts) {
+	const plan = planHookCopy(facts.hooksPath, facts.baseHookEntries);
+	return [
+		...(facts.hasExclude ? [] : [GOVERNANCE_EXCLUDE_NOTICE]),
+		...(plan.kind === 'uncopied' ? [plan.notice] : []),
+	];
 }
 
 /**

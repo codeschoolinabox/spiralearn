@@ -15,6 +15,7 @@
 		"check:staged-format": "node scripts/check-staged-format.mjs",
 		"check:security-trigger": "node scripts/security-trigger.mjs",
 		"check:merge": "node scripts/check-merge.mjs",
+		"check:provenance": "node scripts/check-provenance.mjs",
 		"worktree:make": "node scripts/make-worktree.mjs",
 		"worktree:remove": "node scripts/remove-worktree.mjs",
 		"check:push-coverage": "node scripts/pre-push-coverage.mjs",
@@ -23,7 +24,7 @@
 		"hook:pre-push": "node scripts/pre-push.mjs",
 		"repo:facts": "node scripts/repo-facts.mjs",
 		"context:gauge": "node scripts/context-gauge.mjs",
-		"lint:js": "eslint \"**/*.{js,mjs,jsx,ts,tsx}\"",
+		"lint:js": "eslint --max-warnings 244 \"**/*.{js,mjs,jsx,ts,tsx}\"",
 		"lint:md": "markdownlint-cli2 \"**/*.md\" \"#node_modules\"",
 		"lint:mdx": "eslint \"**/*.mdx\"",
 		"lint:names": "ls-lint",
@@ -82,6 +83,7 @@
 		"recast": "^0.23.11"
 	},
 	"devDependencies": {
+		"@bcoe/v8-coverage": "0.2.3",
 		"@docusaurus/tsconfig": "^3.9.2",
 		"@eslint-community/eslint-plugin-eslint-comments": "^4.7.2",
 		"@eslint/compat": "^2.1.1",

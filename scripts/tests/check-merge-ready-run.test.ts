@@ -31,14 +31,9 @@ describe('the merge check against throwaway repositories', () => {
 			() => {
 				const repo = readyRepo();
 				check(repo, ['main']);
-				expect(STEP_NAMES.map((name) => ranStep(repo, name))).toEqual([
-					true,
-					true,
-					true,
-					true,
-					true,
-					true,
-				]);
+				expect(STEP_NAMES.map((name) => ranStep(repo, name))).toEqual(
+					STEP_NAMES.map(() => true),
+				);
 			},
 			TIMEOUT,
 		);

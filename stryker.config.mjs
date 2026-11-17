@@ -28,6 +28,11 @@ const STRYKER_CONFIG = {
 	// into the report, and parallel runs would race on it.
 	incrementalFile: `reports/stryker-${encodeURIComponent(TEST_SCOPE)}.json`,
 	reporters: ['clear-text', 'progress'],
+	// WHY 60 s, not Stryker's 5 s default: the margin is added to 1.5x a
+	// mutant's measured test time, and on a machine loaded by parallel Stryker
+	// runs the default ended slow mutants as Timeout, which the score counts as
+	// killed. A true non-termination now holds a runner for at least 60 s.
+	timeoutMS: 60_000,
 	vitest: { configFile: 'stryker/vitest.config.ts' },
 	mutate: mutatedFiles(TEST_SCOPE),
 	// WHY: build output, coverage output and every other scope's incremental

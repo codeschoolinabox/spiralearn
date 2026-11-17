@@ -1111,7 +1111,10 @@ language and boundary live in
 [README.md § Merge check](./README.md#merge-check); typedefs live in
 `lib/check-merge/types.mjs`, the merge steps, data, in
 `lib/check-merge/merge-steps.mjs`, and the tooling-path rule in
-`lib/check-merge/find-tooling-path.mjs`. The merge steps are typed as the
+`lib/check-merge/find-tooling-path.mjs`; the scope and the patterns are the
+provenance check's (`lib/check-provenance/is-in-scope.mjs`,
+`lib/check-provenance/find-flags.mjs`, their typedefs in
+`lib/check-provenance/types.mjs`), one way. The merge steps are typed as the
 pre-push hook's fallback steps, and their outcomes are judged by the hook's
 `lib/pre-push/judge-fallback.mjs`; the hook's excluded commands, which the merge
 steps leave out, are its `lib/pre-push/hook-settings.mjs`. Every line printed
@@ -1132,8 +1135,11 @@ The entry catches every error it did not expect and exits 2.
    `refs/heads/<base>` and nothing else; whether the base is inside the branch
    and whether the branch is merged, by two ancestry questions; and the
    worktree's status, every untracked file listed, whose records become, pure,
-   the paths the worktree holds uncommitted. These are the merge facts. A git
-   call that fails fails closed, exit 2.
+   the paths the worktree holds uncommitted; and, where the base is inside the
+   branch and the branch is not merged, the provenance check's flags in the
+   files the branch changes against it, read from the worktree
+   (`lib/check-provenance/`, one way). These are the merge facts. A git call
+   that fails fails closed, exit 2.
 3. **Judge** — pure: the merge facts become the merge judgement. Every refusal
    that applies is printed with its fix, exit 3.
 4. **Run steps** — the banner; then the changed paths, read from git between the
@@ -1162,8 +1168,8 @@ The entry catches every error it did not expect and exits 2.
 flowchart TD
     A[arguments] -->|parse, pure| I{invocation result}
     I -->|not one base name| X3[refused, exit 3]
-    I -->|base name; plumbing and status, isolated git env| F[merge facts: HEAD's branch and commit, the base's tip, inside and merged, uncommitted paths]
-    F -->|a git call failed| X2[could not run, exit 2]
+    I -->|base name; plumbing and status, isolated git env| F[merge facts: HEAD's branch and commit, the base's tip, inside and merged, uncommitted paths, and the flags in the files the branch changes: diff-tree, name-status, exact renames found; in scope; read from the worktree]
+    F -->|a git call or a file read failed| X2[could not run, exit 2]
     F -->|judge, pure| J{merge judgement}
     J -->|refusals| X3
     J -->|ready| E[expected tips]
@@ -1174,7 +1180,7 @@ flowchart TD
     S -->|run the merge steps in order on the worktree, CI=true; stop at the first failure| O[step outcomes]
     O -->|judge as the pre-push fallback's, pure| W{fallback outcome}
     W -->|1| X1[a merge step failed, exit 1]
-    W -->|0: read the merge facts again| F2[merge facts, read again]
+    W -->|0: read the merge facts again| F2[merge facts, read again, no flags]
     F2 -->|a git call failed| X2
     F2 -->|judge against the expected tips, pure| K{merge judgement}
     E -.->|branch, HEAD's commit and the base's tip| K
@@ -1235,8 +1241,7 @@ path only.
   the remove command of [§ Agent worktrees](#agent-worktrees), the branch under
   the git policy and the human's hooks.
 - The base's worktree, where the merge runs, and anything a peer holds there.
-- ci.yml's non-blocking lint step, the `gauge-node-20` job, the browser test
-  project, and deploy.
+- The `gauge-node-20` job, the browser test project, and deploy.
 - Installing dependencies or making the worktree's `node_modules/` — the make
   command's ([§ Agent worktrees](#agent-worktrees)).
 - Editing ci.yml — the workflow is its own source of truth.
@@ -1265,8 +1270,9 @@ Each entry catches every error it did not expect and exits 2.
    `git check-ref-format --branch` prints the name back unchanged; HEAD's branch
    as its full ref and its tip. Make adds the rule ignoring
    `.worktrees/<branch>` and its source file, whether the branch and the path
-   exist, the shared install's entry names, and whether
-   `.claude/settings.local.json` lists the governance exclude — the make facts.
+   exist, the shared install's entry names, whether
+   `.claude/settings.local.json` lists the governance exclude, `core.hooksPath`
+   and the regular files in the folder a relative one names — the make facts.
    Remove adds the worktree registered at `.worktrees/<branch>`, read from
    `git worktree list --porcelain -z` — its branch and the reason git has it
    locked with, if any (`lib/worktree/read-registered-worktree.mjs`, pure);
@@ -1280,10 +1286,12 @@ Each entry catches every error it did not expect and exits 2.
 4. **Make** — `git worktree add` of the new branch from the tip read at Inspect,
    with no upstream, locked with the make lock's reason
    (`lib/worktree/make-lock-reason.mjs`, one way); then the link plan, pure
-   (`lib/worktree/plan-module-links.mjs`), and the folder of links it gives.
-   **Remove** — where the worktree holds the make lock (the judge refused any
-   other), `git worktree unlock` of the path; then `git worktree remove` of the
-   path, without `--force`. A failure part-way is exit 2.
+   (`lib/worktree/plan-module-links.mjs`), and the folder of links it gives;
+   then the hook plan, pure (`lib/worktree/plan-hook-copy.mjs`, which the make
+   judge also reads for its notice), and the hooks copy it gives. **Remove** —
+   where the worktree holds the make lock (the judge refused any other),
+   `git worktree unlock` of the path; then `git worktree remove` of the path,
+   without `--force`. A failure part-way is exit 2.
 5. **Report** — made, with the path, the branch, the base, its tip and any
    notice; or removed, with the path and the branch left; exit 0.
 
@@ -1300,15 +1308,19 @@ flowchart TD
     J -->|make: ready; git worktree add from the tip, make lock| W[locked agent worktree, no links]
     W -->|the shared install's names, plan, pure| P[link plan: linked, copied, left out]
     P -->|links made| L[agent worktree with its folder of links]
+    L -->|core.hooksPath and its folder's files, hook plan, pure| H{hook plan}
+    H -->|copy: files copied with their modes| HC[agent worktree, hooks copied where owed]
+    H -->|none: hooks already run; uncopied: no hooks, the judge's notice| HC
     J -->|remove: ready, make lock; git worktree unlock| U[unlocked agent worktree]
     J -->|remove: ready, unlocked; git worktree remove, no --force| G[registration and folder gone, branch left]
     U -->|git worktree remove, no --force| G
     J -.->|git worktree add failed| X2
     P -.->|a link failed| X2
+    H -.->|a copy failed| X2
     J -.->|git refused the removal| X2
     J -.->|git refused the unlock: still locked| X2
     U -.->|git refused the removal: left unlocked| X2
-    L -->|report| Y[made: path, branch, base, tip, notices, exit 0]
+    HC -->|report| Y[made: path, branch, base, tip, notices, exit 0]
     G -->|report| Z[removed: path, branch left, exit 0]
 ```
 
@@ -1318,11 +1330,11 @@ path only.
 ### Constraints
 
 - The only writes are the new branch's ref, git's worktree record in the common
-  git directory, and `.worktrees/<branch>/` — git's checkout and the folder of
-  links — with `.worktrees/` itself where git makes it; removal goes through git
-  alone. No delete of the entries' own, no `--force`, no `git branch`
-  subcommand, no install — each pinned by a test, because the global hooks judge
-  the `npm run` line, never the git calls inside it.
+  git directory, and `.worktrees/<branch>/` — git's checkout, the folder of
+  links and the hooks copy — with `.worktrees/` itself where git makes it;
+  removal goes through git alone. No delete of the entries' own, no `--force`,
+  no `git branch` subcommand, no install — each pinned by a test, because the
+  global hooks judge the `npm run` line, never the git calls inside it.
 - Every refusal is judged before the first write, so a refused command writes
   nothing.
 - Links are never followed: git's removal deletes a link without following it, a
@@ -1535,8 +1547,8 @@ format or which tests run. Ubiquitous language, boundary and stated limits live
 in [README.md § Child-process coverage](./README.md#child-process-coverage);
 typedefs live in `lib/child-coverage/types.mjs`, and the carrier's name in
 `lib/child-coverage/child-coverage-carrier.mjs`. It imports
-`@vitest/coverage-v8` and nothing from another context, and nothing in
-`scripts/` imports it.
+`@vitest/coverage-v8` and `@bcoe/v8-coverage` and nothing from another context,
+and nothing in `scripts/` imports it.
 
 ### Phases
 
@@ -1554,11 +1566,13 @@ typedefs live in `lib/child-coverage/types.mjs`, and the carrier's name in
    the folder in turn and keeps its child scripts through
    `lib/child-coverage/select-child-scripts.mjs` (pure), so only the child
    scripts are held, never every dump at once.
-5. **Convert** — the stock `convertCoverage`, given a project with no
-   transforms, so it reads each file from disk: the raw conversion. It filters
-   by the run's include and exclude again; the Read phase's own filter is the
-   one that matters, keeping out `node:` URLs, which the stock filter cannot
-   take, and holding less.
+5. **Convert** — the child scripts, copied unfrozen, merged by URL with
+   `@bcoe/v8-coverage`'s `mergeProcessCovs`, as the stock report merges the
+   workers' dumps: one script per URL, every child's counts added. Then the
+   stock `convertCoverage`, given a project with no transforms, so it reads each
+   file from disk: the raw conversion. It filters by the run's include and
+   exclude again; the Read phase's own filter is the one that matters, keeping
+   out `node:` URLs, which the stock filter cannot take, and holding less.
 6. **Fill** — the stock report, unchanged; then each child-only file's entry —
    absent, or the all-zero one vitest writes for a file no test loaded —
    replaced by the child coverage map's.
@@ -1573,7 +1587,8 @@ flowchart TD
     C -->|exit| D[child dumps in .tmp/child-v8]
     D -->|read-child-scripts, one dump at a time; select-child-scripts with the run's include and exclude, pure| S[child scripts]
     D -.->|a dump that is not JSON, or holds no result list| X[the report fails, the dump named]
-    S -->|stock convertCoverage, no transforms| M[child coverage map]
+    S -->|mergeProcessCovs by URL, on a copy| U[one merged script per URL]
+    U -->|stock convertCoverage, no transforms| M[child coverage map]
     W[worker in-process coverage] -->|stock report, unchanged| R[stock coverage map]
     R -->|entries a test ran| F[report map]
     M -->|child-only files: absent from R, or all zero there| F
@@ -1603,6 +1618,13 @@ The diagram draws the data path only.
   of its shape — an untyped library boundary.
 - A child dump is parsed and filtered one at a time, so memory holds the child
   scripts, not the dumps.
+- Merged before converted: the stock `convertCoverage` converts each entry it is
+  given on its own and merges the istanbul maps, which counts as run a branch
+  that no child ran (measured 2026-11-16 on vitest 2.1.9, node 22.18.0: one file
+  whose two children each called a different function — unmerged, none of its 7
+  branches at zero; merged first, 6 branches, two at zero). The merge sorts and
+  writes the scripts it is given, so it runs on a copy of the frozen child
+  scripts.
 - The provider names itself `custom`: after `initialize`, vitest rebuilds the
   run's `coverage.provider` from the provider's `name` and sends that to the
   test workers, which load the stock v8 module for `v8` and this context's
@@ -1630,3 +1652,63 @@ The diagram draws the data path only.
   stated limits).
 - A child run outside the worker's environment — one spawned with an environment
   that drops `NODE_V8_COVERAGE` — whose coverage is lost.
+
+## Provenance check
+
+Bounded context: which lines of the files DEV.md's task-reference rule binds
+still hold a reference a pattern can find — never whether a line that matches no
+pattern is clean. Ubiquitous language and boundary live in
+[README.md § Provenance check](./README.md#provenance-check); typedefs live in
+`lib/check-provenance/types.mjs`. Git calls run in the merge check's isolated
+environment, from `lib/ci-act/isolate-git-environment.mjs`, one way; every line
+printed passes through the escape step, `lib/shared/escape-text.mjs`
+([§ Shared leaves](#shared-leaves)), one way.
+
+### Phases
+
+The entry catches every error it did not expect and exits 2.
+
+1. **List** — the entry reads `git ls-files`, at the worktree's top level.
+2. **Select** — pure: the in-scope paths
+   (`lib/check-provenance/is-in-scope.mjs`).
+3. **Read** — each in-scope path's working-tree file, as UTF-8; a path with no
+   regular file there is skipped.
+4. **Find** — pure: each file's text into its flags
+   (`lib/check-provenance/find-flags.mjs`).
+5. **Report** — pure: the flags into the listing's lines
+   (`lib/check-provenance/render-listing.mjs`); printed, exit 0.
+
+The merge check runs Select, Read and Find over the paths its branch changes, at
+its Inspect, and judges the flags as a refusal ([§ Merge check](#merge-check)).
+
+### Data flow
+
+```mermaid
+flowchart TD
+    A[arguments] -->|any given| X3[refused, exit 3]
+    A -->|none; git ls-files, isolated git env| L[tracked paths]
+    L -->|a git call failed| X2[could not run, exit 2]
+    L -->|select, pure| S[in-scope paths]
+    S -->|read from the working tree, regular files only| T[each file's text]
+    T -->|find, pure, line by line| F[flags]
+    F -->|render, pure| R[listing: per file, then the total, exit 0]
+    M[merge check: the branch's changed paths] -->|select, read, find| MF[flags in the files it changes]
+    MF -->|judge| MR[provenance refusal, exit 3]
+```
+
+### Constraints
+
+- Pure layer: the scope, the flags and the listing read their arguments only;
+  the patterns are one frozen set in `lib/check-provenance/find-flags.mjs`, so
+  the listing and the merge check can never disagree on what a flag is.
+- Read-only: no write, no git call that writes.
+- Exit codes keep the house split: 2 could not run, 3 refused; set, never
+  forced.
+
+### Out of scope
+
+- The rule itself and what a reference is replaced with — DEV.md's.
+- Plans, handoffs, governance documents and commit bodies, which the rule does
+  not bind.
+- Fixing a flagged line: the check names it; the agent who touches the file
+  rewrites it.

@@ -1,17 +1,18 @@
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, symlinkSync, unlinkSync } from 'node:fs';
+import { chmodSync, symlinkSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
 	createTempRepo,
+	emptyBin,
+	fakeGit,
 	isolatedEnvironment,
 	removeTempRepo,
 	runGit,
 	writeWorktreeFile,
 	type TempRepo,
 } from './temp-repo.js';
-import { fakeGit } from './make-worktree-repo.js';
 
 const repos: TempRepo[] = [];
 
@@ -114,9 +115,7 @@ describe('the provenance check against throwaway repositories', () => {
 
 	it('no git on the PATH → could not run, the first call named with the spawn error', () => {
 		const repo = repoWith({});
-		const empty = path.join(repo.root, 'empty-bin');
-		mkdirSync(empty);
-		const result = run(repo, [], { PATH: empty });
+		const result = run(repo, [], { PATH: emptyBin(repo) });
 		expect(result.status).toBe(2);
 		expect(result.stdout).toBe('');
 		expect(result.stderr).toBe(
@@ -183,9 +182,7 @@ describe('the provenance check against throwaway repositories', () => {
 
 	it('an argument → refused, exit 3, with no git on the PATH', () => {
 		const repo = repoWith({});
-		const empty = path.join(repo.root, 'empty-bin');
-		mkdirSync(empty);
-		const result = run(repo, ['--all'], { PATH: empty });
+		const result = run(repo, ['--all'], { PATH: emptyBin(repo) });
 		expect(result.status).toBe(3);
 		expect(result.stdout).toBe(
 			'check-provenance: refused: expected no arguments\n',

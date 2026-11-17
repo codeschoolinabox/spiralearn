@@ -8,7 +8,7 @@ import {
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { removeTempRepo, runGit } from './temp-repo.js';
+import { emptyBin, removeTempRepo, runGit } from './temp-repo.js';
 import {
 	addAgentWorktree,
 	commitIn,
@@ -197,9 +197,9 @@ describe('the remove command against throwaway repositories', () => {
 			() => {
 				const repo = sharedTree();
 				addAgentWorktree(repo, 'x');
-				const emptyBin = path.join(repo.root, 'empty-bin');
-				mkdirSync(emptyBin);
-				const result = remove(repo, ['x'], repo.worktree, { PATH: emptyBin });
+				const result = remove(repo, ['x'], repo.worktree, {
+					PATH: emptyBin(repo),
+				});
 				expect(result.status).toBe(2);
 				expect(result.stdout).toBe('');
 				expect(result.stderr).toBe(

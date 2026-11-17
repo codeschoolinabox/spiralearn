@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -14,9 +14,10 @@ import {
 	repos,
 	TIMEOUT,
 } from './check-merge-repo.js';
-import { fakeGit } from './make-worktree-repo.js';
 import {
 	createTempRepo,
+	emptyBin,
+	fakeGit,
 	removeTempRepo,
 	runGit,
 	type TempRepo,
@@ -26,12 +27,6 @@ import {
 afterEach(() => {
 	repos.splice(0).forEach(removeTempRepo);
 });
-
-function emptyBin(repo: TempRepo): string {
-	const empty = path.join(repo.root, 'empty-bin');
-	mkdirSync(empty);
-	return empty;
-}
 
 // The first git call, the one that lists the local variables, fails; its cause
 // is git's empty stderr's stand-in, so only that it is not empty is pinned.

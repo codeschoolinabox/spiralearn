@@ -25,23 +25,18 @@ in-repo file as the only record.
 
 The human's order: `~/.claude/plans/scm-build/campaign.md` § "⇒ STATE: CLOSED".
 
-## Next: the governance revision
+## Next: the refactor
 
-- **The governance revision** —
-  `~/.claude/plans/scm-build/governance-revision-launch.md` (the fenced launch
-  block); its agenda is `campaign.md` § "⇒ STATE: CLOSED", "Agenda for the
-  governance revision". The audit and revision of this repository's governance.
-
-## Then: the refactor
-
-- **The refactor** — `~/.claude/plans/orchestrator-rewrite-handoff.md` § "When
-  to start — and when not to" and § "Asks carried in". The language-agnostic
-  orchestrator rewrite, Phase 0 path B on `orchestrate/` and
-  `contracts/lenses/`. Its § "When to start" predates the scm build: this index
-  reads its trial condition as the governance revision complete and the human
-  saying so — a reading, not a ruling [relayed: `campaign.md` § "⇒ STATE:
-  CLOSED", "Next, in order (the human's)"]. Prior record:
-  `language-agnostic-study-lenses/TRACK-A-LAUNCH.md` and
+- **The refactor** — first
+  `~/.claude/plans/scm-build/governance-revision-close.md` (what changed in
+  governance and what the refactor should know), then
+  `~/.claude/plans/orchestrator-rewrite-handoff.md` § "When to start — and when
+  not to" and § "Asks carried in". The language-agnostic orchestrator rewrite,
+  Phase 0 path B on `orchestrate/` and `contracts/lenses/`. Its § "When to
+  start" predates the scm build: this index reads its trial condition as the
+  governance revision complete and the human saying so — a reading, not a ruling
+  [relayed: `campaign.md` § "⇒ STATE: CLOSED", "Next, in order (the human's)"].
+  Prior record: `language-agnostic-study-lenses/TRACK-A-LAUNCH.md` and
   `language-agnostic-study-lenses/ledgers/embody.md` § "Rulings recorded here
   until their end-state home exists"; placeholder
   `language-agnostic-study-lenses/ORCHESTRATOR-REWRITE.md`; deferred 🔍 replays
@@ -145,6 +140,9 @@ The human's order: `~/.claude/plans/scm-build/campaign.md` § "⇒ STATE: CLOSED
   for the human".
 
 ## Superseded or finished — nothing to resume
+
+- **The governance revision** — merged into main; its rulings are in HUMANS.md §
+  Governance rationale.
 
 - `scan-stepper/` — a tombstone; resume `scanme/`.
 - `scheme-lens-migration/` — superseded by the scm build; its `RESUME.md` is

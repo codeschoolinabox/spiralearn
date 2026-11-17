@@ -112,9 +112,10 @@ and `git log --no-walk --oneline <its SHAs after the last mark> -- AGENTS.md`
 — `<base tip>` the one make printed — lists every governance file the branch
 changed, committed, staged or modified (a new file not yet added is not listed);
 a peer session's governance commit is not on that list. Spawn workers as
-`subagent_type: tdd-worker`, with no `model` parameter — its definition pins
-Sonnet, and a parameter would override that — the registered contract covers the
-cluster, the commit form, and DONE/BLOCKED/FLAG reporting.
+`subagent_type: tdd-worker`, with the `worker` dial's model as the `model`
+parameter where the dial is not its default — its definition pins Sonnet, the
+default — the registered contract covers the cluster, the commit form, and
+DONE/BLOCKED/FLAG reporting.
 
 A wave batch's brief carries the approved template's shared sections once and
 each function's own sections in a block of its own — its paths, its empty
@@ -129,8 +130,8 @@ by heading and name, never by number), applied to launches: before each wave, a
 fresh agent holding only the launch prompts plus repo access reports where each
 worker would stumble, guess, or block. It is one round, the human's rule: apply
 its must-fix findings first, record its MINORs in the plan file, and re-validate
-nothing. The check is a validator, not a review node: it is spawned with no
-`model` parameter and inherits the session's tier
+nothing. The check is a validator, not a review node: it is spawned on the
+`plan` dial's model, by default the session's, inherited with no parameter
 ([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch)).
 
 ## 5. Run the wave

@@ -38,7 +38,7 @@ checks run before anything that spends tokens.
 
 ```mermaid
 flowchart TD
-    S["SESSION START · repo-facts baselines · plan mode + Plan agent + alignment check<br/>your dials: ddd · tests · review · security · batch · batch-review"] --> K{kind of work?}
+    S["SESSION START · repo-facts baselines · plan mode + Plan agent + alignment check<br/>your dials: ddd · tests · review · security · batch · batch-review · worker · plan"] --> K{kind of work?}
     K -->|"A · new code"| DA{ddd?}
     K -->|"B · change to existing code"| DB{ddd?}
     K -->|"C · docs / governance / prose"| C1
@@ -338,10 +338,13 @@ flowchart TD
   `ddd` (`on`; `off` takes the lite path), `tests` (`full`: properties and
   Stryker; `examples` turns both off), `review` (the model every review runs on;
   the session's own by default), `security` (`off`, `diff` or `trace`; `off` by
-  default), and `batch` and `batch-review` (`function` by default; `wave` lets
-  one worker write, or one reviewer review, a wave batch — never suggested by
-  the agent). The agent asks, at a Phase 0, for each one you have not set,
-  recommending its default, and your silence takes the default.
+  default), `batch` and `batch-review` (`function` by default; `wave` lets one
+  worker write, or one reviewer review, a wave batch — never suggested by the
+  agent), `worker` (the model every `tdd-worker` runs on; `sonnet` by default)
+  and `plan` (the model the Plan-agent pass and the decomposition and pre-review
+  checks run on; the session's own by default). The agent asks, at a Phase 0,
+  for each one you have not set, recommending its default, and your silence
+  takes the default.
 - **The twin ask**, at Phase 0: whether this work owes a twin document, and on
   "yes", which model. Silence records `twin-doc: none` — unless a twin's file or
   directory is already in the tree, whose value silence keeps.
@@ -536,11 +539,17 @@ source; in the browser, you saw what the agent said you would.
 
 - **The strongest tier (Opus, or Fable) for design:** Phase 0, a slice's rules
   and suite, plan authoring, hard or cross-cutting refactors.
-- **Sonnet for the workers**, by the `tdd-worker` pin; their reviews run on your
-  `review` dial's model. Keep the session at the tier its own validators and
-  reviews should run at — a cheaper session buys cheaper reviews. Sonnet also
-  for lint and format cleanup, single-file fixes, routine doc edits and Explore
-  reads; Haiku for moves, renames and trivial reads.
+- **Sonnet for the workers** by default, the `tdd-worker` pin, and whatever your
+  `worker` dial sets; their reviews run on your `review` dial's model, and the
+  Plan-agent pass, the decomposition check and a brief's pre-review checkers on
+  your `plan` dial's (the handoff check is a review, on `review`). A Fable
+  orchestrator with Opus workers and Opus reviews is `worker: opus` and
+  `review: opus`; an Opus Phase 0 under it is launching on Opus and switching to
+  Fable at the Phase-0 gate. At the `review` and `plan` dials' defaults, keep
+  the session at the tier its own validators and reviews should run at — a
+  cheaper session buys cheaper reviews. Sonnet also for lint and format cleanup,
+  single-file fixes, routine doc edits and Explore reads; Haiku for moves,
+  renames and trivial reads.
 - **Switch tier at a clean commit boundary, and tell the agent:** it cannot see
   the switch, since its environment block goes stale at that event. A downgrade
   with work standing fires a full review, at the dial's default on the
@@ -832,11 +841,14 @@ agent last knows it stand as written (S4b-R537, under
 
 ### tdd-worker
 
-[`tdd-worker.md`](./.claude/agents/tdd-worker.md) pins `model: sonnet`, your
-rule: the written suite, the coverage gate, Stryker and a review on your dial's
-model all stand between a worker and its commit, so a weaker worker shows up as
-more rerolls — a cost, not a defect. At `batch: wave` one worker serves a whole
-wave batch
+[`tdd-worker.md`](./.claude/agents/tdd-worker.md) pins `model: sonnet`, the
+default of your `worker` dial, which sets every worker's model as `review` sets
+the reviewers' and `plan` the Plan agent's and checkers' (GR-R15 "with the
+option to have opus reviewers for cost/usage"); the pin is your rule: the
+written suite, the coverage gate, Stryker and a review on your dial's model all
+stand between a worker and its commit, so a weaker worker shows up as more
+rerolls — a cost, not a defect. At `batch: wave` one worker serves a whole wave
+batch
 ([`one-shot` § The wave batch](./.claude/skills/one-shot/SKILL.md#the-wave-batch)).
 Yours: after a change to its definition, ask for a probe from a later turn. Not
 yet ruled: the `Model:` line on a BLOCKED or FLAG report; whether a worker takes
@@ -863,8 +875,8 @@ suggested by the agent: S4b-R475 "New dial to integrate: `batch`, the human's,
 set per piece of work", S4b-R478 "Two dials (Recommended)", S4b-R483 "Both
 leaner (Recommended)", and the first commit carrying them, S4b-R493 "With both
 keys (Recommended)". A line without `batch` or `batch-review` reads as
-`function`, and the push-coverage reader's dial-key list lacking both stays safe
-while they come after `security`
+`function`, and the push-coverage reader's dial-key list lacking `batch`,
+`batch-review`, `worker` and `plan` stays safe while they come after `security`
 (`git grep -n 'DIAL_KEY =' -- scripts/lib/settings-line/find-settings-line.mjs`):
 S4b-R498 "Rule all as written (Recommended)". A rule amendment
 [lands alone in its commit](./.claude/skills/commit/SKILL.md#messages-and-bodies),

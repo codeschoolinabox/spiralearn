@@ -33,10 +33,11 @@ points routed to it from Phase 0
 and an attempt digest — empty at first, one line per earlier attempt;
 [the `fanout` skill § 3](../fanout/SKILL.md#3-every-brief-is-a-cold-start) and
 [§ 6](../fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave) give the
-full list. The worker runs on Sonnet, its definition's `model: sonnet` pin,
-while step 9's `reviewer` runs on the `review` dial's model — the human's rule.
-Each function ends in one commit; the orchestrator's own commits come after the
-last DONE ([§ After the last DONE](#after-the-last-done)).
+full list. The worker runs on the `worker` dial's model — by default Sonnet, its
+definition's `model: sonnet` pin — while step 9's `reviewer` runs on the
+`review` dial's model — the human's rule. Each function ends in one commit; the
+orchestrator's own commits come after the last DONE
+([§ After the last DONE](#after-the-last-done)).
 
 At `ddd: off` — the lite Phase 0 — the artifacts are the types, the stubs and
 the tests, and it writes no README or DOCS sketch: the brief carries only those

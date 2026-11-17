@@ -651,7 +651,7 @@ recorded on every commit
 ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)):
 
 ```text
-work: software · twin-doc: none · ddd: on · tests: full · review: <the session's alias> · security: off · batch: function · batch-review: function · prospective
+work: software · twin-doc: none · ddd: on · tests: full · review: <the session's alias> · security: off · batch: function · batch-review: function · worker: sonnet · plan: <the session's alias> · prospective
 ```
 
 Unnamed paths are software work. Nothing about that default is a lapse — it is a
@@ -716,8 +716,8 @@ whole reason they are two kinds:**
 ### The dials
 
 The dials name **how heavily work is designed, tested and reviewed** — `ddd`,
-`tests`, `review`, `security`, `batch`, `batch-review`, their values and
-defaults in
+`tests`, `review`, `security`, `batch`, `batch-review`, `worker`, `plan`, their
+values and defaults in
 [the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line).
 They are a separate question from `twin-doc` and from the kind of work. No dial
 removes a review node: each review fires at its node or as the full review
@@ -1399,18 +1399,24 @@ reviews too
 ([the `handoff` skill § 4](./.claude/skills/handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off)).
 The `fanout` skill § 4 launch check
 ([the `fanout` skill § 4](./.claude/skills/fanout/SKILL.md#4-validate-the-decomposition-context-free-mandatory)),
-or a checker a brief adds before a review, gets no `model` parameter and, where
-its agent definition pins none, inherits the session's. The handoff's
+or a checker a brief adds before a review, and the Plan-agent pass get the
+`plan` dial's model as their `model` parameter — the human's dial, by default
+the session's model, which they then inherit with no parameter. The handoff's
 context-free check is a review node, on the dial's model
 ([the `handoff` skill § 3](./.claude/skills/handoff/SKILL.md#3-validate-context-free-mandatory)).
-The worker is the other way round: the registered `tdd-worker` pins
-`model: sonnet` in its frontmatter, the human's rule. A one-shot is bounded by
-its Phase 0 suite, its coverage gate, at `tests: full`, Stryker, and a checklist
-4 review on the `review` dial's model — so a weaker worker shows up as rerolls
-and BLOCKED reports, a cost; what no review at step 9 reads is a point the
-worker declines, which the full review reads from the ledger. A spawner passes
-no `model` to a worker either
+The worker's model is the `worker` dial's — the human's, by default `sonnet`,
+which the registered `tdd-worker` pins in its frontmatter; at another value the
+spawner passes it as the `model` parameter, and the settings line records it. A
+one-shot is bounded by its Phase 0 suite, its coverage gate, at `tests: full`,
+Stryker, and a checklist 4 review on the `review` dial's model — so a weaker
+worker shows up as rerolls and BLOCKED reports, a cost; what no review at step 9
+reads is a point the worker declines, which the full review reads from the
+ledger. A spawner passes a worker no `model` but the dial's
 ([the `one-shot` skill § Who runs it](./.claude/skills/one-shot/SKILL.md#who-runs-it)).
+The session's own model — the orchestrator's, and the Phase 0 it writes — is the
+one the human launches it on; an Opus Phase 0 under a Fable orchestrator is the
+human's `/model` switch at the Phase-0 gate, the rule below for a mid-session
+switch applying.
 
 Reasoning: a review should track or exceed the authoring model's tier — a
 reviewer below the author's tier is the most likely to rubber-stamp the author's

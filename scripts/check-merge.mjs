@@ -56,9 +56,10 @@
  *     --no-renames` (the `--no-optional-locks` is git's own option, placed
  *     before `status` beside the other two).
  *
- *   A git call that fails — a non-zero exit it does not name above, or a
- *   signal — fails closed: exit 2, its cause `git <its arguments after
- *   `--no-replace-objects -c core.fsmonitor=false`, joined by spaces> failed:
+ *   A git call that fails — a non-zero exit it does not name above, a
+ *   signal, or a git that could not be started — fails closed: exit 2, its
+ *   cause `git <its arguments after `--no-replace-objects -c
+ *   core.fsmonitor=false`, joined by spaces> failed:
  *   <the first line of its stderr>`, or, where that line is empty, `signal <its
  *   name>`, the spawn error's message, or `exit status <n>`.
  * - **Judge** — `judgeMergeState(facts)`; refused → every refusal printed,

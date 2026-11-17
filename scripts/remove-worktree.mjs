@@ -51,12 +51,12 @@
  *     missing → `null`; else `git merge-base --is-ancestor <branch's tip>
  *     <base's tip>`: exit 0 → `true`, exit 1 → `false`.
  *
- *   A git call that fails — a non-zero exit it does not name above, or a
- *   signal — fails closed: exit 2, its cause `git <its arguments after
- *   `--no-replace-objects -c core.fsmonitor=false`, joined by spaces> failed:
- *   <the first line of its stderr>`, or, where that line is empty,
- *   `exit status <its exit status>` (for a signal, `signal <its name>`; for a
- *   git that could not be started, the error's message).
+ *   A git call that fails — a non-zero exit it does not name above, a
+ *   signal, or a git that could not be started — fails closed: exit 2, its
+ *   cause `git <its arguments after `--no-replace-objects -c
+ *   core.fsmonitor=false`, joined by spaces> failed:
+ *   <the first line of its stderr>`, or, where that line is empty, `signal <its
+ *   name>`, the spawn error's message, or `exit status <n>`.
  * - **Judge** — `judgeRemoveFacts(facts)`; refused → every refusal printed,
  *   exit 3.
  * - **Remove** — where the facts' `lockReason` is not `null` (the judgement

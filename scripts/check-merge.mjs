@@ -474,8 +474,8 @@ function runGit(args, context, acceptedStatuses = [0]) {
 }
 
 /**
- * A git call that fails — a status that is no answer, or a signal — fails
- * closed.
+ * A git call that fails — a status that is no answer, a signal, or a git that
+ * could not be started — fails closed.
  *
  * @param {import('node:child_process').SpawnSyncReturns<string>} result
  * @param {readonly string[]} args

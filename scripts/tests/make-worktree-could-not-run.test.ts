@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import MAKE_LOCK_REASON from '../lib/worktree/make-lock-reason.mjs';
 
-import { removeTempRepo, runGit } from './temp-repo.js';
+import { emptyBin, fakeGit, removeTempRepo, runGit } from './temp-repo.js';
 import {
 	addAgentWorktree,
 	addSharedInstall,
@@ -20,7 +20,6 @@ import {
 	sharedTree,
 	sharedTreeWithoutInstall,
 	make,
-	fakeGit,
 	expectRefused,
 	listing,
 	revParse,
@@ -144,9 +143,9 @@ describe('the make command against throwaway repositories', () => {
 			'no git on the PATH → exit 2, the first call named with the spawn error',
 			() => {
 				const repo = sharedTree();
-				const empty = path.join(repo.root, 'empty-bin');
-				mkdirSync(empty);
-				const result = make(repo, ['x'], repo.worktree, { PATH: empty });
+				const result = make(repo, ['x'], repo.worktree, {
+					PATH: emptyBin(repo),
+				});
 				expect(result.status).toBe(2);
 				expect(result.stdout).toBe('');
 				expect(result.stderr).toBe(

@@ -56,10 +56,12 @@
  *     --no-renames` (the `--no-optional-locks` is git's own option, placed
  *     before `status` beside the other two).
  *
- *   A git call that fails — a non-zero exit it does not name above, or a
- *   signal — fails closed: exit 2, its cause `git <its arguments after
- *   `--no-replace-objects -c core.fsmonitor=false`, joined by spaces> failed:
- *   <the first line of its stderr>`.
+ *   A git call that fails — a non-zero exit it does not name above, a
+ *   signal, or a git that could not be started — fails closed: exit 2, its
+ *   cause `git <its arguments after `--no-replace-objects -c
+ *   core.fsmonitor=false`, joined by spaces> failed:
+ *   <the first line of its stderr>`, or, where that line is empty, `signal <its
+ *   name>`, the spawn error's message, or `exit status <n>`.
  * - **Judge** — `judgeMergeState(facts)`; refused → every refusal printed,
  *   exit 3.
  * - **Run steps** — the banner (stdout), `check-merge: <branchRef> at
@@ -472,8 +474,8 @@ function runGit(args, context, acceptedStatuses = [0]) {
 }
 
 /**
- * A git call that fails — a status that is no answer, or a signal — fails
- * closed.
+ * A git call that fails — a status that is no answer, a signal, or a git that
+ * could not be started — fails closed.
  *
  * @param {import('node:child_process').SpawnSyncReturns<string>} result
  * @param {readonly string[]} args
@@ -500,12 +502,12 @@ function describeFailure(result) {
 	if (stderrLine !== '') {
 		return stderrLine;
 	}
-	return (
-		result.error?.message ??
-		(result.signal === null
-			? `exit status ${result.status}`
-			: `killed by ${result.signal}`)
-	);
+	// WHY the signal first: a call that overflows `maxBuffer` is killed and
+	// returns both its signal and an `ENOBUFS` error; the signal is the cause.
+	if (result.signal !== null) {
+		return `signal ${result.signal}`;
+	}
+	return result.error?.message ?? `exit status ${result.status}`;
 }
 
 /**

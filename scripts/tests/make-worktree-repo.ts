@@ -1,4 +1,3 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect } from 'vitest';
 
@@ -58,14 +57,6 @@ export function make(
 		LC_ALL: 'C',
 		...extraEnv,
 	});
-}
-
-/** A `PATH` holding only a `git` that runs `body`, under the temp root. */
-export function fakeGit(repo: TempRepo, body: string): string {
-	const bin = path.join(repo.root, 'fake-bin');
-	mkdirSync(bin);
-	writeFileSync(path.join(bin, 'git'), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
-	return bin;
 }
 
 /** Runs the command, expects exit 3 with exactly these refusals, in order, and nothing changed. */

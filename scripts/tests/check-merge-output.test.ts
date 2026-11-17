@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -14,9 +14,10 @@ import {
 	repos,
 	TIMEOUT,
 } from './check-merge-repo.js';
-import { fakeGit } from './make-worktree-repo.js';
 import {
 	createTempRepo,
+	emptyBin,
+	fakeGit,
 	removeTempRepo,
 	runGit,
 	type TempRepo,
@@ -26,17 +27,6 @@ import {
 afterEach(() => {
 	repos.splice(0).forEach(removeTempRepo);
 });
-
-function emptyBin(repo: TempRepo): string {
-	const empty = path.join(repo.root, 'empty-bin');
-	mkdirSync(empty);
-	return empty;
-}
-
-// The first git call, the one that lists the local variables, fails; its cause
-// is git's empty stderr's stand-in, so only that it is not empty is pinned.
-const FIRST_CALL_FAILED =
-	/^check-merge: could not run: git rev-parse --local-env-vars failed: \S/;
 
 describe('the merge check against throwaway repositories', () => {
 	describe('refused as the arguments are read (exit 3)', () => {
@@ -348,23 +338,27 @@ describe('the merge check against throwaway repositories', () => {
 		);
 
 		it.each([
-			['no git on the PATH', emptyBin],
+			['no git on the PATH', emptyBin, 'spawnSync git ENOENT'],
 			[
 				'a git that exits 7 writing nothing',
 				(repo: TempRepo) => fakeGit(repo, 'exit 7'),
+				'exit status 7',
 			],
 			[
 				'a git killed by SIGTERM',
 				(repo: TempRepo) => fakeGit(repo, 'kill -TERM $$'),
+				'signal SIGTERM',
 			],
 		])(
-			'%s → exit 2, the first call named with a cause that is not empty',
-			(_case, bin) => {
+			'%s → exit 2, the first call named with its cause',
+			(_case, bin, cause) => {
 				const repo = readyRepo();
 				const result = check(repo, ['main'], { PATH: bin(repo) });
 				expect(result.status).toBe(2);
 				expect(result.stdout).toBe('');
-				expect(result.stderr).toMatch(FIRST_CALL_FAILED);
+				expect(result.stderr).toBe(
+					`check-merge: could not run: git rev-parse --local-env-vars failed: ${cause}\n`,
+				);
 			},
 			TIMEOUT,
 		);

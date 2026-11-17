@@ -8,7 +8,8 @@
  * this repository's index or working tree. For the pre-push hook's tests a
  * repository can gain a local bare remote, pushed to only inside its temp root
  * so no test ever reaches a real remote, and a recording hook that keeps what
- * git hands it and refuses every push, so nothing lands.
+ * git hands it and refuses every push, so nothing lands. For an entry's
+ * could-not-run rows, a `PATH` can hold only a fake `git`, or nothing at all.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -101,6 +102,21 @@ export function runEntry(
 ): RunResult {
 	const entryPath = path.join(scriptsDirectory(), entry);
 	return run(repo, process.execPath, [entryPath, ...args], extraEnv, input);
+}
+
+/** A `PATH` holding only a `git` that runs `body`, under the temp root. */
+export function fakeGit(repo: TempRepo, body: string): string {
+	const bin = path.join(repo.root, 'fake-bin');
+	mkdirSync(bin);
+	writeFileSync(path.join(bin, 'git'), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
+	return bin;
+}
+
+/** A `PATH` holding nothing, under the temp root: no git can be started. */
+export function emptyBin(repo: TempRepo): string {
+	const empty = path.join(repo.root, 'empty-bin');
+	mkdirSync(empty);
+	return empty;
 }
 
 /**

@@ -68,12 +68,12 @@
  *     is no folder there (`ENOENT` or `ENOTDIR`); any other error is one it did
  *     not expect. Otherwise `null`, and nothing is read.
  *
- *   A git call that fails — a non-zero exit it does not name above, or a
- *   signal — fails closed: exit 2, its cause `git <its arguments after
- *   `--no-replace-objects -c core.fsmonitor=false`, joined by spaces> failed:
- *   <the first line of its stderr>`, or, where that line is empty,
- *   `exit status <its exit status>` (for a signal, `signal <its name>`; for a
- *   git that could not be started, the error's message).
+ *   A git call that fails — a non-zero exit it does not name above, a
+ *   signal, or a git that could not be started — fails closed: exit 2, its
+ *   cause `git <its arguments after `--no-replace-objects -c
+ *   core.fsmonitor=false`, joined by spaces> failed:
+ *   <the first line of its stderr>`, or, where that line is empty, `signal <its
+ *   name>`, the spawn error's message, or `exit status <n>`.
  * - **Judge** — `judgeMakeFacts(facts)`; refused → every refusal printed,
  *   exit 3. Its `TypeError`, from the hook plan, is an error it did not
  *   expect: a directory listing never yields one.

@@ -521,8 +521,7 @@ source; in the browser, you saw what the agent said you would.
   through compaction, its RESUMPTION POINT kept current, and resumes after a
   summary without stopping to check with you; only the handoff tests (design
   ahead, absorbed reconciliations, a repeated lesson) and a context the agent
-  judges unhelpfully cluttered call one, and it notes in its plan any slip it
-  judges came from a compaction
+  judges unhelpfully cluttered call one
   ([the `handoff` skill § Handoff agency](./.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call)).
   The context gauge (a UserPromptSubmit hook,
   [scripts/README.md § Context gauge](./scripts/README.md#context-gauge)) still
@@ -1085,11 +1084,13 @@ round, its MINORs recorded and nothing re-validated
 SCM-R29 "both options?" — yes to both. Yours: the swap — `/clear` or a fresh
 session, the model, or starting the successor's card; answering those asks. The
 rest stands as written — the rule read as reaching only what a block carries
-forward; a closed item named by its ruling id, SHA or own label; a done block
-moved below the RESUMPTION POINT; a new plan file started when its done blocks
-outweigh what is still open; the old file still read by the checks that read the
-plans' ledgers and SHA lists; the handoff check reading the swap message too:
-S4b-R517 "Rule all as written (Recommended)".
+forward; a closed item named by its ruling id, SHA or own label; a new plan file
+started when what it keeps of closed work outweighs what is still open; the old
+file still read by the checks that read the plans' ledgers and SHA lists; the
+handoff check reading the swap message too: S4b-R517 "Rule all as written
+(Recommended)". A done block leaves the plan, git and the ledger keeping what it
+did, and a session keeps no note of compaction slips, the no-size-bound rule
+being standing: GR-R16 "ok to 1-10" (its reading 4).
 
 ### governance-audit
 

@@ -33,12 +33,13 @@ of what a block carries forward — carry-forward notes, deferrals, review point
 — a handoff carries only what is still open; a closed one is dropped and named
 by its ruling id, SHA or own label, never transported whole into the next block.
 The rest of the list above — the ledger, the decisions, the standing rulings —
-stays. A done block leaves the RESUMPTION POINT and moves below it. The plan
-file moves forward too: when its done blocks outweigh what is still open, the
-next handoff starts a new campaign plan file holding only the RESUMPTION POINT
-and the open items, and the old file, given a forward pointer at its top, is
-read only where the new file cites it or where a check reads its ledgers and SHA
-lists.
+stays. A done block — a block of the RESUMPTION POINT whose items have all
+closed — leaves the plan: git and the ledger keep what it did. The plan file
+moves forward too: when what it keeps of closed work — the ledger, the
+decisions, the standing rulings — outweighs what is still open, the next handoff
+starts a new campaign plan file holding only the RESUMPTION POINT and the open
+items, and the old file, given a forward pointer at its top, is read only where
+the new file cites it or where a check reads its ledgers and SHA lists.
 
 ## 2. Measured, never remembered
 
@@ -214,10 +215,9 @@ and no budget or boundary a plan sets, is by itself a reason to hand off — onl
 the tests above and a context you judge unhelpfully cluttered are. A session
 runs on through compaction, keeps its RESUMPTION POINT current at every
 checkpoint so a summary loses nothing, and after a summarization resumes as
-[§ Cold-start handoffs](#cold-start-handoffs) gives, noting in its plan any slip
-it judges came from a compaction; every other rule still binds —
-[§ 3](#3-validate-context-free-mandatory)'s check at any handoff, every review
-node and gate. Where the context gauge is registered
+[§ Cold-start handoffs](#cold-start-handoffs) gives; every other rule still
+binds — [§ 3](#3-validate-context-free-mandatory)'s check at any handoff, every
+review node and gate. Where the context gauge is registered
 ([scripts/README.md § Context gauge](../../../scripts/README.md#context-gauge)),
 its notice reports a size and asks nothing.
 

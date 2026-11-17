@@ -831,9 +831,12 @@ review's merge order: S4b-R517 "Rule all as written (Recommended)".
 (`grep -n '^model:' .claude/agents/*.md` lists only `tdd-worker.md`), so a
 judgment-heavy review runs at the tier you pick, and writes only under the
 sandbox root its prompt names, because reviewers told only "read-only" still
-wrote. A matching review for a wave batch was wanted: S4b-R477 "(c) a matching
-pattern for reviewing batched one-shots is wanted", made a dial of its own by
-S4b-R478 "Two dials (Recommended)"; the wave-batch review stands as
+wrote. A checklist-4 review reads every twin the `twin-doc` value names, for
+twin-doc conformance, since a worker reads only the twin section its JSDoc
+cites: GR-R16 "ok to 1-10" (its reading 5). A matching review for a wave batch
+was wanted: S4b-R477 "(c) a matching pattern for reviewing batched one-shots is
+wanted", made a dial of its own by S4b-R478 "Two dials (Recommended)"; the
+wave-batch review stands as
 [`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)
 gives it, reading the functions awaiting review when it spawns, a later one its
 own fresh reviewer: S4b-R497 "As written; review those waiting (Recommended)"

@@ -928,12 +928,13 @@ above. In a fan-out the orchestrator spawns it, never the worker. At
 when it spawns
 ([`fanout` § 1](../fanout/SKILL.md#1-decompose-from-the-type-defined-dag)): one
 fresh reviewer, checklist 4 named once, one block per function — its paths, its
-command block, its parent SHA, its `signal:` lines, its bundle and its trigger
-result — and one verdict per function judged on its own files, a point two of
-them share raised on each, no verdict for the wave batch. A re-verify goes back
-to that instance with that function's diff alone, a fix that grows runs a fresh
-round for that function alone, Batch-fix's "current commit" is that function's,
-the security pass is per function, and each function's line is
+settings line, its twins' paths, its command block, its parent SHA, its
+`signal:` lines, its bundle and its trigger result — and one verdict per
+function judged on its own files, a point two of them share raised on each, no
+verdict for the wave batch. A re-verify goes back to that instance with that
+function's diff alone, a fix that grows runs a fresh round for that function
+alone, Batch-fix's "current commit" is that function's, the security pass is per
+function, and each function's line is
 `checklist 4, fresh (wave batch <id>): PROCEED 90%`, `<id>` the one the plan
 records
 ([`fanout` § 1](../fanout/SKILL.md#1-decompose-from-the-type-defined-dag)). A

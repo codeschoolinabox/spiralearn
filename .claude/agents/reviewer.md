@@ -139,6 +139,9 @@ hardcoding impossible.
 4. The types (check that the implementation honours the contracted types).
 5. Any utilities used by the implementation (check the `@utils/` import alias —
    tsconfig maps it to the shared utilities package).
+6. Every twin the recorded `twin-doc` value names, whole, for the implementation
+   audit's twin-doc conformance — none at `twin-doc: none` — since at step 9 the
+   worker read only the twin section its JSDoc cites.
 
 Where no DOCS is owed (`phase-0` § 0.3), the stub's signature and JSDoc stand in
 for the sketch.

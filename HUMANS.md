@@ -244,8 +244,8 @@ flowchart TD
   `npx markdownlint-cli2 --no-globs <your .md files>` → `npm run lint:names` →
   `npx prettier --check`.
 - **Git hooks:** pre-commit and pre-merge-commit refuse a commit recording a
-  file prettier would reformat or cannot parse; no hook checks the commit
-  message.
+  file prettier would reformat or cannot parse, in the shared tree and in an
+  agent worktree `worktree:make` made; no hook checks the commit message.
 - **Steering loop:** workers copy their `signal:` lines into DONE; the
   orchestrator tallies them across functions and, when a signal recurs, proposes
   a new sensor (a lint rule, a test) first and a guide line last; you decide.
@@ -612,17 +612,23 @@ replace a review.
 - `.claude/hooks/` — the governance-guard denies bad command shapes (unscoped
   commits and `commit -i`, autofix, stash, index sweeps, hook bypasses,
   `git merge --no-commit`, `git worktree remove` of anything but one
-  `.worktrees/<name>`, or with force given twice, and a `git commit` on this
-  repository's `main` — the one rule that reads state, the payload's `cwd` and
-  the repository's HEAD); the governance-advisory relays the checker's findings
-  after an edit. It binds only a session rooted at this repository. After any
-  hook edit: `npm run test:hooks`.
+  `.worktrees/<name>`, or with force given twice, a `git commit` on this
+  repository's `main` (`main-commit`), a pathspec commit no opener precedes
+  (`commit-opener`), and a shell write onto a file under `src/`
+  (`src-shell-write`) — `main-commit` and `src-shell-write` reading the
+  payload's `cwd`, `main-commit` the repository's HEAD too); the
+  governance-advisory relays the checker's findings after an edit. It binds only
+  a session rooted at this repository. After any hook edit:
+  `npm run test:hooks`.
 - `.husky/` — pre-commit and pre-merge-commit refuse a commit recording a file
   prettier would reformat or cannot parse; no hook checks the commit message or
   re-runs the security trigger, your rule (S4b-R335, under [› commit](#commit)).
-  Every linked worktree reads `core.hooksPath` from the main checkout's
-  `.git/config` (`git config --show-origin --get-all core.hooksPath`); whether
-  pre-merge-commit fires in a nested agent worktree is not yet measured.
+  Every linked worktree reads `core.hooksPath` (the relative `.husky/_`) from
+  the main checkout's `.git/config`, so a hook runs in an agent worktree only
+  where `.husky/_` exists there: `worktree:make` copies it into each worktree it
+  makes; an older worktree gets it copied by hand
+  (`mkdir <wt>/.husky/_ && cp -p .husky/_/* .husky/_/.gitignore <wt>/.husky/_/`
+  from the shared tree).
 
 **Agent worktrees:** agents make and remove their own under
 [AGENTS.md § Git Policy](./AGENTS.md#git-policy) (`npm run worktree:make`,
@@ -1317,6 +1323,13 @@ off: audit-2026-11-16 #1 "Keep no bound (Recommended)". Yours:
   executes, since planning wants the deeper pass and execution runs against a
   plan: GR-R16 "ok to 1-10" (its reading 1), in SCM-R20's form, "do you control
   subsession effort levels? I'd like high plan, med auto".
+- [DEV.md § No task references in module docs or code](./DEV.md#no-task-references-in-module-docs-or-code):
+  module docs and code hold no sourced-claim tag and no stale status, since a
+  tag or a status line in a module's docs goes stale where nothing reads it
+  again — `check:provenance` lists the ones its patterns find, and `check:merge`
+  refuses those in a touched file; and the lint, hook and guard lines here, in
+  DEV.md and in the commit skill say what the tooling does: GR-R16 "ok to 1-10"
+  (its readings 8 and 10).
 - [DEV.md § Ruling provenance](./DEV.md#ruling-provenance): governance states
   each rule's current form only — no campaign, session or module-in-progress
   specifics, rule history, dated measurement or example path, git keeping the

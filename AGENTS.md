@@ -527,10 +527,11 @@ app makes no second worktree, and a brief naming `<wt>`
   by file. Every other restore stays forbidden, by any means.
 - Shared-index hazards, denied by the governance-guard: `git stash` (any form,
   `list` included), index sweeps (`git add -A`/`--all`/`-u`/`--update`, `.` or
-  `:/`), `git commit -i`/`--include`, `git merge --no-commit`, and hook bypasses
+  `:/`), `git commit -i`/`--include`, `git merge --no-commit`, hook bypasses
   (`git commit --no-verify`/`-n`, `git merge --no-verify`, setting `HUSKY` or
-  `SKIP_GOVERNANCE_HOOKS`, changing `core.hooksPath`) — the git hooks judge only
-  your commit's own blobs and write nothing, so commit and merge through them
+  `SKIP_GOVERNANCE_HOOKS`, changing `core.hooksPath`), and a pathspec commit no
+  opener precedes in the same command — the git hooks judge only your commit's
+  own blobs and write nothing, so commit and merge through them
 - Undoing history: `git revert`, `git cherry-pick` — these are additive, but the
   agent does not unilaterally undo or replay history; prompt the human
 - Merging: `git merge` but the two merges of **Merging and cleanup** — beyond

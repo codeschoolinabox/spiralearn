@@ -25,9 +25,9 @@ paths relative to `<wt>`.
   commit in ONE shell invocation, so a peer's `git add` cannot land between your
   add and your commit: `git add <explicit paths>` →
   `git diff --staged --name-only` → `git commit -m "…" -- <your paths>`; a path
-  `git rm` removed is named after `--` only, never to `git add` or prettier.
-  First in that invocation, before its `git add`, the opener runs — your paths
-  staged before it, as their reviews read them:
+  `git rm` removed is named to the opener and after `--`, never to `git add` or
+  prettier. First in that invocation, before its `git add`, the opener runs —
+  your paths staged before it, as their reviews read them:
   `git --no-optional-locks diff --quiet --no-ext-diff -- <your paths> && test -z "$(git ls-files --others --exclude-standard -- <your paths>)"`.
   `git ls-files` prints an untracked file and still exits 0, so its output's
   emptiness is what is tested. The opener proves the working tree equals the
@@ -54,8 +54,10 @@ paths relative to `<wt>`.
   `git commit --no-verify`/`-n`, `git commit -i`/`--include`,
   `git merge --no-commit` and `--no-verify`, setting `HUSKY` or
   `SKIP_GOVERNANCE_HOOKS`, changing `core.hooksPath`, `git stash` (any form) and
-  index sweeps (`git add -A`/`-u`/`.`) are denied by the governance-guard — see
-  [AGENTS.md § Git Policy](../../../AGENTS.md#git-policy).
+  index sweeps (`git add -A`/`-u`/`.`), a pathspec commit no opener precedes,
+  and a shell write onto a file under `src/` are denied by the governance-guard
+  — see [AGENTS.md § Git Policy](../../../AGENTS.md#git-policy) and
+  [.claude/hooks/README.md § Roster — the governance-guard](../../hooks/README.md#roster--the-governance-guard).
 - **Merge through the gate, in the shared tree.** A session merges its own
   branch into its base only after
   [AGENTS.md § Git Policy](../../../AGENTS.md#git-policy)'s earlier steps —

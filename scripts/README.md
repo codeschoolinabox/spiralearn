@@ -2134,9 +2134,10 @@ in `lib/child-coverage/`. Sketch:
   `file:///` URL, outside `node_modules/`, a path the run's `--coverage.include`
   and `--coverage.exclude` admit. Each dump is read and filtered in turn, so the
   report holds the child scripts, never every dump at once.
-- **raw conversion** — a child script's offsets mapped onto its file as it is on
-  disk, with no wrapper and no source map: node ran the file itself, not vite's
-  transform of it.
+- **raw conversion** — the child scripts merged by URL into one script per URL,
+  every child's counts added, then each one's offsets mapped onto its file as it
+  is on disk, with no wrapper and no source map: node ran the file itself, not
+  vite's transform of it.
 - **child-only file** — a file the child scripts cover that no test ran
   in-process: absent from vitest's own report, or there only as the all-zero
   entry vitest writes for a file no test loaded. A child-only file's entry is
@@ -2155,9 +2156,14 @@ in `lib/child-coverage/`. Sketch:
 ### Output
 
 The run's reports, as vitest writes them, with each child-only file's lines,
-functions and branches counted from the child dumps. Measured with the spike's
-provider on 2026-11-13: `SF:scripts/remove-worktree.mjs` with `LH:387` of 387,
-`BRH:55` of 56.
+functions and branches counted from the child dumps. Measured 2026-11-16 with
+the merge, node 22.18.0, by a coverage run of each entry's process tests,
+`--coverage.include` the entry: `SF:scripts/remove-worktree.mjs` with `LH:387`
+of 387, `BRH:55` of 56, as before the merge; `SF:scripts/check-provenance.mjs`
+with `LH:238` of 238, `BRH:35` of 36, where unmerged it showed 38 of 38, a
+branch no child ran counted as run
+([DOCS.md § Child-process coverage](./DOCS.md#child-process-coverage),
+Constraints).
 
 ### Exit
 
@@ -2197,7 +2203,15 @@ among them.
 - It reaches into the provider file of `@vitest/coverage-v8`'s dist folder,
   which the package exports but does not document; the package's exact peer pin
   on vitest 2.1.9 holds the two together, and an upgrade of either is
-  re-measured here.
+  re-measured here. The merge uses `@bcoe/v8-coverage`, pinned in `package.json`
+  to the version the stock provider uses, 0.2.3, and imported by its CommonJS
+  file `node_modules/@bcoe/v8-coverage/dist/lib/index.js`: vite resolves the
+  bare name to `node_modules/@bcoe/v8-coverage/dist/lib/index.mjs`, whose
+  extensionless imports node cannot load (measured 2026-11-16, node 22.18.0); an
+  upgrade of either is re-measured too, the import path with it.
+- The merge joins scripts by their exact `url`: one file loaded under two URLs
+  (a `?query` added) stays two scripts, as in vitest's own provider; how they
+  are then converted and counted is not measured.
 - The dumps are read in name order, but node's `readdirSync` already returns a
   folder's names sorted (measured 2026-11-14 on macOS with node 22.18.0 and
   24.21.0, where APFS itself lists them unsorted), so no test here tells

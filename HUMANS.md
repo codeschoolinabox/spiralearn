@@ -357,7 +357,8 @@ flowchart TD
   the DAG of slices and the brief template — approving the types is approving
   what runs in parallel. Unless you have switched it off, where another session
   started the one that wrote the Phase 0, that parent stands in for you at this
-  gate, on PROCEED or a CONSIDER resolved
+  gate, on PROCEED or a CONSIDER resolved — but a gate carrying a reading of the
+  one-shot's left unanswered still comes to you
   ([AGENTS.md § Two-Tier Autonomy](./AGENTS.md#two-tier-autonomy)); "delegation
   off" brings it back to you.
 - **What stops work until you answer:** a reviewer's PAUSE; a FLAG — a
@@ -1283,11 +1284,13 @@ off: audit-2026-11-16 #1 "Keep no bound (Recommended)". Yours:
   that makes a contract true to its code — on unless you switch it off, each
   approval logged in both plans, everything else yours: audit-2026-11-16 #5
   "what if I have to switch that off? and you ask me", then "On unless I switch
-  it off"; GR-R8 "Always on, closed list (Recommended)". A session started by
-  another reports to it only on MERGED, BLOCKED or a question for you, its
-  progress in its own plan, since the relay cost the parent most of its context:
-  audit-2026-11-16 #10 "Yes, only those (Recommended)". Yours: answering what is
-  asked; "delegation off" where you want a gate back.
+  it off"; GR-R8 "Always on, closed list (Recommended)". A Phase-0 gate that
+  carries a reading of the one-shot's left unanswered still comes to you, since
+  your answer is what that gate asks: GR-R16 "ok to 1-10" (its reading 6). A
+  session started by another reports to it only on MERGED, BLOCKED or a question
+  for you, its progress in its own plan, since the relay cost the parent most of
+  its context: audit-2026-11-16 #10 "Yes, only those (Recommended)". Yours:
+  answering what is asked; "delegation off" where you want a gate back.
 - [DEV.md § What goes in docs vs. plans vs. handoffs](./DEV.md#what-goes-in-docs-vs-plans-vs-handoffs),
   with
   [the `handoff` skill § 1](./.claude/skills/handoff/SKILL.md#1-update-the-plan-files-resumption-point):

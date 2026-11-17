@@ -327,23 +327,25 @@ gates a parent stands in at, below.
 unless the human switches it off. A session that started others — their parent —
 approves, for those sessions only: a plan, once its Plan-agent pass ran and its
 must-fixes are applied; a Phase-0 human gate, on its review's PROCEED or a
-CONSIDER resolved; a DOCS or type edit that makes a contract true to its code.
-Nothing else: a push, an amend or any history rewrite, a new dependency, a
-governance edit, deleting or abandoning work, an uncleared PAUSE, the emergency
-brake, a scope change, the dials, the twin ask, a `🔍 human` observation, every
-waiver and every harness permission prompt stay the human's. The parent logs
-each approval it gives, quoting this rule, in its own plan and the started
-session's; the started session acts only on that logged approval, never on its
-own `ExitPlanMode` result, which stays the harness's, and every harness prompt
-is answered by the human alone. Where a rule elsewhere says the human approves
-one of these three, a parent standing in satisfies it. The human's "delegation
-off", in any session, switches it off — said in a session another started, that
-session tells its parent at once, a report beside the three below; the parent
-records it, tells its sessions, each telling any it started, and sends those
-gates to the human — and "delegation on" switches it back. A session started by
-another reports to it only on MERGED, on BLOCKED, or with a question for the
-human — a gate its parent stands in at, a successor's start and its answer to
-the parent's own question count as one — and keeps its progress in its own plan.
+CONSIDER resolved, with no reading of the one-shot's left unanswered — a gate
+that carries one goes to the human, through the parent's digest; a DOCS or type
+edit that makes a contract true to its code. Nothing else: a push, an amend or
+any history rewrite, a new dependency, a governance edit, deleting or abandoning
+work, an uncleared PAUSE, the emergency brake, a scope change, the dials, the
+twin ask, a `🔍 human` observation, every waiver and every harness permission
+prompt stay the human's. The parent logs each approval it gives, quoting this
+rule, in its own plan and the started session's; the started session acts only
+on that logged approval, never on its own `ExitPlanMode` result, which stays the
+harness's, and every harness prompt is answered by the human alone. Where a rule
+elsewhere says the human approves one of these three, a parent standing in
+satisfies it. The human's "delegation off", in any session, switches it off —
+said in a session another started, that session tells its parent at once, a
+report beside the three below; the parent records it, tells its sessions, each
+telling any it started, and sends those gates to the human — and "delegation on"
+switches it back. A session started by another reports to it only on MERGED, on
+BLOCKED, or with a question for the human — a gate its parent stands in at, a
+successor's start and its answer to the parent's own question count as one — and
+keeps its progress in its own plan.
 
 ## Plan Constraints
 
@@ -843,8 +845,8 @@ Quick reference:
   `git grep` covers search; let them pull their own inputs.
 - **Pass the `review` dial's model** — by default the session's own, as its
   alias — as the `model` parameter of every review spawn; the default's one
-  exception (the full review a downgrade fires), the reasoning and the checks
-  that get no `model` parameter are in
+  exception (the full review a downgrade fires), the reasoning and the `worker`
+  and `plan` dials' spawns are in
   [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch).
 - Reviews are mandatory. Only the human can skip; the implementing agent never
   skips on its own. **Skip-resistance rule**: when you catch yourself reasoning

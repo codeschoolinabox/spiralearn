@@ -25,9 +25,9 @@ paths relative to `<wt>`.
   commit in ONE shell invocation, so a peer's `git add` cannot land between your
   add and your commit: `git add <explicit paths>` →
   `git diff --staged --name-only` → `git commit -m "…" -- <your paths>`; a path
-  `git rm` removed is named after `--` only, never to `git add` or prettier.
-  First in that invocation, before its `git add`, the opener runs — your paths
-  staged before it, as their reviews read them:
+  `git rm` removed is named to the opener and after `--`, never to `git add` or
+  prettier. First in that invocation, before its `git add`, the opener runs —
+  your paths staged before it, as their reviews read them:
   `git --no-optional-locks diff --quiet --no-ext-diff -- <your paths> && test -z "$(git ls-files --others --exclude-standard -- <your paths>)"`.
   `git ls-files` prints an untracked file and still exits 0, so its output's
   emptiness is what is tested. The opener proves the working tree equals the
@@ -54,8 +54,10 @@ paths relative to `<wt>`.
   `git commit --no-verify`/`-n`, `git commit -i`/`--include`,
   `git merge --no-commit` and `--no-verify`, setting `HUSKY` or
   `SKIP_GOVERNANCE_HOOKS`, changing `core.hooksPath`, `git stash` (any form) and
-  index sweeps (`git add -A`/`-u`/`.`) are denied by the governance-guard — see
-  [AGENTS.md § Git Policy](../../../AGENTS.md#git-policy).
+  index sweeps (`git add -A`/`-u`/`.`), a pathspec commit no opener precedes,
+  and a shell write onto a file under `src/` are denied by the governance-guard
+  — see [AGENTS.md § Git Policy](../../../AGENTS.md#git-policy) and
+  [.claude/hooks/README.md § Roster — the governance-guard](../../hooks/README.md#roster--the-governance-guard).
 - **Merge through the gate, in the shared tree.** A session merges its own
   branch into its base only after
   [AGENTS.md § Git Policy](../../../AGENTS.md#git-policy)'s earlier steps —
@@ -130,8 +132,8 @@ commit, its subject naming the amendments, the human's exemption.
 ## The settings line
 
 Every commit's settings line carries every dial — `ddd`, `tests`, `review`,
-`security`, `batch`, `batch-review` — an unset one at its default. The dials are
-the human's, set per piece of work (why, in
+`security`, `batch`, `batch-review`, `worker`, `plan` — an unset one at its
+default. The dials are the human's, set per piece of work (why, in
 [HUMANS.md § Governance rationale › commit](../../../HUMANS.md#commit)).
 
 **Where:** the **commit body**. It is reachable through `git log --grep`,
@@ -139,14 +141,16 @@ immutable once written, and bound to the exact changeset the answers govern. A
 plan file under `~/.claude/plans/` is **not** the dials' record. The form:
 
 ```text
-work: software · twin-doc: none · ddd: on · tests: full · review: opus · security: off · batch: function · batch-review: function · prospective
+work: software · twin-doc: none · ddd: on · tests: full · review: opus · security: off · batch: function · batch-review: function · worker: sonnet · plan: opus · prospective
 ```
 
 The keys a settings line can carry, in this order, separated by `·` (a line
-without `batch` or `batch-review` reads `function`; the push coverage check's
+without `batch` or `batch-review` reads `function`, one without `worker` reads
+`sonnet`, one without `plan` the session's model; the push coverage check's
 reader ends a `twin-doc` value only at `ddd:`, `tests:`, `review:` or
-`security:`, so either new key written straight after an empty `twin-doc:` would
-be read as its value — this order never puts one there):
+`security:`, so a `batch`, `batch-review`, `worker` or `plan` key written
+straight after an empty `twin-doc:` would be read as its value — this order
+never puts one there):
 
 | Key            | Values (default first)                                                      | Whose                                                                         | What it means                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | -------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -158,6 +162,8 @@ be read as its value — this order never puts one there):
 | `security`     | `off` · `diff` · `trace`                                                    | the human's                                                                   | [`adversarial-review` § Security review](../adversarial-review/SKILL.md#security-review)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `batch`        | `function` · `wave`                                                         | the human's                                                                   | `wave` lets one fresh worker, the wave-batch worker, one-shot a wave batch — up to four functions of one wave ([`fanout` § 1](../fanout/SKILL.md#1-decompose-from-the-type-defined-dag)) — each against its own suite, through its own gates, to its own commit ([`one-shot` § The wave batch](../one-shot/SKILL.md#the-wave-batch)); the agent recommends `function` and never suggests `wave`                                                                                                                                                                                                                                                                            |
 | `batch-review` | `function` · `wave`                                                         | the human's                                                                   | `wave` lets one fresh reviewer run step 9 of the cluster over a wave batch, one verdict per function ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)); recommended as `batch` is                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `worker`       | `sonnet` · `opus` · `fable` · `haiku`                                       | the human's                                                                   | the model every `tdd-worker` runs on, passed as its `model` parameter where it is not `sonnet`, the pin in its definition ([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch))                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `plan`         | the session's model, as its alias · `opus` · `sonnet` · `fable` · `haiku`   | the human's                                                                   | the model the Plan-agent pass, the `fanout` § 4 decomposition check and a checker a brief adds before a review run on — the handoff's context-free check is a review node, on `review` ([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch))                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | (direction)    | `prospective` · `retrospective`, which is blocked                           | the agent states it                                                           | [DEV.md § Prospective and retrospective documentation](../../../DEV.md#prospective-and-retrospective-documentation)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 Merge this repository's branches without squashing: a squash would drop the

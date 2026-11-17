@@ -25,18 +25,19 @@ the template of the worker briefs
 ([`phase-0` § Slices](../phase-0/SKILL.md#slices)). Each brief carries the
 function's Phase 0 artifacts as
 [the `fanout` skill § 3](../fanout/SKILL.md#3-every-brief-is-a-cold-start)
-scopes them — the README's and DOCS' sections it touches and the twins, each
-whole, the types, its own and its callees' stubs, its callees' tests on request
-— its own paths, the dials, the measured baselines, the review points routed to
-it from Phase 0
+scopes them — the README's and DOCS' sections it touches, each whole, and a twin
+section its JSDoc cites, the types, its own and its callees' stubs, its callees'
+tests on request — its own paths, the dials, the measured baselines, the review
+points routed to it from Phase 0
 ([`adversarial-review` § Resolution Rules](../adversarial-review/SKILL.md#resolution-rules))
 and an attempt digest — empty at first, one line per earlier attempt;
 [the `fanout` skill § 3](../fanout/SKILL.md#3-every-brief-is-a-cold-start) and
 [§ 6](../fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave) give the
-full list. The worker runs on Sonnet, its definition's `model: sonnet` pin,
-while step 9's `reviewer` runs on the `review` dial's model — the human's rule.
-Each function ends in one commit; the orchestrator's own commits come after the
-last DONE ([§ After the last DONE](#after-the-last-done)).
+full list. The worker runs on the `worker` dial's model — by default Sonnet, its
+definition's `model: sonnet` pin — while step 9's `reviewer` runs on the
+`review` dial's model — the human's rule. Each function ends in one commit; the
+orchestrator's own commits come after the last DONE
+([§ After the last DONE](#after-the-last-done)).
 
 At `ddd: off` — the lite Phase 0 — the artifacts are the types, the stubs and
 the tests, and it writes no README or DOCS sketch: the brief carries only those
@@ -98,16 +99,20 @@ any other value is the human's to set.
    command for that run exists, the worker writes none, un-skips no browser test
    and edits no Stryker or vitest config: it reports a FLAG naming the pair in
    place of rerolling (§ What runs today).
-9. **The review.** First the worker runs
+9. **The review.** For a small path-B change this is its one merged review, over
+   the delta's and slices' SHAs too
+   ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).
+   First the worker runs
    [checklist 4](../adversarial-review/checklists.md#4-code) on its own work —
    self-review stays in the loop, though it is never the review — and stages
    each of its own paths that exists, each named (`git add -- <those paths>`).
    Then it reports
    `BLOCKED — REVIEW: <its files · the parent SHA · its signal: lines>` and
    stops — in a wave batch, as § The wave batch gives. The orchestrator spawns
-   one fresh reviewer on checklist 4 — at `batch-review: wave`, one for the wave
-   batch's functions awaiting review when it spawns — a review node, on the
-   `review` dial's model
+   one fresh reviewer on checklist 4 — for a small path-B change, the merged
+   review's checklists; at `batch-review: wave`, one for the wave batch's
+   functions awaiting review when it spawns — a review node, on the `review`
+   dial's model
    ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes));
    at `diff` or `trace` it first runs the trigger over the brief's own paths as
    staged,

@@ -191,14 +191,14 @@ owe another — a notional-machine document present, a data-model document absen
 value the module's standing record does not carry included, where its artifact
 is the file or directory its naming row gives, since the tree, not the record,
 is the answer: the human's accepted risk, cost five below — and nothing further.
-Whether a data twin kept as a README section counts here is not yet ruled. A
-value in the record whose **artifact** is **not** in the tree is not a silence
-case at all. Artifact, not document: the naming table gives each value's form,
-and two of them are not a file beside the README — a user twin is a ux
-directory, and a data twin below the size threshold is a section inside the
-README. **A value is discharged by the artifact its own row permits**, and a
-reviewer demanding a document of all three reports a false defect on two. It is
-a defect, and **the Phase-0 review reports it
+A data twin kept as a README section counts here as present. A value in the
+record whose **artifact** is **not** in the tree is not a silence case at all.
+Artifact, not document: the naming table gives each value's form, and two of
+them are not a file beside the README — a user twin is a ux directory, and a
+data twin below the size threshold is a section inside the README. **A value is
+discharged by the artifact its own row permits**, and a reviewer demanding a
+document of all three reports a false defect on two. It is a defect, and **the
+Phase-0 review reports it
 ([checklist 1](../adversarial-review/checklists.md#1-readme-and-twins)) — or the
 [full review](../adversarial-review/SKILL.md#the-full-review)'s
 documentation-sync check, where no Phase-0 review read the module**, because the
@@ -355,6 +355,16 @@ and test files its
 A trivial fix, a single-file edit with no public-API surface, or a correction
 inside an existing contract stays outside Phase 0.
 
+**A Phase 0's plan is short** — on trial, the human's rule. In plan mode it
+carries the scope, the path, the asks, a sketch of the DAG and the risks, with
+its workflow steps named and, where the change crosses modules or layers, its
+Mermaid diagram — the DAG sketch may be it
+([AGENTS.md § Non-Negotiable Invariants](../../../AGENTS.md#non-negotiable-invariants),
+invariant 6); not the glossary, the types or the test lists, which the Phase-0
+one-shot and the slices write, their reviews read, and the human gate, where one
+fires, reads of the one-shot's. The session records in its plan what the short
+plan saved and anything the gate caught that a fuller plan would have.
+
 ### Asks before the Phase-0 one-shot
 
 Before writing anything, the main session — before any fan-out across modules —
@@ -363,7 +373,8 @@ recommended answer where the list below gives one, so the human only has to say
 what they mean:
 
 - the dials the human has not set for this work — `ddd`, `tests`, `review`,
-  `security`, `batch`, `batch-review` — each recommended at its default
+  `security`, `batch`, `batch-review`, `worker`, `plan` — each recommended at
+  its default
   ([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)
   gives each), never a leaner setting;
 - the twin ask
@@ -393,8 +404,7 @@ fire. An ambiguity left unanswered is not guessed away: the one-shot uses the
 recommended answer, the plan file lists it as the agent's reading, and the human
 gate asks it again. On path B such a reading counts as a contract change at step
 6, so the gate fires; on the lite path, which has no human gate, the one-shot
-waits 15 minutes for the answer, then goes on with the recommended answer, and
-so does a slice ([§ Slices](#slices);
+waits for the answer, and so does a slice ([§ Slices](#slices);
 [AGENTS.md § Two-Tier Autonomy](../../../AGENTS.md#two-tier-autonomy)).
 
 ### Spike
@@ -445,11 +455,13 @@ own, in the order of the DAG the human approves.
 - **Each slice**, written by the orchestrator at the session's tier: the spike,
   where [§ Spike](#spike) requires one → each of its stubs' JSDoc, with its
   exact rules → their test files, skipped → the static gate and the unit run →
-  one reviewer, checklists 2 and 3 together → a commit → its workers, by
+  one reviewer, checklists 2 and 3 together — for a small path-B change, the
+  merged review at step 9 in its place ([§ Path B](#path-b--a-delta-phase-0),
+  step 6) — → a commit → its workers, by
   [the `one-shot` skill](../one-shot/SKILL.md), each brief filled from the
   template and the slice's commit.
-- **A slice has no human gate.** An ambiguity found in it waits 15 minutes for
-  the human's answer, then goes on with the recommended answer
+- **A slice has no human gate.** An ambiguity found in it waits for the human's
+  answer
   ([AGENTS.md § Two-Tier Autonomy](../../../AGENTS.md#two-tier-autonomy)); a
   pointer the README gains to a stub's rule is no contract change.
 - **What a slice teaches shapes the next.** Beyond a README pointer to a stub's
@@ -476,12 +488,12 @@ On your own files, in this order: under `src/lib/study-lenses/**`,
 `npm run lint:fix:study-lenses -- <files>` (the allowlisted shape fixers; never
 `eslint --fix`) → `npx prettier --write` → `npx tsc --noEmit` (the root project,
 `src/**` only), then `npm run typecheck:scripts` for a file under `scripts/` →
-`npx eslint` → `npx markdownlint-cli2 --no-globs` → `npm run lint:names` (never
-`npx ls-lint`, which fetches an unrelated package where the local one is
-missing) → `npx prettier --check`. On an existing document, run
-`npx prettier --check` before `--write`: `--write` reflows a document that has
-drifted, and the plan file lists such a reflow as format-only. Deterministic
-checks run before anything that spends tokens.
+`npx eslint` → `npx markdownlint-cli2 --no-globs <your .md files>` →
+`npm run lint:names` (never `npx ls-lint`, which fetches an unrelated package
+where the local one is missing) → `npx prettier --check`. On an existing
+document, run `npx prettier --check` before `--write`: `--write` reflows a
+document that has drifted, and the plan file lists such a reflow as format-only.
+Deterministic checks run before anything that spends tokens.
 
 ### Fix or reroll
 
@@ -513,10 +525,14 @@ Every check passes to the next one or fails into a choice:
 6. The human gate: the human reads the artifacts, the DAG of slices, the brief
    template and every reading the one-shot listed; changes asked send the work
    back to step 2.
-7. Approved: a handoff ([the `handoff` skill](../handoff/SKILL.md)), itself
-   reviewed at the `review` dial's setting; a fresh session runs the slices
-   ([§ Slices](#slices)), one fresh worker per function — or per wave batch at
-   `batch: wave` — by [the `one-shot` skill](../one-shot/SKILL.md).
+7. Approved: the same session runs the slices ([§ Slices](#slices)), one fresh
+   worker per function — or per wave batch at `batch: wave` — by
+   [the `one-shot` skill](../one-shot/SKILL.md) — on trial, the human's rule —
+   its RESUMPTION POINT brought current at the gate
+   ([the `handoff` skill § 1](../handoff/SKILL.md#1-update-the-plan-files-resumption-point)).
+   It hands off only where a handoff test fires, a new Phase 0 surfacing
+   mid-build among them, or where its context has become unhelpfully cluttered
+   ([the `handoff` skill § Handoff agency](../handoff/SKILL.md#handoff-agency--the-agent-owns-the-call)).
 
 ### Path B — a delta Phase 0
 
@@ -534,7 +550,8 @@ Every check passes to the next one or fails into a choice:
    stay live.
 3. The static gate; then, if anything runnable was touched — code, types or
    tests — the whole unit project run against the baseline.
-4. The review (below).
+4. The review (below) — for a change of 50 source lines or fewer whose step-6
+   gate does not fire, the merged review at step 9 in its place (step 6).
 5. Commit the delta.
 6. If a contract changed — the types, the DOCS data-flow diagram (a first DOCS
    included), a structural constraint or an out-of-scope line of the DOCS
@@ -543,7 +560,10 @@ Every check passes to the next one or fails into a choice:
    answer came late, or the delta came from a slice and changes the README, the
    DOCS or the types ([§ Slices](#slices)), the human gate, as in path A's step
    6; otherwise its slices follow ([§ Slices](#slices)), and implementation by
-   [the `one-shot` skill](../one-shot/SKILL.md).
+   [the `one-shot` skill](../one-shot/SKILL.md). A change of 50 source lines or
+   fewer gets one merged review in place of the delta's, the slices' and step
+   9's, its delta keeping its own before a step-6 gate that fires
+   ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).
 
 ### The lite Phase 0
 
@@ -613,4 +633,7 @@ where the node wrote tests — a slice or a lite node; checklist 4 checks, at
 commit's security pass
 ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 
-The review comes after the deterministic checks and before the commit.
+The review comes after the deterministic checks and before the commit — but for
+a small path-B change, whose delta, slice and step-9 reviews run as one merged
+review at the worker's step 9, the human's rule
+([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).

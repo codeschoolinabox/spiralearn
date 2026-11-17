@@ -62,7 +62,7 @@ Read only, each cited in the report by its path:
 - each session's plan, `~/.claude/plans/<slug>.md`: its ledger — review lines,
   rounds, fix commits, what was dropped — and its asks and answers;
 - the campaign plan's RESUMPTION POINT blocks, where a campaign keeps one: the
-  lessons, the deletions, the open asks;
+  open items, the deletions, the open asks, a trial's record;
 - a campaign's ruling table, where one is kept;
 - the git history over the window
   ([measures § 10](./measures.md#10-commits-and-fixes));
@@ -139,14 +139,15 @@ human may rule on, or none. A proposed change follows
 - **Token waste** — a file read more than once
   ([§ 4](./measures.md#4-tool-calls-and-repeated-reads)), a brief that pastes
   what a path would carry ([§ 9](./measures.md#9-rounds-and-brief-sizes)), a
-  reviewer re-run, context past the hand-off bound
-  ([§ 3](./measures.md#3-cost-time-and-context)'s "past 600k").
+  reviewer re-run. Requests past 600k
+  ([§ 3](./measures.md#3-cost-time-and-context)) are reported as data, not as
+  waste: no context size is a reason to hand off.
 - **Escapes** — mistakes that got through governance and checks: a `fix:` commit
   against reviewed work ([§ 10](./measures.md#10-commits-and-fixes)), a finding
   the full review or a later session raised on an already-reviewed commit, a
-  slip a campaign's lessons name again. Each is classified by the gate that
-  should have caught it — the static gate, the sweep, the commit's own review,
-  the full review, the human's gate — and by why it did not.
+  slip a lessons line or the fan-out's tally names again. Each is classified by
+  the gate that should have caught it — the static gate, the sweep, the commit's
+  own review, the full review, the human's gate — and by why it did not.
 
 ## Suggestions
 

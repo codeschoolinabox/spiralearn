@@ -70,7 +70,11 @@ encouragement. They cannot be overridden by momentum.
    Reading a missing review — or a step that produced no file — as license to
    reorder or drop an artifact inverts this invariant.
 3. **Plan before implementing** — enter plan mode for anything beyond a trivial
-   fix. Exception: user explicitly says "skip plan mode."
+   fix. Exceptions: the user explicitly says "skip plan mode"; and a fan-out
+   wave after a gated Phase 0, whose DAG and brief template the human, or a
+   parent standing in ([§ Two-Tier Autonomy](#two-tier-autonomy)), approved at
+   that gate — the human's rule
+   ([the `fanout` skill § 6](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)).
 4. **One increment at a time** — a function with a Phase 0 suite is implemented
    whole against it
    ([the `one-shot` skill § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster)),
@@ -120,7 +124,8 @@ encouragement. They cannot be overridden by momentum.
     before exiting to request approval, spawn a Plan subagent to design and
     adversarially validate the approach. Never skip it because the design feels
     templated; the independent pass catches honesty, scope, and architecture
-    gaps the implementing agent rationalizes away. Only the human can waive it.
+    gaps the implementing agent rationalizes away. Only the human can waive it,
+    and has for a fan-out wave after a gated Phase 0 (invariant 3).
 11. **Invoke the machinery by name** — adversarial reviews run on the registered
     `reviewer`, at the review nodes and the full review
     ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
@@ -170,7 +175,8 @@ Before writing any code:
 - [ ] **Check the existing test files** — know what is covered and at what level
 - [ ] **Restate the task in one sentence** — flag ambiguities now, not after
       building the wrong thing
-- [ ] **Enter plan mode** — unless trivial or the user said "skip plan mode"
+- [ ] **Enter plan mode** — unless trivial, the user said "skip plan mode", or
+      the work is a fan-out wave after a gated Phase 0 (invariant 3)
 
 (This file reaches a session and its spawns through `CLAUDE.md`'s import;
 re-reading it mid-session is not required.)
@@ -202,7 +208,9 @@ checks it runs and the review it gets:
   — for a function's code, the cluster's steps 3 to 8; `check:security-trigger`
   on every commit. Review: the Phase-0 node
   ([`phase-0` § What the review checks at Phase 0](./.claude/skills/phase-0/SKILL.md#what-the-review-checks-at-phase-0)),
-  each slice's on paths A and B, and the cluster's step 9.
+  each slice's on paths A and B, and the cluster's step 9 — one merged review
+  for a path-B change of 50 source lines or fewer
+  ([`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
 - **Change existing code, or reshape a module, contract or region.** The same —
   path B, or the lite path at `ddd: off`.
 - **Make a trivial fix or a correction.** Read first:
@@ -282,7 +290,8 @@ The refactor boundary is mechanical, not judgment:
   its entry keeps its signature
   ([the `one-shot` skill § Growth](./.claude/skills/one-shot/SKILL.md#growth)).
 - A `DOCS.md`, where one is owed, is an architectural contract; updating it, or
-  whether one is owed, requires user approval.
+  whether one is owed, requires user approval — but for an edit that makes it
+  true to its code, where a parent stands in (below).
 
 The same shape applies to **conversational decision points**: pick reasonable
 defaults on naming, formatting, and mechanical choices — note them rather than
@@ -291,24 +300,52 @@ actions. Edit boundaries and decision points are the two tiers of one autonomy
 rule: small and reversible → proceed and note; structural or irreversible →
 check in.
 
-**An unanswered reading goes ahead after 15 minutes** — on trial, the human's
-rule. Where a reading or an ambiguity of the agent's own — a wording, a
-grouping, a split, an ambiguity the lite path's one-shot or a slice finds
+**A question to the human waits for the answer** — the human's rule. Where a
+reading or an ambiguity of the agent's own — a wording, a grouping, a split, an
+ambiguity the lite path's one-shot or a slice finds
 ([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot),
 [§ Slices](./.claude/skills/phase-0/SKILL.md#slices)) — is put to the human, the
 session puts it with its recommendation in its turn's message or wrap-up, never
-AskUserQuestion, which holds the turn until answered; arms a 15-minute
-background timer; and on waking reads for an answer first. Unanswered, it
-proceeds on the recommendation and logs it in its plan as accepted by default;
-the reading is asked again in the next batched ask, and a later answer that
-differs is a change to the work, made as its kind owes. A session started by
-another session sends a question that is not urgent, with its recommendation, to
-that session, which sends the human one digest at a time; the timer runs the
-same. Nothing else defaults: every gate, FLAG, PAUSE, check-in, confirmation and
-escalation a rule sends to the human — among them a Phase-0 human gate, a
-contract change, a new dependency, a change touching governance, a push, the
-emergency brake and whatever guards against lost work — waits for the human as
-its rule gives.
+AskUserQuestion, which holds the turn until answered; goes on with the work that
+does not depend on it; and holds the part that does until the human answers —
+nothing proceeds on a recommendation by default, but where a rule states what
+silence takes: a dial's default, the twin ask's and the larger version's, and,
+on paths A and B, a reading the one-shot answers with its recommended answer,
+which the human gate asks again
+([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)).
+A later answer that differs from what the work assumed is a change to the work,
+made as its kind owes. A session started by another session sends a question
+that is not urgent, with its recommendation, to that session, which sends the
+human one digest at a time, and waits the same. Nothing else defaults: every
+gate, FLAG, PAUSE, check-in, confirmation and escalation a rule sends to the
+human — among them a Phase-0 human gate, a contract change, a new dependency, a
+change touching governance, a push, the emergency brake and whatever guards
+against lost work — waits for the human as its rule gives, but for the three
+gates a parent stands in at, below.
+
+**A parent stands in for the human at three gates** — the human's rule, on
+unless the human switches it off. A session that started others — their parent —
+approves, for those sessions only: a plan, once its Plan-agent pass ran and its
+must-fixes are applied; a Phase-0 human gate, on its review's PROCEED or a
+CONSIDER resolved, with no reading of the one-shot's left unanswered — a gate
+that carries one goes to the human, through the parent's digest; a DOCS or type
+edit that makes a contract true to its code. Nothing else: a push, an amend or
+any history rewrite, a new dependency, a governance edit, deleting or abandoning
+work, an uncleared PAUSE, the emergency brake, a scope change, the dials, the
+twin ask, a `🔍 human` observation, every waiver and every harness permission
+prompt stay the human's. The parent logs each approval it gives, quoting this
+rule, in its own plan and the started session's; the started session acts only
+on that logged approval, never on its own `ExitPlanMode` result, which stays the
+harness's, and every harness prompt is answered by the human alone. Where a rule
+elsewhere says the human approves one of these three, a parent standing in
+satisfies it. The human's "delegation off", in any session, switches it off —
+said in a session another started, that session tells its parent at once, a
+report beside the three below; the parent records it, tells its sessions, each
+telling any it started, and sends those gates to the human — and "delegation on"
+switches it back. A session started by another reports to it only on MERGED, on
+BLOCKED, or with a question for the human — a gate its parent stands in at, a
+successor's start and its answer to the parent's own question count as one — and
+keeps its progress in its own plan.
 
 ## Plan Constraints
 
@@ -490,10 +527,11 @@ app makes no second worktree, and a brief naming `<wt>`
   by file. Every other restore stays forbidden, by any means.
 - Shared-index hazards, denied by the governance-guard: `git stash` (any form,
   `list` included), index sweeps (`git add -A`/`--all`/`-u`/`--update`, `.` or
-  `:/`), `git commit -i`/`--include`, `git merge --no-commit`, and hook bypasses
+  `:/`), `git commit -i`/`--include`, `git merge --no-commit`, hook bypasses
   (`git commit --no-verify`/`-n`, `git merge --no-verify`, setting `HUSKY` or
-  `SKIP_GOVERNANCE_HOOKS`, changing `core.hooksPath`) — the git hooks judge only
-  your commit's own blobs and write nothing, so commit and merge through them
+  `SKIP_GOVERNANCE_HOOKS`, changing `core.hooksPath`), and a pathspec commit no
+  opener precedes in the same command — the git hooks judge only your commit's
+  own blobs and write nothing, so commit and merge through them
 - Undoing history: `git revert`, `git cherry-pick` — these are additive, but the
   agent does not unilaterally undo or replay history; prompt the human
 - Merging: `git merge` but the two merges of **Merging and cleanup** — beyond
@@ -808,8 +846,8 @@ Quick reference:
   `git grep` covers search; let them pull their own inputs.
 - **Pass the `review` dial's model** — by default the session's own, as its
   alias — as the `model` parameter of every review spawn; the default's one
-  exception (the full review a downgrade fires), the reasoning and the checks
-  that get no `model` parameter are in
+  exception (the full review a downgrade fires), the reasoning and the `worker`
+  and `plan` dials' spawns are in
   [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch).
 - Reviews are mandatory. Only the human can skip; the implementing agent never
   skips on its own. **Skip-resistance rule**: when you catch yourself reasoning

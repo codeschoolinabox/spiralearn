@@ -10,8 +10,10 @@ adds, recorded the same way, `checklist 6, fresh (with checklists 3 and 4): …`
 or, on a move, split or rename of a governance document, checklist 6 with
 checklist 7's items, `checklist 6, fresh (with checklist 7's items): …`, a move
 too large for one reader split by file group, each line naming its group; or, at
-`batch-review: wave`, checklist 4 over each function of a wave batch awaiting
-review when its reviewer spawns, one line per function,
+a small path-B change's merged review, the checklists its delta, slice and
+step-9 nodes run, `checklist 1–4, fresh (merged, <n> source lines; <SHAs>): …`;
+or, at `batch-review: wave`, checklist 4 over each function of a wave batch
+awaiting review when its reviewer spawns, one line per function,
 `checklist 4, fresh (wave batch <id>): …`; the reviewer reads each here whole,
 with the section it cites. Each checklist starts from what the node's
 deterministic checks printed — its `signal:` lines and its bundle — and spends
@@ -71,9 +73,8 @@ bullets, which read a Phase 0 one-shot's artifacts, do not.
 - Each stub carries its JSDoc, its signature and its own types, and no body
   beyond a stub.
 - Every reading the one-shot listed about these files is named where the human
-  gate will see it — on the lite path and at a slice, which have no gate, the
-  one-shot or the slice waits 15 minutes for the answer, then goes on with the
-  recommended answer, which the plan logs as accepted by default, on trial, the
+  gate will see it — on the lite path and at a slice, which have no gate, there
+  is no reading to find: the one-shot or the slice waits for the answer, the
   human's rule
   ([`phase-0` § Asks before the Phase-0 one-shot](../phase-0/SKILL.md#asks-before-the-phase-0-one-shot)).
 - One file per kind of test
@@ -259,11 +260,17 @@ The session's SHA list
 - Across the list: each ruling is recorded where
   [DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance) puts it, and
   each in-force rule a commit replaces is removed, or carries a note naming its
-  replacement, in that commit. Each commit has its review line in the ledger,
-  and each one the per-commit security trigger fires on at `diff` or `trace` its
-  pass line — at `off` none is owed
+  replacement, in that commit. Each commit has its review line in the ledger — a
+  small path-B change's merged review line covering each SHA it names — and each
+  one the per-commit security trigger fires on at `diff` or `trace` its pass
+  line — at `off` none is owed
   ([the skill's § A pass per commit and a coverage check before a push](./SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push));
-  a missing one is a finding.
+  a missing one is a finding. No other finding is raised on the ledger's or the
+  plan's own form — a line's or a tag's form, review prose — the human's rule; a
+  drop missing from the list of what was dropped, and a false or unsupported
+  claim a later reader acts on
+  ([the pre-merge review's focus areas](./SKILL.md#pre-merge-review)), stay
+  findings.
 - A commit whose ledger review line is a re-verify line, or a raising review's
   line with `, proposals applied as written`, is fix-only
   ([the skill's § Resolution Rules](./SKILL.md#resolution-rules)): a change in

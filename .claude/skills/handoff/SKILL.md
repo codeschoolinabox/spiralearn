@@ -27,16 +27,19 @@ handoff is where a stale number travels furthest, because the next agent has no
 way to tell measurement from memory. Never persist running diffs, file contents
 or tool transcripts — those are recoverable.
 
-**It moves forward and stays lean**, the human's rule: of what a block carries
-forward — carry-forward notes, deferrals, review points — a handoff carries only
-what is still open; a closed one is dropped and named by its ruling id, SHA or
-own label, never transported whole into the next block. The rest of the list
-above — the ledger, the decisions, the standing rulings — stays. A done block
-leaves the RESUMPTION POINT and moves below it. The plan file moves forward too:
-when its done blocks outweigh what is still open, the next handoff starts a new
-campaign plan file holding only the RESUMPTION POINT and the open items, and the
-old file, given a forward pointer at its top, is read only where the new file
-cites it or where a check reads its ledgers and SHA lists.
+**It holds state, not history, moves forward and stays lean**, the human's rule
+([DEV.md § What goes in docs vs. plans vs. handoffs](../../../DEV.md#what-goes-in-docs-vs-plans-vs-handoffs)):
+of what a block carries forward — carry-forward notes, deferrals, review points
+— a handoff carries only what is still open; a closed one is dropped and named
+by its ruling id, SHA or own label, never transported whole into the next block.
+The rest of the list above — the ledger, the decisions, the standing rulings —
+stays. A done block — a block of the RESUMPTION POINT whose items have all
+closed — leaves the plan: git and the ledger keep what it did. The plan file
+moves forward too: when what it keeps of closed work — the ledger, the
+decisions, the standing rulings — outweighs what is still open, the next handoff
+starts a new campaign plan file holding only the RESUMPTION POINT and the open
+items, and the old file, given a forward pointer at its top, is read only where
+the new file cites it or where a check reads its ledgers and SHA lists.
 
 ## 2. Measured, never remembered
 
@@ -95,20 +98,22 @@ The message MUST contain all four of:
 
 1. **Exactly what to do next, including the model.** Open a fresh session (or
    `/clear`), select the NAMED model — design phases track the strongest
-   available tier; post-gate TDD's workers run on Sonnet by the `tdd-worker` pin
-   and its reviews on the `review` dial's model — by default the session's —
-   while the session stays at the tier its own validators and reviews are to run
-   at, not a cheaper one for the workers' sake; write the model's actual name,
-   never "a strong one" — and note which gates the human will hold in the next
-   phase. **If it is a downgrade, name what it costs in the same breath**: at
-   the `review` dial's default every review in the next session — its own
-   handoff check ([§ 3](#3-validate-context-free-mandatory)) included — runs on
-   the session's model, so the tier you just named is its reviews' tier too
-   unless the human sets the dial, and the
+   available tier; post-gate TDD's workers run on the `worker` dial's model — by
+   default Sonnet, the `tdd-worker` pin — and its reviews on the `review` dial's
+   model — by default the session's — while the session stays at the tier its
+   own validators and reviews are to run at, not a cheaper one for the workers'
+   sake; write the model's actual name, never "a strong one" — and note which
+   gates the human will hold in the next phase. **If it is a downgrade, name
+   what it costs in the same breath**: at the `review` dial's default every
+   review in the next session — its own handoff check
+   ([§ 3](#3-validate-context-free-mandatory)) included — runs on the session's
+   model, so the tier you just named is its reviews' tier too unless the human
+   sets the dial, and the
    [`fanout` skill § 4](../fanout/SKILL.md#4-validate-the-decomposition-context-free-mandatory)'s
-   context-free check and any checker a brief adds before a review carry no
-   `model` parameter and inherit it as well (`DEV.md § Sub-model dispatch`). A
-   cheaper session tier is yours to recommend; a silent one is not.
+   context-free check and any checker a brief adds before a review run on the
+   `plan` dial's model, which at its default is the session's as well
+   (`DEV.md § Sub-model dispatch`). A cheaper session tier is yours to
+   recommend; a silent one is not.
 2. **The validated launch prompt, printed verbatim in a fenced markdown block in
    the chat**, ready to copy-paste as the new session's first message. Print the
    POST-validation version — the one the context-free agent's must-fix findings
@@ -135,10 +140,9 @@ The message MUST contain all four of:
 The harness summarizes the conversation automatically when context fills and
 work continues across the boundary — do not wrap up early on an estimate of your
 own (only the tests in
-[§ Handoff agency](#handoff-agency--the-agent-owns-the-call), a context you
-judge unhelpfully cluttered and a handoff a workflow step owes call one), and do
-not announce context estimates of your own. Durability comes from artifacts, not
-the transcript.
+[§ Handoff agency](#handoff-agency--the-agent-owns-the-call) and a context you
+judge unhelpfully cluttered call one), and do not announce context estimates of
+your own. Durability comes from artifacts, not the transcript.
 
 **Persist proactively at natural checkpoints.** The plan file's **RESUMPTION
 POINT** block (top of `~/.claude/plans/<plan>.md`) is the durable handoff.
@@ -188,8 +192,12 @@ orchestrator's own lifetime.
 - a wave or increment-cluster closes;
 - a discussion/decision round changes a contract — each mid-flight
   reconciliation adds a standing ruling the context must carry from then on;
-- a phase boundary coincides with a human gate — the human is already paying
-  attention there, so a handoff costs them nothing extra. Prefer these points.
+- a phase boundary coincides with a human gate — where a test below fires, the
+  human is already paying attention there, so a handoff costs them least: prefer
+  these points. A Phase-0 gate alone calls none: the session that wrote the
+  Phase 0 runs its slices, on trial
+  ([the `phase-0` skill § Path A](../phase-0/SKILL.md#path-a--a-new-module),
+  step 7).
 
 **The tests — hand off when any fires:**
 
@@ -202,17 +210,14 @@ orchestrator's own lifetime.
 - **A learned lesson repeats as an error → hand off at the next clean
   boundary.** Same-mistake-twice is the context-past-optimum tell.
 
-**No size bound: run on through compaction.** On trial, the human's rule: no
-context size, and no budget or boundary a plan sets, is by itself a reason to
-hand off — only the tests above, a context you judge unhelpfully cluttered, and
-a handoff a workflow step owes
-([the `phase-0` skill § Path A](../phase-0/SKILL.md#path-a--a-new-module)'s
-step 7) are. A session runs on through compaction, keeps its RESUMPTION POINT
-current at every checkpoint so a summary loses nothing, and after a
-summarization resumes as [§ Cold-start handoffs](#cold-start-handoffs) gives,
-noting in its plan any slip it judges came from a compaction; every other rule
-still binds — [§ 3](#3-validate-context-free-mandatory)'s check at any handoff,
-every review node and gate. Where the context gauge is registered
+**No size bound: run on through compaction.** The human's rule: no context size,
+and no budget or boundary a plan sets, is by itself a reason to hand off — only
+the tests above and a context you judge unhelpfully cluttered are. A session
+runs on through compaction, keeps its RESUMPTION POINT current at every
+checkpoint so a summary loses nothing, and after a summarization resumes as
+[§ Cold-start handoffs](#cold-start-handoffs) gives; every other rule still
+binds — [§ 3](#3-validate-context-free-mandatory)'s check at any handoff, every
+review node and gate. Where the context gauge is registered
 ([scripts/README.md § Context gauge](../../../scripts/README.md#context-gauge)),
 its notice reports a size and asks nothing.
 

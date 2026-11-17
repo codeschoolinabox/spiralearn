@@ -107,9 +107,7 @@ a filter on static code for the orchestrator to gate. they truly define
 sub-languages not different languages". A kind contract's notional machine
 models the kind, not a language, and stands outside this rule. A language's
 canon is its language's Phase 0 to author, never a transport's to concatenate;
-until it is written, a module without its own document has nothing to inherit
-(not yet ruled —
-[HUMANS.md § Governance rationale › phase-0](../../../HUMANS.md#phase-0)).
+until it is written, a module without its own document has nothing to inherit.
 
 ## The user twin
 
@@ -247,12 +245,10 @@ representable, and why.
 
 **No format is pinned and no menu is named.** What the document owns is fixed
 above; which sections it uses is the module's own call, justified where that
-module documents itself. Revisit when a second module owes one, and record the
-ruling and its reason in
-[HUMANS.md § Governance rationale](../../../HUMANS.md#governance-rationale). For
-the shape of this material as the repo writes it,
-`git grep -n '^#* State residency' -- '*DOCS.md'` finds the closest thing there
-is.
+module documents itself. That holds with more than one committed
+(`git ls-files | grep data-model.md`). For the shape of this material as the
+repo writes it, `git grep -n '^#* State residency' -- '*DOCS.md'` finds the
+closest thing there is.
 
 **`data`, not `state` — the synonym is dispatched here rather than left
 standing**. The axis value is `data`, because _state_ names a subset: what a

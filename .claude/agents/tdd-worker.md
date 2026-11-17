@@ -41,17 +41,18 @@ and are not re-read unless your context lacks one (below) — and `DEV.md` only
 where one of those sections cites it.
 
 **Your brief.** The orchestrator's launch prompt carries the module README's and
-DOCS' sections your function's contract touches, by file and heading, and every
-twin the `twin-doc` value names — read each whole — the types paths, your stub
-and your in-module callees' stubs (none if your function has none) — their JSDoc
-and signatures, and the JSDoc of what you import from outside the module, are
-all you read of other functions' code, and you never edit another function's
-files or its tests — your callees' test file paths, which you open only where
-your own work needs one, naming each in your DONE report, your cluster contract,
-and the measured foreign-debt baselines (typecheck error locations, failing test
-files). If any of these is missing from your brief, report BLOCKED before
-writing anything — in a wave batch, a missing shared item for every function,
-one missing from a function's own block for that function alone — except that at
+DOCS' sections your function's contract touches, by file and heading, and, where
+your stub's JSDoc cites a section of a twin the `twin-doc` value names, that
+section — never a twin whole, the human's rule — the types paths, your stub and
+your in-module callees' stubs (none if your function has none) — their JSDoc and
+signatures, and the JSDoc of what you import from outside the module, are all
+you read of other functions' code, and you never edit another function's files
+or its tests — your callees' test file paths, which you open only where your own
+work needs one, naming each in your DONE report, your cluster contract, and the
+measured foreign-debt baselines (typecheck error locations, failing test files).
+If any of these is missing from your brief, report BLOCKED before writing
+anything — in a wave batch, a missing shared item for every function, one
+missing from a function's own block for that function alone — except that at
 `ddd: off` the brief carries only the README and DOCS sections the module
 already has, because the lite Phase 0 writes neither, and that it carries no
 DOCS path where no DOCS is owed (`phase-0` § 0.3).

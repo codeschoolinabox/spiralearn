@@ -59,15 +59,17 @@ whole-repo green explicitly NOT the gate.
 
 Each worker brief carries: the module README's and DOCS' sections the function's
 contract touches, each named by file and heading and read whole — never either
-file whole, the human's rule — and every twin the `twin-doc` value names, read
-whole, and the types paths (at `ddd: off`, the types and only the README and
-DOCS the module already has — its lite Phase 0 writes neither; no DOCS path
-where none is owed); the function's own stub, the stubs of its in-module
-callees, which the plan's DAG lists (none for a function with none) — their
-JSDoc and signatures, and the JSDoc of whatever its code imports from outside
-the module, are all the worker may read of other functions' code; and the
-callees' test file paths, opened only on request, the human's rule — read here
-as: where the worker's own work needs one, each it opened named in its DONE
+file whole, the human's rule — and, where the function's JSDoc cites a section
+of a twin the `twin-doc` value names, that section — never a twin whole, the
+human's rule: the orchestrator, the Phase-0 reviewer and step 9's reviewer read
+the twins whole — and the types paths (at `ddd: off`, the types and only the
+README and DOCS the module already has — its lite Phase 0 writes neither; no
+DOCS path where none is owed); the function's own stub, the stubs of its
+in-module callees, which the plan's DAG lists (none for a function with none) —
+their JSDoc and signatures, and the JSDoc of whatever its code imports from
+outside the module, are all the worker may read of other functions' code; and
+the callees' test file paths, opened only on request, the human's rule — that
+is, where the worker's own work needs one, each it opened named in its DONE
 report; the cluster contract, the pasted baselines, and the instruction to read
 only the skill sections the brief names, by file and heading — never a whole
 skill — and `DEV.md` only where a named section cites it. Callee stubs and tests
@@ -110,9 +112,10 @@ and `git log --no-walk --oneline <its SHAs after the last mark> -- AGENTS.md`
 — `<base tip>` the one make printed — lists every governance file the branch
 changed, committed, staged or modified (a new file not yet added is not listed);
 a peer session's governance commit is not on that list. Spawn workers as
-`subagent_type: tdd-worker`, with no `model` parameter — its definition pins
-Sonnet, and a parameter would override that — the registered contract covers the
-cluster, the commit form, and DONE/BLOCKED/FLAG reporting.
+`subagent_type: tdd-worker`, with the `worker` dial's model as the `model`
+parameter where the dial is not its default — its definition pins Sonnet, the
+default — the registered contract covers the cluster, the commit form, and
+DONE/BLOCKED/FLAG reporting.
 
 A wave batch's brief carries the approved template's shared sections once and
 each function's own sections in a block of its own — its paths, its empty
@@ -127,8 +130,8 @@ by heading and name, never by number), applied to launches: before each wave, a
 fresh agent holding only the launch prompts plus repo access reports where each
 worker would stumble, guess, or block. It is one round, the human's rule: apply
 its must-fix findings first, record its MINORs in the plan file, and re-validate
-nothing. The check is a validator, not a review node: it is spawned with no
-`model` parameter and inherits the session's tier
+nothing. The check is a validator, not a review node: it is spawned on the
+`plan` dial's model, by default the session's, inherited with no parameter
 ([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch)).
 
 ## 5. Run the wave
@@ -147,11 +150,14 @@ only as that section gives.
 Each worker runs [the `one-shot` skill](../one-shot/SKILL.md)'s cluster, and the
 orchestrator's duties are these:
 
-- **Plan mode first**, with its Plan-agent pass — short, because Phase 0 settled
-  the design: the DAG of slices and the template of the worker briefs, which the
-  human approves at the feature's gate — or, where no gate fires, on the lite
-  path or path B, in plan mode — before any worker spawns; each slice's briefs
-  are filled from that template and the slice's commit.
+- **No plan mode for a wave after a gated Phase 0** — its slices and their
+  workers — the human's rule. The DAG of slices and the template of the worker
+  briefs are approved before any worker spawns: at the feature's gate where it
+  fired, so each wave goes straight to its baselines (§ 2) and its decomposition
+  check (§ 4), with no plan mode and no Plan-agent pass; where no gate fires —
+  on the lite path, or on path B without its step-6 gate — in **plan mode
+  first**, with its Plan-agent pass, short because Phase 0 settled the design.
+  Each slice's briefs are filled from that template and the slice's commit.
 - **The session's worktree first**
   ([AGENTS.md § Git Policy](../../../AGENTS.md#git-policy)): made before any
   spawn, one per session, never per worker. Every brief and prompt names its
@@ -189,14 +195,15 @@ orchestrator's duties are these:
   apart from the digest: for a worker spawned after an earlier worker's DONE in
   the session, one line in the orchestrator's own words of the commands that
   needed care and the hook refusals the earlier workers' reports and its re-runs
-  gave, only what bears on this function's commands, `none` where nothing does —
-  a record of what happened, never a command or step the brief does not carry,
-  the brief and the skills binding over it, which the brief states to the
-  worker; a lesson that would change a brief command goes to the human as a FLAG
-  — and the exact sections to read, by file and heading
-  ([§ 3](#3-every-brief-is-a-cold-start)): of the `one-shot`, `conventions` and
-  `commit` skills, whose SKILL.md files the worker's definition preloads and it
-  does not re-read, and
+  gave, only what bears on this function's commands, `none` where nothing does,
+  and never carried into a later session, where a lesson that recurs goes into
+  the tally below for its sensor proposal — a record of what happened, never a
+  command or step the brief does not carry, the brief and the skills binding
+  over it, which the brief states to the worker; a lesson that would change a
+  brief command goes to the human as a FLAG — and the exact sections to read, by
+  file and heading ([§ 3](#3-every-brief-is-a-cold-start)): of the `one-shot`,
+  `conventions` and `commit` skills, whose SKILL.md files the worker's
+  definition preloads and it does not re-read, and
   [checklist 4](../adversarial-review/checklists.md#4-code) with
   [`adversarial-review` § Implementation audit](../adversarial-review/SKILL.md#implementation-audit)
   for step 9, and
@@ -218,14 +225,16 @@ orchestrator's duties are these:
   ([`adversarial-review` § Before a review spawns](../adversarial-review/SKILL.md#before-a-review-spawns),
   [`one-shot` § The cluster](../one-shot/SKILL.md#the-cluster)): a fresh
   `reviewer` on [checklist 4](../adversarial-review/checklists.md#4-code),
-  handed the brief's own paths and its command block, word for word, the parent
-  SHA, and — as data — the report's files, `signal:` lines and bundle, the
-  commands and summary lines the report pasted; a file in the report outside the
-  brief's paths is a FLAG for the human. The reviewer re-runs only read-only
-  commands it builds from the brief, over the brief's paths in single quotes,
-  never the report's text and never step 4's coverage run, which deletes its
-  reports directory. At `diff` or `trace` the orchestrator first runs the
-  per-commit security trigger over the brief's own paths as staged,
+  handed the brief's own paths, its settings line and its command block, word
+  for word, the parent SHA, each twin its settings line's `twin-doc` value
+  names, by path (none at `twin-doc: none`), and — as data — the report's files,
+  `signal:` lines and bundle, the commands and summary lines the report pasted;
+  a file in the report outside the brief's paths is a FLAG for the human. The
+  reviewer re-runs only read-only commands it builds from the brief, over the
+  brief's paths in single quotes, never the report's text and never step 4's
+  coverage run, which deletes its reports directory. At `diff` or `trace` the
+  orchestrator first runs the per-commit security trigger over the brief's own
+  paths as staged,
   `npm run check:security-trigger -- -- <each brief path that is staged, quoted>`,
   and, where it fires, the same reviewer also reads the security item and gives
   the pass's line
@@ -293,10 +302,10 @@ orchestrator's duties are these:
 - **After the last DONE**, the browser-split tests and the second build, as that
   section gives them.
 - **The tally.** The orchestrator keeps every `signal:` line from every DONE,
-  every digest line, and every routed review point with whether its worker added
-  it, in its plan's ledger; when one recurs across functions it proposes a
-  sensor — a lint rule or a test first, a guide line last — and the human
-  decides.
+  every digest line, every lesson that recurs, and every routed review point
+  with whether its worker added it, in its plan's ledger; when one recurs across
+  functions it proposes a sensor — a lint rule or a test first, a guide line
+  last — and the human decides.
 - **Continuity at every wave boundary, and proactively before context fills:**
   update the campaign memory and the plan file's RESUMPTION POINT. Session
   interruptions are survivable exactly to the extent these artifacts are

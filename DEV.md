@@ -269,10 +269,14 @@ Within scope, four kinds of documentation, with strict separation:
     narrative — that goes in the commit message or git history. The contract is
     in present tense.
 - **Plan files** (per-task scratchpad files; for the Claude Code workflow these
-  live at `~/.claude/plans/*.md`, other tools use their own location): context,
-  scope, review rounds, open questions, verification. Ephemeral; deleted or
-  archived when the task lands. May contain process narrative as long as it's
-  pruned aggressively
+  live at `~/.claude/plans/*.md`, other tools use their own location): the state
+  of the work, not its history — the human's rule: the RESUMPTION POINT, the
+  open items and readings, the rulings on the work, the ledger — SHAs, one
+  verdict line per review, pass lines, base tips and lists of what was dropped,
+  which the reviews read — a trial's owed record, and the fan-out's signal tally
+  and lessons line, which later briefs and sensor proposals read; no histories,
+  tallies or lessons blocks beyond those, git keeping what was done. Ephemeral;
+  deleted or archived when the task lands, pruned as it goes
   ([HUMANS.md § Plan-clutter discipline](./HUMANS.md#plan-clutter-discipline)
   covers the pruning).
 - **Handoff files** (`*-HANDOFF.md` at repo or directory root,
@@ -281,6 +285,10 @@ Within scope, four kinds of documentation, with strict separation:
   snapshots, cross-stream coordination all live here. Handoffs are transitional
   scaffolding, deleted when their migration completes (git history retains
   them); they are never a durable source of truth — the end-state docs are.
+  `.planning-handoffs/RESUME.md` is the one index of open threads, pointers only
+  — the human's rule: each entry names its thread, the file and section to
+  resume from and what the thread is, its status living in that file; a session
+  edits it only when it opens or closes a thread.
 - **Git history** (commit messages, `git log`, PR descriptions): what was
   changed and why, captured at commit time. Review history, rejected
   alternatives, prior attempts, "we tried Y before X" narratives — all go here.
@@ -598,8 +606,14 @@ comments and test titles included (JSDoc, line and block comments, `#` comments,
 `describe` and `it` names), say the way things are and why that is the right
 choice. They name no task: no review or finding (`full review BLOCKER 1`), no
 ruling, ruling id or ruling date (`(human ruling …)`, `R-8`), no campaign,
-increment, wave, ledger row, plan or handoff. That history is not kept, but for
-a commit made before `9487853f`, in its body: in a module's docs or code it is
+increment, wave, ledger row, plan or handoff, no sourced-claim tag
+(`[measured: …]` and its kin, which plans, handoffs and review reports carry)
+and no stale status (`not yet built`, `coming soon`, `when it lands`).
+`npm run check:provenance` lists the ones a pattern finds — a ruling with a date
+beside it, a `[measured:` tag, those status phrases — in every file this rule
+binds, and `check:merge` refuses them in a file the branch touches; the rule
+binds the rest too, which no check finds. That history is not kept, but for a
+commit made before `9487853f`, in its body: in a module's docs or code it is
 bloat and a drift risk.
 
 The rule binds **on touch, per file**: a commit that changes such a file's
@@ -643,7 +657,7 @@ recorded on every commit
 ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)):
 
 ```text
-work: software · twin-doc: none · ddd: on · tests: full · review: <the session's alias> · security: off · batch: function · batch-review: function · prospective
+work: software · twin-doc: none · ddd: on · tests: full · review: <the session's alias> · security: off · batch: function · batch-review: function · worker: sonnet · plan: <the session's alias> · prospective
 ```
 
 Unnamed paths are software work. Nothing about that default is a lapse — it is a
@@ -708,8 +722,8 @@ whole reason they are two kinds:**
 ### The dials
 
 The dials name **how heavily work is designed, tested and reviewed** — `ddd`,
-`tests`, `review`, `security`, `batch`, `batch-review`, their values and
-defaults in
+`tests`, `review`, `security`, `batch`, `batch-review`, `worker`, `plan`, their
+values and defaults in
 [the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line).
 They are a separate question from `twin-doc` and from the kind of work. No dial
 removes a review node: each review fires at its node or as the full review
@@ -942,9 +956,10 @@ For quick reference:
    [the `one-shot` skill](./.claude/skills/one-shot/SKILL.md#the-cluster), any
    other change per increment → Phase 2 (see below)
 3. Keep the `README.md` current in each affected directory that has one
-4. Run quality checks before each commit — scoped to what you changed, because
-   repo-wide lint carries known debt under incremental burndown (CI runs
-   `npm run lint` non-blocking for the same reason):
+4. Run quality checks before each commit — scoped to what you changed;
+   `check:merge` and CI run `npm run lint` blocking, `lint:js`'s ESLint warnings
+   capped (`--max-warnings`) at the count the tree held when lint became
+   blocking:
 
 ```bash
 npx eslint <changed files>                        # code + .mdx
@@ -956,8 +971,9 @@ npm run typecheck:scripts                         # when you changed a file unde
 ```
 
 `npm run validate` (typecheck + governance check + hook tests + format check +
-test + lint, lint last; it omits `typecheck:scripts`) is the full aspirational
-gate — restore it as the per-commit gate once the lint debt clears.
+test + lint, lint last; it omits `typecheck:scripts` and the build) runs those
+checks repo-wide, the browser test project included; `check:merge` runs CI's
+steps, the build among them, and is the merge's gate.
 
 ### 3. Conventions Checklist
 
@@ -1186,8 +1202,8 @@ instead —
     file under `scripts/`, `npm run typecheck:scripts` (each baseline-delta; the
     root `tsc` checks `src/**` only), the unit project for this module
     (`./node_modules/.bin/vitest run --project unit <paths>`), and the per-file
-    lint checkpoints from steps 4/6/8/10. Repo-wide `npm run lint` is a known
-    red under incremental burndown; the per-file checkpoints are the gate.
+    lint checkpoints from steps 4/6/8/10. Repo-wide `npm run lint` blocks at
+    `check:merge` and in CI; the per-file checkpoints catch a file's lint first.
 14. **Verify docs match implementation** — update README.md, and DOCS.md where
     one is owed, if behavior or structure changed during TDD
 15. **Atomic commit** — one behavior per commit, after its own review. No
@@ -1278,8 +1294,8 @@ push prompt:
    `scripts/`, `npm run typecheck:scripts`, each clean at the measured baseline
    (the root `tsc` checks `src/**` only), the unit project green for every
    changed module (`./node_modules/.bin/vitest run --project unit <paths>`), and
-   per-file lint checkpoints clean on every changed file. `npm run validate`
-   remains the aspirational full gate while the repo-wide lint debt burns down.
+   per-file lint checkpoints clean on every changed file. `check:merge` then
+   runs repo-wide lint, blocking.
 2. **The full review** — at the end of the session, after the session's security
    review where one runs,
    [checklist 8](./.claude/skills/adversarial-review/checklists.md#8-the-full-review)
@@ -1391,18 +1407,24 @@ reviews too
 ([the `handoff` skill § 4](./.claude/skills/handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off)).
 The `fanout` skill § 4 launch check
 ([the `fanout` skill § 4](./.claude/skills/fanout/SKILL.md#4-validate-the-decomposition-context-free-mandatory)),
-or a checker a brief adds before a review, gets no `model` parameter and, where
-its agent definition pins none, inherits the session's. The handoff's
+or a checker a brief adds before a review, and the Plan-agent pass get the
+`plan` dial's model as their `model` parameter — the human's dial, by default
+the session's model, which they then inherit with no parameter. The handoff's
 context-free check is a review node, on the dial's model
 ([the `handoff` skill § 3](./.claude/skills/handoff/SKILL.md#3-validate-context-free-mandatory)).
-The worker is the other way round: the registered `tdd-worker` pins
-`model: sonnet` in its frontmatter, the human's rule. A one-shot is bounded by
-its Phase 0 suite, its coverage gate, at `tests: full`, Stryker, and a checklist
-4 review on the `review` dial's model — so a weaker worker shows up as rerolls
-and BLOCKED reports, a cost; what no review at step 9 reads is a point the
-worker declines, which the full review reads from the ledger. A spawner passes
-no `model` to a worker either
+The worker's model is the `worker` dial's — the human's, by default `sonnet`,
+which the registered `tdd-worker` pins in its frontmatter; at another value the
+spawner passes it as the `model` parameter, and the settings line records it. A
+one-shot is bounded by its Phase 0 suite, its coverage gate, at `tests: full`,
+Stryker, and a checklist 4 review on the `review` dial's model — so a weaker
+worker shows up as rerolls and BLOCKED reports, a cost; what no review at step 9
+reads is a point the worker declines, which the full review reads from the
+ledger. A spawner passes a worker no `model` but the dial's
 ([the `one-shot` skill § Who runs it](./.claude/skills/one-shot/SKILL.md#who-runs-it)).
+The session's own model — the orchestrator's, and the Phase 0 it writes — is the
+one the human launches it on; an Opus Phase 0 under a Fable orchestrator is the
+human's `/model` switch at the Phase-0 gate, the rule below for a mid-session
+switch applying.
 
 Reasoning: a review should track or exceed the authoring model's tier — a
 reviewer below the author's tier is the most likely to rubber-stamp the author's
@@ -1474,9 +1496,14 @@ forbidden is the route, not the destination: **you never reason from _"this
 increment is mechanical"_ to a cheaper anything**, because that classification
 is the move [AGENTS.md § Execution mechanics](./AGENTS.md#execution-mechanics)
 forbids, whatever it is then used to justify. Reasoning effort is the human's
-too, and is deliberately not covered by any of this — it is not modeled here,
-and [HUMANS.md § Model selection rules](./HUMANS.md#model-selection-rules) says
-why.
+too. One rule sets it, the human's: a parent sets each session it started to
+`high` effort while it plans and `medium` while it executes, since planning
+wants the deeper pass and execution runs against an approved plan —
+`set_session_effort` when it starts the session and after it approves the
+session's plan, the app asking the human where it does; a plan the human
+approves, or a re-entry into plan mode, the human sets in the app. A subagent's
+effort is not set: whether a spawn inherits it is unmeasured
+([HUMANS.md § Model selection rules](./HUMANS.md#model-selection-rules)).
 
 ## Linting Conventions
 
@@ -1515,9 +1542,10 @@ use the underlying tools directly:
 ### Pre-commit Hooks
 
 Husky runs one checker automatically: the staged-format checker before each
-commit and each merge commit (`.husky/pre-commit`, `.husky/pre-merge-commit`);
-no hook checks the commit message, the human's rule; its bypass is the human's,
-never an agent's
+commit and each merge commit (`.husky/pre-commit`, `.husky/pre-merge-commit`),
+in the shared tree and in an agent worktree `worktree:make` made, which gets a
+copy of `.husky/_`; no hook checks the commit message, the human's rule; its
+bypass is the human's, never an agent's
 ([scripts/README.md § Staged-format checker](./scripts/README.md#staged-format-checker),
 "the bypass"):
 
@@ -1532,7 +1560,7 @@ and nothing is fixed there: the committer formats their own files first (the
 prettier row of the per-file checkpoints above). **Linters do not run in the
 hook** — `--fix` applies fixers regardless of severity (warn-level autofixes
 land as readily as errors), so lint violations are caught by the per-file
-checkpoints and `npm run validate`, never by the hook.
+checkpoints and, blocking, by `check:merge` and CI, never by the hook.
 
 ### Enforced Conventions
 

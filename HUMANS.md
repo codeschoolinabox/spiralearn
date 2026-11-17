@@ -38,7 +38,7 @@ checks run before anything that spends tokens.
 
 ```mermaid
 flowchart TD
-    S["SESSION START · repo-facts baselines · plan mode + Plan agent + alignment check<br/>your dials: ddd · tests · review · security · batch · batch-review"] --> K{kind of work?}
+    S["SESSION START · repo-facts baselines · plan mode + Plan agent + alignment check<br/>your dials: ddd · tests · review · security · batch · batch-review · worker · plan"] --> K{kind of work?}
     K -->|"A · new code"| DA{ddd?}
     K -->|"B · change to existing code"| DB{ddd?}
     K -->|"C · docs / governance / prose"| C1
@@ -72,8 +72,7 @@ flowchart TD
         AF -->|REROLL all artifacts| A1
         AF -->|HUMAN| AH[[human]]
         A6 -->|changes asked| A1
-        A6 -->|approved| A7[handoff skill]
-        A7 --> A8{{"REVIEW of the handoff · checklist 5, fresh"}}
+        A6 -->|approved| A7["the same session · RESUMPTION POINT current (on trial)"]
     end
 
     subgraph B["B · DELTA PHASE 0"]
@@ -92,7 +91,7 @@ flowchart TD
         B5 -->|changes asked| B0
     end
 
-    A8 -->|"pass, or must-fix applied once · MINORs to the plan · not re-validated · fresh session"| SLC
+    A7 --> SLC
     B4 -->|no| SLC
     B5 -->|approved| SLC
     L4 --> P1
@@ -111,7 +110,7 @@ flowchart TD
     SLK --> P1["fanout skill: baselines measured · decomposition checked context-free · the build before the first worker"]
     P1 --> PA{{"human approval of the DAG + brief template · at the gate, or in plan mode where none fired"}}
     PA -->|changes asked| P1
-    PA -->|approved| SP["orchestrator spawns a FRESH tdd-worker per function (per wave batch at batch: wave; a reroll always per function), serial only along type edges<br/>brief: README + DOCS sections it touches + twins whole · types · its own and its callees' stubs · callees' tests on request · attempt digest, empty at first"]
+    PA -->|approved| SP["orchestrator spawns a FRESH tdd-worker per function (per wave batch at batch: wave; a reroll always per function), serial only along type edges<br/>brief: README + DOCS sections it touches + a twin section its JSDoc cites · types · its own and its callees' stubs · callees' tests on request · attempt digest, empty at first"]
     SP --> W1
 
     subgraph CL["CLUSTER · ⇉ one fresh worker per function or wave batch, never the orchestrator · steps 3–8 run cheapest first, the first failure stops the run, each pasted with its output · signal: lines"]
@@ -215,7 +214,7 @@ flowchart TD
     classDef script fill:#d5f2d5,stroke:#2e7d32,color:#1a1a1a
     class A6,B5,PA,LH,AH,BH,SLX,TH,CH,DH,FL,SB,WH,VS,PUSH human
     class S,LQ,A0,B0,L0,A1,SLC,W1,W2,T1,C1,D1,A7,P1,SP,RR,J,UT,HO,VF,SX,FX,DCF agent
-    class ICE,L3,A3,A8,B2,SLR,W9,C3,D4,T3,VR,SR1,SR2,SV,FR,FV review
+    class ICE,L3,A3,B2,SLR,W9,C3,D4,T3,VR,SR1,SR2,SV,FR,FV review
     class L1,L2,A2,A4,B1,BU,SLG,W3,W4,W5,W6,FZ,W8,C2,D2,D3,T2,V1,V2,DC,L4,A5,B3,SLK,W10,C4,D5,T4 script
 ```
 
@@ -242,11 +241,11 @@ flowchart TD
   — under `src/lib/study-lenses/**`, `npm run lint:fix:study-lenses -- <files>`
   → `npx prettier --write` on own files → `npx tsc --noEmit` (and
   `npm run typecheck:scripts` for a file under `scripts/`) → `npx eslint` →
-  `npx markdownlint-cli2 --no-globs` → `npm run lint:names` →
+  `npx markdownlint-cli2 --no-globs <your .md files>` → `npm run lint:names` →
   `npx prettier --check`.
 - **Git hooks:** pre-commit and pre-merge-commit refuse a commit recording a
-  file prettier would reformat or cannot parse; no hook checks the commit
-  message.
+  file prettier would reformat or cannot parse, in the shared tree and in an
+  agent worktree `worktree:make` made; no hook checks the commit message.
 - **Steering loop:** workers copy their `signal:` lines into DONE; the
   orchestrator tallies them across functions and, when a signal recurs, proposes
   a new sensor (a lint rule, a test) first and a guide line last; you decide.
@@ -339,10 +338,13 @@ flowchart TD
   `ddd` (`on`; `off` takes the lite path), `tests` (`full`: properties and
   Stryker; `examples` turns both off), `review` (the model every review runs on;
   the session's own by default), `security` (`off`, `diff` or `trace`; `off` by
-  default), and `batch` and `batch-review` (`function` by default; `wave` lets
-  one worker write, or one reviewer review, a wave batch — never suggested by
-  the agent). The agent asks, at a Phase 0, for each one you have not set,
-  recommending its default, and your silence takes the default.
+  default), `batch` and `batch-review` (`function` by default; `wave` lets one
+  worker write, or one reviewer review, a wave batch — never suggested by the
+  agent), `worker` (the model every `tdd-worker` runs on; `sonnet` by default)
+  and `plan` (the model the Plan-agent pass and the decomposition and pre-review
+  checks run on; the session's own by default). The agent asks, at a Phase 0,
+  for each one you have not set, recommending its default, and your silence
+  takes the default.
 - **The twin ask**, at Phase 0: whether this work owes a twin document, and on
   "yes", which model. Silence records `twin-doc: none` — unless a twin's file or
   directory is already in the tree, whose value silence keeps.
@@ -353,12 +355,18 @@ flowchart TD
   ([`phase-0` § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite));
   never on the lite path. You read the README, any DOCS, the types and stubs,
   the DAG of slices and the brief template — approving the types is approving
-  what runs in parallel.
+  what runs in parallel. Unless you have switched it off, where another session
+  started the one that wrote the Phase 0, that parent stands in for you at this
+  gate, on PROCEED or a CONSIDER resolved — but a gate carrying a reading of the
+  one-shot's left unanswered still comes to you
+  ([AGENTS.md § Two-Tier Autonomy](./AGENTS.md#two-tier-autonomy)); "delegation
+  off" brings it back to you.
 - **What stops work until you answer:** a reviewer's PAUSE; a FLAG — a
   user-visible change you marked `🔍 human`, or whose observation the agent
   cannot name, take, see or judge, or the plan never named, a test that adds to
   the contract, an inter-file contract change, a twin divergence; the tripwire;
-  an ambiguity a slice finds, for 15 minutes
+  an ambiguity a slice finds, and every question put to you whose rule states no
+  default, for the work that depends on it
   ([› DEV.md and AGENTS.md](#devmd-and-agentsmd)); a REROLL line whose failing
   signals are not `signal:` lines or whose tests fall outside the function's
   test files; an unproven or contested equivalent mutant; the 🔍 checkpoint when
@@ -424,6 +432,10 @@ reinterpretations do not ("let's just go" is not "skip plan mode").
 - **"trivial fix mode"** — a typo, lint or format fix in one file with no
   public-API surface; it does not apply to a public type, an exported signature,
   a peer-file contract or a DOCS data flow, and Always Works™ still applies.
+- **"delegation off"** / **"delegation on"** — in any session: whether a parent
+  stands in for you at its sessions' three delegated gates
+  ([AGENTS.md § Two-Tier Autonomy](./AGENTS.md#two-tier-autonomy)); on until you
+  say off.
 - **"meta mode"** — planning or reading, no code expected.
 - **"explore only, no edits"** — research; read and report.
 - **"script fan-out, my call"** — authorizes the probe run of a script-driven
@@ -501,15 +513,15 @@ source; in the browser, you saw what the agent said you would.
 
 ## Session sizing rules
 
-- **One Phase 0 per session**, then a fresh session for its slices and workers;
-  the agent reminds you, and pushing through is your call.
-- **No size bound, on trial** — no context size is a reason to hand off: a
-  session runs on through compaction, its RESUMPTION POINT kept current, and
-  resumes after a summary without stopping to check with you; only the handoff
-  tests (design ahead, absorbed reconciliations, a repeated lesson), a context
-  the agent judges unhelpfully cluttered and the handoff Phase 0 owes before its
-  slices call one, and it notes in its plan any slip it judges came from a
-  compaction
+- **One Phase 0 per session** — on trial, the session that wrote it goes on,
+  after your gate, to run its slices and workers, its RESUMPTION POINT current
+  at the gate; a new Phase 0 surfacing mid-build goes to a fresh session;
+  pushing through is your call.
+- **No size bound** — no context size is a reason to hand off: a session runs on
+  through compaction, its RESUMPTION POINT kept current, and resumes after a
+  summary without stopping to check with you; only the handoff tests (design
+  ahead, absorbed reconciliations, a repeated lesson) and a context the agent
+  judges unhelpfully cluttered call one
   ([the `handoff` skill § Handoff agency](./.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call)).
   The context gauge (a UserPromptSubmit hook,
   [scripts/README.md § Context gauge](./scripts/README.md#context-gauge)) still
@@ -527,17 +539,27 @@ source; in the browser, you saw what the agent said you would.
 
 - **The strongest tier (Opus, or Fable) for design:** Phase 0, a slice's rules
   and suite, plan authoring, hard or cross-cutting refactors.
-- **Sonnet for the workers**, by the `tdd-worker` pin; their reviews run on your
-  `review` dial's model. Keep the session at the tier its own validators and
-  reviews should run at — a cheaper session buys cheaper reviews. Sonnet also
-  for lint and format cleanup, single-file fixes, routine doc edits and Explore
-  reads; Haiku for moves, renames and trivial reads.
+- **Sonnet for the workers** by default, the `tdd-worker` pin, and whatever your
+  `worker` dial sets; their reviews run on your `review` dial's model, and the
+  Plan-agent pass, the decomposition check and a brief's pre-review checkers on
+  your `plan` dial's (the handoff check is a review, on `review`). A Fable
+  orchestrator with Opus workers and Opus reviews is `worker: opus` and
+  `review: opus`; an Opus Phase 0 under it is launching on Opus and switching to
+  Fable at the Phase-0 gate. At the `review` and `plan` dials' defaults, keep
+  the session at the tier its own validators and reviews should run at — a
+  cheaper session buys cheaper reviews. Sonnet also for lint and format cleanup,
+  single-file fixes, routine doc edits and Explore reads; Haiku for moves,
+  renames and trivial reads.
 - **Switch tier at a clean commit boundary, and tell the agent:** it cannot see
   the switch, since its environment block goes stale at that event. A downgrade
   with work standing fires a full review, at the dial's default on the
   pre-switch model; an upgrade needs none.
-- **Reasoning effort is yours and not modelled:** whether a subagent inherits it
-  has never been measured, so no rule keys off it.
+- **Reasoning effort is yours:** a parent sets each session it started to `high`
+  when it starts it and `medium` once it approves its plan, the app asking you
+  where it does; a plan you approve, or a re-entry into plan mode, you set in
+  the app ([DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)). A
+  subagent's effort is not set: whether a spawn inherits it has never been
+  measured.
 
 The reasoning lives in
 [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch).
@@ -550,8 +572,12 @@ A live plan is what we are doing now, not what we considered — its ledger of
 SHAs, verdicts, drops and work rulings is part of what is live. When a decision
 lands, prune the rejected alternatives and the history to git; on resume, ask
 whether a cold agent could act from the plan alone. Redirect an agent that adds
-"considered alternatives": _"Drop the history. Keep only what's still live."_
-End-state docs keep process out entirely
+"considered alternatives": _"Drop the history. Keep only what's still live."_ A
+plan holds no history, tallies or lessons blocks beyond a trial's record, the
+fan-out's signal tally and its lessons line, and no reviewer raises a finding on
+its form, only on a review that never ran or a false or unsupported claim a
+later reader acts on ([› DEV.md and AGENTS.md](#devmd-and-agentsmd)). End-state
+docs keep process out entirely
 ([DEV.md § What goes in docs vs. plans vs. handoffs](./DEV.md#what-goes-in-docs-vs-plans-vs-handoffs)).
 
 ---
@@ -586,17 +612,23 @@ replace a review.
 - `.claude/hooks/` — the governance-guard denies bad command shapes (unscoped
   commits and `commit -i`, autofix, stash, index sweeps, hook bypasses,
   `git merge --no-commit`, `git worktree remove` of anything but one
-  `.worktrees/<name>`, or with force given twice, and a `git commit` on this
-  repository's `main` — the one rule that reads state, the payload's `cwd` and
-  the repository's HEAD); the governance-advisory relays the checker's findings
-  after an edit. It binds only a session rooted at this repository. After any
-  hook edit: `npm run test:hooks`.
+  `.worktrees/<name>`, or with force given twice, a `git commit` on this
+  repository's `main` (`main-commit`), a pathspec commit no opener precedes
+  (`commit-opener`), and a shell write onto a file under `src/`
+  (`src-shell-write`) — `main-commit` and `src-shell-write` reading the
+  payload's `cwd`, `main-commit` the repository's HEAD too); the
+  governance-advisory relays the checker's findings after an edit. It binds only
+  a session rooted at this repository. After any hook edit:
+  `npm run test:hooks`.
 - `.husky/` — pre-commit and pre-merge-commit refuse a commit recording a file
   prettier would reformat or cannot parse; no hook checks the commit message or
   re-runs the security trigger, your rule (S4b-R335, under [› commit](#commit)).
-  Every linked worktree reads `core.hooksPath` from the main checkout's
-  `.git/config` (`git config --show-origin --get-all core.hooksPath`); whether
-  pre-merge-commit fires in a nested agent worktree is not yet measured.
+  Every linked worktree reads `core.hooksPath` (the relative `.husky/_`) from
+  the main checkout's `.git/config`, so a hook runs in an agent worktree only
+  where `.husky/_` exists there: `worktree:make` copies it into each worktree it
+  makes; an older worktree gets it copied by hand
+  (`mkdir <wt>/.husky/_ && cp -p .husky/_/* .husky/_/.gitignore <wt>/.husky/_/`
+  from the shared tree).
 
 **Agent worktrees:** agents make and remove their own under
 [AGENTS.md § Git Policy](./AGENTS.md#git-policy) (`npm run worktree:make`,
@@ -650,7 +682,9 @@ by hunk — stand as written (S4b-R530, under
 - **Architectural decisions across modules** — ask for the implications of A vs
   B, then decide.
 - **The types at your gate** — they define the DAG the agent fans out over;
-  approve them deliberately, not as "just types".
+  approve them deliberately, not as "just types". A parent stands in at that
+  gate unless you switch it off: say "delegation off" for work whose types you
+  want to read yourself.
 - **Pushing and history** — the agent commits each increment, announced with its
   SHA, so you can audit and revert; it never pushes, and its own merges are
   `--no-ff` merge commits. Your own merge of this branch takes a merge commit or
@@ -747,22 +781,38 @@ several rulings from one ask batch: S4b-R507 "Plan approval ruled it
 S4b-R549 "All as recommended (Recommended)". No trial log of rounds and escaped
 defects is kept: the review lines with their rounds, in the session plan's
 ledger, the orchestrator's ledger of routed points and the SHA list are the
-record, since "git history can implicitly log what was done": S4b-R553 "ok". A
-point's severity sets what it owes — a BLOCKER or IMPORTANT point re-verified by
-its reviewer where the next sentence's rule owes it, a MINOR one logged in the
-plan or fixed with no re-verify, never re-reviewed — so a re-verify spends its
-tokens where a point can block
+record, since "git history can implicitly log what was done": S4b-R553 "ok". No
+finding is raised on a plan's or a ledger's form — a tag's or a line's form,
+review prose — only on a review that never ran or a false or unsupported claim a
+later reader acts on, in a RESUMPTION POINT, a handoff or a review report
+([checklist 8](./.claude/skills/adversarial-review/checklists.md#8-the-full-review)),
+since no record-form finding changed code, a check or a fact a later reader
+meets: audit-2026-11-16 #9 "Both (Recommended)", then "Both stands"; GR-R11
+"Both readings (Recommended)". A point's severity sets what it owes — a BLOCKER
+or IMPORTANT point re-verified by its reviewer where the next sentence's rule
+owes it, a MINOR one logged in the plan or fixed with no re-verify, never
+re-reviewed — so a re-verify spends its tokens where a point can block
 ([§ Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules)):
-SCM-R31 "ok". On trial, a base that moves again before the merge is re-reviewed
-only where its new range and the branch share a path, reading what the first
-pass reads over that range, since git's moved-base check is the lock and
+SCM-R31 "ok". A path-B change of 50 source lines or fewer — tests and docs not
+counted — gets one merged review at the worker's step 9 in place of its delta's,
+slices' and step 9's, the delta keeping its own where your step-6 gate fires,
+every check and the full review still run, since a fix that small does not repay
+three separate reviews beside its full review
+([§ Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)):
+audit-2026-11-16 #7 "[No preference]", then "Merge for small fixes"; GR-R9 "Keep
+delta review if gated (Recommended)"; GR-R10 "I'm ok with a line limit. would
+this still call for full static & dynamic gates though?", then "Keep all checks
+(Recommended)". A base that moves again before the merge is re-reviewed only
+where its new range and the branch share a path, reading what the first pass
+reads over that range, since git's moved-base check is the lock and
 `check:merge` re-runs over the merged tree; the risk you accept is a peer's
 change, with no common path, to a type or contract the branch uses that
 type-checks and passes the unit run but changes its meaning
 ([§ The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review)):
 SCM-R39 "great! write a prompt for the main session to start trialing these
 ASAP, even if it means rewriting governance", GV-R4 "First-pass shape
-(Recommended)".
+(Recommended)", kept as a standing rule: audit-2026-11-16 #4 "Keep, drop 'on
+trial' (Recommended)".
 [A CONSIDER is a real consider](./.claude/skills/adversarial-review/SKILL.md#resolution-rules):
 the reviewer proposes each fix, the author applies it or declines it in a line —
 a false claim or a runtime defect always fixed — and of the fixes applied as
@@ -787,9 +837,12 @@ review's merge order: S4b-R517 "Rule all as written (Recommended)".
 (`grep -n '^model:' .claude/agents/*.md` lists only `tdd-worker.md`), so a
 judgment-heavy review runs at the tier you pick, and writes only under the
 sandbox root its prompt names, because reviewers told only "read-only" still
-wrote. A matching review for a wave batch was wanted: S4b-R477 "(c) a matching
-pattern for reviewing batched one-shots is wanted", made a dial of its own by
-S4b-R478 "Two dials (Recommended)"; the wave-batch review stands as
+wrote. A checklist-4 review reads every twin the `twin-doc` value names, for
+twin-doc conformance, since a worker reads only the twin section its JSDoc
+cites: GR-R16 "ok to 1-10" (its reading 5). A matching review for a wave batch
+was wanted: S4b-R477 "(c) a matching pattern for reviewing batched one-shots is
+wanted", made a dial of its own by S4b-R478 "Two dials (Recommended)"; the
+wave-batch review stands as
 [`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)
 gives it, reading the functions awaiting review when it spawns, a later one its
 own fresh reviewer: S4b-R497 "As written; review those waiting (Recommended)"
@@ -801,15 +854,17 @@ agent last knows it stand as written (S4b-R537, under
 
 ### tdd-worker
 
-[`tdd-worker.md`](./.claude/agents/tdd-worker.md) pins `model: sonnet`, your
-rule: the written suite, the coverage gate, Stryker and a review on your dial's
-model all stand between a worker and its commit, so a weaker worker shows up as
-more rerolls — a cost, not a defect. At `batch: wave` one worker serves a whole
-wave batch
+[`tdd-worker.md`](./.claude/agents/tdd-worker.md) pins `model: sonnet`, the
+default of your `worker` dial, which sets every worker's model as `review` sets
+the reviewers' and `plan` the Plan agent's and checkers' (GR-R15 "with the
+option to have opus reviewers for cost/usage"); the pin is your rule: the
+written suite, the coverage gate, Stryker and a review on your dial's model all
+stand between a worker and its commit, so a weaker worker shows up as more
+rerolls — a cost, not a defect. At `batch: wave` one worker serves a whole wave
+batch
 ([`one-shot` § The wave batch](./.claude/skills/one-shot/SKILL.md#the-wave-batch)).
 Yours: after a change to its definition, ask for a probe from a later turn. Not
-yet ruled: the `Model:` line on a BLOCKED or FLAG report; whether a worker takes
-the session's effort.
+yet ruled: the `Model:` line on a BLOCKED or FLAG report.
 
 ### commit
 
@@ -832,8 +887,8 @@ suggested by the agent: S4b-R475 "New dial to integrate: `batch`, the human's,
 set per piece of work", S4b-R478 "Two dials (Recommended)", S4b-R483 "Both
 leaner (Recommended)", and the first commit carrying them, S4b-R493 "With both
 keys (Recommended)". A line without `batch` or `batch-review` reads as
-`function`, and the push-coverage reader's dial-key list lacking both stays safe
-while they come after `security`
+`function`, and the push-coverage reader's dial-key list lacking `batch`,
+`batch-review`, `worker` and `plan` stays safe while they come after `security`
 (`git grep -n 'DIAL_KEY =' -- scripts/lib/settings-line/find-settings-line.mjs`):
 S4b-R498 "Rule all as written (Recommended)". A rule amendment
 [lands alone in its commit](./.claude/skills/commit/SKILL.md#messages-and-bodies),
@@ -879,16 +934,33 @@ well without the README and DOCS as with them (its figures at
 [The static gate](./.claude/skills/phase-0/SKILL.md#the-static-gate) runs
 `npm run typecheck:scripts` for a file under `scripts/`, the root `tsc` checking
 `src/**` only (`tsconfig.json`'s `include`): S4b-R424 "ok to the static wroding
-change". On trial, an ambiguity the lite path's one-shot or a slice finds goes
-on with its recommended answer after 15 minutes unanswered
+change"; markdownlint is passed only the session's own `.md` files, since it
+lints any file it is given as markdown: GR-R1 "Hook runs the opener,Close the
+prettier gap,Stryker timeout,markdownlint on .md only". An ambiguity the lite
+path's one-shot or a slice finds waits for your answer
 ([§ Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)):
-SCM-R40 "great! write a prompt for the main session to start trialing these
-ASAP, even if it means rewriting governance". Yours: the one batched ask; your
-gate. Not yet ruled: a module without its own machine-twin document inheriting
-nothing until a canon is written; a data twin kept as a README section counting
-as present, and the data twin's format, which a second `data-model.md`
-(`git ls-files | grep data-model.md`) has made yours to rule; the criterion for
-admitting a twin value; how curriculum work reaches the twin ask.
+GR-R14 "yes, delegated approval.", to the proposal that every question wait,
+after your "wait, there's a timer on questions to me?! if you ask me something
+you wait for the answer". On trial, a Phase 0's plan in plan mode is short — the
+scope, the path, the asks, a DAG sketch and the risks, its workflow steps and
+its diagram named — since the one-shot writes the artifacts your gate reads
+([§ Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)):
+SCM-R36 "good idea", carried on as a trial: audit-2026-11-16 #3 "Trial into
+refactor (Recommended)". On trial, the session that wrote a Phase 0 runs its
+slices after your gate, with no handoff, its RESUMPTION POINT current at the
+gate, since a handoff there costs a context-free validator and a card you have
+to start, and the trial measures what it would have bought
+([§ Path A](./.claude/skills/phase-0/SKILL.md#path-a--a-new-module), step 7):
+GR-R5 "Drop step 7's handoff", GR-R6 "that middle option requires me present. go
+ahead and write the update you propose (no handoff after phase 0, updated
+resumption points, etc.). we'll trial it with the refactor". Yours: the one
+batched ask; your gate. The rest stands as written — a module without its own
+machine-twin document inherits nothing until its language's canon is written; a
+data twin kept as a README section counts as present; the data twin's format
+stays unpinned, the module's own call, with more than one committed
+(`git ls-files | grep data-model.md`); a twin value is admitted only by
+twins.md's stated criterion; how curriculum work reaches the twin ask stays an
+open seam: GR-R12 "Rule all as written (Recommended)".
 
 ### brainstorm
 
@@ -939,9 +1011,10 @@ S4b-R494 "REROLL it (Recommended)". The rest of
 written — its order, reports, commits, PAUSE, helpers, cross-calls and the
 `context:` digest line — and a context hand-off does not count toward the
 tripwire's five rerolls: S4b-R496 "As written; hand-off not counted
-(Recommended)". Not yet ruled: a Stryker run that stops before mutating as a
-FLAG; the reroll's guards; a browser-only branch's ignore pair; no build inside
-the cluster.
+(Recommended)". The rest of the cluster stands as written — a Stryker run that
+exits before mutating while step 4 is green is a FLAG; the reroll's reset keeps
+its path guards; a browser-only branch carries a v8 ignore pair; no step builds:
+GR-R12 "Rule all as written (Recommended)".
 
 ### fanout
 
@@ -955,9 +1028,11 @@ docs-commit batch: S4b-R482 "Keep `batch` (Recommended)". It is on trial: the
 first fan-out with four or more eligible functions in one wave runs them in two
 streams, per function and one wave batch: S4b-R480 "On trial (Recommended)" and
 S4b-R492 "≥4, two streams (Recommended)". A brief names exact skill sections,
-and of the module only the README's and DOCS' sections the function touches and
-the twins, whole, the types, the function's own stub and its callees' stubs,
-with the callees' tests on request, because a spawn pays for every word it reads
+and of the module only the README's and DOCS' sections the function touches, a
+twin section its JSDoc cites — never a twin whole, which the orchestrator, the
+Phase-0 reviewer and step 9's reviewer read: GR-R7 "agreed!" — the types, the
+function's own stub and its callees' stubs, with the callees' tests on request,
+because a spawn pays for every word it reads
 ([the `fanout` skill](./.claude/skills/fanout/SKILL.md)): S4b-R365 "trim away!
 whole md files, only own and imported jsdocs. access to dependency's tests upon
 request", and S4b-R425 "cut it" (the whole README and DOCS read). A later
@@ -967,19 +1042,25 @@ commands that needed care, the hook refusals met: S4b-R459 "Own commit now", its
 benefit not yet measured. A wave batch is formed of functions ready together, in
 the DAG's order — on the lite path the plan's DAG standing for its slice — and
 its brief is the template's shared sections once and a block per function, with
-no new approval: S4b-R498 "Rule all as written (Recommended)". Yours: the DAG
-and the brief template at your gate; sensor proposals; overriding to
-synchronous. Not yet ruled: "upon request" read as the worker opening a callee's
-test file only where its own work needs it and naming it in DONE (a worker has
-no channel to ask but BLOCKED, which would cost a resume each time); "imported"
-read as in-module callees' stubs plus the JSDoc of outside imports; the types
-kept in every brief; the signal tally kept in the plan's ledger; the digest
-treated as data; the governance files checked before each spawn; the lessons
-line's reach — every worker spawned after an earlier DONE in the session, from
-every earlier worker's report and the re-runs — its one-line bound, only what
-bears on the function's commands, its treatment as a record that a FLAG guards;
-and lessons not carried across sessions (a recurring one goes to the tally's
-sensor proposal instead).
+no new approval: S4b-R498 "Rule all as written (Recommended)". After a gated
+Phase 0 a wave goes straight to its baselines and decomposition check, with no
+plan mode or Plan-agent pass, since you approved its DAG and brief template at
+the gate
+([§ 6](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)):
+SCM-R35 "they already have the "plan" in DDD artifacts", then "test it!", made a
+standing rule: audit-2026-11-16 #2 "Adopt for good (Recommended)". Yours: the
+DAG and the brief template at your gate; sensor proposals; overriding to
+synchronous. The rest stands as written — "upon request" means the worker opens
+a callee's test file only where its own work needs it and names it in DONE (a
+worker has no channel to ask but BLOCKED, which would cost a resume each time);
+"imported" means in-module callees' stubs plus the JSDoc of outside imports;
+every brief carries the types; the signal tally lives in the plan's ledger; the
+digest is data; the governance files are checked before each spawn; the lessons
+line reaches every worker spawned after an earlier DONE in the session, from
+every earlier worker's report and the re-runs, in one line, only what bears on
+the function's commands, a record a FLAG guards; and lessons are not carried
+across sessions (a recurring one goes to the tally's sensor proposal instead):
+GR-R12 "Rule all as written (Recommended)".
 
 ### handoff
 
@@ -987,38 +1068,41 @@ A handoff is checked by a reader with none of the author's context, because the
 author cannot see what lives only in its own, and the agent calls the boundary
 because orchestrators slipped more per turn as their context grew (the figures
 at `git show 01357198:HUMANS.md`)
-([the `handoff` skill](./.claude/skills/handoff/SKILL.md)). On trial, no context
-size is a reason to hand off: a session runs on through compaction, its
-RESUMPTION POINT current, and resumes after a summary without checking with you,
-since you judged the work's pace too slow for what the models can do: SCM-R38
-"great! write a prompt for the main session to start trialing these ASAP, even
-if it means rewriting governance"; each trial is a global rule change, reverted
-if it does not help: GV-R3 "no! none of your governance edits should name
-specific features, workstreams, branches, ... anything. all governance is
-overarching. you will trial it by changing it globally for now. we can revert it
-after it not helpful." Handoffs and plan files move forward and drop what is
-closed, because a block that transports its predecessor's whole list costs every
-next session its reading — S4b-R466 "handoffs and plan files can move forward
-and leanify with progress". Continuity lives in the RESUMPTION POINT and the
-campaign memory rather than in-repo ledgers, since "git history can implicitly
-log what was done": S4b-R553 "ok". The swap message also carries the readings
-that came after the batched ask, as asks: S4b-R499 "Ask in the batch, no lists
-(Recommended)"; one you leave unanswered stays an open item of the RESUMPTION
-POINT and is asked again in the next batched ask: S4b-R506 "Carry + touch-area
-(Recommended)". A launch prompt is one line pointing at the RESUMPTION POINT,
-never a restatement of it, and the successor may be started with the app's
-`start_session`, its brief standing in for a pasted block — on the session's own
-model, in its worktree, started from its card or on your words; the context-free
-check is one round, its MINORs recorded and nothing re-validated
+([the `handoff` skill](./.claude/skills/handoff/SKILL.md)). No context size is a
+reason to hand off: a session runs on through compaction, its RESUMPTION POINT
+current, and resumes after a summary without checking with you, since you judged
+the work's pace too slow for what the models can do: SCM-R38 "great! write a
+prompt for the main session to start trialing these ASAP, even if it means
+rewriting governance", kept as a standing rule: audit-2026-11-16 #1 "Keep no
+bound (Recommended)"; it was trialled as a global rule change, to be reverted if
+it did not help: GV-R3 "no! none of your governance edits should name specific
+features, workstreams, branches, ... anything. all governance is overarching.
+you will trial it by changing it globally for now. we can revert it after it not
+helpful." Handoffs and plan files move forward and drop what is closed, because
+a block that transports its predecessor's whole list costs every next session
+its reading — S4b-R466 "handoffs and plan files can move forward and leanify
+with progress". Continuity lives in the RESUMPTION POINT and the campaign memory
+rather than in-repo ledgers, since "git history can implicitly log what was
+done": S4b-R553 "ok". The swap message also carries the readings that came after
+the batched ask, as asks: S4b-R499 "Ask in the batch, no lists (Recommended)";
+one you leave unanswered stays an open item of the RESUMPTION POINT and is asked
+again in the next batched ask: S4b-R506 "Carry + touch-area (Recommended)". A
+launch prompt is one line pointing at the RESUMPTION POINT, never a restatement
+of it, and the successor may be started with the app's `start_session`, its
+brief standing in for a pasted block — on the session's own model, in its
+worktree, started from its card or on your words; the context-free check is one
+round, its MINORs recorded and nothing re-validated
 ([the `handoff` skill § 4](./.claude/skills/handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off)):
 SCM-R29 "both options?" — yes to both. Yours: the swap — `/clear` or a fresh
 session, the model, or starting the successor's card; answering those asks. The
 rest stands as written — the rule read as reaching only what a block carries
-forward; a closed item named by its ruling id, SHA or own label; a done block
-moved below the RESUMPTION POINT; a new plan file started when its done blocks
-outweigh what is still open; the old file still read by the checks that read the
-plans' ledgers and SHA lists; the handoff check reading the swap message too:
-S4b-R517 "Rule all as written (Recommended)".
+forward; a closed item named by its ruling id, SHA or own label; a new plan file
+started when what it keeps of closed work outweighs what is still open; the old
+file still read by the checks that read the plans' ledgers and SHA lists; the
+handoff check reading the swap message too: S4b-R517 "Rule all as written
+(Recommended)". A done block leaves the plan, git and the ledger keeping what it
+did, and a session keeps no note of compaction slips, the no-size-bound rule
+being standing: GR-R16 "ok to 1-10" (its reading 4).
 
 ### governance-audit
 
@@ -1049,7 +1133,9 @@ was it worth deciding to spend hours yak shaving our wordsmithing?", SCM-R26 "so
 now the agent puts some real thought into what it's auditing? it should think
 about the goal of the sessino, how later agents will use/read the code, etc. and
 decide if the ceremony and governance are productive or distracting, and prepare
-suggestions to adjust and optimize goverenance et al". Yours:
+suggestions to adjust and optimize goverenance et al". Requests past 600k are
+reported as data, not as token waste, since no context size is a reason to hand
+off: audit-2026-11-16 #1 "Keep no bound (Recommended)". Yours:
 `/governance-audit`, with a window or none, and ruling its asks.
 
 ### DEV.md and AGENTS.md
@@ -1195,16 +1281,59 @@ suggestions to adjust and optimize goverenance et al". Yours:
   DEL-R6 "Yes, add the lock", built on path B: DEL-R4 "ddd: on, path B
   (Recommended)"; the remove command lifting the make lock alone, any other lock
   still refused: DEL-R5 "Unlock make's own lock (Recommended)".
-- [AGENTS.md § Two-Tier Autonomy](./AGENTS.md#two-tier-autonomy): on trial, a
-  reading or ambiguity of the agent's own that you leave unanswered for 15
-  minutes goes ahead on its recommendation, for the same pace: SCM-R40 "great!
-  write a prompt for the main session to start trialing these ASAP, even if it
-  means rewriting governance". Every gate, FLAG, PAUSE, check-in, confirmation
-  and escalation stays yours with no default: GV-R1 "All of those
-  (Recommended)". The ask is made without holding the turn, a 15-minute timer
-  behind it: GV-R2 "Non-blocking + timer (Recommended)"; a question sent to the
-  session that started it, for one digest, runs the same timer: GV-R5 "Yes, same
-  timer (Recommended)". Yours: answering within 15 minutes where it matters.
+- [AGENTS.md § Two-Tier Autonomy](./AGENTS.md#two-tier-autonomy): a reading or
+  ambiguity of the agent's own put to you waits for your answer, the session
+  going on with the work that does not depend on it: GR-R14 "yes, delegated
+  approval.", to the proposal that every question wait, after your "wait,
+  there's a timer on questions to me?! if you ask me something you wait for the
+  answer". Every gate, FLAG, PAUSE, check-in, confirmation and escalation stays
+  yours with no default, but for the three a parent stands in at (below): GV-R1
+  "All of those (Recommended)". The ask is made without holding the turn: GV-R2
+  "Non-blocking + timer (Recommended)", its timer gone by GR-R14; a question
+  sent to the session that started it goes to you in one digest: GV-R5 "Yes,
+  same timer (Recommended)", its timer gone by GR-R14. A parent stands in for
+  you at three gates of the sessions it started — a plan after its Plan-agent
+  pass, a Phase-0 gate on PROCEED or a CONSIDER resolved, a DOCS or type edit
+  that makes a contract true to its code — on unless you switch it off, each
+  approval logged in both plans, everything else yours: audit-2026-11-16 #5
+  "what if I have to switch that off? and you ask me", then "On unless I switch
+  it off"; GR-R8 "Always on, closed list (Recommended)". A Phase-0 gate that
+  carries a reading of the one-shot's left unanswered still comes to you, since
+  your answer is what that gate asks: GR-R16 "ok to 1-10" (its reading 6). A
+  session started by another reports to it only on MERGED, BLOCKED or a question
+  for you, its progress in its own plan, since the relay cost the parent most of
+  its context: audit-2026-11-16 #10 "Yes, only those (Recommended)". Yours:
+  answering what is asked; "delegation off" where you want a gate back.
+- [DEV.md § What goes in docs vs. plans vs. handoffs](./DEV.md#what-goes-in-docs-vs-plans-vs-handoffs),
+  with
+  [the `handoff` skill § 1](./.claude/skills/handoff/SKILL.md#1-update-the-plan-files-resumption-point):
+  a plan holds the state of the work, not its history — git keeps what was done
+  — since a record kept for its own sake costs every later reader its reading;
+  the fan-out's signal tally and lessons line stay, being inputs:
+  audit-2026-11-16 #9 "Both (Recommended)", then "Both stands"; GR-R11 "Both
+  readings (Recommended)".
+- `.planning-handoffs/RESUME.md`, by
+  [DEV.md § What goes in docs vs. plans vs. handoffs](./DEV.md#what-goes-in-docs-vs-plans-vs-handoffs):
+  pointers only, each entry naming its thread's file and section, edited only
+  when a thread opens or closes, since a status kept in two places goes false in
+  one and every merge editing one shared index conflicts: GR-R4 "Pointers only
+  (Recommended)"; GR-R13 "Convert whole file now (Recommended)".
+- [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch): a parent sets each
+  session it started to `high` effort while it plans and `medium` while it
+  executes, since planning wants the deeper pass and execution runs against a
+  plan: GR-R16 "ok to 1-10" (its reading 1), in SCM-R20's form, "do you control
+  subsession effort levels? I'd like high plan, med auto".
+- [DEV.md § No task references in module docs or code](./DEV.md#no-task-references-in-module-docs-or-code):
+  module docs and code hold no sourced-claim tag and no stale status, since a
+  tag or a status line in a module's docs goes stale where nothing reads it
+  again — `check:provenance` lists the ones its patterns find, and `check:merge`
+  refuses those in a touched file; and the lint, hook and guard lines here, in
+  DEV.md and in the commit skill say what the tooling does: audit-2026-11-16 #8
+  "does the docs history/stale check mean agents will flag/remove these when
+  they find them? if so, yes. they don't belong", "Shell-write hook", "Lint
+  blocks merge + CI", "Docs history/stale check"; the opener's deny, GR-R1 "Hook
+  runs the opener,Close the prettier gap,Stryker timeout,markdownlint on .md
+  only"; written here by GR-R16 "ok to 1-10" (its readings 8 and 10).
 - [DEV.md § Ruling provenance](./DEV.md#ruling-provenance): governance states
   each rule's current form only — no campaign, session or module-in-progress
   specifics, rule history, dated measurement or example path, git keeping the

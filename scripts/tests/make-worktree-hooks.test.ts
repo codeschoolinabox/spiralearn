@@ -189,7 +189,7 @@ describe('the make command copies a relative hooks path', () => {
 	it(
 		'an unset hooks path → made, nothing copied, no hooks notice',
 		() => {
-			const repo = sharedTree();
+			const repo = huskyTree();
 			runGit(repo, ['config', '--unset', 'core.hooksPath']);
 			const result = make(repo, ['x']);
 			expect(result.status).toBe(0);

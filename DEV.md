@@ -1488,9 +1488,14 @@ forbidden is the route, not the destination: **you never reason from _"this
 increment is mechanical"_ to a cheaper anything**, because that classification
 is the move [AGENTS.md § Execution mechanics](./AGENTS.md#execution-mechanics)
 forbids, whatever it is then used to justify. Reasoning effort is the human's
-too, and is deliberately not covered by any of this — it is not modeled here,
-and [HUMANS.md § Model selection rules](./HUMANS.md#model-selection-rules) says
-why.
+too. One rule sets it, the human's: a parent sets each session it started to
+`high` effort while it plans and `medium` while it executes, since planning
+wants the deeper pass and execution runs against an approved plan —
+`set_session_effort` when it starts the session and after it approves the
+session's plan, the app asking the human where it does; a plan the human
+approves, or a re-entry into plan mode, the human sets in the app. A subagent's
+effort is not set: whether a spawn inherits it is unmeasured
+([HUMANS.md § Model selection rules](./HUMANS.md#model-selection-rules)).
 
 ## Linting Conventions
 

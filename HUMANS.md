@@ -554,8 +554,12 @@ source; in the browser, you saw what the agent said you would.
   the switch, since its environment block goes stale at that event. A downgrade
   with work standing fires a full review, at the dial's default on the
   pre-switch model; an upgrade needs none.
-- **Reasoning effort is yours and not modelled:** whether a subagent inherits it
-  has never been measured, so no rule keys off it.
+- **Reasoning effort is yours:** a parent sets each session it started to `high`
+  when it starts it and `medium` once it approves its plan, the app asking you
+  where it does; a plan you approve, or a re-entry into plan mode, you set in
+  the app ([DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)). A
+  subagent's effort is not set: whether a spawn inherits it has never been
+  measured.
 
 The reasoning lives in
 [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch).
@@ -851,8 +855,7 @@ rerolls — a cost, not a defect. At `batch: wave` one worker serves a whole wav
 batch
 ([`one-shot` § The wave batch](./.claude/skills/one-shot/SKILL.md#the-wave-batch)).
 Yours: after a change to its definition, ask for a probe from a later turn. Not
-yet ruled: the `Model:` line on a BLOCKED or FLAG report; whether a worker takes
-the session's effort.
+yet ruled: the `Model:` line on a BLOCKED or FLAG report.
 
 ### commit
 
@@ -1306,6 +1309,11 @@ off: audit-2026-11-16 #1 "Keep no bound (Recommended)". Yours:
   when a thread opens or closes, since a status kept in two places goes false in
   one and every merge editing one shared index conflicts: GR-R4 "Pointers only
   (Recommended)"; GR-R13 "Convert whole file now (Recommended)".
+- [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch): a parent sets each
+  session it started to `high` effort while it plans and `medium` while it
+  executes, since planning wants the deeper pass and execution runs against a
+  plan: GR-R16 "ok to 1-10" (its reading 1), in SCM-R20's form, "do you control
+  subsession effort levels? I'd like high plan, med auto".
 - [DEV.md § Ruling provenance](./DEV.md#ruling-provenance): governance states
   each rule's current form only — no campaign, session or module-in-progress
   specifics, rule history, dated measurement or example path, git keeping the

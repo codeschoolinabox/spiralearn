@@ -85,7 +85,7 @@ under a docs root.
 
 | `twin-doc`           | The artifact it names                                                                                                              |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `machine`            | a notional-machine document, `.md` beside the README — under a language directory, a lens on the language's canon (the rule below) |
+| `machine`            | a notional-machine document, `.md` beside the README — see below                                                                   |
 | `data`               | a data-model document, **data-model.md**, beside the README — or, below the size threshold, a section inside the README; see below |
 | `user`               | a ux directory beside the README — see below                                                                                       |
 | `learner`, `teacher` | **unnamed** — no instance has ever been owed                                                                                       |
@@ -94,20 +94,12 @@ under a docs root.
 
 ## The machine twin
 
-**Notional machines under a language directory: canon, lens, projection**. A
-language's own `notional-machine.md`, at `languages/<id>/`, is the **canon** —
-one model of the language's machine, and the only one. Every module below it is
-"implied to have the same nm as their parent lang dir unless they specify
-otherwise in a nm.md": a module without a `notional-machine.md` of its own
-inherits the canon, and the canon is what its `machine` twin names; a module
-that holds one _is_ specifying otherwise, and its document is a **lens** on the
-canon — "re-interpretive, subtractive" — never a second source of truth about
-the machine. A level's notional machine is a **projection**: "they only provide
-a filter on static code for the orchestrator to gate. they truly define
-sub-languages not different languages". A kind contract's notional machine
-models the kind, not a language, and stands outside this rule. A language's
-canon is its language's Phase 0 to author, never a transport's to concatenate;
-until it is written, a module without its own document has nothing to inherit.
+**A machine twin sits beside the module whose machine it models**. It is a
+notional-machine document, `notional-machine.md`, beside the README of that
+module, and it is what that module's `machine` value names. Where a package
+places its machine twins — which of its modules hold one, and which machine each
+models — is that package's own architecture, stated in its README. A machine
+twin is its module's Phase 0 to author.
 
 ## The user twin
 
@@ -200,11 +192,11 @@ its own holders, and what a consumer receives.
 
 **Where the module _is_ the machine, "whose" does not decide, and the tie-break
 is what a reader needs the shape for**. This is not the edge case but the common
-one: only the language-level machine twins model something other than their own
-module, and in an engine module the handle, the item stream and the time budget
-are each simultaneously furniture of the modelled machine and a shape the module
-hands on. So: if a reader needs the shape to **predict what the machine will
-do**, it is machine-twin material — which is what a machine twin's
+one: a machine twin models the machine of the module it sits beside, and in an
+engine module the handle, the item stream and the time budget are each
+simultaneously furniture of the modelled machine and a shape the module hands
+on. So: if a reader needs the shape to **predict what the machine will do**, it
+is machine-twin material — which is what a machine twin's
 `## Predictions worth making` section is usually for. **That heading is where
 the test tends to be written down, not a precondition for applying it**: a
 machine twin without it is decided by the same test. If a reader needs it to

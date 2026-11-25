@@ -957,13 +957,16 @@ to start, and the trial measures what it would have bought
 GR-R5 "Drop step 7's handoff", GR-R6 "that middle option requires me present. go
 ahead and write the update you propose (no handoff after phase 0, updated
 resumption points, etc.). we'll trial it with the refactor". Yours: the one
-batched ask; your gate. The rest stands as written — a module without its own
-machine-twin document inherits nothing until its language's canon is written; a
-data twin kept as a README section counts as present; the data twin's format
-stays unpinned, the module's own call, with more than one committed
+batched ask; your gate. The rest stands as written — a data twin kept as a
+README section counts as present; the data twin's format stays unpinned, the
+module's own call, with more than one committed
 (`git ls-files | grep data-model.md`); a twin value is admitted only by
 twins.md's stated criterion; how curriculum work reaches the twin ask stays an
-open seam: GR-R12 "Rule all as written (Recommended)".
+open seam: GR-R12 "Rule all as written (Recommended)". A machine twin sits
+beside the module whose machine it models, and a package states where its own
+machine twins live in its README, so governance names no package's architecture
+([twins.md § The machine twin](./.claude/skills/phase-0/twins.md#the-machine-twin)):
+SL-R22 "Yes, make it generic".
 
 ### brainstorm
 

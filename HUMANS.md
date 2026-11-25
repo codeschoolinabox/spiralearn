@@ -575,9 +575,11 @@ whether a cold agent could act from the plan alone. Redirect an agent that adds
 "considered alternatives": _"Drop the history. Keep only what's still live."_ A
 plan holds no history, tallies or lessons blocks beyond a trial's record, the
 fan-out's signal tally and its lessons line, and no reviewer raises a finding on
-its form, only on a review that never ran or a false or unsupported claim a
-later reader acts on ([› DEV.md and AGENTS.md](#devmd-and-agentsmd)). End-state
-docs keep process out entirely
+its form, only on a review that never ran, a false or unsupported claim a later
+reader acts on, or a hit of the handoff check's grep for a patched ruling
+([checklist 5](./.claude/skills/adversarial-review/checklists.md#5-handoff))
+([› DEV.md and AGENTS.md](#devmd-and-agentsmd)). End-state docs keep process out
+entirely
 ([DEV.md § What goes in docs vs. plans vs. handoffs](./DEV.md#what-goes-in-docs-vs-plans-vs-handoffs)).
 
 ---
@@ -783,8 +785,9 @@ defects is kept: the review lines with their rounds, in the session plan's
 ledger, the orchestrator's ledger of routed points and the SHA list are the
 record, since "git history can implicitly log what was done": S4b-R553 "ok". No
 finding is raised on a plan's or a ledger's form — a tag's or a line's form,
-review prose — only on a review that never ran or a false or unsupported claim a
-later reader acts on, in a RESUMPTION POINT, a handoff or a review report
+review prose — but for checklist 5's grep for a patched ruling — only on a
+review that never ran or a false or unsupported claim a later reader acts on, in
+a RESUMPTION POINT, a handoff or a review report
 ([checklist 8](./.claude/skills/adversarial-review/checklists.md#8-the-full-review)),
 since no record-form finding changed code, a check or a fact a later reader
 meets: audit-2026-11-16 #9 "Both (Recommended)", then "Both stands"; GR-R11
@@ -1081,17 +1084,25 @@ you will trial it by changing it globally for now. we can revert it after it not
 helpful." Handoffs and plan files move forward and drop what is closed, because
 a block that transports its predecessor's whole list costs every next session
 its reading — S4b-R466 "handoffs and plan files can move forward and leanify
-with progress". Continuity lives in the RESUMPTION POINT and the campaign memory
-rather than in-repo ledgers, since "git history can implicitly log what was
-done": S4b-R553 "ok". The swap message also carries the readings that came after
-the batched ask, as asks: S4b-R499 "Ask in the batch, no lists (Recommended)";
-one you leave unanswered stays an open item of the RESUMPTION POINT and is asked
-again in the next batched ask: S4b-R506 "Carry + touch-area (Recommended)". A
-launch prompt is one line pointing at the RESUMPTION POINT, never a restatement
-of it, and the successor may be started with the app's `start_session`, its
-brief standing in for a pasted block — on the session's own model, in its
-worktree, started from its card or on your words; the context-free check is one
-round, its MINORs recorded and nothing re-validated
+with progress". A ruling is written into the sentences it changes, in the plan
+and the design documents it names, and the file re-read whole, since a note or
+struck text beside the old sentences leaves the next session two versions to
+read
+([the `handoff` skill § 1](./.claude/skills/handoff/SKILL.md#1-update-the-plan-files-resumption-point)),
+and [checklist 5](./.claude/skills/adversarial-review/checklists.md#5-handoff)
+greps for the notes, each hit a must-fix: HO-R1 "a ruling that changes a plan,
+or a design document the plan names, is written into the sentences it changes",
+then "Keep strict grep". Continuity lives in the RESUMPTION POINT and the
+campaign memory rather than in-repo ledgers, since "git history can implicitly
+log what was done": S4b-R553 "ok". The swap message also carries the readings
+that came after the batched ask, as asks: S4b-R499 "Ask in the batch, no lists
+(Recommended)"; one you leave unanswered stays an open item of the RESUMPTION
+POINT and is asked again in the next batched ask: S4b-R506 "Carry + touch-area
+(Recommended)". A launch prompt is one line pointing at the RESUMPTION POINT,
+never a restatement of it, and the successor may be started with the app's
+`start_session`, its brief standing in for a pasted block — on the session's own
+model, in its worktree, started from its card or on your words; the context-free
+check is one round, its MINORs recorded and nothing re-validated
 ([the `handoff` skill § 4](./.claude/skills/handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off)):
 SCM-R29 "both options?" — yes to both. Yours: the swap — `/clear` or a fresh
 session, the model, or starting the successor's card; answering those asks. The

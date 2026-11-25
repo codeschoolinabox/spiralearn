@@ -41,6 +41,16 @@ starts a new campaign plan file holding only the RESUMPTION POINT and the open
 items, and the old file, given a forward pointer at its top, is read only where
 the new file cites it or where a check reads its ledgers and SHA lists.
 
+**A ruling is written into the sentences it changes**, the human's rule: where a
+ruling changes the plan, or a design document the plan names, each sentence it
+changes is rewritten to say what now holds — no "supersedes", "binds over" or
+"as amended" note and no struck text stands in for the edit. The file is then
+re-read whole for consistency, and so is every file the plan names that the
+ruling touches. A session that cannot re-read a file whole spawns a fresh
+subagent to make the fold — a spawn, not a handoff — and never patches. A note
+marking a whole file as retired, such as the forward pointer above, is not a
+patch.
+
 ## 2. Measured, never remembered
 
 Every number in the handoff is re-measured NOW — `git log`/`git status` run

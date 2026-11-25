@@ -192,6 +192,12 @@ A resumption point and launch prompt, before the human gets them.
   needs — the next model, with a downgrade's cost, and what must finish before
   this session closes; the author checks the message itself against § 4 after
   the verdict.
+- Over the plan file and each design document its resumption point names,
+  `grep -n -i -E 'supersed|binds over|as amended|~~'`: each hit is a must-fix,
+  whatever its context — the grep looks for a ruling patched on rather than
+  written into the sentences it changes
+  ([§ 1](../handoff/SKILL.md#1-update-the-plan-files-resumption-point)) — unless
+  it marks a whole file as retired.
 - One round, the human's rule: the must-fix points — BLOCKER and IMPORTANT — are
   applied, the MINORs recorded in the plan file, and nothing is re-validated.
 

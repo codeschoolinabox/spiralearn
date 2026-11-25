@@ -477,7 +477,7 @@ timestamp it prints beside that value.
    A spawn failure is emitted but never persisted; a run whose output holds no
    summary line is cached as that value.
 4. **Emit** — the formatter opens with the load-bearing header, verbatim:
-   `MEASURED AT <ts>, not asserted — supersedes any memory or handoff claim about these numbers.`
+   `MEASURED AT <ts>, not asserted — overrides any memory or handoff claim about these numbers.`
    — `<ts>` is the EMISSION time; each measurement block below it carries its
    own label, value, producing command, and the measurement's own timestamp (for
    a cached value, the two differ — the per-measurement timestamp is the honest

@@ -524,7 +524,7 @@ until proven"), and the worktree lines. Sketch:
   `lib/repo-facts/render-worktree-lines.mjs`.
 
 Every emission opens with the load-bearing header, verbatim:
-`MEASURED AT <ts>, not asserted — supersedes any memory or handoff claim about these numbers.`
+`MEASURED AT <ts>, not asserted — overrides any memory or handoff claim about these numbers.`
 Known hole: whether SessionStart injection reaches a spawned subagent is a
 harness behavior this repo does not currently measure (harness-probe covers
 AGENTS.md reach, not SessionStart) — so orchestrators paste this script's OUTPUT

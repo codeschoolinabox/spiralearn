@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import formatFacts from '../format-facts.mjs';
 
 const HEADER_AT = (ts: string) =>
-	`MEASURED AT ${ts}, not asserted — supersedes any memory or handoff claim about these numbers.`;
+	`MEASURED AT ${ts}, not asserted — overrides any memory or handoff claim about these numbers.`;
 
 function measurement(overrides = {}) {
 	return {

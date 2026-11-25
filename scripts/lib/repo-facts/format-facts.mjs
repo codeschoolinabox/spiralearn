@@ -11,7 +11,7 @@
  * @returns {string}
  */
 export default function formatFacts(measurements, generatedAt) {
-	const header = `MEASURED AT ${generatedAt}, not asserted — supersedes any memory or handoff claim about these numbers.`;
+	const header = `MEASURED AT ${generatedAt}, not asserted — overrides any memory or handoff claim about these numbers.`;
 	return [header, ...measurements.map(formatMeasurement)].join('\n\n');
 }
 

@@ -2242,10 +2242,10 @@ touches one clears it. Sketch:
 - **in scope** — a path DEV.md's rule binds that the check reads: the root
   `README.md`; and under `src/`, `scripts/`, `eslint-rules/` and
   `.claude/hooks/`, every code file and every module document — a README, a
-  DOCS, a notional-machine or data-model document, or a Markdown file under a
-  folder named ux — less every path with `deprecated` in a segment, and less
-  this check's own module and tests, which quote the patterns. The exact rule:
-  `lib/check-provenance/is-in-scope.mjs`.
+  DOCS, a notional-machine, machine-twin or data-model document, or a Markdown
+  file under a folder named ux — less every path with `deprecated` in a segment,
+  and less this check's own module and tests, which quote the patterns. The
+  exact rule: `lib/check-provenance/is-in-scope.mjs`.
 - **flag** — one line of an in-scope file holding a task reference of a kind the
   check knows, with its path, line and the text matched:
   - **dated ruling** — the word ruling with a date beside it;
@@ -2288,8 +2288,9 @@ branch changes.
 
 ### Stated limits
 
-- A machine twin named other than notional-machine, or a module document outside
-  the four roots, is out of scope.
+- A machine twin or a notional-machine document named other than machine-twin or
+  notional-machine, or a module document outside the four roots, is out of
+  scope.
 - Code outside the four roots — the top level's configuration files, `stryker/`,
   `vitest-stubs/` — and `.html`, `.css` and `.mdx` files are out of scope,
   though DEV.md's rule binds all code.

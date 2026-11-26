@@ -85,8 +85,8 @@ vocabularies is a mapping, never a rename.
 
 One more sense of "level" lives outside this table: unqualified "level"
 elsewhere in the package usually means a **language level** — a curated slice of
-JavaScript owned by the language-levels region. The questioning region's README
-§ Leveling resolves the full homonym where the vocabularies meet.
+a programming language, each one its own language's. The questioning region's
+README § Leveling resolves the full homonym where the vocabularies meet.
 
 ### The five-level linearization
 
@@ -107,10 +107,12 @@ extended it to **three** as its organizing space:
 
 1. **Level** — text surface → program execution → function/purpose
 2. **Scope** — atoms → blocks → relations → macro
-3. **NM components** — the 10 step categories from the syntax tracer's step
-   vocabulary (`expression`, `resolve`, `statement`, `scope`, `control-flow`,
-   `initialization`, `for-init`, `write`, `emit`, `error`). **Unordered set** —
-   no ordinal "level" is derived from this dimension.
+3. **NM components** — per notional machine: the event categories of one NM's
+   vocabulary. In the deprecated architecture they were the 10 step categories
+   of JavaScript's syntax tracer (`expression`, `resolve`, `statement`, `scope`,
+   `control-flow`, `initialization`, `for-init`, `write`, `emit`, `error`);
+   another NM brings its own. **Unordered set** — no ordinal "level" is derived
+   from this dimension.
 
 The third dimension is unordered for a deliberate reason: NM components don't
 compose into a single learning progression. A snippet with `expression` +
@@ -143,7 +145,7 @@ re-encounters at L4 finds more again.** Each layer is a complete exit point.
 
 | Layer  | Frame                | Meta-objective (intellectual agency over…) | Primary objective                                                                                                                                            | Learned through                                                                                               |
 | ------ | -------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| **L0** | Embody / Mastery     | …the notional machine                      | Predictive mastery of the event-based JS NM                                                                                                                  | embody + predictive lenses                                                                                    |
+| **L0** | Embody / Mastery     | …the notional machine                      | Predictive mastery of an event-based NM                                                                                                                      | embody + predictive lenses                                                                                    |
 | **L1** | Apply / Rhetoric     | …communicative production                  | Context-aware comprehension, discussion, production across three audiences                                                                                   | embody + static and analytical lenses, reflection questions, program comparison, case studies, process guides |
 | **L2** | Switch / Methodology | …methodology choice                        | Switch comfortably between V and F hats; comfort with design + computational thinking                                                                        | process guides, case studies, open-ended exercises, discussion questions, external resources                  |
 | **L3** | Explore / Snippetry  | …the medium itself                         | Programming automaticity; exploring concepts/domains _through_ programming; self-directed exploration                                                        | snippetry, remixing, esoteric prompts (quines, wuzzles, cross-medium translations)                            |
@@ -225,10 +227,10 @@ carries the package's applied rendering of the principles at its two scopes.
 
 Two axes (curated/uncurated × guided/unguided) give four quadrants:
 
-|              | **Uncurated**                                                     | **Curated**                                                 |
-| ------------ | ----------------------------------------------------------------- | ----------------------------------------------------------- |
-| **Unguided** | Q1 — learner pastes any snippet; default-fit lens recommendations | Q3 — curriculum author renders `<StudyLenses lens="..." />` |
-| **Guided**   | Q2 — auto-generated path through recommended lenses               | Q4 — full curated sequence (LMS-owned at curricular scope)  |
+|              | **Uncurated**                                                      | **Curated**                                                          |
+| ------------ | ------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| **Unguided** | Q1 — learner pastes any snippet; the lenses that apply are offered | Q3 — curriculum author opens the session on a lens of their choosing |
+| **Guided**   | Q2 — auto-generated path through recommended lenses                | Q4 — full curated sequence (LMS-owned at curricular scope)           |
 
 The guided quadrants name a durable affordance: machinery that chooses and
 sequences what to put in front of a learner. At snippet scope that is the shape
@@ -244,7 +246,8 @@ From base to top:
 1. Progress modelling (system-wide learner state) — LMS-owned
 2. Lenses & defaults — this package's lens kit
 3. Path generation — an automatic recommender's territory
-4. Manual recommendations (`lens` prop, per-fence cascade)
+4. Manual recommendations (the lens a host opens the session on, and the host's
+   layer of lens configuration)
 5. Manually crafted paths — curricular scope, not snippet scope
 6. Monitored learning — LMS-owned
 
@@ -394,14 +397,17 @@ how I organize my program (paradigm)? about what I'm computing about (domain)?
 about what computation fundamentally is (model)? about what kinds of operations
 I'm using (idiom)?
 
-**JS as multi-paradigmatic over one NM.** JS is multi-paradigm syntactically.
-But it runs ONE notional machine: procedural + prototypes. When you write
-"OOP-style" JS, the machine underneath is still producing the same events.
-Languages designed _for_ a paradigm (Haskell, Smalltalk, Java) have genuinely
-different NMs and different event vocabularies.
+**JS as multi-paradigmatic over one step machine.** JS is multi-paradigm
+syntactically. But JavaScript's step machine is ONE machine whatever the style:
+procedural + prototypes. When you write "OOP-style" JS, the machine underneath
+is still producing the same events. Languages designed _for_ a paradigm
+(Haskell, Smalltalk, Java) are studied under genuinely different NMs, with
+different event vocabularies. An NM is its evaluators', never its language's, so
+one language may be studied under more than one NM, as Scheme is under the
+substitution and the environment models.
 
 **Paradigm choices are partly about which event vocabulary you want to think
-in.** And one NM is the ground under the 3D space's third axis: JavaScript
-running a single notional machine is what makes one unordered NM-components
-dimension coherent
+in.** And one NM is the ground under the 3D space's third axis: a single
+notional machine is what makes one unordered NM-components dimension coherent,
+so the axis is drawn once per NM
 ([§ The 3D Block Model space](#the-3d-block-model-space-recommender-extension)).

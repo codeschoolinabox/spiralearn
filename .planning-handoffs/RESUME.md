@@ -33,9 +33,10 @@ The human's order: `~/.claude/plans/scm-build/campaign.md` § "⇒ STATE: CLOSED
   resumption point; its design target is
   `~/.claude/plans/study-lenses-mental-model.md`. The language-agnostic rebuild
   of `src/lib/study-lenses/`: every programming language on one pattern, and the
-  human language — of the code and of the UI — part of the core. Prior record:
-  `~/.claude/plans/scm-build/governance-revision-close.md` (what changed in
-  governance and what the refactor should know);
+  human language — of the code and of the UI — part of the core. Where each
+  directory stands, and what is still dark: `study-lenses-refactor/LEDGER.md`.
+  Prior record: `~/.claude/plans/scm-build/governance-revision-close.md` (what
+  changed in governance and what the refactor should know);
   `~/.claude/plans/orchestrator-rewrite-handoff.md`;
   `language-agnostic-study-lenses/TRACK-A-LAUNCH.md` and
   `language-agnostic-study-lenses/ledgers/embody.md` § "Rulings recorded here

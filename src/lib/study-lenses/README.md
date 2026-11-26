@@ -568,7 +568,9 @@ The orchestrator holds the active embodiment and the session around it:
   adopts** what is raised. It never sends events into a lens. There is no echo
   and no push/pull protocol. After a raise it updates its own UI and does not
   remount the raising lens; it remounts a lens only on a change it instigates
-  itself — a load, a history step, a selector change.
+  itself — a load, a history step, a selector change, the UI HL toggle, or the
+  learner's change to that lens's configuration
+  ([`machine-twin.md`](./machine-twin.md) § A lens's life).
 - **Shows the lifecycle to the learner** — phases, barring, the stage cause, the
   verdict of the chosen level. Its content comes from the embodiment — the
   verdict from the level it ran over that embodiment — in the code HL; its frame
@@ -601,7 +603,8 @@ The orchestrator holds the active embodiment and the session around it:
   Any lens is reachable from any lens.
 
 - **The UI HL toggle** is the orchestrator's own, separate from the row. It
-  changes how the selectors, guides and frame are shown; it rebuilds nothing.
+  changes how the selectors, guides and frame are shown, and remounts the active
+  lens, which is told the UI HL at mount; it rebuilds nothing.
 - **Fetching translations** is the orchestrator's: it reads the indexes and
   packs from the translations root — Legesher's API by default, or wherever the
   host points it — and hands a pack to `build`. When the root cannot be reached,
@@ -615,7 +618,8 @@ The orchestrator holds the active embodiment and the session around it:
   a warning, a block — is its configuration, and by default a warning. Changing
   the chosen level rebuilds nothing.
 - **Configuration cascades**: a lens's defaults, then the host's layers, then
-  the learner's own changes, last. The lens receives the result.
+  the learner's own changes, last. The lens receives the result. A learner's
+  change remounts the lens with the new result.
 - **Navigation history** stores inputs, never embodiments (their closures don't
   serialise, and they rebuild exactly): the snippet — with its `pl` and `hl` —
   the module id, the lens, the UI HL and the chosen level, as whole snapshots. A

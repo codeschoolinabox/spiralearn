@@ -122,3 +122,13 @@ it by the directory it sits in: the session that refactors that directory.
 13. **Asking a model for a program.** The package README has it as a lens that
     raises what the learner accepts; `orchestrate/generator/` is where it lives
     until the orchestrator or that lens is refactored.
+14. **The orchestrator's machine twin is unwritten.** The package's
+    `machine-twin.md` models only what a host and a lens can observe — the
+    door's and a lens's mounting lifecycle. The session's own machine — the
+    selector row's narrowing, fetching and the unreachable root, the chosen
+    level's judgement and a block, history and its steps — is for
+    `orchestrate/machine-twin.md`, where the orchestrator's Phase 0 owes one. A
+    first account of it, with the questions it left to the orchestrator, is
+    `git show af3b6d49:src/lib/study-lenses/machine-twin.md`: § States and
+    transitions for the session's states and the selector row, § The machines
+    nested in it for the chosen level, the translations root and history.

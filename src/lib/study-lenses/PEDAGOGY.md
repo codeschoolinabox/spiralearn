@@ -14,7 +14,8 @@ kind's interpretation and application of it.
   — [the 5 layers](#the-5-layers) ·
   [SOLO within each layer](#solo-applies-within-each-layer) ·
   [L4 as questioning](#l4-as-questioning-not-theory-mastery) ·
-  [threshold concepts](#threshold-concepts-and-liminality)
+  [threshold concepts](#threshold-concepts-and-liminality) ·
+  [misconceptions](#misconceptions)
 - [Meeting the learner: the Explorotron framework](#meeting-the-learner-the-explorotron-framework)
   — [quadrants](#two-axes-four-quadrants) · [pyramid](#the-pyramid) ·
   [principles](#three-load-bearing-principles) ·
@@ -211,6 +212,61 @@ Programming threshold concepts (an incomplete list, from the same study-tips
 material): Source Code vs Runtime; Tracing Code; Variables and Pointers;
 Functions (definition vs execution; are objects AND executable procedures; scope
 vs context); OOP; Asynchronous Execution.
+
+### Misconceptions
+
+A misconception is a wrong model of the machine that works often enough to be
+kept. A learner who believes a variable holds every value it was ever given, or
+that the lines above a typo still run in a language that reads the whole program
+first, or that the machine understands what a name means, can still write
+programs that run — until one does not, and nothing in the output says which
+belief failed. That is what makes a misconception different from a gap: a gap is
+filled by the next lesson, and a misconception bends the next lesson to fit.
+
+Most of them are beliefs about the machine: in this package's terms a notional
+machine, or, for beliefs about how a program is read, the lifecycle its language
+declares. Du Boulay (1986) named the notional machine as one of the things a
+novice must learn, and Pea (1986) the "superbug" underneath many separate
+errors: the belief that the machine reads intent. Sorva (2013) relates many of
+the misconceptions the literature records to the notional machine a learner was,
+or was not, taught; Qian & Lehman (2017) review them alongside the difficulties
+that are not misconceptions at all. The threshold concepts above are where they
+cluster: source against runtime, definition against execution, a name against
+the thing it names.
+
+**This package exists in part to isolate, diagnose and correct them before they
+take hold.** Each member has a share of that work:
+
+- **Isolate.** A language level the learner holds judges whether a program stays
+  inside a slice small enough that only a few beliefs about the machine are in
+  play at once — warning when it steps outside, or, where the session is set to
+  block, holding the study back — so a wrong belief has fewer places to hide. A
+  lens narrows on its own, whether a level is held or not: one perspective on
+  one program at a time.
+- **Diagnose.** A misconception shows as a prediction that fails. A lens that
+  asks for a prediction before it shows the answer, over a notional machine
+  whose events say what happened at that machine's grain, turns a vague "it
+  didn't work" into the first step where the learner's machine and the notional
+  machine parted. The lifecycle does the same for the beliefs about reading:
+  where the machine stopped, and why, is shown, never inferred.
+- **Correct.** The correction is the machine itself, made visible at the grain
+  of the belief — the event, the state it folds into, the phase — in the human
+  language the code is written in (the learner's own, where they write in
+  theirs), and repeatable on a program of their own choosing. A misconception
+  corrected on one curated example can come back on the next program; one
+  corrected on whatever code the learner brings has less room to.
+
+Two consequences for whoever builds a member. A notional machine's event
+vocabulary is a claim about which beliefs can be told apart: two misconceptions
+whose predictions differ in no event that machine emits cannot be told apart by
+checking a prediction against its events. And **timing is the point**: the same
+lens that isolates a misconception for a beginner is support an expert no longer
+needs, which is why support here is pulled, never pushed: a learner stops
+opening a lens they no longer need
+([§ Three load-bearing principles](#three-load-bearing-principles), expertise
+reversal;
+[the package README § Pedagogical grounding](./README.md#pedagogical-grounding),
+the fade is pull).
 
 ## Meeting the learner: the Explorotron framework
 

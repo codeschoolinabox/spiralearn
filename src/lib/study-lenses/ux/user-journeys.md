@@ -16,11 +16,11 @@ marked **⚠ doubt**.
 
 **These journeys are deliberately arrangement-neutral.** They name a control
 only where that control is already the model's — the three lists of the selector
-row, the level's control, the UI HL toggle, the lifecycle display. Where a
-learner reaches for something else, the journey says what they are trying to do
-and does not say what they touch: these journeys describe what a learner is
-trying to do, so they stay usable against whatever the frame becomes, and they
-can judge the next arrangement too.
+row, the level's control and its posture, the UI HL toggle, the lifecycle
+display, a lens's own configuration. Where a learner reaches for something else,
+the journey says what they are trying to do and does not say what they touch:
+these journeys describe what a learner is trying to do, so they stay usable
+against whatever the frame becomes, and they can judge the next arrangement too.
 
 Twelve journeys, and their numbers are stable, since other documents cite them
 by number. Ten keep a clock at the instrument; Journeys 8 and 9 walk the model's
@@ -68,7 +68,7 @@ the learner owes it attention.
 
 ## Journey 2 — the empty middle
 
-A learner in the Frogrammer's posture. They came because someone told them this
+A learner wearing the Frogrammer's hat. They came because someone told them this
 thing shows you what the machine does with your code.
 
 **0:00 — the lifecycle.** They read its phases in order — for the JavaScript in
@@ -113,9 +113,9 @@ The same learner, choosing another lens.
 
 **0:00 — the editor goes away.** This is by design: one lens is mounted at a
 time, and the editor is one of them. In the editor the learner authors; in
-another lens they exercise a practice surface over a program that cannot move
-underneath them. The cost is deliberate — they cannot type while that surface
-reacts.
+another lens they exercise a practice surface over a program that moves only if
+that lens itself raises a new one. The cost is deliberate — they cannot type
+while that surface reacts.
 
 **The question this journey exists to ask is whether that cost is felt as a
 commitment or as a loss.** Those are the same mechanic and opposite experiences.
@@ -339,15 +339,15 @@ through that model. They walk the model's terms rather than keep a clock.
 
 An educator embeds a program on their site. They hand the study environment: the
 snippet — its source in the human language they wrote it in, its `pl`, its `hl`,
-a title; a lens to open on, one that runs (the run-first posture); per-lens
-configuration; a level to start with, at the default **warn** posture.
+a title; a lens to open on, one that runs (run first); per-lens configuration; a
+level to start with, at the default **warn** posture.
 
 ```mermaid
 sequenceDiagram
     participant A as author site
     participant O as orchestrator
     participant L as learner
-    A->>O: snippet + a lens that runs + configs + level (warn)
+    A->>O: snippet + a lens that runs + configs + a level
     O->>O: check each choice against what is supported · resolve the cascade per lens
     O->>L: the session, opened on the lens that runs
     L->>O: switches lens · changes level · changes a language · tweaks config (session-scoped)
@@ -364,9 +364,9 @@ What happens, in the model's terms:
    curated program stopped at a stage the lens needs, the session opens on the
    language's editor instead and the lifecycle display says why — a starting
    lens is never a bypass.
-3. **Every curated choice is a default, not a lock.** Language, level, posture,
-   lens, configuration: all learner-overridable for the session. There is no
-   author-side lock anywhere in the surface.
+3. **Every curated choice is a default, not a lock.** Language, level, lens,
+   configuration: all learner-overridable for the session, and so is the
+   posture. There is no author-side lock anywhere in the surface.
 4. **The snippet stays in its author's language.** It is stored as written; a
    learner may read it in another human language wherever a translation covers
    every feature it uses, and an author who needs the translations pinned serves
@@ -403,10 +403,10 @@ sequenceDiagram
    could not read is never judged outside the level: the report names no
    violation and nothing is blocked — the level honestly says it cannot judge
    yet.
-3. **Fixing the typo is the transition.** The editor raises; the program is
-   re-embodied; every phase is reached, and the lens list holds the lenses that
-   apply to the code as it now stands. Lenses that don't apply simply aren't
-   there.
+3. **Fixing the typo is the transition.** The editor builds the fixed program
+   and raises it; every phase is reached, and the lens list holds the lenses
+   that apply to the code as it now stands. Lenses that don't apply simply
+   aren't there.
 4. **Levels are self-assessment, on demand.** Holding a level gets a verdict for
    that level, with a report of where the code steps outside. Setting the
    posture to **block** turns the level into a guardrail: the study is held back
@@ -452,9 +452,10 @@ the name is the problem, and nothing after that stage is reached.
 program uses a feature French does not cover. The program is still theirs and
 still studied; what the display says is that this word could not be placed.
 
-**1:40 — they switch the frame to English.** Nothing is rebuilt. The selectors
-change language; the code and what is said about it stay French. The lens is
-mounted afresh, as in Journey 3, and rebuilds whatever view it kept.
+**1:40 — they switch the frame to English.** No program is rebuilt. The
+selectors change language; the code and what is said about it stay French. The
+lens is mounted afresh, as in Journey 3, and whatever view state it kept is
+gone.
 
 **What this journey asks of an arrangement:** that the two language choices are
 visibly two; that the row reads in the frame's own direction; that a language
@@ -498,9 +499,9 @@ editor with a small level held. The learner types three lines. The band says
 little: the machine read the program, and the code is inside the level.
 
 **0:40 — they step outside without knowing it.** A construct their level does
-not admit. They are warned, in their own language, and told where. Nothing is
-taken away: the program is still built whole, and every lens it was offered is
-still offered.
+not admit. They are warned, in the language their code is written in, and the
+report says where. Nothing is taken away: the program is still built whole, and
+every lens it was offered is still offered.
 
 **1:30 — they open one lens.** It asks them to predict before it shows. That is
 the whole of what the instrument has put in front of them: an editor, a warning,

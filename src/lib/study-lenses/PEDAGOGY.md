@@ -454,13 +454,13 @@ about what computation fundamentally is (model)? about what kinds of operations
 I'm using (idiom)?
 
 **JS as multi-paradigmatic over one step machine.** JS is multi-paradigm
-syntactically. But JavaScript's step machine is ONE machine whatever the style:
-procedural + prototypes. When you write "OOP-style" JS, the machine underneath
-is still producing the same events. Languages designed _for_ a paradigm
-(Haskell, Smalltalk, Java) are studied under genuinely different NMs, with
-different event vocabularies. An NM is its evaluators', never its language's, so
-one language may be studied under more than one NM, as Scheme is under the
-substitution and the environment models.
+syntactically. But the step machine JavaScript's evaluators emit is ONE machine
+whatever the style: procedural + prototypes. When you write "OOP-style" JS, the
+machine underneath is still producing the same events. Languages designed _for_
+a paradigm (Haskell, Smalltalk, Java) are studied under genuinely different NMs,
+with different event vocabularies. An NM is its evaluators', never its
+language's, so one language may be studied under more than one NM, as Scheme is
+under the substitution and the environment models.
 
 **Paradigm choices are partly about which event vocabulary you want to think
 in.** And one NM is the ground under the 3D space's third axis: a single

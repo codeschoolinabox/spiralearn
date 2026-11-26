@@ -91,9 +91,9 @@ are what learners take with them.
     guides and its own frame; a property of the session.
 
   A French learner may study code written in English under a French UI, and the
-  reverse. The two start as one when a session opens, and part only when the
-  learner chooses another UI HL or opens a snippet written in another human
-  language.
+  reverse. The two start as one when a session opens, unless the host names
+  another UI HL, and part only when the learner chooses another UI HL or opens a
+  snippet written in another human language.
 
 English is canonical inside the machinery and always supported, by identity; for
 a PL with nothing to translate, the canonical source is the source as written.
@@ -112,11 +112,11 @@ lenses that support the PL and apply to the program. The first two are fields of
 the snippet; the third picks the lens. Which of the three comes first in the row
 is the orchestrator's to settle.
 
-The learner writes in the editor, which is itself a lens. Each time a new
-program is handed up, it is re-embodied — read and analyzed into study data —
-and its **lifecycle** is shown: the journey the language's own definition
-describes, from raw text onward — two phases for plain text, more for a language
-that is parsed and run.
+The learner writes in the editor, which is itself a lens. Each time it hands up
+a new program — already embodied, read and analyzed into study data, by the lens
+that raised it — that program's **lifecycle** is shown: the journey the
+language's own definition describes, from raw text onward — two phases for plain
+text, more for a language that is parsed and run.
 
 ```mermaid
 flowchart LR
@@ -160,8 +160,10 @@ buys.
 
 Inside the seam, who instigates a change decides whether the lens is remounted:
 the orchestrator's own changes — a load, a history step, an `hl` or `pl`
-selector change — remount it; a raise does not. Nothing is ever sent into a
-mounted lens.
+selector change — remount it; a raise does not. The lens is remounted too, with
+nothing rebuilt, whenever something else it was told at mount changes — the UI
+HL, outside the seam, or its configuration. Nothing is ever sent into a mounted
+lens; [`machine-twin.md`](./machine-twin.md) § A lens's life has the whole rule.
 
 ## Guardrails, not cages
 
@@ -271,7 +273,7 @@ optional title and the fields its language adds; the UI HL to start in, the
 snippet's `hl` where none is named; the level the session starts with, where the
 host names one; the lens to open on, the language's editor where none is named;
 the embodiment module, the language's default where none is named; the host's
-layer of lens configuration (a layer of a cascade the orchestrator resolves per
+layers of lens configuration (layers of a cascade the orchestrator resolves per
 lens, with the learner's own changes always the final layer); and the
 translations root, Legesher's API where none is named. Every starting choice is
 a default, not a lock: the learner can override the language, the level, the
@@ -309,12 +311,12 @@ orchestrator's.
 
 An NM is defined by its **events** — the vocabulary of what the machine does as
 a program runs — **and the state those events fold into**. Events are canonical;
-state is derived from them, and the fold belongs to the NM, never to a lens, so
-two lenses never disagree about one program. An NM is its own module (event
-types and fold) that evaluators and lenses both import. NMs belong to
-evaluators, not to languages: a language may run under several NMs (Scheme under
-SICP's substitution and environment models), or under none. And **one NM may be
-emitted by several evaluators** — different internals, one event vocabulary:
+state is derived from them, and the fold is the NM's own, so that two lenses
+need never disagree about one program. An NM is its own module (event types and
+fold) that evaluators and lenses both import. NMs belong to evaluators, not to
+languages: a language may run under several NMs (Scheme under SICP's
+substitution and environment models), or under none. And **one NM may be emitted
+by several evaluators** — different internals, one event vocabulary:
 JavaScript's step machine by a lighter evaluator and by a heavy-duty one.
 
 In this package "notional machine" means only this — an evaluator's event
@@ -615,8 +617,9 @@ The orchestrator holds the active embodiment and the session around it:
   embodiment as it becomes the active one, and again when another level is
   chosen, and keeps no verdict for a level not held; no lens and no evaluator
   sees the level or its verdict. What the orchestrator does on a "no" — nothing,
-  a warning, a block — is its configuration, and by default a warning. Changing
-  the chosen level rebuilds nothing.
+  a warning, a block — is its configuration, and by default a warning; whether a
+  host may seed that posture is the orchestrator's to state. Changing the chosen
+  level rebuilds nothing and remounts nothing.
 - **Configuration cascades**: a lens's defaults, then the host's layers, then
   the learner's own changes, last. The lens receives the result. A learner's
   change remounts the lens with the new result.
@@ -799,9 +802,10 @@ each member does; an entry here says what the word means.
 - **snippet list** — the snippets a learner may select from, shown by title;
   selecting one is a load, and it opens in its language's editor. Where its
   snippets come from is the orchestrator's to state.
-- **the seam** — the line between what a change rebuilds (the snippet, the
-  embodiment, the lens) and what it only re-shows (the orchestrator's selectors,
-  guides and frame).
+- **the seam** — the line between the snippet, its embodiment and the lens over
+  it, and the orchestrator's selectors, guides and frame: a change inside it
+  makes a new snippet and embodiment, and a change outside it rebuilds nothing.
+  Which changes remount the lens is § How a program is studied's.
 - **public door** — the package's one entry: a mount function wrapping the
   orchestrator, whose props start a session.
 - **configuration cascade** — how a lens's configuration is resolved: the lens's

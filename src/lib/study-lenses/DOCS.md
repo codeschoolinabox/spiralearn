@@ -19,9 +19,10 @@ orchestrator's. This document constrains only the package-level shape.
    choices once. Each the package can judge by itself — the lens, the PL, the
    embodiment module, the level — is checked against what is supported, and one
    that is not is replaced by the nearest that is, the replacement reported in
-   the lifecycle display. A human language can be checked only once Fetch has
-   read the indexes, and a program's coverage only once Build has listed its
-   features; which phase replaces or reports an unsupported one is the
+   the lifecycle display. Whether the opening lens applies to the program can be
+   known only once Build has made the embodiment, a human language only once
+   Fetch has read the indexes, and a program's coverage only once Build has
+   listed its features; which phase replaces or reports any of these is the
    orchestrator's to state. Input: the host's props. Output: a session's
    starting state — a snippet, a UI HL, a chosen level or none, a lens, an
    embodiment module, the host's configuration layers, a translations root.
@@ -66,11 +67,12 @@ orchestrator's. This document constrains only the package-level shape.
    history step and a selected snippet make a snippet and re-enter Fetch and
    Build through the one load path, and the lens is mounted afresh. A change of
    lens, of the UI HL or of the lens's configuration re-enters Mount and
-   rebuilds nothing; a change of level re-enters Judge and rebuilds nothing. A
-   lens runs an evaluator from the embodiment it was given: the run is lazy, its
-   events are translated into the code HL between the evaluator and the lens,
-   and unmounting the lens cancels it. Input: the rendered session + intent.
-   Output: a new active embodiment, or a redraw.
+   rebuilds nothing; a change of level re-enters Judge and the display, rebuilds
+   nothing and remounts nothing. A lens runs an evaluator from the embodiment it
+   was given: the run is lazy, its events are translated into the code HL
+   between the evaluator and the lens, and unmounting the lens cancels it.
+   Input: the rendered session + intent. Output: a new active embodiment, or a
+   redraw.
 
 ## Data flow
 
@@ -131,14 +133,15 @@ flowchart TD
   embodiment, and every one passes through the one function that deep-freezes
   and brands it, so whoever holds an embodiment can trust it.
 - **Loud versus graceful.** Loud: a member that breaks its contract, at its
-  conformance suite; an applicability that throws, in development; the session
-  machine's own invariants — one mounted lens, one active embodiment —
-  unreachable by construction. Graceful: a lens that does not apply is silently
-  absent; a starting choice that is not supported is replaced and the
-  replacement reported; an unreachable translations root falls back to English
-  and says so; a stage's failure renders as its cause on the barring edge; a
-  member given input it cannot serve returns a structured refusal — nothing in
-  the session ever throws at the learner or at the host.
+  conformance suite; an applicability that throws — reported in development, and
+  read as not-applicable either way; the session machine's own invariants — one
+  mounted lens, one active embodiment — unreachable by construction. Graceful: a
+  lens that does not apply is silently absent; a starting choice that is not
+  supported is replaced and the replacement reported; an unreachable
+  translations root falls back to English and says so; a stage's failure renders
+  as its cause on the barring edge; a member given input it cannot serve returns
+  a structured refusal — nothing in the session ever throws at the learner or at
+  the host.
 - **One way in, mount-bounded life.** The active program changes only by a load
   or by a raise, which the orchestrator always adopts; nothing is ever sent into
   a mounted lens, and a lens is remounted only on a change the orchestrator

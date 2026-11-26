@@ -92,9 +92,9 @@ black box on purpose, and the lifecycle is scenery.
 - **Not being told the machine is broken in five places.** When a stage fails,
   they want the one sentence that says what to fix.
 
-**What they can afford:** not knowing the phases exist, for a long time — the
-fade is pull, not push, and a learner who never looks at an early phase has not
-failed at anything.
+**What they can afford:** not reading the phases, for a long time — they are on
+screen for everyone, and nobody owes them attention; the fade is pull, not push,
+and a learner who never looks at an early phase has not failed at anything.
 
 > ⚠ **doubt, and it is the largest one in this document.** This persona's whole
 > path is a lens that runs, so they are served only in a language that has one,
@@ -244,9 +244,8 @@ their interface is the prop set, and their instrument is the mount.
   is, and the lifecycle display says which. The failure they must never get is a
   silent substitution discovered by a learner.
 - **Trusting that a default is a default.** Every choice they seed — language,
-  level, posture, lens, configuration — is overridable by the learner, and they
-  need that to stay true, because it is the thing they might otherwise try to
-  work around.
+  level, lens, configuration — is overridable by the learner, and they need that
+  to stay true, because it is the thing they might otherwise try to work around.
 
 **What they must never be given:** a lock. There is no author-side lock anywhere
 in this surface and no arrangement may invent one — a "start here" that cannot

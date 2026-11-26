@@ -148,11 +148,11 @@ serves both.
 
 One line divides the package, and it is the line to reason from:
 
-|                | Inside the seam                                                                                                                                                    | Outside the seam                                 |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
-| What           | the snippet, the embodiment, the lens                                                                                                                              | the orchestrator's selectors, guides and frame   |
-| HL             | the code HL (`snippet.hl`)                                                                                                                                         | the UI HL                                        |
-| A change means | a new snippet and its embodiment: one the orchestrator instigates is built and the lens remounted; one a lens raises is adopted and the raising lens stays mounted | nothing is rebuilt; the active lens is remounted |
+|                | Inside the seam                                                                                                                                                    | Outside the seam                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| What           | the snippet, the embodiment, the lens                                                                                                                              | the orchestrator's selectors, guides and frame                                               |
+| HL             | the code HL (`snippet.hl`)                                                                                                                                         | the UI HL                                                                                    |
+| A change means | a new snippet and its embodiment: one the orchestrator instigates is built and the lens remounted; one a lens raises is adopted and the raising lens stays mounted | nothing is rebuilt; a UI HL change remounts the active lens, a level change remounts nothing |
 
 The guides and frame may therefore speak one language while the code and what is
 shown about it speak another; that dissonance is accepted for the flexibility it
@@ -278,11 +278,11 @@ layers of lens configuration (layers of a cascade the orchestrator resolves per
 lens, over the lens's own defaults); and the translations root, Legesher's API
 where none is named. Every starting choice is a default, not a lock: the learner
 can override the language, the level, the posture and the lens for their
-session. A lens's configuration is the one exception: what happens inside a
-mounted lens is opaque to the orchestrator, what it lets a learner change inside
-it is the lens's own choice, and a value it offers no setting for stays as the
-host set it. A starting choice that is not supported is not offered, as anywhere
-— the door opens on the nearest supported one and says so in its lifecycle
+session. A lens's configuration is not among them: what happens inside a mounted
+lens is opaque to the orchestrator, what it lets a learner change inside it is
+the lens's own choice, and a value it offers no setting for stays as the host
+set it. A starting choice that is not supported is not offered, as anywhere —
+the door opens on the nearest supported one and says so in its lifecycle
 display, never throwing.
 
 **Out** — a rendered study environment, and the function that unmounts it.

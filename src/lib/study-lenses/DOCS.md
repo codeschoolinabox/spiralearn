@@ -63,15 +63,15 @@ orchestrator's. This document constrains only the package-level shape.
 
 6. **Interact** (async at the edges) — the learner and the mounted lens move the
    session, each re-entering its own phase. A raise is adopted and re-enters
-   Judge and the display, the lens left mounted. An `hl` or `pl` change, a
-   history step and a selected snippet make a snippet and re-enter Fetch and
-   Build through the one load path, and the lens is mounted afresh. A change of
-   lens or of the UI HL re-enters Mount and rebuilds nothing; a change of level
-   re-enters Judge and the display, rebuilds nothing and remounts nothing. A
-   lens runs an evaluator from the embodiment it was given: the run is lazy, its
-   events are translated into the code HL between the evaluator and the lens,
-   and unmounting the lens cancels it. Input: the rendered session + intent.
-   Output: a new active embodiment, or a redraw.
+   Judge, the selector lists and the display, the lens left mounted. An `hl` or
+   `pl` change, a history step and a selected snippet make a snippet and
+   re-enter Fetch and Build through the one load path, and the lens is mounted
+   afresh. A change of lens or of the UI HL re-enters Mount and rebuilds
+   nothing; a change of level re-enters Judge and the display, rebuilds nothing
+   and remounts nothing. A lens runs an evaluator from the embodiment it was
+   given: the run is lazy, its events are translated into the code HL between
+   the evaluator and the lens, and unmounting the lens cancels it. Input: the
+   rendered session + intent. Output: a new active embodiment, or a redraw.
 
 ## Data flow
 

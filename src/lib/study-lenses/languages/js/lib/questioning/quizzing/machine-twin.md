@@ -3,10 +3,10 @@
 The notional machine of the quizzing engine — the operational model a
 contributor predicts against when designing, reading, or reviewing this module.
 The family-level machine (serves → ask → ground → tag → emit, and the grading
-machine's laws) is the parent's
-[`../notional-machine.md`](../notional-machine.md); this document models what
-happens INSIDE this engine's ground/tag/emit, and inside its grader, so that
-"what will quizzing do with this snippet?" is predictable before running.
+machine's laws) is the parent's [`../machine-twin.md`](../machine-twin.md); this
+document models what happens INSIDE this engine's ground/tag/emit, and inside
+its grader, so that "what will quizzing do with this snippet?" is predictable
+before running.
 
 ## The generation machine
 

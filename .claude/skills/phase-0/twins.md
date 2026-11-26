@@ -85,7 +85,7 @@ under a docs root.
 
 | `twin-doc`           | The artifact it names                                                                                                              |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `machine`            | a notional-machine document, `.md` beside the README — see below                                                                   |
+| `machine`            | a machine-twin document, **machine-twin.md**, beside the README — see below                                                        |
 | `data`               | a data-model document, **data-model.md**, beside the README — or, below the size threshold, a section inside the README; see below |
 | `user`               | a ux directory beside the README — see below                                                                                       |
 | `learner`, `teacher` | **unnamed** — no instance has ever been owed                                                                                       |
@@ -95,11 +95,11 @@ under a docs root.
 ## The machine twin
 
 **A machine twin sits beside the module whose machine it models**. It is a
-notional-machine document, `notional-machine.md`, beside the README of that
-module, and it is what that module's `machine` value names. Where a package
-places its machine twins — which of its modules hold one, and which machine each
-models — is that package's own architecture, stated in its README. A machine
-twin is its module's Phase 0 to author.
+machine-twin document, `machine-twin.md`, beside the README of that module, and
+it is what that module's `machine` value names. Where a package places its
+machine twins — which of its modules hold one, and which machine each models —
+is that package's own architecture, stated in its README. A machine twin is its
+module's Phase 0 to author.
 
 ## The user twin
 
@@ -109,8 +109,8 @@ README, like every other twin.
 
 **Its name is ux.** **A user twin is named for the concern its menu serves, not
 for the thing it models**, which is where this row and the machine row part
-company: a notional-machine document names what it models because it is one
-document about one thing, and a directory holding a menu cannot.
+company: a machine-twin document names what it models because it is one document
+about one thing, and a directory holding a menu cannot.
 
 What goes inside is a **menu, not a fixture**. Which items exist is decided per
 module and justified where that module documents itself; **the menu below names
@@ -170,7 +170,7 @@ recorded**, because what the value names is the account, not the file it happens
 to live in. The threshold is a judgement and no number is pinned; the shortest
 committed machine twin is the usable marker, measured against **committed**
 state, since the working tree may carry a peer's edits:
-`git ls-files | grep 'notional-machine.md' | while read f; do git show HEAD:$f | wc -l; done | sort -n | head -1`.
+`git ls-files | grep 'machine-twin.md' | while read f; do git show HEAD:$f | wc -l; done | sort -n | head -1`.
 A README section carrying a data model is worth reading before deciding:
 `git grep -n '^## Ownership boundary' -- '*README.md'` finds one with
 holder-ownership, a shared coordinate system and a between-calls lifetime rule,
@@ -178,12 +178,12 @@ carried in a README and reaching the review exactly as a twin would.
 
 **Where the machine twin ends and the data twin begins — the split matters more
 than any other boundary here, because the two documents sit side by side**. A
-machine twin already models entities, not merely run phases:
-`git grep -n '^### Bindings'` finds a machine twin giving each binding a scope
-it lives in, a `'tdz' | 'initialized' | 'dead'` status, and a declare-to-dead
+document of a machine models entities, not merely run phases, and a machine twin
+may too: `git grep -n '^### Bindings'` finds one giving each binding a scope it
+lives in, a `'tdz' | 'initialized' | 'dead'` status, and a declare-to-dead
 lifecycle, beneath a containment model that distinguishes direct containment
 from reference. Identity, ownership, lifetime and temporal invariants, all of
-them, in a notional-machine document. **The line is whose data it is.** A
+them, in one document about one machine. **The line is whose data it is.** A
 machine twin models the entities the modelled machine holds as part of being
 that machine — the language's bindings, scopes and realms are furniture of the
 machine a reader must predict. A data twin models the shapes **this module

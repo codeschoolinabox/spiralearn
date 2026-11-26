@@ -966,7 +966,12 @@ open seam: GR-R12 "Rule all as written (Recommended)". A machine twin sits
 beside the module whose machine it models, and a package states where its own
 machine twins live in its README, so governance names no package's architecture
 ([twins.md § The machine twin](./.claude/skills/phase-0/twins.md#the-machine-twin)):
-SL-R22 "Yes, make it generic".
+SL-R22 "Yes, make it generic". Its file is `machine-twin.md`, so that nothing
+named "notional machine" describes a module's internals: a notional machine is
+an evaluator's event vocabulary and the state it folds into, and its own
+document keeps the name `notional-machine.md` and is no twin: SL-R50 "Also
+rename the twin's file" and SL-R51 "machine-twin.md / notional-machine.md
+(Recommended)".
 
 ### brainstorm
 

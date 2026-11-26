@@ -276,14 +276,14 @@ host names one; the lens to open on, the language's editor where none is named;
 the embodiment module, the language's default where none is named; the host's
 layers of lens configuration (layers of a cascade the orchestrator resolves per
 lens, over the lens's own defaults); and the translations root, Legesher's API
-where none is named. Every starting choice is a default, not a lock: the learner
-can override the language, the level, the posture and the lens for their
-session. A lens's configuration is not among them: what happens inside a mounted
-lens is opaque to the orchestrator, what it lets a learner change inside it is
-the lens's own choice, and a value it offers no setting for stays as the host
-set it. A starting choice that is not supported is not offered, as anywhere —
-the door opens on the nearest supported one and says so in its lifecycle
-display, never throwing.
+where none is named. The UI HL, the snippet's `pl` and `hl`, the level and the
+lens a host starts with are defaults, not locks: the learner can change each,
+and the posture, for their session. A lens's configuration is not among them:
+what happens inside a mounted lens is opaque to the orchestrator, what it lets a
+learner change inside it is the lens's own choice, and a value it offers no
+setting for stays as the host set it. A starting choice that is not supported is
+not offered, as anywhere — the door opens on the nearest supported one and says
+so in its lifecycle display, never throwing.
 
 **Out** — a rendered study environment, and the function that unmounts it.
 Nothing else comes out: no host consumes its events, and no learner telemetry
@@ -638,8 +638,9 @@ The orchestrator holds the active embodiment and the session around it:
   selected one — through the load path, the named module, or the language's
   default. Every other embodiment comes from a lens.
 
-The orchestrator recommends no next lens, and a host adds no lenses or levels of
-its own.
+No lens recommends a next lens: a recommendation, where there is one, is the
+orchestrator's, and proposes a next lens, never a next snippet. A host adds no
+lenses or levels of its own.
 
 ### The public door
 

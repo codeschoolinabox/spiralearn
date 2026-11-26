@@ -282,8 +282,9 @@ category error rather than a feature:
 - **The grader.** No progress, no completion state, no score, no report. Nothing
   in the band should read as an assessment of the learner — a lens they have not
   opened is not a gap, and a level their code does not fit is not a failure.
-- **The sequencer.** Nothing here says what to study next _after_ this program,
-  and nothing recommends a next lens either.
+- **The sequencer.** Nothing here says what to study next _after_ this program.
+  A recommendation, where the orchestrator makes one, proposes a next **lens**,
+  never a next **snippet**.
 - **The observer.** Nothing leaves the session, and no session choice outlives
   it — so no arrangement may depend on remembering what this learner did last
   time, and none may render an affordance whose only purpose is to be reported.

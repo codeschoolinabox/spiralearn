@@ -132,3 +132,12 @@ it by the directory it sits in: the session that refactors that directory.
     `git show af3b6d49:src/lib/study-lenses/machine-twin.md`: § States and
     transitions for the session's states and the selector row, § The machines
     nested in it for the chosen level, the translations root and history.
+15. **A learner layer of lens configuration, which the package model does not
+    have.** The package README's cascade is a lens's defaults, then the host's
+    layers; a setting a learner changes inside a lens is that lens's own.
+    `contracts/lenses/README.md`, `contracts/lenses/types.ts` and
+    `orchestrate/types.ts` still describe a learner's layer, last in the cascade
+    —
+    `git grep -l -i -E "learner.s own changes|final layer" -- src/lib/study-lenses ':!*deprecated*'`
+    — and `orchestrate/lib/composing/` resolves one. Each is brought to the
+    model when its directory is refactored, and none is ported across.

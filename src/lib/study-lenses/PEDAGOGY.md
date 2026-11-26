@@ -227,9 +227,10 @@ Most of them are beliefs about the machine: in this package's terms a notional
 machine, or, for beliefs about how a program is read, the lifecycle its language
 declares. Du Boulay (1986) named the notional machine as one of the things a
 novice must learn, and Pea (1986) the "superbug" underneath many separate
-errors: the belief that the machine reads intent. Sorva (2013) relates many of
-the misconceptions the literature records to the notional machine a learner was,
-or was not, taught; Qian & Lehman (2017) review them alongside the difficulties
+errors: the belief that the machine reads intent. Sorva (2013), a review,
+concludes that the notional machine is a major challenge in introductory
+programming education and that teachers should treat it as an explicit learning
+objective; Qian & Lehman (2017) review misconceptions alongside the difficulties
 that are not misconceptions at all. The threshold concepts above are where they
 cluster: source against runtime, definition against execution, a name against
 the thing it names.

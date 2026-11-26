@@ -161,9 +161,9 @@ buys.
 Inside the seam, who instigates a change decides whether the lens is remounted:
 the orchestrator's own changes — a load, a history step, an `hl` or `pl`
 selector change — remount it; a raise does not. The lens is remounted too, with
-nothing rebuilt, whenever something else it was told at mount changes — the UI
-HL, outside the seam, or its configuration. Nothing is ever sent into a mounted
-lens; [`machine-twin.md`](./machine-twin.md) § A lens's life has the whole rule.
+nothing rebuilt, when the UI HL changes, outside the seam: the UI HL is one of
+the things a lens was told at mount. Nothing is ever sent into a mounted lens;
+[`machine-twin.md`](./machine-twin.md) § A lens's life has the whole rule.
 
 ## Guardrails, not cages
 
@@ -229,9 +229,10 @@ applied rendering:
   environment learners use for real code, not a separate school tool.
 - **Learner autonomy is structural.** Every lens the orchestrator offers is
   learner-reachable regardless of what the host curated; a host's starting
-  choices suggest, never confine. Educators structure learning _for_ learners
-  and learners structure their own — both through the same public door,
-  differing only in configuration.
+  choices suggest, never confine — inside a lens, as far as that lens offers the
+  learner its settings. Educators structure learning _for_ learners and learners
+  structure their own — both through the same public door, differing only in
+  configuration.
 - **The fade is pull, not push.** Nothing is imposed, so support withdraws by
   not being opened: as mastery grows, learners stop reaching for the early
   lenses. Level scaffolding follows the same grain — in warn posture nothing is
@@ -274,12 +275,15 @@ snippet's `hl` where none is named; the level the session starts with, where the
 host names one; the lens to open on, the language's editor where none is named;
 the embodiment module, the language's default where none is named; the host's
 layers of lens configuration (layers of a cascade the orchestrator resolves per
-lens, with the learner's own changes always the final layer); and the
-translations root, Legesher's API where none is named. Every starting choice is
-a default, not a lock: the learner can override the language, the level, the
-posture, the lens and its configuration for their session. A starting choice
-that is not supported is not offered, as anywhere — the door opens on the
-nearest supported one and says so in its lifecycle display, never throwing.
+lens, over the lens's own defaults); and the translations root, Legesher's API
+where none is named. Every starting choice is a default, not a lock: the learner
+can override the language, the level, the posture and the lens for their
+session. A lens's configuration is the one exception: what happens inside a
+mounted lens is opaque to the orchestrator, what it lets a learner change inside
+it is the lens's own choice, and a value it offers no setting for stays as the
+host set it. A starting choice that is not supported is not offered, as anywhere
+— the door opens on the nearest supported one and says so in its lifecycle
+display, never throwing.
 
 **Out** — a rendered study environment, and the function that unmounts it.
 Nothing else comes out: no host consumes its events, and no learner telemetry
@@ -570,8 +574,7 @@ The orchestrator holds the active embodiment and the session around it:
   adopts** what is raised. It never sends events into a lens. There is no echo
   and no push/pull protocol. After a raise it updates its own UI and does not
   remount the raising lens; it remounts a lens only on a change it instigates
-  itself — a load, a history step, a selector change, the UI HL toggle, or the
-  learner's change to that lens's configuration
+  itself — a load, a history step, a selector change or the UI HL toggle
   ([`machine-twin.md`](./machine-twin.md) § A lens's life).
 - **Shows the lifecycle to the learner** — phases, barring, the stage cause, the
   verdict of the chosen level. Its content comes from the embodiment — the
@@ -620,9 +623,10 @@ The orchestrator holds the active embodiment and the session around it:
   a warning, a block — is its configuration, and by default a warning; whether a
   host may seed that posture is the orchestrator's to state. Changing the chosen
   level rebuilds nothing and remounts nothing.
-- **Configuration cascades**: a lens's defaults, then the host's layers, then
-  the learner's own changes, last. The lens receives the result. A learner's
-  change remounts the lens with the new result.
+- **Configuration cascades**: a lens's defaults, then the host's layers. The
+  lens receives the result at mount. A setting a learner changes inside a lens
+  is that lens's own: the orchestrator never sees it, and it is gone at the next
+  remount — a lens is disposable study, and remounting resets it.
 - **Navigation history** stores inputs, never embodiments (their closures don't
   serialise, and they rebuild exactly): the snippet — with its `pl` and `hl` —
   the module id, the lens, the UI HL and the chosen level, as whole snapshots. A
@@ -809,8 +813,9 @@ each member does; an entry here says what the word means.
 - **public door** — the package's one entry: a mount function wrapping the
   orchestrator, whose props start a session.
 - **configuration cascade** — how a lens's configuration is resolved: the lens's
-  defaults, then the host's layers, then the learner's own changes, last. The
-  lens receives the result and never sees how it was assembled.
+  defaults, then the host's layers. The lens receives the result and never sees
+  how it was assembled; a setting a learner changes inside a lens is that lens's
+  own and no part of the cascade.
 - **navigation history** — the session's stored inputs, as whole snapshots: the
   snippet, the module id, the lens, the UI HL and the chosen level. Never an
   embodiment.

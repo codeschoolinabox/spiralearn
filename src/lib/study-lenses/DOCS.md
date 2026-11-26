@@ -66,13 +66,12 @@ orchestrator's. This document constrains only the package-level shape.
    Judge and the display, the lens left mounted. An `hl` or `pl` change, a
    history step and a selected snippet make a snippet and re-enter Fetch and
    Build through the one load path, and the lens is mounted afresh. A change of
-   lens, of the UI HL or of the lens's configuration re-enters Mount and
-   rebuilds nothing; a change of level re-enters Judge and the display, rebuilds
-   nothing and remounts nothing. A lens runs an evaluator from the embodiment it
-   was given: the run is lazy, its events are translated into the code HL
-   between the evaluator and the lens, and unmounting the lens cancels it.
-   Input: the rendered session + intent. Output: a new active embodiment, or a
-   redraw.
+   lens or of the UI HL re-enters Mount and rebuilds nothing; a change of level
+   re-enters Judge and the display, rebuilds nothing and remounts nothing. A
+   lens runs an evaluator from the embodiment it was given: the run is lazy, its
+   events are translated into the code HL between the evaluator and the lens,
+   and unmounting the lens cancels it. Input: the rendered session + intent.
+   Output: a new active embodiment, or a redraw.
 
 ## Data flow
 
@@ -83,7 +82,7 @@ flowchart TD
     SNP["snippet<br/>(source as written, pl, hl, title, the language's fields)"]
     EMB["frozen embodiment<br/>(snippet + module id · canonical source + map · phases + barring edge ·<br/>facts · lazy evaluators · features · learner copy in the code HL)"]
     VER["the held level's verdict<br/>(with its report)"]
-    SES["session state<br/>(chosen level · lens · UI HL · configuration layers · history)"]
+    SES["session state<br/>(chosen level · lens · UI HL · the host's configuration layers · history)"]
     SUR["rendered session<br/>(selector row · lifecycle display · level control · the mounted lens)"]
     EVT["evaluation events<br/>(canonical, then in the code HL)"]
     HST -->|"open — checked against what is supported, never throws"| SNP
@@ -98,7 +97,7 @@ flowchart TD
     TRN -->|"filter the selector lists"| SUR
     SUR -->|"a lens raises an embodiment — adopted, the lens left mounted"| EMB
     SUR -->|"hl or pl change · history step · a selected snippet — a new snippet, through the load path"| SNP
-    SUR -->|"level · lens · UI HL · configuration changes"| SES
+    SUR -->|"level · lens · UI HL changes"| SES
     SUR -->|"a lens runs an evaluator from the embodiment — lazy, async, refusal-as-data"| EVT
     EVT -->|"translated: labels through the catalog, slots through the pack, spans through the map"| SUR
 ```

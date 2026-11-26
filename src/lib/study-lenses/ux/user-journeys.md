@@ -17,10 +17,11 @@ marked **⚠ doubt**.
 **These journeys are deliberately arrangement-neutral.** They name a control
 only where that control is already the model's — the three lists of the selector
 row, the level's control and its posture, the UI HL toggle, the lifecycle
-display, a lens's own configuration. Where a learner reaches for something else,
-the journey says what they are trying to do and does not say what they touch:
-these journeys describe what a learner is trying to do, so they stay usable
-against whatever the frame becomes, and they can judge the next arrangement too.
+display, the settings a lens offers inside it. Where a learner reaches for
+something else, the journey says what they are trying to do and does not say
+what they touch: these journeys describe what a learner is trying to do, so they
+stay usable against whatever the frame becomes, and they can judge the next
+arrangement too.
 
 Twelve journeys, and their numbers are stable, since other documents cite them
 by number. Ten keep a clock at the instrument; Journeys 8 and 9 walk the model's
@@ -350,23 +351,26 @@ sequenceDiagram
     A->>O: snippet + a lens that runs + configs + a level
     O->>O: check each choice against what is supported · resolve the cascade per lens
     O->>L: the session, opened on the lens that runs
-    L->>O: switches lens · changes level · changes a language · tweaks config (session-scoped)
+    L->>O: switches lens · changes level · changes a language
+    Note over L: changes a lens's own settings inside the lens — unseen by the orchestrator, gone at its next remount
     Note over A,L: the author curates the start; the learner owns the session
 ```
 
 What happens, in the model's terms:
 
 1. **At mount**, the door reads the author's choices once and checks each
-   against what is supported. The configuration cascade resolves per lens; the
-   learner's own changes will always be its final layer.
+   against what is supported. The configuration cascade resolves per lens: the
+   host's layers over the lens's own defaults.
 2. **The opening lens is honored, not obeyed.** It is mounted only when it
    supports the snippet's language and applies to the program as built. If the
    curated program stopped at a stage the lens needs, the session opens on the
    language's editor instead and the lifecycle display says why — a starting
    lens is never a bypass.
-3. **Every curated choice is a default, not a lock.** Language, level, lens,
-   configuration: all learner-overridable for the session, and so is the
-   posture. There is no author-side lock anywhere in the surface.
+3. **Every curated choice of the frame is a default, not a lock.** Language,
+   level, lens: all learner-overridable for the session, and so is the posture;
+   a lens's configuration, wherever that lens offers the setting. There is no
+   author-side lock anywhere in the frame; a configuration value a lens offers
+   no setting for stays as the author set it.
 4. **The snippet stays in its author's language.** It is stored as written; a
    learner may read it in another human language wherever a translation covers
    every feature it uses, and an author who needs the translations pinned serves

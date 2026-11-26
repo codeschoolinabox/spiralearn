@@ -135,11 +135,11 @@ anywhere**: a low floor, a high ceiling, and wide walls between them.
 
 **What they need made cheap:**
 
-- **Turning support down themselves.** The level held, the posture, the lens and
-  its configuration — how much of a run is shown among it, where the lens that
-  runs it offers that — each is the learner's to change, at any moment, without
-  asking anyone. Support that only a host can remove is support an expert is
-  stuck with.
+- **Turning support down themselves.** The level held, the posture, the lens,
+  and inside a lens whatever settings it offers — how much of a run is shown
+  among them, where the lens that runs it offers that — each is the learner's to
+  change, at any moment, without asking anyone. Support that only a host can
+  remove is support an expert is stuck with.
 - **Turning it back up without shame.** Taking a smaller level again, or going
   back to the editor alone, is a move like any other and is drawn like one.
 - **A surface that stays simple until asked.** Beyond the lifecycle display,
@@ -244,13 +244,16 @@ their interface is the prop set, and their instrument is the mount.
   is, and the lifecycle display says which. The failure they must never get is a
   silent substitution discovered by a learner.
 - **Trusting that a default is a default.** Every choice they seed — language,
-  level, lens, configuration — is overridable by the learner, and they need that
-  to stay true, because it is the thing they might otherwise try to work around.
+  level, lens — is overridable by the learner, as is a lens's configuration
+  wherever that lens offers the setting. They need that to stay true, because it
+  is the thing they might otherwise try to work around.
 
-**What they must never be given:** a lock. There is no author-side lock anywhere
-in this surface and no arrangement may invent one — a "start here" that cannot
-be left, a phase hidden because the author thought it too advanced, a control
-disabled by configuration.
+**What they must never be given:** a lock on the frame. There is no author-side
+lock anywhere in the frame and no arrangement may invent one — a "start here"
+that cannot be left, a phase hidden because the author thought it too advanced,
+a control of the frame disabled by configuration. Inside a lens it is otherwise,
+and by the lens's choice, not the author's: a configuration value the lens
+offers no setting for stays as the author set it.
 
 ## The translator, who is not at the instrument
 

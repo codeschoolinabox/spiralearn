@@ -70,8 +70,9 @@ stateDiagram-v2
 - **A remount.** The orchestrator unmounts the lens and mounts it — or another —
   afresh whenever one of the things a lens is told at mount changes by the
   orchestrator's own doing: a load replaces the embodiment, the learner chooses
-  another lens, the UI HL changes, or the learner changes the lens's
-  configuration. On nothing else.
+  another lens, or the UI HL changes. On nothing else: a setting a learner
+  changes inside a lens is the lens's own, never seen by the orchestrator, and
+  gone at the next remount.
 - **Unmounted.** Nothing a lens started outlives its mount: an evaluation or a
   generation in flight is cancelled.
 

@@ -12,7 +12,8 @@
  * 2. Outside the top level's `README.md`, its last segment is code — it ends
  *    in `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs` or `.py` — or a module
  *    document: `README.md`, `DOCS.md`, `notional-machine.md`,
- *    `data-model.md`, or any `.md` file with a segment `ux` above it.
+ *    `machine-twin.md`, `data-model.md`, or any `.md` file with a segment
+ *    `ux` above it.
  * 3. No segment contains `deprecated`.
  * 4. It is not under `scripts/lib/check-provenance/`, and its last segment
  *    does not start with `check-provenance` under `scripts/tests/`: those
@@ -27,6 +28,7 @@ const MODULE_DOCUMENTS = new Set([
 	'README.md',
 	'DOCS.md',
 	'notional-machine.md',
+	'machine-twin.md',
 	'data-model.md',
 ]);
 

@@ -4,7 +4,9 @@ Package-level architecture for the study environment described in
 [README.md](./README.md): what shape a correct implementation takes, at the root
 abstraction level. Each module's own DOCS.md zooms into its internals, and each
 contract owns a sketch under `contracts/<kind>/DOCS.md`; § Out of scope says
-where each lives. This document constrains only the package-level shape.
+where each lives. The mounting lifecycle a host and a lens can rely on is
+[machine-twin.md](./machine-twin.md)'s; the session's own machine is the
+orchestrator's. This document constrains only the package-level shape.
 
 ## Architectural sketch
 
@@ -13,150 +15,186 @@ where each lives. This document constrains only the package-level shape.
 
 ## Execution phases
 
-1. **Compose** — two cadences. At mount (sync, loud failure): the default lens
-   roster is joined with everything the host injects; name or level-key
-   collisions fail loudly here. Input: host-provided rosters and defaults.
-   Output: the joined roster, fixed for the session. Continuously: the
-   configuration cascade re-resolves per lens name whenever a layer changes,
-   with the learner's session choices and tweaks always the final layer. Input:
-   cascade layers + session choices. Output: the composed study configuration,
-   session-living.
+1. **Open** (sync, never throws) — the public door reads the host's starting
+   choices once. Each the package can judge by itself — the lens, the PL, the
+   embodiment module, the level — is checked against what is supported, and one
+   that is not is replaced by the nearest that is, the replacement reported in
+   the lifecycle display. Whether the opening lens applies to the program can be
+   known only once Build has made the embodiment, a human language only once
+   Fetch has read the indexes, and a program's coverage only once Build has
+   listed its features; which phase replaces or reports any of these is the
+   orchestrator's to state. Input: the host's props. Output: a session's
+   starting state — a snippet, a UI HL, a chosen level or none, a lens, an
+   embodiment module, the host's configuration layers, a translations root.
 
-2. **Derive** (sync, pure) — once per settle, and again when the snippet type
-   toggles. The fact stages are derived once from the settled snippet; two
-   consumers of those facts follow:
-   - **Embody** — derive each lifecycle phase's accessibility from the tagged
-     stages (downstream phases barred, cause carried), run every phase-declaring
-     lens's applicability over the Facts, attach the fitting lenses to their
-     phases, freeze. Level-blind throughout. Input: the settled snippet + the
-     joined roster. Output: the frozen embodiment.
-   - **Validate against levels** — a level's validator consumes the embodiment's
-     parse facts — never a second parse, one parse truth — memoized per settle
-     and per level. The selected level yields the working verdict; the
-     selector's open list runs the same consultation for each registered level.
-     Input: the embodiment's parse facts + the registered levels. Output: level
-     verdicts (violations · type admission · undetermined while unparsed).
+2. **Fetch** (async, graceful) — the orchestrator reads the indexes that fill
+   the selector row, and, before each build it runs, the pack for the snippet's
+   PL and HL. English, and a PL with nothing to translate, need none. An
+   unreachable root is no failure of the session: it falls back to English and
+   says so. Input: the translations root + the snippet's PL and HL. Output:
+   indexes and a pack.
 
-3. **Render** (mechanical) — the five lifecycle phases render from the
-   embodiment: barred phases visibly barred with their cause; accessible phases
-   list their fitting lenses. Level surfaces render from the verdicts. The
-   enforcement mask derives here, from the selected level's verdict crossed with
-   the strict posture — an inert overlay; a covered surface keeps its state
-   beneath it. The surface pane holds the editor or one excursion — the open
-   lens, or the generator — never two: an excursion rides the embodiment frozen
-   at its open, and returning remounts the editor over the live source. An
-   initial-focus request also mounts here: a phase-declaring lens when its phase
-   is accessible, a panel-excluded lens after its applicability runs at mount;
-   recommendation rendering passes through the mask. Input: embodiment +
-   verdicts + composed study configuration. Output: the rendered study surface.
+3. **Build** (pure, always settles) — the snippet's embodiment module turns the
+   snippet and its pack into an embodiment, in stages: canonicalize — the source
+   as written into canonical source, with the entwinement map between them;
+   read, by the module's own stages; list the features the program uses; run
+   every evaluator's applicability; resolve the learner copy into the code HL;
+   freeze and brand. A stage that fails is a stage cause that bars the phases
+   after it, never a throw and never a rejection. Level-blind throughout. Input:
+   a snippet + its pack. Output: the frozen embodiment.
 
-4. **Interact** (async at the edges) — the learner opens lenses, generates,
-   edits, and toggles; each control re-enters its own phase. Source edits
-   re-enter Derive at the next settle (in editor mode — the editor is absent
-   during any excursion); opening a lens or the generator settles the live
-   buffer immediately and replaces the editor, and an accepted generated program
-   re-enters Derive through the same edit intake the editor raises into; the
-   snippet-type toggle, level selection, and the posture toggle each dispose an
-   open excursion first, then re-enter (the type toggle re-enters Derive
-   immediately; level, posture, and configuration tweaks re-enter through the
-   composed study configuration with no re-parse). Evaluation-phase lenses drive
-   evaluators, which execute the program and emit events rendered per audience;
-   disposing the lens cancels its in-flight evaluation. Input: the rendered
-   surface + learner intent. Output: a new settle or a re-render.
+4. **Judge** (sync, pure) — the orchestrator runs the one level the learner
+   holds over the embodiment, each time an embodiment becomes the active one and
+   each time another level is chosen. With no level held this phase does
+   nothing. Input: the active embodiment + the chosen level. Output: that
+   level's verdict with its report — session state, never part of the
+   embodiment.
+
+5. **Mount** (mechanical) — the selector lists are filtered: human languages by
+   coverage, programming languages by the packs that exist, lenses by the PLs
+   they support and by their applicability to the active embodiment. The
+   lifecycle display is drawn from the embodiment and the verdict, in the code
+   HL, inside a frame in the UI HL. The lens is mounted with the UI HL, the
+   embodiment, its resolved configuration and the callback it raises through.
+   Where the session is configured to block on a level's "no" and the verdict is
+   one, the study is held back until the code conforms or the learner lifts the
+   block. Input: the embodiment + the verdict + the session's choices + the
+   resolved configuration. Output: the rendered session.
+
+6. **Interact** (async at the edges) — the learner and the mounted lens move the
+   session, each re-entering its own phase. A raise is adopted and re-enters
+   Judge, the selector lists and the display, the lens left mounted. An `hl` or
+   `pl` change, a history step and a selected snippet make a snippet and
+   re-enter Fetch and Build through the one load path, and the lens is mounted
+   afresh. A change of lens or of the UI HL re-enters Mount and rebuilds
+   nothing; a change of level re-enters Judge and the display, rebuilds nothing
+   and remounts nothing. A lens runs an evaluator from the embodiment it was
+   given: the run is lazy, its events are translated into the code HL between
+   the evaluator and the lens, and unmounting the lens cancels it. Input: the
+   rendered session + intent. Output: a new active embodiment, or a redraw.
 
 ## Data flow
 
 ```mermaid
 flowchart TD
-    SNP["snippet<br/>(source + type, as last settled)"]
-    CFG["composed study configuration<br/>(roster fixed at mount, loud collisions;<br/>cascade + session choices, living)"]
-    EMB["frozen embodiment<br/>(facts + fit + accessibility)"]
-    VER["level verdicts<br/>(violations · type admission · undetermined?)"]
-    SUR["rendered study surface<br/>(editor · phases · lenses · level UI · mask)"]
-    EVT["evaluation event stream"]
-    SNP -->|"embody, pure — failures become tagged stages"| EMB
-    CFG -->|"supplies the lens roster"| EMB
-    EMB -->|"validate over the parse facts, memoized per settle + level"| VER
-    CFG -->|"names the selected level"| VER
-    EMB -->|"render, mechanical"| SUR
-    VER -->|"mark · annotate; × strict posture → mask"| SUR
-    CFG -->|"posture + per-lens configs"| SUR
-    SUR -->|"source edits + type toggle, debounced to the next settle"| SNP
-    SUR -->|"level · posture · config tweaks"| CFG
-    SUR -->|"evaluation lenses drive evaluators — async, refusal-as-data"| EVT
-    EVT -->|"rendered per audience"| SUR
+    HST["host's starting choices<br/>(read once)"]
+    TRN["translation data<br/>(indexes + a pack, JSON)"]
+    SNP["snippet<br/>(source as written, pl, hl, title, the language's fields)"]
+    EMB["frozen embodiment<br/>(snippet + module id · canonical source + map · phases + barring edge ·<br/>facts · lazy evaluators · features · learner copy in the code HL)"]
+    VER["the held level's verdict<br/>(with its report)"]
+    SES["session state<br/>(chosen level · lens · UI HL · the host's configuration layers · history)"]
+    SUR["rendered session<br/>(selector row · lifecycle display · level control · the mounted lens)"]
+    EVT["evaluation events<br/>(canonical, then in the code HL)"]
+    HST -->|"open — checked against what is supported, never throws"| SNP
+    HST -->|"open — the other starting choices"| SES
+    TRN -->|"hand the pack in — fetched before, never inside, the build"| EMB
+    SNP -->|"build, pure — canonicalize, read, list features, run applicabilities, resolve copy, freeze; failures become stage causes"| EMB
+    EMB -->|"judge — the one level held, pure"| VER
+    SES -->|"names the level held"| VER
+    EMB -->|"mount — the lifecycle display and the lens"| SUR
+    VER -->|"warn, or block by configuration"| SUR
+    SES -->|"lens · UI HL · resolved configuration"| SUR
+    TRN -->|"filter the selector lists"| SUR
+    SUR -->|"a lens raises an embodiment — adopted, the lens left mounted"| EMB
+    SUR -->|"hl or pl change · history step · a selected snippet — a new snippet, through the load path"| SNP
+    SUR -->|"level · lens · UI HL changes"| SES
+    SUR -->|"a lens runs an evaluator from the embodiment — lazy, async, refusal-as-data"| EVT
+    EVT -->|"translated: labels through the catalog, slots through the pack, spans through the map"| SUR
 ```
 
 ## Structural constraints
 
 - **The embodiment is level-blind.** No level knowledge in its data or its
-  pipeline; level logic runs only inside individual utilities' internals. A gate
-  that throws degrades to not-applicable with a loud development-mode report.
-- **One parse truth.** A level's validator consumes the embodiment's parse
-  facts; nothing in the package parses the same settled source twice.
-- **Mask, not filter.** Enforcement never edits fit or accessibility — it covers
-  what fit produced, and it derives at render time from the selected level's
-  verdict crossed with the strict posture. Mask state follows the settled
-  verdict, so it never flaps mid-keystroke; while the verdict is undetermined
-  (the code doesn't parse), the mask names no violation and the parse phases'
-  supports stay uncovered.
-- **Semantic honesty lives at the lens gate.** A lens that renders a level's
-  semantic models gates itself on that level's validator — one shared predicate,
-  so the level-bound lens family appears and withdraws as a unit, and no lens
-  lies about a program beyond its level.
-- **One immutability boundary.** The embodiment freezes what it built and only
-  what it built; attached lens refs remain owned by their defining modules and
-  are attached as refs, never as pre-bound wrappers.
-- **Loud versus graceful.** Loud: injection collisions, any failure of the
-  embodiment's own machinery, and the orchestrator's pane-coherence invariants
-  (unreachable by construction). Graceful: a lens that doesn't fit is silently
-  absent; a recommendation whose target is off the roster is dropped at
-  collection, dev-warned; a fact stage's failure renders inside its owning
-  phase; a utility given input it cannot serve returns a structured refusal —
-  nothing in the study surface ever throws at the learner.
-- **One edit intake, mount-bounded life.** The program source changes only
-  through the orchestrator's edit intake — the editor raises it per keystroke,
-  an accepted generated program reaches the same seam, and no surface writes.
-  Every derived state re-derives per settle, and nothing an excursion started
-  outlives its mount: disposing it cancels whatever it was driving, an
-  evaluation or a generation alike.
-- **The embodiment knows no consumers.** Lens refs arrive as arguments;
-  evaluators are imported by the lenses that drive them. Nothing in the
-  embodiment reaches toward components or execution.
-- **One composition root.** The orchestrator joins the rosters and resolves the
-  configuration cascade; injection is append-only, and built-ins are never
-  replaced or shadowed.
+  pipeline: the build runs no level, and a verdict is session state, never a
+  member of the embodiment. A gate that throws degrades to not-applicable with a
+  loud development-mode report.
+- **Pure build, fetching outside it.** A build reads nothing but the snippet and
+  the pack it is handed, and always settles; the orchestrator fetches, before
+  it. Because the build is pure, evaluation is lazy: an embodiment carries
+  evaluations closed over the program, run on demand.
+- **All translation is finished before a lens sees anything.** Learner copy is
+  resolved into the code HL in the build; an evaluation's events are translated
+  between the evaluator and the lens. No lens translates a program between human
+  languages, and none is trusted to.
+- **One parse truth for judgement.** A level reads the embodiment — its
+  features, its canonical source, its own PL's facts through the guard — and
+  never reads the source again.
+- **Warn or block.** A verdict never edits what was built: the phases, the
+  barring edge and the evaluators offered are the same with any level held or
+  with none. A block holds the study back and removes nothing; while a level
+  cannot judge, nothing is blocked. Whether the orchestrator's configuration may
+  also narrow the lens list on a "no" is not fixed by this sketch.
+- **Honesty lives at the lens gate.** A lens that draws a notional machine gates
+  itself on what the program is — its features, its facts, the evaluators its
+  embodiment offers — so no lens lies about a program beyond the machine it
+  draws. It never gates on a level.
+- **One immutability boundary.** Only an embodiment module's build creates an
+  embodiment, and every one passes through the one function that deep-freezes
+  and brands it, so whoever holds an embodiment can trust it.
+- **Loud versus graceful.** Loud: a member that breaks its contract, at its
+  conformance suite; an applicability that throws — reported in development, and
+  read as not-applicable either way; the session machine's own invariants — one
+  mounted lens, one active embodiment — unreachable by construction. Graceful: a
+  lens that does not apply is silently absent; a starting choice that is not
+  supported is replaced and the replacement reported; an unreachable
+  translations root falls back to English and says so; a stage's failure renders
+  as its cause on the barring edge; a member given input it cannot serve returns
+  a structured refusal — nothing in the session ever throws at the learner or at
+  the host.
+- **One way in, mount-bounded life.** The active program changes only by a load
+  or by a raise, which the orchestrator always adopts; nothing is ever sent into
+  a mounted lens, and a lens is remounted only on a change the orchestrator
+  itself instigates. Nothing a lens started outlives its mount: unmounting it
+  cancels whatever it was running, an evaluation or a generation alike.
+- **The embodiment knows no consumers.** An embodiment module imports its own
+  PL's evaluators, to offer them, and its program type; it imports no lens, no
+  level and nothing of the orchestrator. A lens takes evaluators from the
+  embodiment it was given, never by import.
+- **Props start a session; they do not drive it.** The door reads its props once
+  at mount, as a lens receives its parameters once at mount; a host that wants a
+  fresh start unmounts and mounts again.
+- **One composition root.** The orchestrator holds the registries of lenses,
+  levels and languages and resolves the configuration cascade; a host adds to
+  none of them.
+- **Fetched data is data.** Indexes and packs from the translations root are
+  untrusted JSON: each is checked against its contract's shape before use, and
+  no text from a pack, an index or a catalog reaches the page as markup or code.
+- **Contracts know no language and no framework.** `contracts/` imports only
+  `contracts/`; a lens and the public door are DOM mount functions.
 
 ## Out of scope
 
 - **Learner identity, progress, grading, sequencing** — the embedding LMS's
   layers, above and below this package's middle slice.
-- **Executing code that does not parse** — the parser is the execution ceiling;
-  execution is reached only through the lifecycle's phases.
-- **The evaluator contract as a public surface** — evaluators are internal
-  machinery consumed by lenses.
-- **Reporting back to the host** — no data or telemetry channel leaves the study
-  surface, and no session choice persists beyond the session.
+- **Running a program its language cannot read** — a failed stage bars the
+  phases after it; what is studied then is what the earlier stages produced.
+- **Translation data** — Legesher's, fetched as JSON from the translations root.
+  This package stores none of it and runs none of Legesher's code.
+- **Any contract as a host's surface** — a host adds no lens, no level and no
+  language; the contracts are what the package's own members are held to.
+- **Reporting back to the host** — no data or telemetry channel leaves the
+  session, and no session choice persists beyond the session.
+- **How the frame is arranged** — where the selector row, the lifecycle display
+  and the level's control sit is the orchestrator's own, in its documents and
+  its wireframes.
 - **Module internals** — each role of the story (orchestrator, lenses,
-  evaluators, language levels, the embodiment factory, shared leaves) is laid
-  out along the language axis, and each module in it owns its own architecture,
-  in its own DOCS.md where
+  evaluators, language levels, embodiment modules, shared leaves) is laid out
+  along the language axis, and each module in it owns its own architecture, in
+  its own DOCS.md where
   [the `phase-0` skill § 0.3](../../../.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)
   owes one: the orchestrator's under `orchestrate/`, a lens's under
-  `lenses/<name>/` or `languages/<id>/lenses/<name>/`, an evaluator's and a
-  level's under its language, an embodiment module's under
-  `languages/<id>/embodiments/<module id>/`, a shared leaf's or a shared
-  component's on the shelf that holds it (`lib/<name>/`, `components/<name>/`,
-  at any level a shelf may sit); each contract owns its sketch under
-  `contracts/<kind>/DOCS.md`. A container directory carries a README and no
-  sketch — `contracts/`, `lenses/`, `languages/`, a language directory, its kind
-  directories, and a shelf whose entries are module directories; a `lib/` whose
-  entries are files is its enclosing module's machinery, under that module's
-  DOCS.md; a shelf outside any module whose entries are single-file leaves — the
-  package's `lib/utils/`, the text lenses' `lib/` — documents each leaf in its
-  README, and a leaf that grows into several files serving one contract becomes
-  a module, with its own DOCS.md where § 0.3 owes one
+  `lenses/<name>/`, an evaluator's and a level's under its language, an
+  embodiment module's under `pl/<id>/embodiments/<module id>/`, a shared leaf's
+  or a shared component's on the shelf that holds it (`lib/<name>/`,
+  `components/<name>/`, at any level a shelf may sit); each contract owns its
+  sketch under `contracts/<kind>/DOCS.md`. A container directory carries a
+  README and no sketch — `contracts/`, `lenses/`, `pl/`, a language directory,
+  its kind directories, and a shelf whose entries are module directories; a
+  `lib/` whose entries are files is its enclosing module's machinery, under that
+  module's DOCS.md; a shelf outside any module whose entries are single-file
+  leaves documents each leaf in its README, and a leaf that grows into several
+  files serving one contract becomes a module, with its own DOCS.md where § 0.3
+  owes one
   ([DEV.md § Directory Documentation Convention](../../../DEV.md#directory-documentation-convention)).
-  The deprecated evaluators' tree, read-only until its ruled deletion, is
-  outside this statement. This sketch binds only the package-level shape and the
-  seams above.
+  The deprecated trees are outside this statement. This sketch binds only the
+  package-level shape and the seams above.

@@ -85,7 +85,7 @@ under a docs root.
 
 | `twin-doc`           | The artifact it names                                                                                                              |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `machine`            | a notional-machine document, `.md` beside the README — under a language directory, a lens on the language's canon (the rule below) |
+| `machine`            | a machine-twin document, **machine-twin.md**, beside the README — see below                                                        |
 | `data`               | a data-model document, **data-model.md**, beside the README — or, below the size threshold, a section inside the README; see below |
 | `user`               | a ux directory beside the README — see below                                                                                       |
 | `learner`, `teacher` | **unnamed** — no instance has ever been owed                                                                                       |
@@ -94,20 +94,12 @@ under a docs root.
 
 ## The machine twin
 
-**Notional machines under a language directory: canon, lens, projection**. A
-language's own `notional-machine.md`, at `languages/<id>/`, is the **canon** —
-one model of the language's machine, and the only one. Every module below it is
-"implied to have the same nm as their parent lang dir unless they specify
-otherwise in a nm.md": a module without a `notional-machine.md` of its own
-inherits the canon, and the canon is what its `machine` twin names; a module
-that holds one _is_ specifying otherwise, and its document is a **lens** on the
-canon — "re-interpretive, subtractive" — never a second source of truth about
-the machine. A level's notional machine is a **projection**: "they only provide
-a filter on static code for the orchestrator to gate. they truly define
-sub-languages not different languages". A kind contract's notional machine
-models the kind, not a language, and stands outside this rule. A language's
-canon is its language's Phase 0 to author, never a transport's to concatenate;
-until it is written, a module without its own document has nothing to inherit.
+**A machine twin sits beside the module whose machine it models**. It is a
+machine-twin document, `machine-twin.md`, beside the README of that module, and
+it is what that module's `machine` value names. Where a package places its
+machine twins — which of its modules hold one, and which machine each models —
+is that package's own architecture, stated in its README. A machine twin is its
+module's Phase 0 to author.
 
 ## The user twin
 
@@ -117,8 +109,8 @@ README, like every other twin.
 
 **Its name is ux.** **A user twin is named for the concern its menu serves, not
 for the thing it models**, which is where this row and the machine row part
-company: a notional-machine document names what it models because it is one
-document about one thing, and a directory holding a menu cannot.
+company: a machine-twin document names what it models because it is one document
+about one thing, and a directory holding a menu cannot.
 
 What goes inside is a **menu, not a fixture**. Which items exist is decided per
 module and justified where that module documents itself; **the menu below names
@@ -178,7 +170,7 @@ recorded**, because what the value names is the account, not the file it happens
 to live in. The threshold is a judgement and no number is pinned; the shortest
 committed machine twin is the usable marker, measured against **committed**
 state, since the working tree may carry a peer's edits:
-`git ls-files | grep 'notional-machine.md' | while read f; do git show HEAD:$f | wc -l; done | sort -n | head -1`.
+`git ls-files | grep 'machine-twin.md' | while read f; do git show HEAD:$f | wc -l; done | sort -n | head -1`.
 A README section carrying a data model is worth reading before deciding:
 `git grep -n '^## Ownership boundary' -- '*README.md'` finds one with
 holder-ownership, a shared coordinate system and a between-calls lifetime rule,
@@ -186,12 +178,12 @@ carried in a README and reaching the review exactly as a twin would.
 
 **Where the machine twin ends and the data twin begins — the split matters more
 than any other boundary here, because the two documents sit side by side**. A
-machine twin already models entities, not merely run phases:
-`git grep -n '^### Bindings'` finds a machine twin giving each binding a scope
-it lives in, a `'tdz' | 'initialized' | 'dead'` status, and a declare-to-dead
+document of a machine models entities, not merely run phases, and a machine twin
+may too: `git grep -n '^### Bindings'` finds one giving each binding a scope it
+lives in, a `'tdz' | 'initialized' | 'dead'` status, and a declare-to-dead
 lifecycle, beneath a containment model that distinguishes direct containment
 from reference. Identity, ownership, lifetime and temporal invariants, all of
-them, in a notional-machine document. **The line is whose data it is.** A
+them, in one document about one machine. **The line is whose data it is.** A
 machine twin models the entities the modelled machine holds as part of being
 that machine — the language's bindings, scopes and realms are furniture of the
 machine a reader must predict. A data twin models the shapes **this module
@@ -200,11 +192,11 @@ its own holders, and what a consumer receives.
 
 **Where the module _is_ the machine, "whose" does not decide, and the tie-break
 is what a reader needs the shape for**. This is not the edge case but the common
-one: only the language-level machine twins model something other than their own
-module, and in an engine module the handle, the item stream and the time budget
-are each simultaneously furniture of the modelled machine and a shape the module
-hands on. So: if a reader needs the shape to **predict what the machine will
-do**, it is machine-twin material — which is what a machine twin's
+one: a machine twin models the machine of the module it sits beside, and in an
+engine module the handle, the item stream and the time budget are each
+simultaneously furniture of the modelled machine and a shape the module hands
+on. So: if a reader needs the shape to **predict what the machine will do**, it
+is machine-twin material — which is what a machine twin's
 `## Predictions worth making` section is usually for. **That heading is where
 the test tends to be written down, not a precondition for applying it**: a
 machine twin without it is decided by the same test. If a reader needs it to

@@ -27,22 +27,24 @@ The human's order: `~/.claude/plans/scm-build/campaign.md` § "⇒ STATE: CLOSED
 
 ## Next: the refactor
 
-- **The refactor** — first
-  `~/.claude/plans/scm-build/governance-revision-close.md` (what changed in
-  governance and what the refactor should know), then
-  `~/.claude/plans/orchestrator-rewrite-handoff.md` § "When to start — and when
-  not to" and § "Asks carried in". The language-agnostic orchestrator rewrite,
-  Phase 0 path B on `orchestrate/` and `contracts/lenses/`. Its § "When to
-  start" predates the scm build: this index reads its trial condition as the
-  governance revision complete and the human saying so — a reading, not a ruling
-  [relayed: `campaign.md` § "⇒ STATE: CLOSED", "Next, in order (the human's)"].
-  Prior record: `language-agnostic-study-lenses/TRACK-A-LAUNCH.md` and
+- **The refactor — the study-lenses rebuild** —
+  `~/.claude/plans/pasted-content-id-bbdc-you-start-virtual-rivest.md` §
+  "RESUMPTION POINT", which points on to the plan file holding the live
+  resumption point; its design target is
+  `~/.claude/plans/study-lenses-mental-model.md`. The language-agnostic rebuild
+  of `src/lib/study-lenses/`: every programming language on one pattern, and the
+  human language — of the code and of the UI — part of the core. Where each
+  directory stands, and what is still dark: `study-lenses-refactor/LEDGER.md`.
+  Prior record: `~/.claude/plans/scm-build/governance-revision-close.md` (what
+  changed in governance and what the refactor should know);
+  `~/.claude/plans/orchestrator-rewrite-handoff.md`;
+  `language-agnostic-study-lenses/TRACK-A-LAUNCH.md` and
   `language-agnostic-study-lenses/ledgers/embody.md` § "Rulings recorded here
   until their end-state home exists"; placeholder
-  `language-agnostic-study-lenses/ORCHESTRATOR-REWRITE.md`; deferred 🔍 replays
-  in `src/lib/study-lenses/orchestrate/PHASE-1-CHECKPOINT-LEDGER.md`; at the
-  snippet list, `~/.claude/plans/study-lenses-mental-model.md` § "Open
-  questions", item 11.
+  `language-agnostic-study-lenses/ORCHESTRATOR-REWRITE.md`. Still live: deferred
+  🔍 replays in `src/lib/study-lenses/orchestrate/PHASE-1-CHECKPOINT-LEDGER.md`;
+  at the snippet list, `~/.claude/plans/study-lenses-mental-model.md` § "Open
+  questions", questions 13 to 17 — 15 for the prior art.
 
 ## The scm build — closed
 
@@ -147,9 +149,11 @@ The human's order: `~/.claude/plans/scm-build/campaign.md` § "⇒ STATE: CLOSED
 - `scan-stepper/` — a tombstone; resume `scanme/`.
 - `scheme-lens-migration/` — superseded by the scm build; its `RESUME.md` is
   history though it carries no banner saying so. Keep `bench/protos/`.
-- `language-agnostic-study-lenses/RESUME.md` — superseded by `TRACK-A-LAUNCH.md`
-  (its own banner); `TRACK-B-LAUNCH.md` — built by the scm build. Keep
-  `TRACK-A-LAUNCH.md` and `ledgers/`: the refactor reads them.
+- `language-agnostic-study-lenses/RESUME.md`, `TRACK-A-LAUNCH.md` and
+  `ORCHESTRATOR-REWRITE.md` — the study-lenses rebuild replaces them
+  ([§ Next: the refactor](#next-the-refactor)); `TRACK-B-LAUNCH.md` — built by
+  the scm build. Keep `TRACK-A-LAUNCH.md` and `ledgers/` as prior record, never
+  design input.
 - `study-lenses-embody-phase1.md`, `study-lenses-jej-level.md`,
   `study-lenses-phase1-entry.md` — deliverables exist; no closure banner.
 - `study-lenses-phase0-2-keystone-contracts.md` — wave complete.

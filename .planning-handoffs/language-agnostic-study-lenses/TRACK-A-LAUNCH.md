@@ -1,5 +1,11 @@
 # Track A — make study-lenses language-agnostic: orchestrator launch brief
 
+> **Superseded.** This brief was written for an earlier architecture. The
+> study-lenses rebuild replaces it: resume from
+> [the resumption index § Next: the refactor](../RESUME.md#next-the-refactor).
+> What follows is prior record, never design input — its launch prompt, its
+> governance routing and its measured sites included.
+
 **Written for:** a fresh Fable 5.1 (`claude-fable-5-1`) session rooted in this
 repo (`0-curricula`), running as the campaign's **orchestrator**: it holds the
 spine (`types.ts`, the DOCS data-flow sketches, the DAG, the ledger) and

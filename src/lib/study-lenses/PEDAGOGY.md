@@ -14,7 +14,8 @@ kind's interpretation and application of it.
   — [the 5 layers](#the-5-layers) ·
   [SOLO within each layer](#solo-applies-within-each-layer) ·
   [L4 as questioning](#l4-as-questioning-not-theory-mastery) ·
-  [threshold concepts](#threshold-concepts-and-liminality)
+  [threshold concepts](#threshold-concepts-and-liminality) ·
+  [misconceptions](#misconceptions)
 - [Meeting the learner: the Explorotron framework](#meeting-the-learner-the-explorotron-framework)
   — [quadrants](#two-axes-four-quadrants) · [pyramid](#the-pyramid) ·
   [principles](#three-load-bearing-principles) ·
@@ -85,8 +86,8 @@ vocabularies is a mapping, never a rename.
 
 One more sense of "level" lives outside this table: unqualified "level"
 elsewhere in the package usually means a **language level** — a curated slice of
-JavaScript owned by the language-levels region. The questioning region's README
-§ Leveling resolves the full homonym where the vocabularies meet.
+a programming language, each one its own language's. The questioning region's
+README § Leveling resolves the full homonym where the vocabularies meet.
 
 ### The five-level linearization
 
@@ -107,10 +108,12 @@ extended it to **three** as its organizing space:
 
 1. **Level** — text surface → program execution → function/purpose
 2. **Scope** — atoms → blocks → relations → macro
-3. **NM components** — the 10 step categories from the syntax tracer's step
-   vocabulary (`expression`, `resolve`, `statement`, `scope`, `control-flow`,
-   `initialization`, `for-init`, `write`, `emit`, `error`). **Unordered set** —
-   no ordinal "level" is derived from this dimension.
+3. **NM components** — per notional machine: the event categories of one NM's
+   vocabulary. In the deprecated architecture they were the 10 step categories
+   of JavaScript's syntax tracer (`expression`, `resolve`, `statement`, `scope`,
+   `control-flow`, `initialization`, `for-init`, `write`, `emit`, `error`);
+   another NM brings its own. **Unordered set** — no ordinal "level" is derived
+   from this dimension.
 
 The third dimension is unordered for a deliberate reason: NM components don't
 compose into a single learning progression. A snippet with `expression` +
@@ -143,7 +146,7 @@ re-encounters at L4 finds more again.** Each layer is a complete exit point.
 
 | Layer  | Frame                | Meta-objective (intellectual agency over…) | Primary objective                                                                                                                                            | Learned through                                                                                               |
 | ------ | -------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| **L0** | Embody / Mastery     | …the notional machine                      | Predictive mastery of the event-based JS NM                                                                                                                  | embody + predictive lenses                                                                                    |
+| **L0** | Embody / Mastery     | …the notional machine                      | Predictive mastery of an event-based NM                                                                                                                      | embody + predictive lenses                                                                                    |
 | **L1** | Apply / Rhetoric     | …communicative production                  | Context-aware comprehension, discussion, production across three audiences                                                                                   | embody + static and analytical lenses, reflection questions, program comparison, case studies, process guides |
 | **L2** | Switch / Methodology | …methodology choice                        | Switch comfortably between V and F hats; comfort with design + computational thinking                                                                        | process guides, case studies, open-ended exercises, discussion questions, external resources                  |
 | **L3** | Explore / Snippetry  | …the medium itself                         | Programming automaticity; exploring concepts/domains _through_ programming; self-directed exploration                                                        | snippetry, remixing, esoteric prompts (quines, wuzzles, cross-medium translations)                            |
@@ -210,6 +213,62 @@ material): Source Code vs Runtime; Tracing Code; Variables and Pointers;
 Functions (definition vs execution; are objects AND executable procedures; scope
 vs context); OOP; Asynchronous Execution.
 
+### Misconceptions
+
+A misconception is a wrong model of the machine that works often enough to be
+kept. A learner who believes a variable holds every value it was ever given, or
+that the lines above a typo still run in a language that reads the whole program
+first, or that the machine understands what a name means, can still write
+programs that run — until one does not, and nothing in the output says which
+belief failed. That is what makes a misconception different from a gap: a gap is
+filled by the next lesson, and a misconception bends the next lesson to fit.
+
+Most of them are beliefs about the machine: in this package's terms a notional
+machine, or, for beliefs about how a program is read, the lifecycle its language
+declares. Du Boulay (1986) named the notional machine as one of the things a
+novice must learn, and Pea (1986) the "superbug" underneath many separate
+errors: the belief that the machine reads intent. Sorva (2013), a review,
+concludes that the notional machine is a major challenge in introductory
+programming education and that teachers should treat it as an explicit learning
+objective; Qian & Lehman (2017) review misconceptions alongside the difficulties
+that are not misconceptions at all. The threshold concepts above are where they
+cluster: source against runtime, definition against execution, a name against
+the thing it names.
+
+**This package exists in part to isolate, diagnose and correct them before they
+take hold.** Each member has a share of that work:
+
+- **Isolate.** A language level the learner holds judges whether a program stays
+  inside a slice small enough that only a few beliefs about the machine are in
+  play at once — warning when it steps outside, or, where the session is set to
+  block, holding the study back — so a wrong belief has fewer places to hide. A
+  lens narrows on its own, whether a level is held or not: one perspective on
+  one program at a time.
+- **Diagnose.** A misconception shows as a prediction that fails. A lens that
+  asks for a prediction before it shows the answer, over a notional machine
+  whose events say what happened at that machine's grain, turns a vague "it
+  didn't work" into the first step where the learner's machine and the notional
+  machine parted. The lifecycle does the same for the beliefs about reading:
+  where the machine stopped, and why, is shown, never inferred.
+- **Correct.** The correction is the machine itself, made visible at the grain
+  of the belief — the event, the state it folds into, the phase — in the human
+  language the code is written in (the learner's own, where they write in
+  theirs), and repeatable on a program of their own choosing. A misconception
+  corrected on one curated example can come back on the next program; one
+  corrected on whatever code the learner brings has less room to.
+
+Two consequences for whoever builds a member. A notional machine's event
+vocabulary is a claim about which beliefs can be told apart: two misconceptions
+whose predictions differ in no event that machine emits cannot be told apart by
+checking a prediction against its events. And **timing is the point**: the same
+lens that isolates a misconception for a beginner is support an expert no longer
+needs, which is why support here is pulled, never pushed: a learner stops
+opening a lens they no longer need
+([§ Three load-bearing principles](#three-load-bearing-principles), expertise
+reversal;
+[the package README § Pedagogical grounding](./README.md#pedagogical-grounding),
+the fade is pull).
+
 ## Meeting the learner: the Explorotron framework
 
 Yoshi Malaise and Beat Signer (2023), _Explorotron: An IDE Extension for Guided
@@ -225,10 +284,10 @@ carries the package's applied rendering of the principles at its two scopes.
 
 Two axes (curated/uncurated × guided/unguided) give four quadrants:
 
-|              | **Uncurated**                                                     | **Curated**                                                 |
-| ------------ | ----------------------------------------------------------------- | ----------------------------------------------------------- |
-| **Unguided** | Q1 — learner pastes any snippet; default-fit lens recommendations | Q3 — curriculum author renders `<StudyLenses lens="..." />` |
-| **Guided**   | Q2 — auto-generated path through recommended lenses               | Q4 — full curated sequence (LMS-owned at curricular scope)  |
+|              | **Uncurated**                                                      | **Curated**                                                          |
+| ------------ | ------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| **Unguided** | Q1 — learner pastes any snippet; the lenses that apply are offered | Q3 — curriculum author opens the session on a lens of their choosing |
+| **Guided**   | Q2 — auto-generated path through recommended lenses                | Q4 — full curated sequence (LMS-owned at curricular scope)           |
 
 The guided quadrants name a durable affordance: machinery that chooses and
 sequences what to put in front of a learner. At snippet scope that is the shape
@@ -244,7 +303,8 @@ From base to top:
 1. Progress modelling (system-wide learner state) — LMS-owned
 2. Lenses & defaults — this package's lens kit
 3. Path generation — an automatic recommender's territory
-4. Manual recommendations (`lens` prop, per-fence cascade)
+4. Manual recommendations (the lens a host opens the session on, and the host's
+   layer of lens configuration)
 5. Manually crafted paths — curricular scope, not snippet scope
 6. Monitored learning — LMS-owned
 
@@ -394,14 +454,17 @@ how I organize my program (paradigm)? about what I'm computing about (domain)?
 about what computation fundamentally is (model)? about what kinds of operations
 I'm using (idiom)?
 
-**JS as multi-paradigmatic over one NM.** JS is multi-paradigm syntactically.
-But it runs ONE notional machine: procedural + prototypes. When you write
-"OOP-style" JS, the machine underneath is still producing the same events.
-Languages designed _for_ a paradigm (Haskell, Smalltalk, Java) have genuinely
-different NMs and different event vocabularies.
+**JS as multi-paradigmatic over one step machine.** JS is multi-paradigm
+syntactically. But the step machine JavaScript's evaluators emit is ONE machine
+whatever the style: procedural + prototypes. When you write "OOP-style" JS, the
+machine underneath is still producing the same events. Languages designed _for_
+a paradigm (Haskell, Smalltalk, Java) are studied under genuinely different NMs,
+with different event vocabularies. An NM is its evaluators', never its
+language's, so one language may be studied under more than one NM, as Scheme is
+under the substitution and the environment models.
 
 **Paradigm choices are partly about which event vocabulary you want to think
-in.** And one NM is the ground under the 3D space's third axis: JavaScript
-running a single notional machine is what makes one unordered NM-components
-dimension coherent
+in.** And one NM is the ground under the 3D space's third axis: a single
+notional machine is what makes one unordered NM-components dimension coherent,
+so the axis is drawn once per NM
 ([§ The 3D Block Model space](#the-3d-block-model-space-recommender-extension)).

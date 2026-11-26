@@ -1,34 +1,34 @@
 # user journeys — study-lenses
 
-The second third of the user twin: the readers in [`personas.md`](./personas.md)
+The second half of the user twin: the readers in [`personas.md`](./personas.md)
 moving through the instrument, written from where they sit. Not a specification
-— the region [README](../orchestrate/README.md) is that. This document exists so
-the thing most likely to be wrong about the arrangement can be wrong on paper
-first.
+— the package [README](../README.md) and the orchestrator's
+[README](../orchestrate/README.md) are that. This document exists so the thing
+most likely to be wrong about an arrangement can be wrong on paper first.
 
 **What is most likely to be wrong here is what the instrument communicates while
-nothing is happening.** Every behaviour this region has is covered by tests and
-verified in a browser; the settle loop, the pane swap, the mask and the dispose
-paths are all pinned. None of that says whether a learner looking at the band
-knows where the machine is, whether four empty phases read as a lesson or as a
-breakage, or whether leaving the editor feels like a decision or a loss. So the
-journeys are written with a clock, and the places where the writer does not
-believe his own design are marked **⚠ doubt**.
+nothing is happening.** Every behaviour a session has can be pinned by tests.
+None of that says whether a learner looking at the band knows where the machine
+is, whether a thin kit reads as a lesson or as a breakage, or whether leaving
+the editor feels like a decision or a loss. So the journeys are written with a
+clock, and the places where the writer does not believe his own design are
+marked **⚠ doubt**.
 
 **These journeys are deliberately arrangement-neutral.** They name a control
-only where that control is already contract — the editor, the Edit code button,
-the Generate code button, the level selector, the two toggles, the guide. Where
-a learner reaches for a way to study a phase, the journey says so and does not
-say what they touch. That began as a requirement of the comparison — a journey
-that presumed a shape could not have judged between candidates — and the
-comparison is now over. It is kept for the reason that outlives it: these
-journeys describe what a learner is trying to do, so they stay usable against
-whatever the region becomes, and they can judge the next arrangement too.
+only where that control is already the model's — the three lists of the selector
+row, the level's control and its posture, the UI HL toggle, the lifecycle
+display, the settings a lens offers inside it. Where a learner reaches for
+something else, the journey says what they are trying to do and does not say
+what they touch: these journeys describe what a learner is trying to do, so they
+stay usable against whatever the frame becomes, and they can judge the next
+arrangement too.
 
-Nine journeys: seven written for the orchestrator, and two at the end moved
-verbatim from the package's former `WORKFLOWS.md`. Two of the seven — the
-keyboard and the screen reader — exist because this region has three recorded
-defects that only those readers meet.
+Twelve journeys, and their numbers are stable, since other documents cite them
+by number. Ten keep a clock at the instrument; Journeys 8 and 9 walk the model's
+terms rather than a clock; Journeys 10 and 11 are the two a program's languages
+add, and Journey 12 follows one learner from a first program to the language's
+own depth. Journeys 5 and 6 — the keyboard and the screen reader — exist because
+those readers meet what no one else does.
 
 ## Journey 1 — the program that never leaves the editor
 
@@ -38,38 +38,29 @@ anything; they want it to work.
 **0:00 — the instrument arrives.** Their code is in the editor, which is where
 they expected it. Above it sits a band they have not read. They start typing.
 
-**0:20 — they break it.** A missing brace. Typing settles, and the instrument
-changes above them: something in the band now says the machine stopped, and
-where.
+**0:20 — they break it.** A missing brace. The editor hands the program up, and
+the instrument changes above them: something in the band now says the machine
+stopped, and where.
 
 This is the moment the whole arrangement is judged for this learner, and it is
 judged on one question: **can they find the sentence that tells them what to
 fix, without having read anything else first?** They are not curious about the
 lifecycle. They have an error and they want its location.
 
-> ⚠ **doubt.** The cause the instrument shows them is the parser's own message —
-> `Unexpected token (2:8)` — and the package's story says the parse phases
-> "speak the parser's own voice" with "a learner-worded explanation" beside it.
-> The learner-worded half does not exist; only the raw message does. So this
-> journey's most important moment currently delivers machine text to someone who
-> came for help, and no arrangement fixes that — it is copy that has to be
-> written, by someone who knows what the parser means.
+> ⚠ **doubt.** The cause the instrument shows them carries the machine's own
+> message — `Unexpected token (2:8)` — inside a learner-worded framing, in the
+> language their code is written in. The framing is copy, written per language
+> by someone who knows what the parser means; where it is thin, this journey's
+> most important moment delivers machine text to someone who came for help, and
+> no arrangement fixes that.
 
 **0:35 — they fix it.** The band settles back. Whatever it said about where the
-machine stopped goes away — **and what replaces it is the other arm, not
-emptiness.** The caption beneath the rail holds the cause line wherever a
-barring edge is drawn, else the count line, else nothing; a fixed parse
-ordinarily leaves phases that are reachable and still have nothing to open, so
-this learner most often lands on Journey 2's "four phases have nothing to open
-yet". **This is the only beat in the twin where both arms of that total order
-are on screen in sequence**, and it is drawn here deliberately: no journey
-composes a barring edge WITH accessible-and-empty phases, so the order itself is
-asserted in the region README and exercised nowhere else.
+machine stopped goes away, and the lifecycle reads whole again.
 
-**1:10 — they leave.** They never opened a phase, never selected a level, never
+**1:10 — they leave.** They never chose another lens, never held a level, never
 read the guide. **This is a complete and successful journey**, and any
 arrangement that makes it feel incomplete — a progress affordance, an unopened
-phase drawn as an omission, a nudge — has broken the package's own rule that the
+lens drawn as an omission, a nudge — has broken the package's own rule that the
 fade is pull and not push.
 
 **What this journey asks of an arrangement:** that where the machine stopped is
@@ -78,25 +69,25 @@ the learner owes it attention.
 
 ## Journey 2 — the empty middle
 
-A learner in the Frogrammer's posture. They came because someone told them this
+A learner wearing the Frogrammer's hat. They came because someone told them this
 thing shows you what the machine does with your code.
 
-**0:00 — five phases.** They read them in order: source, tokens, ast,
-environment, evaluation. This is the moment the package's central claim lands or
-does not — that the lifecycle **is** the interaction model, five real steps a
-program moves through.
+**0:00 — the lifecycle.** They read its phases in order — for the JavaScript in
+front of them: source, tokens, ast, environment, evaluation. This is the moment
+the package's central claim lands or does not — that a program has a lifecycle,
+real steps it moves through, each worth looking at.
 
-**0:15 — four of them have nothing in them.** Only `source` offers a way to
-study. The other four are real phases of a real machine with nothing yet to
-open.
+**0:15 — and the kit is short.** Two lenses apply to their program, and neither
+looks inside most of those phases. The phases are real steps of a real machine
+that nothing yet lets them open.
 
-**This is the load-bearing moment of the entire revamp.** Two readings are
+**This is the load-bearing moment of the whole arrangement.** Two readings are
 available and the arrangement decides which one the learner gets:
 
-- _"Spelling, grammar, names, and running are four distinct things the machine
-  does, and this tool can only help me with the first one so far."_ — true,
-  honest, and itself a lesson.
-- _"Four of these are broken."_ — false, and corrosive, because it teaches the
+- _"Spelling, grammar, names, and running are distinct things the machine does,
+  and this kit can only show me some of them so far."_ — true, honest, and
+  itself a lesson.
+- _"Most of this is broken."_ — false, and corrosive, because it teaches the
   learner to distrust the instrument on their first screen.
 
 Nothing about the underlying data distinguishes them. **The whole difference is
@@ -105,234 +96,218 @@ arrangement and copy.**
 > ⚠ **doubt.** The author does not know which reading a learner gets, and cannot
 > know it from a document. This is the single question most worth putting in
 > front of a real learner at a running dev server, and it is the one the
-> wire-frames are least able to settle on their own — an empty container drawn
-> in ASCII looks deliberate in a way an empty container on a screen may not.
+> wire-frames are least able to settle on their own — a display with nothing
+> beside it drawn in ASCII looks deliberate in a way the same display on a
+> screen may not.
 
-**0:40 — they open the one that has something.** From here they are in
+**0:40 — they choose one of the lenses that apply.** From here they are in
 Journey 3.
 
-**What this journey asks of an arrangement:** that an empty phase reads as a
-named step of the machine with nothing yet to open, and never as a control that
-failed.
+**What this journey asks of an arrangement:** that the machine's health and the
+kit's richness are told apart — a phase the machine reached reads as reached
+whether or not any lens looks into it, and a short list of lenses never reads as
+a failure of the machine.
 
-## Journey 3 — the excursion
+## Journey 3 — leaving the editor
 
-The same learner, opening a way to study the source.
+The same learner, choosing another lens.
 
-**0:00 — the editor goes away.** This is by design and by ruling: in editor mode
-the learner authors, in lens mode they exercise a disposable practice surface
-over a program that cannot move underneath them. The cost is deliberate — they
-cannot type while the surface reacts.
+**0:00 — the editor goes away.** This is by design: one lens is mounted at a
+time, and the editor is one of them. In the editor the learner authors; in
+another lens they exercise a practice surface over a program that moves only if
+that lens itself raises a new one. The cost is deliberate — they cannot type
+while that surface reacts.
 
 **The question this journey exists to ask is whether that cost is felt as a
 commitment or as a loss.** Those are the same mechanic and opposite experiences.
 A commitment is "I have put my code down to go and work on it". A loss is "where
 did my code go".
 
-**0:02 — the two seconds that decide it.** Nothing currently marks the
-transition. The editor's subtree unmounts, a different subtree appears lower in
-the document, the page's height changes, and the only evidence that this was
-intentional is that a button labelled Edit code has appeared where Generate code
-used to be.
+**0:02 — the two seconds that decide it.** One lens is unmounted and another
+mounted; the page's height may change. Unless the arrangement marks the
+transition, the only evidence that this was intentional is that the lens list
+now names something else.
 
-> ⚠ **doubt.** The author believes a permanent line naming what the pane is
-> holding would convert loss into commitment for almost nothing, and is aware
-> that believing it is not knowing it. It is also possible the swap is fine and
-> the real complaint is only the height change.
+> ⚠ **doubt.** The author believes a permanent line naming what is mounted would
+> convert loss into commitment for almost nothing, and is aware that believing
+> it is not knowing it. It is also possible the swap is fine and the real
+> complaint is only the height change.
 
-**2:30 — they come back.** Edit code. Their edits survived, which they had no
-particular reason to doubt but also no evidence for.
+**2:30 — they come back.** They choose the editor again. Their program is as
+they left it, which they had no particular reason to doubt but also no evidence
+for.
 
-**2:35 — they change the snippet type instead.** The excursion closes under
-them, because a derivation-context change never happens beneath an open surface.
-From the machine's side this is a correctness guarantee. From the learner's side
-**a thing they were working on disappeared because they touched an unrelated
-control**, and nothing explained the connection.
+**2:35 — they switch the frame's language instead.** The lens is mounted afresh
+under them, because a lens is told the UI HL only at mount, and nothing is ever
+sent into a mounted lens. From the machine's side this is a correctness
+guarantee. From the learner's side **a thing they were working on disappeared
+because they touched an unrelated control**, and nothing explained the
+connection.
 
-**What this journey asks of an arrangement:** that the pane is a named place a
-learner moves between, not an anonymous box whose contents change; and that a
-commit which closes an excursion says it did.
+**What this journey asks of an arrangement:** that what is mounted is a named
+place a learner moves between, not an anonymous box whose contents change; and
+that a change which remounts a lens says it did.
 
-## Journey 4 — strict, and the code steps outside
+## Journey 4 — blocked, and the code steps outside
 
-A learner who selected a level and turned on strict, deliberately, because they
-want to stay inside it.
+A learner who holds a level, in a session set to block, deliberately, because
+they want to stay inside it.
 
-**0:00 — fits.** The selector says so.
+**0:00 — conforms.** The lifecycle display says so.
 
 **0:10 — they look for it where they are working, and it is not there.** They
-selected a level to be told when they leave it, so they look at the code they
-are typing. Nothing is marked. The mark lives in one place — the selector's
-closed face, up in the band, away from the text it is a verdict about — and the
-learner has to keep glancing at a control to learn something about a line.
+hold a level to be told when they leave it, so they look at the code they are
+typing. Nothing is marked there. The verdict lives in the lifecycle display, in
+the frame, away from the text it is a verdict about — and the learner has to
+keep glancing at the frame to learn something about a line.
 
-This is the region's documented design and it is not yet built: the level's
-violations are supposed to reach the editor's gutter as markers, orchestrator-
-supplied, beside the code they judge. The seam that would carry them exists in
-the documentation and not in the editor's contract, which today accepts only a
-source string and an edit callback.
+That is the model's own shape and not an accident of layout: a level's report
+carries the spans where the code steps outside, and no lens ever sees a level or
+its verdict, the editor included. So where the code steps outside is said beside
+the code, never in it.
 
-> ⚠ **doubt, and it bears on the arrangement rather than on the gap.** If the
-> gutter existed, the band's mark would be a summary of something the learner
-> can already see, and the case for spending band space on it would weaken
-> considerably. **The arrangement is being chosen in the absence of the surface
-> that would most change what the band is for**, and no drawing can compensate
-> for that. Recorded here rather than in the wire-frames because it is a
-> statement about what the learner does not receive, which is a journey's
-> business.
+> ⚠ **doubt, and it bears on the arrangement.** A report that names a line the
+> learner must then find by eye is a weaker thing than a mark on that line, and
+> the band is being asked to carry all of it. How much band a report deserves —
+> and whether a learner can carry a position from the frame to the editor
+> without losing it — no drawing can settle.
 
-**0:30 — they write something the level does not admit.** The study surfaces
-cover. The editor stays live, and so does every class-2 node — which is not the
-same set as "every control that could restore conformance", and the difference
-is this journey's own subject: the strict toggle stays live too, and it does not
-restore conformance, it lifts the guardrail.
+**0:30 — they write something the level does not admit.** Under the default
+posture they would be warned — the verdict and its report in the lifecycle
+display, nothing held back. In this session the block falls: the study is held
+back. The code can still be edited, and the level and the posture can still be
+changed — which is not the same thing as "every control that could restore
+conformance", and the difference is this journey's own subject: changing the
+posture does not restore conformance, it lifts the guardrail.
 
-**The question is whether _covered_ reads as paused or as broken.** The design's
+**The question is whether _blocked_ reads as paused or as broken.** The design's
 whole claim is guardrail-up rather than scaffolding-down: nothing was taken
 away, the boundary is explained, and the learner can lift it at any time. If the
-covered state reads as punishment, the claim is false in experience whatever the
+blocked state reads as punishment, the claim is false in experience whatever the
 architecture says.
 
-**0:35 — they read the blocked sentence.** It names the level and the first
-violation. This is the copy doing the entire job of keeping "guardrail" honest,
-and it is one sentence.
+**0:35 — they read the blocked sentence.** It names the level and what the
+report found first. This is the copy doing the entire job of keeping "guardrail"
+honest, and it is one sentence.
 
 > ⚠ **doubt.** Under this posture, three things are simultaneously true and hard
-> to hold: the editor is alive, the study surfaces are covered, and the way back
-> is one click. A learner who reads "covered" as "locked out" will reach for the
-> strict toggle to escape rather than for the code to conform — which lifts the
+> to hold: the code can be edited, the study is held back, and the way out is
+> one click. A learner who reads "blocked" as "locked out" will reach for the
+> posture to escape rather than for the code to conform — which lifts the
 > guardrail and teaches the opposite of the lesson. The author does not know
 > which reach is more natural and suspects it depends almost entirely on where
-> the two controls sit relative to the covered region.
+> the two sit relative to what is held back.
 
 **1:20 — they break the parse instead.** Now the level says it cannot judge.
-Nothing is covered; the parse phases stay available. **A typo never reads as a
-level violation** — and this carve-out is invisible unless the arrangement makes
-"cannot judge yet" a visibly different state from "does not fit", rather than a
-third shade of the same mark.
+Nothing is blocked. **A typo never reads as a level violation** — and this
+carve-out is invisible unless the arrangement makes "cannot judge" a visibly
+different state from "steps outside", rather than a third shade of the same
+mark.
 
-**What this journey asks of an arrangement:** that the four level states are
-four legible states and not one control with four strings, and that the way back
-to conformance is nearer to hand than the way out of the guardrail.
+**What this journey asks of an arrangement:** that a level's answers are each a
+legible state and not one control with several strings, and that the way back to
+conformance is nearer to hand than the way out of the guardrail.
 
 ## Journey 5 — by keyboard only
 
-Sighted, no mouse. Everything below is reachable today; the question is what it
-costs and what it does by accident.
+Sighted, no mouse. The question is what the instrument costs them and what it
+does by accident.
 
-**0:00 — they tab into the instrument.** They traverse the band left to right,
-which is also the order the machine works in, which is a small piece of luck the
-arrangement should not squander.
+**0:00 — they tab into the instrument.** They traverse the selector row in
+reading order, which is also the order a study is defined in, which is a small
+piece of luck the arrangement should not squander.
 
-**0:12 — the accident.** Moving through the controls that offer ways to study a
-phase, **a study surface opens.** Not on a choice — on the traversal itself. The
+**0:12 — the accident an arrangement must make impossible.** Moving through the
+list of lenses, **a lens opens.** Not on a choice — on the traversal itself. The
 editor goes away. They were not going there.
 
-This is a defect of the scaffolding standing today, not a property any
-arrangement has to inherit: the current pickers are native selects, whose value
-changes as they are traversed, and each change commits. **Every candidate
-abolishes that control**, so none of them can be scored against this moment —
-which is exactly why it is written as a requirement below rather than as a
-comparison. It is recorded because it is real, because it is live right now, and
-because it is a defect only this reader meets: with a mouse the same control
-commits only on a choice.
+A control whose value changes as it is traversed, and commits on each change,
+does exactly this — and only to this reader: with a mouse the same control
+commits on a choice. Changing the lens is an explicit pedagogical commitment,
+and any control that commits while being passed over turns that sentence into a
+fiction.
 
-The requirement it produces outlives the defect. Opening a study surface is
-called an explicit pedagogical commitment throughout this region's
-documentation, and any control that commits while being passed over turns that
-sentence into a fiction.
+**0:20 — they get back.** The editor is in the lens list, where every lens is.
 
-**0:20 — they get back.** Edit code, which is where it should be — never
-covered, always present while the editor is away.
+**0:25 — and now they are nowhere, unless focus was moved.** If focus fell to
+the document body when the lens changed, the next Tab starts them at the top of
+the page, outside the instrument entirely, and every change of lens costs a full
+traversal home.
 
-**0:25 — and now they are nowhere.** After the pane swaps, focus is on the
-document body. The next Tab starts them at the top of the page, outside the
-instrument entirely. Every excursion costs a full traversal home.
+> ⚠ **doubt.** The fix — move focus into the lens when it mounts — is standard
+> and cheap. What is not obvious is where focus should land when a control the
+> learner did **not** aim at the lens remounts it under them, as a change of the
+> frame's language does in Journey 3. Leaving focus on the toggle they just used
+> is defensible; so is putting it in the remounted lens. The author has no
+> principled answer and suspects only a real learner produces one.
 
-> ⚠ **doubt.** The fix — move focus into the pane on open, and back to whatever
-> opened it on close — is standard and cheap. What is not obvious is where focus
-> should land when a control the learner did **not** aim at the pane closes an
-> excursion under them, as the type toggle does in Journey 3. Returning focus to
-> the toggle they just used is defensible; so is putting it in the returned
-> editor. The author has no principled answer and suspects only a real learner
-> produces one.
-
-**1:00 — they reach the guide.** The cost of getting there grew with the size of
-the kit, because everything the kit offers sits between them and it.
+**1:00 — they reach the far end of the frame.** The cost of getting there must
+not have grown with the size of the kit.
 
 **What this journey asks of an arrangement:** that no traversal commits
-anything; that focus lands somewhere meaningful after every swap; and that the
-distance to the far end of the band does not scale with how many lenses exist.
+anything; that focus lands somewhere meaningful after every change of lens; and
+that the distance across the frame does not scale with how many lenses exist.
 
 ## Journey 6 — through a screen reader
 
 The same instrument, heard rather than seen. This journey is separate from
 Journey 5 because sight was doing more work than it looked like.
 
-**0:00 — orientation.** They look for structure to jump between and find almost
-none: the instrument's only headings belong to the guide at the very bottom, and
-at least one of its regions has no accessible name, so neither heading nor
-landmark navigation reaches the study surfaces. They arrive by linear traversal
+**0:00 — orientation.** They look for structure to jump between. It is there
+only if the frame was built with it: a named region each for the selector row,
+the lifecycle display and the lens. Without them they arrive by linear traversal
 or not at all.
 
-**0:30 — they reach a phase with nothing in it.** They hear a dead control and
-no reason for it. A _barred_ phase, by contrast, has a cause to be read —
-**today's build draws one per barred phase; the arrangement draws one, once, in
-the caption**, and this bullet is describing what the learner meets now rather
-than licensing the repetition [`personas.md`](./personas.md) rejects. Either way
-the contrast holds: **the common case is served worse than the exceptional
-one**, which is the wrong way round.
+**0:30 — they reach the lifecycle.** A phase the machine reached and a phase it
+did not must sound different, and the cause must be attached to the place the
+machine stopped: a sentence about three phases at once, heard after passing
+them, names none of them.
 
-**0:45 — they open a way to study the source.** The editor unmounts; a surface
-mounts elsewhere in the document. **Nothing is announced.** No live region fires
-— this region's internal event bus has no subscribers at all, so the swap is a
-fact known only to the code. Focus has not moved either. They cannot tell the
-editor is gone, and they will discover it by traversing to where it used to be.
+**0:45 — they change the lens.** One lens unmounts; another mounts elsewhere in
+the document. Unless the session says so, **nothing is announced**, and focus
+has not moved either. They cannot tell the lens changed, and they will discover
+it by traversing to where the editor used to be.
 
-**1:30 — they trip the mask.** The study surfaces go inert beneath them. The
-sentence explaining why is marked as a status message, but the whole region
-carrying it is mounted with its text already in place — the pattern screen
-readers reliably do not announce. **So the most important sentence in the
-instrument arrives in silence, at the exact moment surfaces stopped
-responding.**
+**1:30 — they trip the block.** The study is held back beneath them. The
+sentence explaining why has to be spoken when the block falls: a status message
+mounted with its text already in place is the pattern screen readers reliably do
+not announce. **Otherwise the most important sentence in the instrument arrives
+in silence, at the exact moment surfaces stopped responding.**
 
-> ⚠ **doubt.** Every gap above is fixable and three of them are already absorbed
-> into this campaign. What this journey cannot tell anyone is whether an
-> announced instrument is a _pleasant_ one — announcements that fire on every
-> settle would be worse than none, and the settle fires whenever typing pauses.
-> The line between "narrate the swap" and "narrate everything" is not drawn in
+> ⚠ **doubt.** What this journey cannot tell anyone is whether an announced
+> instrument is a _pleasant_ one — announcements that fire on every raise would
+> be worse than none, and the editor raises whenever typing pauses. The line
+> between "narrate the change of lens" and "narrate everything" is not drawn in
 > this document and needs to be.
 
-**What this journey asks of an arrangement:** that the swap and the blocked
-state are both spoken; that an empty phase gives a reason; and that the
-instrument offers some structure to traverse other than its own beginning.
+**What this journey asks of an arrangement:** that a change of lens and the
+blocked state are both spoken; that a phase the machine did not reach gives its
+reason where it is named; and that the instrument offers some structure to
+traverse other than its own beginning.
 
 ## Journey 7 — asking the machine for a program
 
-A learner who opens the generator. Today it answers from a placeholder that
-never pretends a model ran; this journey is written for when a real local model
-sits behind it, because that is what the pacing will actually be.
+A learner who chooses the lens that asks a model for a program. A local model
+sits behind it, and that is what sets the pacing.
 
-**0:00 — Generate code.** The editor is replaced, exactly as a lens replaces it.
-Their buffer is there as a read-only seed — the ask is a remix of what they
+**0:00 — they choose it.** The editor is replaced, exactly as any lens replaces
+it. Their program is there as a read-only seed — the ask is a remix of what they
 already wrote, not a blank page.
 
 **0:05 — they write a prompt and ask.** A warning already told them this takes a
 while and that leaving ends it.
 
-**0:08 — the wait begins, and it is a different kind of wait.** With a real
-model the first ask may spend a long time not generating anything: probing what
-the device can run, then downloading a model measured in hundreds of megabytes.
-The current staged reports — _getting the generator ready_, then _writing a
-program_ — were written against a placeholder that takes under a second.
+**0:08 — the wait begins, and it is a different kind of wait.** The first ask
+may spend a long time not generating anything: probing what the device can run,
+then downloading a model measured in hundreds of megabytes.
 
 > ⚠ **doubt, and it is the reason this journey is here.** A stage label that is
-> honest at 800ms may be a lie at four minutes. "Getting the generator ready"
-> with no indication that it is fetching something large, no sense of how far
-> along it is, and a cancel whose consequence — losing the download — is
-> invisible, is a worse experience than no generator. The twin cannot settle
-> this: nobody has watched a learner wait for this model. What the twin can do
-> is refuse to let the arrangement assume the wait is short.
+> honest at 800ms may be a lie at four minutes. "Getting ready" with no
+> indication that it is fetching something large, no sense of how far along it
+> is, and a cancel whose consequence — losing the download — is invisible, is a
+> worse experience than no such lens. The twin cannot settle this: nobody has
+> watched a learner wait for this model. What the twin can do is refuse to let
+> an arrangement assume the wait is short.
 
 **0:12 — it refuses.** The device cannot run a model in a browser. The refusal
 says so and says what would work instead.
@@ -342,171 +317,273 @@ refusal that reads as a bug invites the learner to retry forever; one that reads
 as a fact about their device lets them move on.
 
 **4:30 — on another device, it answers.** A candidate, previewed, with a line
-saying what produced it. They accept, and it lands in the editor through the
-same intake their own typing uses — so everything re-derives from it exactly as
-if they had written it.
+saying what produced it. They accept, and the lens raises it — so the session
+adopts it exactly as it adopts a program the editor raises, and everything is
+derived from it as if they had written it.
 
 **What this journey asks, and of whom:** that a wait of unknown length is drawn
 as one, that cancelling names what it costs, and that a refusal is a fact rather
-than an error. **None of the three is the band's** — they belong to the
-generator's own surface, which documents itself. They are stated here because
-this twin is where the learner's experience of waiting is written down, and
-handed across explicitly so they are not left ownerless by a document that
-cannot act on them.
+than an error. **None of the three is the band's** — they belong to that lens's
+own surface, which documents itself. They are stated here because this twin is
+where the learner's experience of waiting is written down, and handed across
+explicitly so they are not left ownerless by a document that cannot act on them.
 
 ## Journeys 8 and 9 — the model in motion
 
-Moved here verbatim on 2026-09-23 from the package's `WORKFLOWS.md`, which was
-written before the twin convention existed and at the human's word that this
-twin is the package's. They walk the domain model's terms rather than keep a
-clock, and where the instrument does not yet do what they describe — the run
-lens, the learner-worded explanation — the journeys above and
-[`personas.md`](./personas.md) say so. The walkthroughs' own opening, its links
-re-spelled from this directory:
-
-> Two walkthroughs showing the domain model in motion. [README.md](../README.md)
-> owns the model and its glossary; [DOCS.md](../DOCS.md) owns the architectural
-> shape; this document follows the two people who meet at the package boundary —
-> the **author** embedding a snippet and the **learner** studying one — step by
-> step through that model.
+Two walkthroughs showing the domain model in motion. [README.md](../README.md)
+owns the model and its glossary; [DOCS.md](../DOCS.md) owns the architectural
+shape; these two follow the people who meet at the package boundary — the
+**author** embedding a snippet and the **learner** studying one — step by step
+through that model. They walk the model's terms rather than keep a clock.
 
 ### Journey 8 — an author curates a snippet
 
 An educator embeds a program on their site. They hand the study environment: the
-program source; its snippet type; an initial-focus request naming the run lens
-(the run-first posture); per-lens configuration; a selected language level with
-the default **warn** posture.
+snippet — its source in the human language they wrote it in, its `pl`, its `hl`,
+a title; a lens to open on, one that runs (run first); per-lens configuration; a
+level to start with, at the default **warn** posture.
 
 ```mermaid
 sequenceDiagram
     participant A as author site
     participant O as orchestrator
     participant L as learner
-    A->>O: program + type + run-first focus + configs + level (warn)
-    O->>O: join rosters (collisions loud) · resolve cascade per lens name
-    O->>L: rendered environment — evaluation phase, run lens focused
-    L->>O: switches lens · changes level · tweaks config (session-scoped)
+    A->>O: snippet + a lens that runs + configs + a level
+    O->>O: check each choice against what is supported · resolve the cascade per lens
+    O->>L: the session, opened on the lens that runs
+    L->>O: switches lens · changes level · changes a language
+    Note over L: changes a lens's own settings inside the lens — unseen by the orchestrator, gone at its next remount
     Note over A,L: the author curates the start; the learner owns the session
 ```
 
 What happens, in the model's terms:
 
-1. **At mount**, the orchestrator joins the default lens roster with anything
-   the author injects — a name or level-key collision fails loudly, right here,
-   at the author's desk. The configuration cascade resolves per lens name; the
-   learner's own tweaks will always be its final layer.
-2. **The focus request is honored, not obeyed.** The request is honored only
-   when the run lens is attached to an accessible `evaluation` phase — fit and
-   accessibility both. If the curated program didn't parse, the environment
-   falls back to normal rendering — the parse phases explain why — because an
-   initial focus is never a bypass.
-3. **Every curated choice is a default, not a lock.** Level, posture, snippet
-   type, lens, configuration: all learner-overridable for the session. There is
-   no author-side lock anywhere in the surface.
-4. **Injection is append-only.** An author can add lenses and add language
-   levels; nobody can replace or shadow a built-in, and a level's machine-facing
-   lenses come from that level's own author.
-5. **What the author never gets:** learner identity, progress, grades, or a
-   telemetry channel. Curating the stepping stone is the whole job; the path
-   belongs to the embedding LMS.
+1. **At mount**, the door reads the author's choices once and checks each
+   against what is supported. The configuration cascade resolves per lens: the
+   host's layers over the lens's own defaults.
+2. **The opening lens is honored, not obeyed.** It is mounted only when it
+   supports the snippet's language and applies to the program as built. If the
+   curated program stopped at a stage the lens needs, the session opens on the
+   language's editor instead and the lifecycle display says why — a starting
+   lens is never a bypass.
+3. **Every curated choice of the frame is a default, not a lock.** Language,
+   level, lens: all learner-overridable for the session, and so is the posture;
+   a lens's configuration, wherever that lens offers the setting. There is no
+   author-side lock anywhere in the frame; a configuration value a lens offers
+   no setting for stays as the author set it.
+4. **The snippet stays in its author's language.** It is stored as written; a
+   learner may read it in another human language wherever a translation covers
+   every feature it uses, and an author who needs the translations pinned serves
+   a snapshot of them and passes its address.
+5. **What the author never gets:** a lens or a level of their own, learner
+   identity, progress, grades, or a telemetry channel. Curating the stepping
+   stone is the whole job; the path belongs to the embedding LMS.
 
 ### Journey 9 — a learner studies pasted code
 
-A learner pastes a program they found — any JavaScript, currently broken.
+A learner pastes a program they found — any program, currently broken.
 
 ```mermaid
 sequenceDiagram
     participant L as learner
-    participant E as editor
-    participant S as study surface
-    L->>E: pastes broken JS
-    E->>S: settle — parser errors explained, later phases barred
+    participant E as editor lens
+    participant S as session
+    L->>E: pastes a broken program
+    E->>S: raises — the stage that failed is shown with its cause, later phases barred
     L->>E: fixes the typo
-    E->>S: settle — phases open, each listing the lenses that fit
-    L->>S: selects a level · toggles strict
-    S->>L: fit marks · gutter · mask only while out of level
-    L->>S: opens the run lens (it replaces the editor)
+    E->>S: raises — every phase reached, the lens list re-filtered
+    L->>S: holds a level · sets the posture to block
+    S->>L: a verdict with its report · a block only while outside the level
+    L->>S: chooses the lens that runs (it replaces the editor)
     S->>L: output per audience · cancel available
-    L->>S: Edit code — the editor returns, edits intact
+    L->>S: chooses the editor — it returns, the program intact
 ```
 
-1. **The broken text is already worth studying.** The `source` phase serves any
-   text; the `tokens` and `ast` phases show the parser's real error with a
-   learner-worded explanation — spelling versus grammar. Downstream phases
+1. **The broken text is already worth studying.** A lens that needs only the
+   text applies to any text; the lifecycle display shows the stage that failed
+   with the machine's real error and a learner-worded framing. Downstream phases
    render barred, carrying the cause the upstream failure gave them.
-2. **A level never blames a typo.** With a level selected, the verdict over
-   unparsed code is undetermined: the gutter and mask name no violation, and the
-   parse phases' supports stay available even under strict — the level honestly
-   says it cannot judge yet.
-3. **Fixing the typo is the transition.** Typing settles; the program is
-   re-embodied; phases open, each listing the lenses that fit the code as it now
-   stands. Lenses that don't fit simply aren't there.
-4. **Levels are self-assessment, on demand.** The selector shows a fit mark per
-   registered level — the learner discovers where their code sits. Selecting one
-   lights the gutter for that level only; hovering surfaces its documentation.
-   Toggling **strict** turns the level into a guardrail: the study surfaces mask
-   while the code is out of level, the editor and every restoring control stay
-   alive, and the toggle lifts the guardrail at any time.
-5. **Running is studying.** The run lens lives in the `evaluation` phase: output
-   renders per audience — dialogs speak to the learner-as-user, the console to
-   the developer — and a run can be canceled. Opening the lens replaced the
-   editor and fixed the program for the excursion; returning to edit — the Edit
-   code button, or the open lens's own tray entry — disposes the lens and
-   cancels the in-flight run, and the next open mounts fresh against the code as
-   edited: every excursion is a fresh program.
+2. **A level never blames a typo.** With a level held, a program the machine
+   could not read is never judged outside the level: the report names no
+   violation and nothing is blocked — the level honestly says it cannot judge
+   yet.
+3. **Fixing the typo is the transition.** The editor builds the fixed program
+   and raises it; every phase is reached, and the lens list holds the lenses
+   that apply to the code as it now stands. Lenses that don't apply simply
+   aren't there.
+4. **Levels are self-assessment, on demand.** Holding a level gets a verdict for
+   that level, with a report of where the code steps outside. Setting the
+   posture to **block** turns the level into a guardrail: the study is held back
+   while the code is outside the level, the code stays editable, and the learner
+   lifts the guardrail at any time.
+5. **Running is studying.** Running is a lens: output renders per audience —
+   dialogs speak to the learner-as-user, the console to the developer — and a
+   run can be canceled. Choosing it replaced the editor and fixed the program
+   for as long as it is mounted; returning to the editor unmounts it and cancels
+   the in-flight run, and the next mount is fresh against the code as edited.
 6. **The kit leaves with the learner.** Nothing above depended on the snippet
-   being curated — the same environment, phases, and lenses serve whatever code
-   they meet next.
+   being curated — the same environment, lifecycle, and lenses serve whatever
+   code they meet next.
 
-## One thing every journey above assumes, which is not currently true
+## Journey 10 — the code in another human language
 
-(Journeys 1 to 7 — Journeys 8 and 9 walk the model, not the band.)
+A learner who reads and writes French, in front of a program written with
+English keywords, under a French frame.
+
+**0:00 — two languages on one screen.** The selectors and the guides are in
+French; the code, the phase labels and everything said about the program are in
+English. Both are choices, and they are two choices: the frame's language is the
+session's, the code's is the program's.
+
+**0:10 — they change the code's language.** French is in the list because a
+French translation covers every feature this program uses; a language that
+covered only some of them would not be listed at all. The program is rendered in
+French and built again, and the lens is mounted afresh. The keywords are French
+now, and so is what the machine says about them.
+
+**0:40 — their own name gets in the way.** They name a variable with a word the
+translation also uses. The program can no longer be read back into the form the
+machine runs, and the lifecycle display says so, in French, at the first stage:
+the name is the problem, and nothing after that stage is reached.
+
+> ⚠ **doubt.** "Your name collides with a keyword of your own language" is a
+> sentence no English-speaking learner ever has to read, and it lands on exactly
+> the learners this package exists to include. Whether it reads as a fact about
+> the program or as the tool rejecting their language is copy, and it is the
+> most delicate copy in the package.
+
+**1:10 — they use something the translation does not have.** One edit later the
+program uses a feature French does not cover. The program is still theirs and
+still studied; what the display says is that this word could not be placed.
+
+**1:40 — they switch the frame to English.** No program is rebuilt. The
+selectors change language; the code and what is said about it stay French. The
+lens is mounted afresh, as in Journey 3, and whatever view state it kept is
+gone.
+
+**What this journey asks of an arrangement:** that the two language choices are
+visibly two; that the row reads in the frame's own direction; that a language
+which is not offered leaves no dead entry behind; and that a language which was
+available and is no longer says what changed.
+
+## Journey 11 — the wrong programming language
+
+A learner pasted Python into a session opened on JavaScript.
+
+**0:00 — everything is an error.** The machine stopped at its first stage, and
+the cause is true and useless: the text is not JavaScript.
+
+**0:10 — they change the programming language.** The same source is loaded again
+as a Python program. The lifecycle is Python's now — other phases, other labels
+— the list of lenses is the lenses that support Python, and the lens is mounted
+afresh.
+
+**0:30 — they pick the wrong one on the way.** A slip in the list, and their
+Python is loaded as Scheme: errors again, a third lifecycle. Nothing was lost —
+the session kept the program it replaced, and one step back returns it.
+
+> ⚠ **doubt.** A change of language is the largest thing a single selector does:
+> it replaces the program, the lifecycle, the kit and the lens at once. Whether
+> a learner experiences that as one decision or as the instrument falling apart
+> depends on whether the change says what it did, and the author does not know
+> how much saying is enough.
+
+**What this journey asks of an arrangement:** that a change of programming
+language reads as one deliberate act with one visible way back, and that a
+program which fails in every phase points at the language choice rather than at
+the learner.
+
+## Journey 12 — the same learner, a year apart
+
+One learner, two sittings. The instrument is the same; what they ask of it is
+not.
+
+**First sitting, 0:00 — a first program.** A host opened the session on the
+editor with a small level held. The learner types three lines. The band says
+little: the machine read the program, and the code is inside the level.
+
+**0:40 — they step outside without knowing it.** A construct their level does
+not admit. They are warned, in the language their code is written in, and the
+report says where. Nothing is taken away: the program is still built whole, and
+every lens it was offered is still offered.
+
+**1:30 — they open one lens.** It asks them to predict before it shows. That is
+the whole of what the instrument has put in front of them: an editor, a warning,
+one exercise.
+
+**A year on, 0:00 — the same door.** They drop the level in one move; nobody is
+asked, and nothing marks it as an achievement.
+
+**0:20 — they go looking for the machine.** They choose a lens that steps the
+program and set it to show every event, where a year ago they would have drowned
+in them. Then, where that lens offers it, they take a heavier evaluator the
+program was offered, because the lighter one hid the step they are curious
+about.
+
+**1:00 — they put the support back.** A construct they have never met. They take
+a small level again for ten minutes and nothing about the instrument treats that
+as going backwards.
+
+> ⚠ **doubt.** Every control this journey uses exists for the beginner too, on
+> the same screen. The claim is that a beginner never has to look at them — that
+> depth is opened, never shown. The author believes it and has watched nobody
+> test it: a level control and a lens list that an expert finds obvious may be
+> exactly the clutter that stops a first program.
+
+**What this journey asks of an arrangement:** that the first screen asks nothing
+of a beginner beyond their code; that every step toward more depth, and every
+step back, is the learner's own and costs one move; and that no step is drawn as
+a rank.
+
+## One thing every journey above assumes
+
+(Journeys 1 to 7 and 10 to 12 — Journeys 8 and 9 walk the model, not the band.)
 
 Each journey treats what the band shows as a faithful report of what the machine
-did. There is a recorded case where it is not: when the spelling stage fails,
-the contract and a passing unit test both say the grammar phase is barred too,
-and the rendered panel leaves it open
-(`.planning-handoffs/generator-occupant/FLAG-ast-not-barred-by-tokens-failure.md`).
-
-It is recorded here rather than fixed here — it is a derivation defect in
-another region and this campaign does not own it. But it bears directly on the
-arrangement, and in an uncomfortable direction: **the better the arrangement
-gets at rendering the machine faithfully, the more clearly it will render this
-falsehood.** A design goal of this revamp is that the UI shows what the
-embodiment says; where the embodiment is wrong, that goal is a magnifier.
+did. The lifecycle display draws what the embodiment says and adds nothing, so
+where an embodiment's barring is wrong the display is wrong with it — and in an
+uncomfortable direction: **the better the arrangement gets at rendering the
+machine faithfully, the more clearly it will render that falsehood.** Showing
+what the embodiment says is the design goal; where the embodiment is wrong, that
+goal is a magnifier. Keeping it right is each embodiment module's own work, held
+by the contract's conformance suite.
 
 ## What this document is asking of the design review
 
-1. **Journey 2 is the one that decides the revamp**, and it is the one a
-   document cannot answer. Four empty phases either teach the shape of the
-   machine or read as breakage, and only a learner at a running dev server
-   settles it. Every arrangement should be judged against this journey first.
-2. **Journey 1's most important moment delivers parser text to someone who came
-   for help.** The learner-worded explanation the package promises does not
-   exist. That is copy, not layout — but no arrangement can succeed at Journey 1
-   without it, so someone owes it.
-3. **Journey 3 asks whether a deliberate cost is felt as one.** If the pane swap
-   reads as loss rather than commitment, the ruling that created it is still
-   right and its presentation is still wrong, and those need to be judged
-   separately.
+1. **Journey 2 is the one that decides an arrangement**, and it is the one a
+   document cannot answer. A lifecycle with a thin kit beside it either teaches
+   the shape of the machine or reads as breakage, and only a learner at a
+   running dev server settles it. Every arrangement should be judged against
+   this journey first.
+2. **Journey 1's most important moment rests on copy.** A learner who came for
+   help reads a framing around the machine's own message; that is copy, not
+   layout — but no arrangement can succeed at Journey 1 without it, so each
+   language owes it, in its catalogs, in every human language.
+3. **Journey 3 asks whether a deliberate cost is felt as one.** If changing the
+   lens reads as loss rather than commitment, the design that created the cost
+   is still right and its presentation is still wrong, and those need to be
+   judged separately.
 4. **Journey 4 contains a trap the writer cannot see around**: if the way out of
-   the guardrail is easier to reach than the way back into conformance, strict
+   the guardrail is easier to reach than the way back into conformance, a block
    teaches escape. That is a geometry question, and the wire-frames should be
    asked it explicitly.
-5. **Journeys 5 and 6 are the only ones describing defects rather than
-   uncertainties.** They should be read as requirements, not as observations.
-6. **Journey 7 is written about an instrument that does not exist yet** — no
-   model runs behind the socket today. Designing its pacing now is a bet that
-   the wait will be long. The writer thinks that bet is safe and notes that it
-   is still a bet.
-7. **No journey here is its writer's own.** Every one is written by someone
+5. **Journeys 5 and 6 describe requirements rather than uncertainties.** They
+   should be read as such, not as observations.
+6. **Journey 7 bets that the wait will be long.** The writer thinks that bet is
+   safe and notes that it is still a bet.
+7. **Journeys 10, 11 and 12 are written from the model, not from a learner.**
+   What a change of language feels like, and whether a beginner's screen stays a
+   beginner's, has been watched by nobody.
+8. **No journey here is its writer's own.** Every one is written by someone
    holding the whole design in their head, which is the one reader who can never
    have these experiences.
 
 ## Navigation
 
-- The region: [`../orchestrate/README.md`](../orchestrate/README.md) — what the
-  orchestrator renders.
-- Sibling twin documents: [`personas.md`](./personas.md) — who these readers are
-  and what each needs made cheap; [`wireframes.md`](./wireframes.md) — the
+- The package: [`../README.md`](../README.md) — the model these journeys walk.
+- Sibling twin document: [`personas.md`](./personas.md) — who these readers are
+  and what each needs made cheap.
+- The orchestrator: [`../orchestrate/README.md`](../orchestrate/README.md), and
+  its wireframes,
+  [`../orchestrate/ux/wireframes.md`](../orchestrate/ux/wireframes.md) — the
   arrangements these journeys are used to choose between.

@@ -185,8 +185,8 @@ which is about a default nobody objected to, not about an affirmative answer
 being overwritten.
 
 **The bound resolves per value, not per module.** A module can hold one twin and
-owe another — a notional-machine document present, a data-model document absent
-— and the sentence above gives that case no answer. It resolves this way:
+owe another — a machine-twin document present, a data-model document absent —
+and the sentence above gives that case no answer. It resolves this way:
 **silence leaves standing exactly the values whose artifacts are present** — a
 value the module's standing record does not carry included, where its artifact
 is the file or directory its naming row gives, since the tree, not the record,

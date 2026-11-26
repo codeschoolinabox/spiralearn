@@ -14,6 +14,7 @@ describe('isInScope', () => {
 			['src/lib/a/README.md'],
 			['src/lib/a/DOCS.md'],
 			['src/lib/a/notional-machine.md'],
+			['src/lib/a/machine-twin.md'],
 			['src/lib/a/data-model.md'],
 			['src/lib/a/ux/wireframes.md'],
 			['src/lib/a/ux/flows/one.md'],

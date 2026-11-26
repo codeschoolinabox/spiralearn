@@ -1,5 +1,11 @@
 # Orchestrator rewrite — placeholder
 
+> **Superseded.** This placeholder and the handoff it points at were written for
+> an earlier architecture. The study-lenses rebuild replaces them: resume from
+> [the resumption index § Next: the refactor](../RESUME.md#next-the-refactor).
+> What follows is prior record, never design input, and its instruction to move
+> the handoff's text into this file no longer stands.
+
 **The handoff is not here yet.** It lives outside the repository at
 `~/.claude/plans/orchestrator-rewrite-handoff.md` (written 2026-10-27 at the
 close of the slot-fill lens session). Move its text into this file when the S7

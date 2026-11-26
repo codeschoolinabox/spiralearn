@@ -22,11 +22,12 @@ and does not say what they touch: these journeys describe what a learner is
 trying to do, so they stay usable against whatever the frame becomes, and they
 can judge the next arrangement too.
 
-Eleven journeys, and their numbers are stable, since other documents cite them
-by number. Nine keep a clock at the instrument; Journeys 8 and 9 walk the
-model's terms rather than a clock; Journeys 10 and 11 are the two a program's
-languages add. Journeys 5 and 6 — the keyboard and the screen reader — exist
-because those readers meet what no one else does.
+Twelve journeys, and their numbers are stable, since other documents cite them
+by number. Ten keep a clock at the instrument; Journeys 8 and 9 walk the model's
+terms rather than a clock; Journeys 10 and 11 are the two a program's languages
+add, and Journey 12 follows one learner from a first program to the language's
+own depth. Journeys 5 and 6 — the keyboard and the screen reader — exist because
+those readers meet what no one else does.
 
 ## Journey 1 — the program that never leaves the editor
 
@@ -487,9 +488,51 @@ language reads as one deliberate act with one visible way back, and that a
 program which fails in every phase points at the language choice rather than at
 the learner.
 
+## Journey 12 — the same learner, a year apart
+
+One learner, two sittings. The instrument is the same; what they ask of it is
+not.
+
+**First sitting, 0:00 — a first program.** A host opened the session on the
+editor with a small level held. The learner types three lines. The band says
+little: the machine read the program, and the code is inside the level.
+
+**0:40 — they step outside without knowing it.** A construct their level does
+not admit. They are warned, in their own language, and told where. Nothing is
+taken away: the program is still built whole, and every lens it was offered is
+still offered.
+
+**1:30 — they open one lens.** It asks them to predict before it shows. That is
+the whole of what the instrument has put in front of them: an editor, a warning,
+one exercise.
+
+**A year on, 0:00 — the same door.** They drop the level in one move; nobody is
+asked, and nothing marks it as an achievement.
+
+**0:20 — they go looking for the machine.** They choose a lens that steps the
+program and set it to show every event, where a year ago they would have drowned
+in them. Then, where that lens offers it, they take a heavier evaluator the
+program was offered, because the lighter one hid the step they are curious
+about.
+
+**1:00 — they put the support back.** A construct they have never met. They take
+a small level again for ten minutes and nothing about the instrument treats that
+as going backwards.
+
+> ⚠ **doubt.** Every control this journey uses exists for the beginner too, on
+> the same screen. The claim is that a beginner never has to look at them — that
+> depth is opened, never shown. The author believes it and has watched nobody
+> test it: a level control and a lens list that an expert finds obvious may be
+> exactly the clutter that stops a first program.
+
+**What this journey asks of an arrangement:** that the first screen asks nothing
+of a beginner beyond their code; that every step toward more depth, and every
+step back, is the learner's own and costs one move; and that no step is drawn as
+a rank.
+
 ## One thing every journey above assumes
 
-(Journeys 1 to 7, 10 and 11 — Journeys 8 and 9 walk the model, not the band.)
+(Journeys 1 to 7 and 10 to 12 — Journeys 8 and 9 walk the model, not the band.)
 
 Each journey treats what the band shows as a faithful report of what the machine
 did. The lifecycle display draws what the embodiment says and adds nothing, so
@@ -523,8 +566,9 @@ by the contract's conformance suite.
    should be read as such, not as observations.
 6. **Journey 7 bets that the wait will be long.** The writer thinks that bet is
    safe and notes that it is still a bet.
-7. **Journeys 10 and 11 are written from the model, not from a learner.** What a
-   change of language feels like has been watched by nobody.
+7. **Journeys 10, 11 and 12 are written from the model, not from a learner.**
+   What a change of language feels like, and whether a beginner's screen stays a
+   beginner's, has been watched by nobody.
 8. **No journey here is its writer's own.** Every one is written by someone
    holding the whole design in their head, which is the one reader who can never
    have these experiences.

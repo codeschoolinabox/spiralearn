@@ -550,12 +550,14 @@ statement model are not SICP's environment model.
 
 The orchestrator holds the active embodiment and the session around it:
 
-- **The session is one state machine**, described by the package's machine twin,
-  [`machine-twin.md`](./machine-twin.md): its states, its transitions and the
-  predictions they allow, and nothing else. As much of the whole package as
-  possible is that one machine, or state machines nested in it: the machine is
-  pure, in plain TypeScript, and the view renders its state and dispatches its
-  events. Which library carries it, if any, is the orchestrator's own choice; no
+- **The session is one state machine.** The package's machine twin,
+  [`machine-twin.md`](./machine-twin.md), models the part of it a host and a
+  lens can observe — the door's mount and unmount, a lens's mount, raise and
+  remount; everything between those moments is the orchestrator's own machine,
+  for the twin beside its README. As much of the whole package as possible is
+  that one machine, or state machines nested in it: the machine is pure, in
+  plain TypeScript, and the view renders its state and dispatches its events.
+  Which library carries it, if any, is the orchestrator's own choice; no
   contract depends on it.
 - **One active lens at a time.** The orchestrator mounts and unmounts lenses —
   it calls a lens's mount function and, later, the unmount it returned — passing
@@ -786,7 +788,8 @@ each member does; an entry here says what the word means.
   the selectors, the lifecycle display, the chosen level, the UI HL, history,
   fetching, and the one mounted lens.
 - **session** — one opening of the public door, from mount to unmount: one state
-  machine, which the package's machine twin describes.
+  machine, the orchestrator's; the package's machine twin describes its mounting
+  lifecycle.
 - **load** — the one path by which the orchestrator builds an embodiment from a
   snippet it holds and mounts the lens afresh.
 - **snippet list** — the snippets a learner may select from, shown by title;
@@ -929,7 +932,7 @@ Those six roles are laid out along a language axis:
 ```text
 study-lenses/
   README.md · DOCS.md · PEDAGOGY.md   the package: its story, its model, this glossary, its sketch, its pedagogy
-  machine-twin.md                     the package's machine twin: the session as a state machine
+  machine-twin.md                     the package's machine twin: the door's and a lens's mounting lifecycle
   ux/            the package's user twin — personas and user journeys
   contracts/     what each kind is — language-agnostic by rule
   hl/            what this package adds for a human language: its models
@@ -1012,13 +1015,14 @@ places them, and it keeps two things apart.
 - A **machine twin** is a document of a module's internals, `machine-twin.md`
   beside the README of the module whose machine it models. The package holds one
   at each of these sites, wherever that module's own Phase 0 owes it: beside
-  this README, for the package itself — the session's state machine; beside the
-  README of a contract kind (`contracts/evaluators/`); beside the README of a
-  shelf member, or of a module nested in one — the package's `lib/`, a
-  language's `lib/`, a kind directory's `lib/`; beside the README of an
-  embodiment module, whose twin models that module's own lifecycle — the phases
-  its build derives and what bars what; and beside the README of an evaluator,
-  for the evaluator's own internals.
+  this README, for the package itself — the mounting lifecycle of the door and
+  of a lens; beside the README of the orchestrator, for the session's own
+  machine; beside the README of a contract kind (`contracts/evaluators/`);
+  beside the README of a shelf member, or of a module nested in one — the
+  package's `lib/`, a language's `lib/`, a kind directory's `lib/`; beside the
+  README of an embodiment module, whose twin models that module's own lifecycle
+  — the phases its build derives and what bars what; and beside the README of an
+  evaluator, for the evaluator's own internals.
 - **A notional machine's own document** is `notional-machine.md`. It documents
   the NM's events and the state they fold into, and a document beside an
   evaluator carries that name if and only if that is what it documents. It is
@@ -1047,8 +1051,8 @@ owes one (the entry _container directory_ above).
 - Parent: [`src/lib/`](../README.md)
 - [`DOCS.md`](./DOCS.md) — the package-level architectural sketch: execution
   phases, data flow, structural constraints.
-- [`machine-twin.md`](./machine-twin.md) — the session as a state machine: its
-  states, its transitions, the predictions they allow.
+- [`machine-twin.md`](./machine-twin.md) — the mounting lifecycle a host and a
+  lens can rely on: its states, its transitions, the predictions they allow.
 - [`PEDAGOGY.md`](./PEDAGOGY.md) — the pedagogy the package's members build on.
 - [`contracts/`](./contracts/README.md) · [`lenses/`](./lenses/README.md) ·
   [`orchestrate/`](./orchestrate/README.md) · [`lib/`](./lib/README.md) — each

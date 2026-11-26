@@ -103,6 +103,57 @@ failed at anything.
 > lens is in front of a learner, and an arrangement chosen on their behalf
 > without one is chosen on an argument, not on an observation.
 
+## From first program to old hand
+
+Not a third hat. The same learner at different distances from the machine — and
+the same instrument has to serve every one of them, because what helps the first
+hurts the last: scaffolding that carries a beginner is noise, or worse, to
+someone who no longer needs it.
+
+The instrument's answer is that **the learner sets the depth, and it can be set
+anywhere**: a low floor, a high ceiling, and wide walls between them.
+
+- **The floor — a first program.** One lens, the editor; one level held, small
+  enough to predict; a warning when the code steps outside it. They need the
+  instrument to say little, in their own language, and to be right. Nothing
+  about a phase, an evaluator or a notional machine has to be understood before
+  the first program is written.
+- **The middle — widening.** They drop the level or take a larger one, open the
+  lenses that exercise what they are learning, and start reading the lifecycle
+  instead of passing it. They need each step outward to be theirs to take and
+  theirs to undo: no step is a graduation, and none locks behind them.
+- **The ceiling — the language itself.** They want the machine at the grain its
+  specification describes: every phase, every event an evaluator emits, a
+  heavier evaluator where a lighter one hides a step, the state a notional
+  machine folds its events into. They need nothing held back and nothing
+  simplified on their behalf; how high the ceiling is, is set by the evaluators
+  a language has and the lenses that offer them.
+- **The walls — many ways through.** Reading, annotating, reordering, running,
+  stepping, drawing; plain text, Markdown, Scheme, JavaScript, Python; their own
+  human language or another. Two learners at the same depth are rarely on the
+  same path.
+
+**What they need made cheap:**
+
+- **Turning support down themselves.** The level held, the posture, the lens and
+  its configuration — how much of a run is shown among it, where the lens that
+  runs it offers that — each is the learner's to change, at any moment, without
+  asking anyone. Support that only a host can remove is support an expert is
+  stuck with.
+- **Turning it back up without shame.** Taking a smaller level again, or going
+  back to the editor alone, is a move like any other and is drawn like one.
+- **A surface that stays simple until asked.** Beyond the lifecycle display,
+  which every learner sees, depth is reached by opening something, never by
+  having it shown. The beginner's screen and the expert's are the same screen
+  with different things open.
+- **Depth that is real when reached.** A learner who goes looking for how their
+  language evaluates an expression finds an evaluator's account of it at the
+  grain they asked for, where the language has one, not a second simplification.
+
+**What they can afford:** the beginner, almost nothing unexplained; the expert,
+almost any density. One arrangement cannot be tuned for both, which is why the
+tuning is the learner's.
+
 ## The learner whose language is not English
 
 Not a localisation appendix. A reader with the same two hats as everyone else,
@@ -274,6 +325,13 @@ runs reads as a real step of the machine, not as a control that failed to load.
 6. **The learner whose language is not English is written from the model, not
    from a learner.** Every need listed for them is a consequence of how
    translation works here; which of them a learner feels first is unobserved.
+7. **The floor and the ceiling pull against each other as the two hats do.** A
+   surface simple enough for a first program and deep enough for the language's
+   own account of itself is one surface only if depth is opened, never shown;
+   whether an arrangement keeps that promise is Journey 12's to test. The
+   lifecycle display is not among what can be opened: the model shows every
+   phase to every learner, so the promise covers the kit, the level and a run's
+   detail, and the band stays the trade the two hats make above.
 
 ## Navigation
 

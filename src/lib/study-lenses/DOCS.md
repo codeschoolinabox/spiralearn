@@ -4,9 +4,9 @@ Package-level architecture for the study environment described in
 [README.md](./README.md): what shape a correct implementation takes, at the root
 abstraction level. Each module's own DOCS.md zooms into its internals, and each
 contract owns a sketch under `contracts/<kind>/DOCS.md`; § Out of scope says
-where each lives. The session's states and transitions are
-[machine-twin.md](./machine-twin.md)'s. This document constrains only the
-package-level shape.
+where each lives. The mounting lifecycle a host and a lens can rely on is
+[machine-twin.md](./machine-twin.md)'s; the session's own machine is the
+orchestrator's. This document constrains only the package-level shape.
 
 ## Architectural sketch
 
@@ -65,12 +65,12 @@ package-level shape.
    Judge and the display, the lens left mounted. An `hl` or `pl` change, a
    history step and a selected snippet make a snippet and re-enter Fetch and
    Build through the one load path, and the lens is mounted afresh. A change of
-   lens or of the UI HL re-enters Mount and rebuilds nothing; a change of level
-   re-enters Judge and rebuilds nothing. A lens runs an evaluator from the
-   embodiment it was given: the run is lazy, its events are translated into the
-   code HL between the evaluator and the lens, and unmounting the lens cancels
-   it. Input: the rendered session + intent. Output: a new active embodiment, or
-   a redraw.
+   lens, of the UI HL or of the lens's configuration re-enters Mount and
+   rebuilds nothing; a change of level re-enters Judge and rebuilds nothing. A
+   lens runs an evaluator from the embodiment it was given: the run is lazy, its
+   events are translated into the code HL between the evaluator and the lens,
+   and unmounting the lens cancels it. Input: the rendered session + intent.
+   Output: a new active embodiment, or a redraw.
 
 ## Data flow
 

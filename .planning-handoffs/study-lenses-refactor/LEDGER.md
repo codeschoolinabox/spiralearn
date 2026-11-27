@@ -9,9 +9,16 @@ stands. It is the rebuild's only record of what is dark.
 claim**, **parked**, **the human's**), and a merge reads it as not refactored.
 What a row marks refactored is green — every check that covers it passes, its
 browser tests among them — and is the only thing a merge reads; a directory in
-any other state may be red, and its reds are ignored at a merge. Code that has
-not caught up stays where it is, disconnected: it is never deleted to make a
-merge pass, and never rebuilt by copying into a fresh folder.
+any other state may be red, and its reds are ignored at a merge: every row not
+marked refactored that holds code, but a row whose note ends `in the gate`, is
+left out of type-checking, linting and the unit project, one block per row, in
+the same lines and order in `tsconfig.json`, `eslint.config.mjs` and
+`vitest.workspace.ts`. `tsc` still checks an excluded file that a checked file
+imports. Formatting, markdown lint, the site's build and the browser project
+read no such list. A session that marks a row refactored removes that row's
+block from all three files in the same commit. Code that has not caught up stays
+where it is, disconnected: it is never deleted to make a merge pass, and never
+rebuilt by copying into a fresh folder.
 
 **Editing it.** One row per directory; rows are never re-ordered. A session
 edits its own rows only, and adds a row where it makes a directory. A session
@@ -20,36 +27,39 @@ Paths are under `src/lib/study-lenses/` unless they start elsewhere.
 
 ## The directories
 
-| Directory                                                                                                                                  | State       | Note                                                                     |
-| ------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ------------------------------------------------------------------------ |
-| the package root — `README.md`, `DOCS.md`, `PEDAGOGY.md`, `machine-twin.md`, `ux/`                                                         | underway    | the package model and its twins                                          |
-| `contracts/`                                                                                                                               | not started | holds `embodiments/`, `evaluators/`, `lenses/`, `levels/`                |
-| `lib/`                                                                                                                                     | not started | holds `local-llm/`, `utils/`                                             |
-| `components/`                                                                                                                              | no claim    | the shelf as a whole carries no claim; each member has its own row       |
-| `components/`, the adapter from a React component to a mount function                                                                      | not started | its folder is made with the contracts                                    |
-| `hl/`                                                                                                                                      | not started | not made                                                                 |
-| `pl/`                                                                                                                                      | not started | not made; each language adds its own rows when its directory is made     |
-| `lenses/` — its own files (`README.md`, `agent-lenses.concept.md`)                                                                         | not started |                                                                          |
-| `lenses/lib/`                                                                                                                              | not started |                                                                          |
-| `lenses/parsons/`                                                                                                                          | not started |                                                                          |
-| `lenses/writeme/`                                                                                                                          | not started |                                                                          |
-| `orchestrate/` — its own files                                                                                                             | not started |                                                                          |
-| `orchestrate/editor/`                                                                                                                      | not started | becomes `lenses/editor/`                                                 |
-| `orchestrate/event-bus/`                                                                                                                   | not started |                                                                          |
-| `orchestrate/generator/`                                                                                                                   | not started | open line 13                                                             |
-| `orchestrate/guide/`                                                                                                                       | not started |                                                                          |
-| `orchestrate/level-ui/`                                                                                                                    | not started |                                                                          |
-| `orchestrate/lib/`                                                                                                                         | not started |                                                                          |
-| `orchestrate/phases-panel/`                                                                                                                | not started |                                                                          |
-| `orchestrate/rail/`                                                                                                                        | not started |                                                                          |
-| `orchestrate/tests/`                                                                                                                       | not started |                                                                          |
-| `orchestrate/ux/`                                                                                                                          | not started | the wireframes, moved here unchanged; open line 8                        |
-| `languages/js/`                                                                                                                            | not started | moves to `pl/js/` whole, at its migration                                |
-| `languages/scm/`                                                                                                                           | not started | moves to `pl/scm/` whole, at its migration                               |
-| `languages/py/`                                                                                                                            | not started | a README only                                                            |
-| `languages/README.md`                                                                                                                      | the human's | left as it is until `languages/` is empty; `pl/README.md` is written new |
-| `evaluators-deprecated/`                                                                                                                   | parked      | out of scope; it imports JavaScript and is parked with it                |
-| the site's pages and wiring that import the package — under `src/pages/`, `src/theme/`, `src/plugins/study-lenses/`, `spiralearn/sandbox/` | not started | listed, one line each, when the exclude lists are written                |
+| Directory                                                                          | State       | Note                                                                                                                   |
+| ---------------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------- |
+| the package root — `README.md`, `DOCS.md`, `PEDAGOGY.md`, `machine-twin.md`, `ux/` | underway    | the package model and its twins                                                                                        |
+| `contracts/`                                                                       | underway    | holds `embodiments/`, `evaluators/`, `lenses/`, `levels/`; in the gate                                                 |
+| `lib/`                                                                             | not started | holds `local-llm/`, `utils/`; in the gate                                                                              |
+| `components/`                                                                      | no claim    | the shelf as a whole carries no claim; each member has its own row                                                     |
+| `components/`, the adapter from a React component to a mount function              | not started | its folder is made with the contracts                                                                                  |
+| `hl/`                                                                              | not started | not made                                                                                                               |
+| `pl/`                                                                              | not started | not made; each language adds its own rows when its directory is made                                                   |
+| `lenses/` — its own files (`README.md`, `agent-lenses.concept.md`)                 | not started |                                                                                                                        |
+| `lenses/lib/`                                                                      | not started |                                                                                                                        |
+| `lenses/parsons/`                                                                  | not started |                                                                                                                        |
+| `lenses/writeme/`                                                                  | not started |                                                                                                                        |
+| `orchestrate/` — its own files                                                     | not started |                                                                                                                        |
+| `orchestrate/editor/`                                                              | not started | becomes `lenses/editor/`                                                                                               |
+| `orchestrate/event-bus/`                                                           | not started |                                                                                                                        |
+| `orchestrate/generator/`                                                           | not started | open line 13                                                                                                           |
+| `orchestrate/guide/`                                                               | not started |                                                                                                                        |
+| `orchestrate/level-ui/`                                                            | not started |                                                                                                                        |
+| `orchestrate/lib/`                                                                 | not started |                                                                                                                        |
+| `orchestrate/phases-panel/`                                                        | not started |                                                                                                                        |
+| `orchestrate/rail/`                                                                | not started |                                                                                                                        |
+| `orchestrate/tests/`                                                               | not started |                                                                                                                        |
+| `orchestrate/ux/`                                                                  | not started | the wireframes, moved here unchanged; open line 8                                                                      |
+| `languages/js/`                                                                    | not started | moves to `pl/js/` whole, at its migration                                                                              |
+| `languages/scm/`                                                                   | not started | moves to `pl/scm/` whole, at its migration                                                                             |
+| `languages/py/`                                                                    | not started | a README only                                                                                                          |
+| `languages/README.md`                                                              | the human's | left as it is until `languages/` is empty; `pl/README.md` is written new                                               |
+| `evaluators-deprecated/`                                                           | parked      | out of scope; it imports JavaScript and is parked with it                                                              |
+| `src/pages/engine-script-axis-gate.tsx`                                            | not started | imports JavaScript's engine                                                                                            |
+| `src/pages/see-the-tree-preview.tsx`                                               | not started | imports Scheme's lens and embodiment module                                                                            |
+| `src/pages/slot-fill-preview.tsx`                                                  | not started | imports Scheme's lens and embodiment module                                                                            |
+| `src/theme/MDXComponents.js` and `spiralearn/sandbox/*/index.mdx`                  | not started | the site's wiring to the orchestrator; no type-check, unit test or lint rule follows its imports; the build reads them |
 
 ## Open lines
 

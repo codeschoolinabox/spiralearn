@@ -310,12 +310,12 @@ A snippet is a program as written. Every language's snippet has **`source`, `pl`
 and `hl`** — the code HL — and an optional **`title`**, the name it goes by in a
 list of snippets. Each language adds the fields it defines — JavaScript adds
 `goal` (`script | module`); a language that needs nothing adds nothing. A
-language also fixes its own version, which selects the translation data for it.
-The base type knows only `source`, `pl`, `hl` and `title`; a language's extra
-fields are its own type, in its own module. `source` is the **stored form**: the
-code as its author wrote it, in their language, never pre-translated. A level is
-not a field of a snippet: the level a learner holds a program to is the
-orchestrator's.
+version selects the translation data for a program; whether that version is the
+language's or one of its embodiment modules' is open. The base type knows only
+`source`, `pl`, `hl` and `title`; a language's extra fields are its own type, in
+its own module. `source` is the **stored form**: the code as its author wrote
+it, in their language, never pre-translated. A level is not a field of a
+snippet: the level a learner holds a program to is the orchestrator's.
 
 ### Notional machine (NM)
 
@@ -341,13 +341,17 @@ machine's state carries a reversible diff — what was there before and what is
 there after — and one that changes nothing carries none. The fold is applying a
 run's diffs, in order, to the state the run starts from, with the NM's own
 functions; a lens that shows state calls them and never derives state for
-itself. An event's **slots are typed** by what kind of text they carry, so an
-event can be shown in any human language: a builtin (`print`, shown through the
-pack), a keyword value (`True`, shown through the pack), a name the learner
-chose (kept as written), a value (kept), a span (offsets in canonical source).
-The slot kinds are the message contract's to state. An event's own vocabulary —
-what kind of event it is — is learner copy: a message id with those slots, never
-a sentence. The translations of an NM's event labels belong to the NM and are
+itself. An event also names the **static entities** its moment belongs to — the
+node being evaluated, the binding being read — by ids its evaluator derives from
+the program, so a lens goes from a moment of a run to the static entity it names
+in one step, where the embodiment publishes one, and nothing static ever names a
+run. An event's **slots are typed** by what kind of text they carry, so an event
+can be shown in any human language: a builtin (`print`, shown through the pack),
+a keyword value (`True`, shown through the pack), a name the learner chose (kept
+as written), a value (kept), a span (offsets in canonical source). The slot
+kinds are the message contract's to state. An event's own vocabulary — what kind
+of event it is — is learner copy: a message id with those slots, never a
+sentence. The translations of an NM's event labels belong to the NM and are
 stored with it.
 
 ### Evaluator
@@ -397,12 +401,12 @@ does with what is missing is the untranslated posture's.
 A **catalog** maps message ids to text in one HL. Catalogs are this package's
 own, and whoever owns the ids owns the catalogs: a PL its phase labels,
 stage-cause framings and level reports; an NM its event labels; a lens its text;
-the orchestrator its UI and guides, in `orchestrate/`. A lens may fetch text
-from Legesher at its own discretion; nothing requires it.
+the orchestrator its UI and guides, in `orchestrate/`. A lens may fetch text, or
+a pack, from Legesher at its own discretion; nothing requires it.
 
 What this package builds itself, because no Legesher code is used: the
-translator (to English and back, over a pack), the entwinement map, the handling
-of names that look like builtins and of a learner's name that collides with a
+translator (to English and back, over a pack), the text map, the handling of
+names that look like builtins and of a learner's name that collides with a
 translated word, the coverage check, and fetching with its fallback. Three
 behaviours of Legesher's own tools are the reference, and they are the whole of
 it: the stored form is the author's language; a round trip to English and back
@@ -434,39 +438,49 @@ Only an **embodiment module's `build`** creates one. `build` takes the snippet,
 the pack for its PL and HL, and the untranslated posture; the pack is fetched
 before `build` is called, never inside it, so `build` stays pure. Its first
 stage is **canonicalizing**: when the snippet's `hl` is not English, the module
-translates the source to English through the pack, keeping an **entwinement
-map** between the source as written and the canonical source; a word the pack
-cannot place, a collision, a missing pack and — under the `error` posture — an
-element the pack leaves untranslated are each a stage cause like any other,
-barring what follows. Every later stage — reading, evaluators — runs on
-canonical source. The module then runs every evaluator's applicability — and no
-level: `build` runs none, a level being the orchestrator's to run over the
-finished embodiment — and passes the result through the one function that
-deep-freezes and brands it. Because the builder freezes what it built, source
-and facts are bound at creation; whoever holds an embodiment can trust it.
-`build` is pure and always settles, so evaluation is **lazy**: the embodiment
-carries evaluations closed over the program, run on demand, with the loop guard
-inside the run. A language may have several embodiment modules (Scheme's
-interpreters with and without macros); each embodiment names the one that built
-it.
+translates the source to English through the pack, keeping a **text map**
+between the source as written and the canonical source; a word the pack cannot
+place, a collision, a missing pack and — under the `error` posture — an element
+the pack leaves untranslated are each a stage cause like any other, barring what
+follows. Every later stage — reading, evaluators — runs on canonical source. Its
+reading stages may tie what they make — each stage's data to the other stages'
+and to the text, as deeply as the language allows — and the module publishes the
+entities they derive indexed by id and by canonical offset, so that a published
+entity is reached in one step, without walking a tree: the **entwinement** every
+language is encouraged to, how deep being the language's own. The module then
+runs every evaluator's applicability — and no level: `build` runs none, a level
+being the orchestrator's to run over the finished embodiment — and passes the
+result through the one function that deep-freezes and brands it. Because the
+builder freezes what it built, source and facts are bound at creation; whoever
+holds an embodiment can trust it. `build` is pure and always settles, so
+evaluation is **lazy**: the embodiment carries evaluations closed over the
+program, run on demand, with the loop guard inside the run. A language may have
+several embodiment modules (Scheme's interpreters with and without macros); each
+embodiment names the one that built it.
 
 **All translation is finished before a lens sees anything.** An embodiment
 trusts no lens, and nobody else, to translate: its learner copy is resolved into
 the code HL in `build`, and the events of a lazy evaluation are translated —
 labels through the catalog, keyword and builtin slots through the pack, spans
-through the map — between the evaluator and the lens.
+through the text map — between the evaluator and the lens.
 
 An embodiment carries:
 
 - **The snippet** it was built from — `source` as written, `pl`, `hl`, `title`
   and the language's own fields, resolved — and **the id of the module that
   built it**. An embodiment is self-describing.
-- **The canonical source and the entwinement map** between it and the source as
-  written. Every span in facts and causes, and in the events an evaluator emits,
-  is an offset in the canonical source, in UTF-16 code units; the map projects
-  it onto what the learner wrote, and the events a lens receives carry their
-  spans already projected. With `hl` English, both are the same text and the map
-  is the identity.
+- **The canonical source and the text map** between it and the source as
+  written. Every span in facts, static entities, causes and untranslated
+  elements, and in the events an evaluator emits, is an offset in the canonical
+  source, in UTF-16 code units; the map projects it onto what the learner wrote.
+  The events a lens receives carry their own spans already projected; the span
+  of an entity a lens reaches, by an event's id or through the facts, is
+  canonical, and the lens projects it through the map before drawing it. With
+  `hl` English, both are the same text and the map is the identity.
+- **The entwinement** — two indexes over the program's static entities, by id
+  and by offset in the canonical source: the way into the module's static data
+  for a consumer that knows no language, and where an event's ids are resolved.
+  Empty for a module with nothing to tie.
 - **The phases and the barring edge** — the module's lifecycle, and which phases
   a failed stage bars.
 - **The facts** — the module's own truth about the program, opened only through
@@ -487,9 +501,9 @@ An embodiment carries:
 
 A level defines a sub-language: a filter on the source a learner wrote, checked
 on canonical source before any expansion, per language; the spans in its report
-project onto what the learner wrote through the entwinement map. It carries no
-events and no machine. Levels and evaluators are independent axes, many to many.
-A level is its PL's pure judgement over **a whole embodiment** — the features
+project onto what the learner wrote through the text map. It carries no events
+and no machine. Levels and evaluators are independent axes, many to many. A
+level is its PL's pure judgement over **a whole embodiment** — the features
 list, the canonical source, its own PL's facts through the guard — so it can
 check more than which features appear (a function defined below the top level,
 say); **the orchestrator runs it**, over the embodiment `build` returned, never
@@ -566,14 +580,15 @@ instigates, and nothing is ever sent into a mounted lens.
   translates into**, both to raise and to work on program variants. Its internal
   embodiments are a world inside a world that it orchestrates itself; only what
   it raises reaches the orchestrator. The pack and the posture its build takes
-  are the ones the embodiment it was given carries.
+  are the ones the embodiment it was given carries — or, where it builds in a
+  language that embodiment carries no pack for, a pack it fetched itself.
 - A lens owns **its own text**, as catalogs. By default it follows the code HL;
   what it does where a translation is missing is its own business.
 - A lens may declare **configuration** with defaults; it receives one resolved
   configuration and never sees how it was assembled.
 - A lens with a surface of its own (a block, a flowchart box) keeps its map from
-  that surface to source **private**. The map between the source as written and
-  the canonical source is the embodiment's, not a lens's.
+  that surface to source **private**. The text map between the source as written
+  and the canonical source is the embodiment's, not a lens's.
 
 Shared evaluation across "languages" comes from lenses, not from shared
 evaluators: a flowchart lens and the editor share Python's evaluators by both
@@ -606,11 +621,11 @@ The orchestrator holds the active embodiment and the session around it:
   itself — a load, a history step, a selector change or the UI HL toggle
   ([`machine-twin.md`](./machine-twin.md) § A lens's life).
 - **Shows the lifecycle to the learner** — phases, barring, the stage cause, the
-  verdict of the chosen level. Its content comes from the embodiment — the
-  verdict from the level it ran over that embodiment — in the code HL; its frame
-  is in the UI HL. This display is the feedback channel after a raise, and after
-  a snippet fails to load, so a lens owes no diagnostics of its own; inline
-  diagnostics are a lens's option, from its own previews.
+  chosen level's verdict and its report. Its content comes from the embodiment —
+  the verdict and its report from the level it ran over that embodiment — in the
+  code HL; its frame is in the UI HL. This display is the feedback channel after
+  a raise, and after a snippet fails to load, so a lens owes no diagnostics of
+  its own; inline diagnostics are a lens's option, from its own previews.
 - **Loading a snippet** is one path: it builds the snippet's embodiment, resets
   what was settled from the previous program, and mounts the lens afresh (the
   old one unmounted, a mount function called anew). Opening the public door is a
@@ -642,11 +657,12 @@ The orchestrator holds the active embodiment and the session around it:
 - **The UI HL toggle** is the orchestrator's own, separate from the row. It
   changes how the selectors, guides and frame are shown, and remounts the active
   lens, which is told the UI HL at mount; it rebuilds nothing.
-- **Fetching translations** is the orchestrator's: it reads the indexes and
-  packs from the translations root — Legesher's API by default, or wherever the
-  host points it — and hands a pack to `build`. When the root cannot be reached,
-  the session falls back to English and says so in the lifecycle display; a
-  snippet whose `hl` is not English then builds with a stage cause at
+- **Fetching translations for a load** is the orchestrator's: it reads the
+  indexes and packs from the translations root — Legesher's API by default, or
+  wherever the host points it — and hands a pack to `build`. Fetching is not its
+  alone: a lens that builds may fetch a pack itself. When the root cannot be
+  reached, the session falls back to English and says so in the lifecycle
+  display; a snippet whose `hl` is not English then builds with a stage cause at
   canonicalizing.
 - **The untranslated posture** — `error`, the default, `warn` or `pass-through`
   — is the learner's to choose in a control of the orchestrator's own, and is an
@@ -733,14 +749,23 @@ each member does; an entry here says what the word means.
   it is the source as written.
 - **canonicalizing** — `build`'s first stage: translating the source as written
   into canonical source through the pack.
-- **entwinement map** — the map between the source as written and the canonical
-  source, kept by the embodiment; it projects a span in the canonical source
-  onto what the learner wrote.
+- **entwinement** — the binding of everything static about a program: every
+  stage's data tied to the other stages' and to the text, and every event of a
+  run tied back to that data, one way. Every language is encouraged to it. On an
+  embodiment, the word also names the member that holds its two indexes.
+- **text map** — the map between the source as written and the canonical source,
+  kept by the embodiment; it projects a span in the canonical source onto what
+  the learner wrote, and is read the other way from a learner's cursor. The
+  first strand of entwinement.
+- **static entity** — one piece of what a language's stages derive from a
+  program before any run — a token, a tree node, a scope — carrying an id, the
+  stage that derived it and, where it has one, its span in the canonical source;
+  what an event names, by id.
 - **embodiment** — the frozen data an embodiment module builds from a snippet:
   the snippet and the id of the module that built it, the canonical source and
-  the entwinement map, the phases and the barring edge, the `facts`, the
-  evaluations it offers, the features it uses, its learner copy in the code HL,
-  and the pack and posture it was built with. The canonical name every lens
+  the text map, the entwinement, the phases and the barring edge, the `facts`,
+  the evaluations it offers, the features it uses, its learner copy in the code
+  HL, and the pack and posture it was built with. The canonical name every lens
   receives it under.
 - **embody** — the retired name of the embodiment machinery: wherever a document
   still carries it as a name, it means the embodiment module or its contract.
@@ -830,9 +855,10 @@ each member does; an entry here says what the word means.
   pure judgement over a whole embodiment, run by the orchestrator, returning a
   verdict with a report. A level answers when consulted — it is never a plugin
   and never an actor — and levels never ship lenses.
-- **verdict** — what a level's judgement returns about one embodiment — yes, no
-  or cannot judge — with its **report**, which may be empty. Never on the
-  embodiment, never a lifecycle stage.
+- **verdict** — a level's answer about one embodiment: yes, no or cannot judge.
+  Never on the embodiment, never a lifecycle stage. A **judgement** is a level's
+  pure reading of one embodiment, and what that reading returns: the verdict
+  with its **report**, which may be empty.
 - **chosen level** — the one level a learner holds a session to, or none.
   Session state of the orchestrator, never a field of the snippet.
 - **warn / block** — the postures the orchestrator may take on a level's "no",
@@ -934,9 +960,11 @@ each member does; an entry here says what the word means.
 - **A programming language**: a folder under `pl/`, named by its file extension,
   with a snippet type, its mapping to Legesher's name and version, its
   tokenizing, its lexicon and an embodiment module that passes the contract's
-  conformance suite, and — each optional — evaluators with their NMs and the
-  program type they receive, and levels. The embodiment module comes first, then
-  the evaluators.
+  conformance suite, its stages' data tied to one another and to the text as
+  deeply as the language allows — the entwinement every language is encouraged
+  to, which no suite measures — and, each optional, evaluators with their NMs
+  and the program type they receive, and levels. The embodiment module comes
+  first, then the evaluators.
 - **A level**: under its PL — a pure judgement over a whole embodiment, run by
   the orchestrator, returning a verdict with a report that may be empty.
 - **An evaluator**: under its PL, with the NM whose events it emits, where it
@@ -1008,14 +1036,14 @@ study-lenses/
 ```
 
 - [`contracts/`](./contracts/README.md) holds what a kind _is_ — a snippet, a
-  pack and its coverage, a catalog and its messages, the entwinement map, a
-  notional machine, an evaluator, an embodiment and its module, a level, a lens
-  — each a README and a `types.ts` every member is held to, with a DOCS where
-  the kind owes one. This glossary owns what the shared words mean; each
-  contract's README owns the contract those words name and adds the mechanics it
-  alone owns. They are gathered in one directory, and every contract is
-  language-agnostic: a contract names no language and imports none, and no
-  framework either — a lens and the public door are DOM mount functions.
+  pack and its coverage, a catalog and its messages, the text map and the static
+  entity, a notional machine, an evaluator, an embodiment and its module, a
+  level, a lens — each a README and a `types.ts` every member is held to, with a
+  DOCS where the kind owes one. This glossary owns what the shared words mean;
+  each contract's README owns the contract those words name and adds the
+  mechanics it alone owns. They are gathered in one directory, and every
+  contract is language-agnostic: a contract names no language and imports none,
+  and no framework either — a lens and the public door are DOM mount functions.
 - `hl/` is data: one folder per human language this package adds something for,
   holding its small language models. It imports only `contracts/`.
 - `pl/` is the axis: one folder per programming language, named by the id a

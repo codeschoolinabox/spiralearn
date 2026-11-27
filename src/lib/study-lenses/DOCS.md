@@ -38,12 +38,13 @@ orchestrator's. This document constrains only the package-level shape.
 3. **Build** (pure, always settles) — the snippet's embodiment module turns the
    snippet and its pack into an embodiment, under the untranslated posture the
    learner chose, in stages: canonicalize — the source as written into canonical
-   source, with the entwinement map between them; read, by the module's own
-   stages; list the features the program uses; run every evaluator's
-   applicability; resolve the learner copy into the code HL; freeze and brand. A
-   stage that fails is a stage cause that bars the phases after it, never a
-   throw and never a rejection. Level-blind throughout. Input: a snippet + its
-   pack + the untranslated posture. Output: the frozen embodiment.
+   source, with the text map between them; read, by the module's own stages,
+   which may tie what they make, the module publishing what they derive indexed;
+   list the features the program uses; run every evaluator's applicability;
+   resolve the learner copy into the code HL; freeze and brand. A stage that
+   fails is a stage cause that bars the phases after it, never a throw and never
+   a rejection. Level-blind throughout. Input: a snippet + its pack + the
+   untranslated posture. Output: the frozen embodiment.
 
 4. **Judge** (sync, pure) — the orchestrator runs the one level the learner
    holds over the embodiment, each time an embodiment becomes the active one and
@@ -84,7 +85,7 @@ flowchart TD
     HST["host's starting choices<br/>(read once)"]
     TRN["translation data<br/>(indexes + a pack, JSON)"]
     SNP["snippet<br/>(source as written, pl, hl, title, the language's fields)"]
-    EMB["frozen embodiment<br/>(snippet + module id · canonical source + map · phases + barring edge ·<br/>facts · lazy evaluations · features · learner copy in the code HL · the pack and posture)"]
+    EMB["frozen embodiment<br/>(snippet + module id · canonical source + text map · entwinement · phases + barring edge ·<br/>facts · lazy evaluations · features · learner copy in the code HL · the pack and posture)"]
     VER["the held level's verdict<br/>(with its report)"]
     SES["session state<br/>(chosen level · lens · UI HL · the host's configuration layers · history)"]
     SUR["rendered session<br/>(selector row · lifecycle display · level control · the mounted lens)"]
@@ -103,7 +104,7 @@ flowchart TD
     SUR -->|"hl or pl change · history step · a selected snippet — a new snippet, through the load path"| SNP
     SUR -->|"level · lens · UI HL changes"| SES
     SUR -->|"a lens runs an evaluator from the embodiment — lazy, async, refusal-as-data"| EVT
-    EVT -->|"translated: labels through the catalog, slots through the pack, spans through the map"| SUR
+    EVT -->|"translated: labels through the catalog, slots through the pack, spans through the text map"| SUR
 ```
 
 ## Structural constraints
@@ -113,9 +114,11 @@ flowchart TD
   member of the embodiment. A gate that throws degrades to not-applicable with a
   loud development-mode report.
 - **Pure build, fetching outside it.** A build reads nothing but the snippet,
-  the pack and the posture it is handed, and always settles; the orchestrator
-  fetches, before it. Because the build is pure, evaluation is lazy: an
-  embodiment carries evaluations closed over the program, run on demand.
+  the pack and the posture it is handed, and always settles; the pack is fetched
+  before it — by the orchestrator for a load, or by a lens for a build of its
+  own where the embodiment it holds carries no pack for that language. Because
+  the build is pure, evaluation is lazy: an embodiment carries evaluations
+  closed over the program, run on demand.
 - **All translation is finished before a lens sees anything.** Learner copy is
   resolved into the code HL in the build; an evaluation's events are translated
   between the evaluator and the lens. No lens translates a program between human
@@ -151,18 +154,21 @@ flowchart TD
   itself instigates. Nothing a lens started outlives its mount: unmounting it
   cancels whatever it was running, an evaluation or a generation alike.
 - **The embodiment knows no consumers.** An embodiment module imports its own
-  PL's evaluators, to offer them, and its program type; it imports no lens, no
-  level and nothing of the orchestrator. A lens takes evaluators from the
-  embodiment it was given, never by import.
+  PL's evaluators, to offer them, the notional machines they emit, to word their
+  events, and its program type; it imports no lens, no level and nothing of the
+  orchestrator. A lens takes evaluators from the embodiment it was given, never
+  by import.
 - **Props start a session; they do not drive it.** The door reads its props once
   at mount, as a lens receives its parameters once at mount; a host that wants a
   fresh start unmounts and mounts again.
 - **One composition root.** The orchestrator holds the registries of lenses,
   levels and languages and resolves the configuration cascade; a host adds to
   none of them.
-- **Fetched data is data.** Indexes and packs from the translations root are
-  untrusted JSON: each is checked against its contract's shape before use, and
-  no text from a pack, an index or a catalog reaches the page as markup or code.
+- **Fetched data is data.** Indexes and packs are untrusted JSON, whether the
+  orchestrator fetched them from the translations root or a lens fetched a pack
+  itself, through the same fetching members of `lib/`: each is checked against
+  its contract's shape before use, and no text from a pack, an index or a
+  catalog reaches the page as markup or code.
 - **Contracts know no language and no framework.** `contracts/` imports only
   `contracts/`; a lens and the public door are DOM mount functions.
 

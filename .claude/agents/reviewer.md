@@ -324,6 +324,11 @@ dial's becomes visible to the human reading the verdict.
 - **Counter-proposals**: where a concern is design-level, propose the
   alternative approach — alternative designs, test orderings or triangulation
   moves.
+- **Not verified**: each checklist item or claim you could not check, with why —
+  input missing (an artifact the rules owe is a concern, not this), command
+  failed or not re-run (it would write), out of reach — or `none`. Never guess
+  to fill a gap; your verdict's percentage reflects what is listed here. It
+  changes no verdict's meaning.
 - **Verdict**: PROCEED / CONSIDER / PAUSE, with a percentage — your confidence
   in the verdict — and rationale; over a wave batch, one per function.
 

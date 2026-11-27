@@ -1187,6 +1187,12 @@ off: audit-2026-11-16 #1 "Keep no bound (Recommended)". Yours:
   set is a menu, S4b-R525 "It is a menu (Recommended)"; › reviewer's, S4b-R537
   "recommended.". Yours: when you rule on a governance rule, the commit that
   lands it adds your id and label here; answer the readings' asks.
+- [DEV.md § Module Boundaries](./DEV.md#module-boundaries): the study-lenses
+  rule has a third tier — `contracts/` imports only `contracts/`, and no
+  framework — and knows the axis `pl/` and `hl/`, because a contract that names
+  no language is only kept so by a check, and a language's directory is linted
+  from its first file where its region is listed before it is made: SL-R66 and
+  SL-R76, each a plan approval.
 - [AGENTS.md § Non-Negotiable Invariants](./AGENTS.md#non-negotiable-invariants),
   invariant 6: a plan owes a data-flow diagram only for a code change crossing
   modules or layers — a hook's included — or a config change crossing them, such

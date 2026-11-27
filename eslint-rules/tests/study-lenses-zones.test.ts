@@ -56,6 +56,14 @@ const FIRES = [
 	['components', 'lenses/minimal/index.ts'],
 	['components', 'languages/js/embodiments/js/index.ts'],
 	['components', 'orchestrate/derive-study.ts'],
+	['components', 'pl/minimal/embodiments/minimal/index.ts'],
+	['contracts', 'lib/utils/deep-freeze.ts'],
+	['contracts', 'lenses/minimal/index.ts'],
+	['contracts', 'pl/minimal/embodiments/minimal/index.ts'],
+	['contracts', 'orchestrate/derive-study.ts'],
+	['pl/minimal', 'lenses/minimal/index.ts'],
+	['pl/minimal', 'languages/js/embodiments/js/index.ts'],
+	['languages/js', 'pl/minimal/embodiments/minimal/index.ts'],
 	['languages/scm', 'languages/js/embodiments/js/types.ts'],
 	['languages/scm', 'languages/js/lib/scoping/types.ts'],
 	['languages/js', 'languages/scm/lib/reading/is-atom.ts'],
@@ -80,6 +88,10 @@ const SILENT = [
 	['components', 'lib/utils/deep-freeze.ts'],
 	['lenses', 'components/create-react-mount/index.ts'],
 	['orchestrate', 'components/create-react-mount/index.ts'],
+	['contracts/levels', 'contracts/embodiments/types.ts'],
+	['lenses', 'pl/minimal/embodiments/minimal/index.ts'],
+	['pl/minimal', 'contracts/embodiments/types.ts'],
+	['pl/minimal', 'lib/embodiment-brand/freeze-and-brand.ts'],
 	['languages/js/lenses', 'contracts/lenses/types.ts'],
 	['languages/js/lenses', 'languages/js/lib/scoping/types.ts'],
 	[
@@ -121,9 +133,12 @@ describe("Zone 2c — the package's components/", () => {
 		expect(hasZone(region, 'components/**/*')).toBe(true);
 	});
 
-	it.each(['lenses', 'languages', 'orchestrate'])('refuses %s', (region) => {
-		expect(hasZone('components', `${region}/**/*`)).toBe(true);
-	});
+	it.each(['lenses', 'languages', 'pl', 'hl', 'orchestrate'])(
+		'refuses %s',
+		(region) => {
+			expect(hasZone('components', `${region}/**/*`)).toBe(true);
+		},
+	);
 
 	it.each(['lib', 'contracts'])('may import %s', (region) => {
 		expect(hasZone('components', `${region}/**/*`)).toBe(false);
@@ -134,14 +149,80 @@ describe("Zone 2c — the package's components/", () => {
 	});
 });
 
+// Regions that hold no file are held by shape: a language under pl/ before its
+// directory is made, and hl/.
+describe('Zone 2c — regions held by shape', () => {
+	it.each(['pl/txt', 'pl/md', 'pl/iota', 'pl/lc', 'pl/scm', 'pl/js', 'pl/py'])(
+		'%s is a region no other language imports',
+		(region) => {
+			expect(hasZone('pl/minimal', `${region}/**/*`)).toBe(true);
+		},
+	);
+
+	it('hl is a region', () => {
+		expect(STUDY_LENSES_REGIONS).toContain('hl');
+	});
+
+	it.each(['lenses', 'languages', 'pl', 'orchestrate', 'lib', 'components'])(
+		'hl refuses %s',
+		(directory) => {
+			expect(hasZone('hl', `${directory}/**/*`)).toBe(true);
+		},
+	);
+
+	it('hl may import contracts', () => {
+		expect(hasZone('hl', 'contracts/**/*')).toBe(false);
+	});
+
+	it('pl refuses lenses', () => {
+		expect(hasZone('pl', 'lenses/**/*')).toBe(true);
+	});
+});
+
+describe('Tier 3 — a contract imports no framework', () => {
+	const frameworkBlock = config.find(
+		(block) => block.rules?.['no-restricted-imports'] !== undefined,
+	);
+
+	it('covers every file under contracts/', () => {
+		expect(frameworkBlock.files).toEqual([
+			'src/lib/study-lenses/contracts/**/*.{ts,tsx}',
+		]);
+	});
+
+	it.each(['react', 'react-dom', 'react-dom/client'])('refuses %s', (name) => {
+		const messages = linter.verify(
+			`import value from '${name}';\nexport default value;\n`,
+			[
+				{
+					files: ['**/*.ts'],
+					languageOptions: {
+						parser: tseslint.parser,
+						ecmaVersion: 2022,
+						sourceType: 'module',
+					},
+					rules: {
+						'no-restricted-imports':
+							frameworkBlock.rules['no-restricted-imports'],
+					},
+				},
+			],
+			{ filename: path.join(ROOT, PACKAGE, 'contracts', IMPORTER) },
+		);
+		expect(
+			messages.filter((message) => message.ruleId === 'no-restricted-imports'),
+		).toHaveLength(1);
+	});
+});
+
 describe('Zone 2c — its globs', () => {
-	it('each sit inside one region or the languages/ axis, so evaluators-deprecated/ is in none', () => {
+	it('each sit inside one region or an axis, languages/ or pl/, so evaluators-deprecated/ is in none', () => {
 		expect(
 			zones
 				.flatMap((zone) => [zone.target, zone.from].flat())
 				.filter(
 					(glob) =>
-						![...STUDY_LENSES_REGIONS, 'languages'].some((region) =>
+						![...STUDY_LENSES_REGIONS, 'languages', 'pl'].some((region) =>
 							glob.startsWith(`./${PACKAGE}/${region}/`),
 						),
 				),

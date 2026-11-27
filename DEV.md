@@ -1616,27 +1616,27 @@ Note: `eslint-plugin-boundaries` is imported and registered in
 active enforcement mechanism. Adding a `boundaries/elements` config will not do
 anything unless a matching rule is added too.
 
-### The tracked rule: study-lenses region boundaries, in two tiers
+### The tracked rule: study-lenses region boundaries, in three tiers
 
-The package's regions are `contracts/`, `lenses/`, `languages/<id>/` (one per
-language — `js`, `scm`), `orchestrate/`, the generic shelf `lib/` (the layout
-the package README's § The shape of the package and the container READMEs state)
-and the package's shared-component shelf `components/`, a region before its
-first member.
+The package's regions are `contracts/`, `lenses/`, one per language — a
+directory under the axis `pl/`, or under `languages/`, the axis `pl/` replaces,
+while a language is left there — `hl/`, `orchestrate/`, the generic shelf `lib/`
+(the layout the package README's § The shape of the package and the container
+READMEs state) and the package's shared-component shelf `components/`.
 
 **The shelf rule is up-or-across** (the package README's glossary states it —
 **shelf**, **up-or-across**, **shared component**). A shelf is a `lib/` or a
 `components/`, the shared machinery of the directory that holds it; any
-directory but the axis `languages/` may hold one. An importer takes from its own
-and every enclosing directory's shelves, or from a sibling's public surface, and
-never from a sibling's shelf; a shared thing may sit on any shelf every importer
-reaches, the lowest not required. A `lib/` holds plain TypeScript and no React;
-a shared React component lives in a `components/` with its core logic in plain
-TypeScript tested apart from its view. The zones below see reaches between
-regions only; `eslint-rules/tests/study-lenses-shelves.test.ts` (the shelf test)
-checks every import in the package against the rule, reaches inside one region
-included, and `eslint-rules/tests/study-lenses-zones.test.ts` (the zone test)
-lints fixtures against the live zones.
+directory but an axis, `pl/` or `languages/`, may hold one. An importer takes
+from its own and every enclosing directory's shelves, or from a sibling's public
+surface, and never from a sibling's shelf; a shared thing may sit on any shelf
+every importer reaches, the lowest not required. A `lib/` holds plain TypeScript
+and no React; a shared React component lives in a `components/` with its core
+logic in plain TypeScript tested apart from its view. The zones below see
+reaches between regions only; `eslint-rules/tests/study-lenses-shelves.test.ts`
+(the shelf test) checks every import in the package against the rule, reaches
+inside one region included, and `eslint-rules/tests/study-lenses-zones.test.ts`
+(the zone test) lints fixtures against the live zones.
 
 1. **A region may depend on a sibling's public surface (`index.ts`/`types.ts`)
    but never reach into its `lib/` internals — nor into any `lib/` or
@@ -1655,24 +1655,34 @@ lints fixtures against the live zones.
    region is dropped from a leaf's list the day its import goes, and the rule
    closes over that pair.
 2. **A language never imports another language.** One zone per ordered pair over
-   `STUDY_LENSES_LANGUAGES` — `languages/js/**` and `languages/scm/**` never
-   import each other, at any depth. What two languages both need is generic and
-   lives in `lib/`, or is a contract and lives in `contracts/`.
+   `STUDY_LENSES_LANGUAGES` — no language directory imports another, at any
+   depth, whichever axis either sits under. What two languages both need is
+   generic and lives in `lib/`, or is a contract and lives in `contracts/`.
+3. **`contracts/` imports only `contracts/`, and no framework** — all contracts
+   are language-agnostic. One zone refuses `contracts/` every other region's
+   top-level directory — all but `evaluators-deprecated/`, which no zone names —
+   listed in `STUDY_LENSES_OUTSIDE_CONTRACTS`; a `no-restricted-imports` block
+   refuses it `react` and `react-dom`, since a zone cannot refuse a package. A
+   kind's conformance factory, under its `tests/`, is a contract file like any
+   other, and a member's own tests import it. A language's import of a
+   contract's types runs the other way, a language-to-contract edge tier 1
+   already allows.
 
 **The package's `components/` edges** are three more zones: `contracts/` and
 `lib/` never import `components/` — `contracts/` imports only `contracts/`, and
 a `lib/` holds no React — and `components/` imports only `lib/` and
 `contracts/`, since a component the orchestrator and the lenses share knows no
-language and no lens. Until a member exists the zone test holds these three by
-their shape on the live object.
+language and no lens.
 
-**The third tier is stated and not yet encoded:** `contracts/**` imports only
-`contracts/**` — all contracts should be language-agnostic. Encode the tier once
-no import runs from `contracts/` into `languages/` —
-`git grep -nE "from '[^']*languages/" -- 'src/lib/study-lenses/contracts/**' ':!**/tests/**'`
-lists those that do; encoding it earlier would only be a standing red gate. A
-language's import of a contract's types runs the other way, a
-language-to-contract edge tier 1 already allows.
+**Two more edges** are a zone each: `hl/` is data and imports only `contracts/`,
+and a language under `pl/` never imports a lens — a lens of the `pl/` layout
+lives at the package root and imports the languages it supports. No zone sits on
+`contracts/pack/`: a pack's seam is who reads inside a pack, which an import
+zone cannot state.
+
+A region may be listed before its directory holds a file: the zone test holds
+such a region by its shape on the live object, and lints fixtures against every
+region that has a member.
 
 ### Updating boundaries
 
@@ -1681,12 +1691,13 @@ When the region list changes:
 1. Add/remove the region in the `STUDY_LENSES_REGIONS` array (and, for a new
    language, in `STUDY_LENSES_LANGUAGES`) in `eslint.config.mjs` — those arrays
    are the source of truth, not restated here
-2. Add or remove a leaf in `STUDY_LENSES_LIB_EXCEPTIONS`
+2. Add or remove a leaf in `STUDY_LENSES_LIB_EXCEPTIONS`; a new top-level
+   directory of the package joins `STUDY_LENSES_OUTSIDE_CONTRACTS`
 3. A change to the package `components/` edges goes in
    `STUDY_LENSES_COMPONENTS_REFUSED_TO` (the regions that never import it) or
    `STUDY_LENSES_COMPONENTS_REFUSES` (the directories it never imports — each
-   entry refuses its whole subtree, so the entry `languages` covers every
-   language region); the shelf names are `STUDY_LENSES_SHELVES`. Run
+   entry refuses its whole subtree, so the entries `languages` and `pl` cover
+   every language region); the shelf names are `STUDY_LENSES_SHELVES`. Run
    `eslint-rules/` tests: the shelf test and the zone test read these lists live
 4. Run `npm run lint` to verify no new violations
 5. Update this section only if the _rule mechanism itself_ changes

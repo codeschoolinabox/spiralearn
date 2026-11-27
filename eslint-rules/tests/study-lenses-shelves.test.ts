@@ -462,9 +462,11 @@ describe("the package's tree", () => {
 		).toEqual([]);
 	});
 
-	it('holds no shelf on the axis languages/', () => {
+	it.each(['languages', 'pl'])('holds no shelf on the axis %s/', (axis) => {
 		expect(
-			files.filter((file) => /^languages\/(lib|components)\//.test(file)),
+			files.filter((file) =>
+				new RegExp(`^${axis}/(lib|components)/`).test(file),
+			),
 		).toEqual([]);
 	});
 });

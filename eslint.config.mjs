@@ -152,12 +152,36 @@ const keepsBugCatchers = (plugin, prefix, recommended) =>
 // README's glossary; the human's rule). The generic shelf lib/ and the
 // package's components/ are shelves themselves: their leaves are public by
 // definition to the regions that may import them, and only a member's own
-// nested shelf is private. components/ is a region, the human's rule.
+// nested shelf is private. components/ is a region, the human's rule. Each
+// language is a region of its own: one per directory under the axis pl/, and
+// one per directory left under languages/, the axis pl/ replaces. hl/ is a
+// region and holds data.
 const STUDY_LENSES_REGIONS = [
 	'contracts',
 	'lenses',
 	'languages/js',
 	'languages/scm',
+	'pl/txt',
+	'pl/md',
+	'pl/iota',
+	'pl/lc',
+	'pl/scm',
+	'pl/js',
+	'pl/py',
+	'pl/minimal',
+	'hl',
+	'orchestrate',
+	'lib',
+	'components',
+];
+// The package's top-level directories that hold code a contract may not
+// import: every one but contracts/ itself and evaluators-deprecated/, which no
+// zone names.
+const STUDY_LENSES_OUTSIDE_CONTRACTS = [
+	'lenses',
+	'languages',
+	'pl',
+	'hl',
 	'orchestrate',
 	'lib',
 	'components',
@@ -169,10 +193,27 @@ const STUDY_LENSES_SHELVES = ['lib', 'components'];
 // so neither imports components/; a component the orchestrator and the lenses
 // share knows no language and no lens, so it imports only lib/ and contracts/.
 const STUDY_LENSES_COMPONENTS_REFUSED_TO = ['contracts', 'lib'];
-const STUDY_LENSES_COMPONENTS_REFUSES = ['lenses', 'languages', 'orchestrate'];
+const STUDY_LENSES_COMPONENTS_REFUSES = [
+	'lenses',
+	'languages',
+	'pl',
+	'hl',
+	'orchestrate',
+];
 // Tier 2: a language never imports another language. What two languages both
 // need is generic and lives in lib/, or is a contract and lives in contracts/.
-const STUDY_LENSES_LANGUAGES = ['languages/js', 'languages/scm'];
+const STUDY_LENSES_LANGUAGES = [
+	'languages/js',
+	'languages/scm',
+	'pl/txt',
+	'pl/md',
+	'pl/iota',
+	'pl/lc',
+	'pl/scm',
+	'pl/js',
+	'pl/py',
+	'pl/minimal',
+];
 // Leaves of a language's lib/ that a region outside the language still
 // consumes — keyed by leaf, naming the regions permitted to consume it, each
 // an exception a Phase 0 retires: orchestrate/ imports distilling/. Drop a
@@ -599,7 +640,7 @@ export default tseslint.config(
 	},
 
 	// =========================================================================
-	// Zone 2c: study-lenses region boundaries — two tiers
+	// Zone 2c: study-lenses region boundaries — three tiers
 	// =========================================================================
 	// Tier 1: a region may depend on a sibling's public surface (index.ts /
 	// types.ts) but never reach into its lib/ internals, nor into any lib/ or
@@ -611,9 +652,11 @@ export default tseslint.config(
 	// shelf inside one region (languages/js/lenses/ into
 	// languages/js/evaluators/lib/) is the shelf test's to catch
 	// (eslint-rules/tests/study-lenses-shelves.test.ts), and the zone test
-	// beside it lints fixtures against these zones. The third tier the layout
-	// names — contracts/ imports only contracts/ — is stated in DEV.md § Module
-	// Boundaries and not encoded here. The cross product also yields zones for a shelf a region
+	// beside it lints fixtures against these zones. Tier 3: contracts/ imports
+	// only contracts/ — one zone refusing it every other top-level directory —
+	// and no framework, which the block after this one refuses by package name.
+	// Two more edges: hl/ is data and imports only contracts/; a language under
+	// pl/ never imports a lens. The cross product also yields zones for a shelf a region
 	// does not hold today (contracts/ has none): forward protection at no cost,
 	// and a zone count is not a count of zones that can fire. No glob spans the
 	// whole package, so evaluators-deprecated/, which is not a region, stays
@@ -682,6 +725,55 @@ export default tseslint.config(
 								}),
 							),
 						),
+						{
+							target: './src/lib/study-lenses/contracts/**/*',
+							from: STUDY_LENSES_OUTSIDE_CONTRACTS.map(
+								(directory) => `./src/lib/study-lenses/${directory}/**/*`,
+							),
+							message:
+								'contracts/ imports only contracts/ — a contract knows no language, no lens and no library of the package.',
+						},
+						{
+							target: './src/lib/study-lenses/hl/**/*',
+							from: STUDY_LENSES_OUTSIDE_CONTRACTS.filter(
+								(directory) => directory !== 'hl',
+							).map((directory) => `./src/lib/study-lenses/${directory}/**/*`),
+							message: 'hl/ is data and imports only contracts/.',
+						},
+						{
+							target: './src/lib/study-lenses/pl/**/*',
+							from: './src/lib/study-lenses/lenses/**/*',
+							message:
+								'A language never imports a lens — every lens lives at the package root and imports the languages it supports.',
+						},
+					],
+				},
+			],
+		},
+	},
+	// Tier 3's other half: a contract imports no framework, so a lens and the
+	// public door are DOM mount functions.
+	{
+		files: ['src/lib/study-lenses/contracts/**/*.{ts,tsx}'],
+		rules: {
+			'no-restricted-imports': [
+				'error',
+				{
+					paths: [
+						{
+							name: 'react',
+							message: 'contracts/ imports no framework.',
+						},
+						{
+							name: 'react-dom',
+							message: 'contracts/ imports no framework.',
+						},
+					],
+					patterns: [
+						{
+							group: ['react/*', 'react-dom/*'],
+							message: 'contracts/ imports no framework.',
+						},
 					],
 				},
 			],

@@ -372,9 +372,10 @@ What happens, in the model's terms:
    author-side lock anywhere in the frame; a configuration value a lens offers
    no setting for stays as the author set it.
 4. **The snippet stays in its author's language.** It is stored as written; a
-   learner may read it in another human language wherever a translation covers
-   every feature it uses, and an author who needs the translations pinned serves
-   a snapshot of them and passes its address.
+   learner may read it in another human language wherever its programming
+   language has a translation, offered with the share of the program that
+   translation covers, and an author who needs the translations pinned serves a
+   snapshot of them and passes its address.
 5. **What the author never gets:** a lens or a level of their own, learner
    identity, progress, grades, or a telemetry channel. Curating the stepping
    stone is the whole job; the path belongs to the embedding LMS.
@@ -435,11 +436,12 @@ French; the code, the phase labels and everything said about the program are in
 English. Both are choices, and they are two choices: the frame's language is the
 session's, the code's is the program's.
 
-**0:10 — they change the code's language.** French is in the list because a
-French translation covers every feature this program uses; a language that
-covered only some of them would not be listed at all. The program is rendered in
-French and built again, and the lens is mounted afresh. The keywords are French
-now, and so is what the machine says about them.
+**0:10 — they change the code's language.** French is in the list with its
+share, and here that share is the whole program: the French translation covers
+every feature it uses. A language that covered only some of them would be listed
+too, and would say how much. The program is rendered in French and built again,
+and the lens is mounted afresh. The keywords are French now, and so is what the
+machine says about them.
 
 **0:40 — their own name gets in the way.** They name a variable with a word the
 translation also uses. The program can no longer be read back into the form the
@@ -453,8 +455,11 @@ the name is the problem, and nothing after that stage is reached.
 > most delicate copy in the package.
 
 **1:10 — they use something the translation does not have.** One edit later the
-program uses a feature French does not cover. The program is still theirs and
-still studied; what the display says is that this word could not be placed.
+program uses a feature French does not cover. As the session stands, the
+lifecycle display says so at the first stage, naming the word French has no
+translation for, and French's share is no longer whole. Had they chosen to let
+such words through, the word would stay in English and the display would say
+that instead. Either way the program is still theirs and still studied.
 
 **1:40 — they switch the frame to English.** No program is rebuilt. The
 selectors change language; the code and what is said about it stay French. The
@@ -462,9 +467,11 @@ lens is mounted afresh, as in Journey 3, and whatever view state it kept is
 gone.
 
 **What this journey asks of an arrangement:** that the two language choices are
-visibly two; that the row reads in the frame's own direction; that a language
-which is not offered leaves no dead entry behind; and that a language which was
-available and is no longer says what changed.
+visibly two; that the row reads in the frame's own direction; that a language's
+share is legible before it is chosen, and a partly covered language never reads
+as a broken one; and that a program which was wholly covered and is no longer
+says what changed. How the share is drawn, and where the learner sets what
+becomes of an untranslated word, is the orchestrator's and open.
 
 ## Journey 11 — the wrong programming language
 

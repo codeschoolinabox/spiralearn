@@ -980,14 +980,14 @@ flowchart TD
     levels -.->|"reads the embodiment"| emb
 ```
 
-| Role                      | What it is                                                                                                                                                                                              |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **orchestrator**          | the session behind the public door: the selector row, the lifecycle display, the chosen level, the UI HL, history, fetching, and the one mounted lens                                                   |
-| **lenses**                | mount functions — views of an embodiment, each offered where it applies                                                                                                                                 |
-| **evaluators**            | headless runners — each emits one NM's events and hands back an execution handle, run by a lens from the embodiment                                                                                     |
-| **language levels**       | pure judgements over a whole embodiment, each its PL's own; JEJ is JavaScript's first                                                                                                                   |
-| **embodiment modules**    | turn a snippet and its pack into the frozen embodiment, level-blind                                                                                                                                     |
-| **shared leaf libraries** | the generic leaves every region but `contracts/` may import (`lib/`: the translator, fetching, the execution handle, the deep-object utilities, the local LLM runtime) and each language's private ones |
+| Role                      | What it is                                                                                                                                                                                                        |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **orchestrator**          | the session behind the public door: the selector row, the lifecycle display, the chosen level, the UI HL, history, fetching, and the one mounted lens                                                             |
+| **lenses**                | mount functions — views of an embodiment, each offered where it applies                                                                                                                                           |
+| **evaluators**            | headless runners — each emits one NM's events and hands back an execution handle, run by a lens from the embodiment                                                                                               |
+| **language levels**       | pure judgements over a whole embodiment, each its PL's own; JEJ is JavaScript's first                                                                                                                             |
+| **embodiment modules**    | turn a snippet and its pack into the frozen embodiment, level-blind                                                                                                                                               |
+| **shared leaf libraries** | the generic leaves every region but `contracts/` and `hl/` may import (`lib/`: the translator, fetching, the execution handle, the deep-object utilities, the local LLM runtime) and each language's private ones |
 
 Those six roles are laid out along a language axis:
 
@@ -1033,9 +1033,9 @@ study-lenses/
   reaches — `lenses/components/` for the lenses alone, the package's own
   `components/` when the orchestrator imports it too (**up-or-across**, in the
   glossary). A `lib/` holds plain TypeScript and no React. The package's own
-  `components/` is a shelf every region but `contracts/` and `lib/` may import
-  and that itself imports only `lib/` and `contracts/`: those edges are encoded
-  in `eslint.config.mjs` and held by the zone test beside it
+  `components/` is a shelf every region but `contracts/`, `lib/` and `hl/` may
+  import and that itself imports only `lib/` and `contracts/`: those edges are
+  encoded in `eslint.config.mjs` and held by the zone test beside it
   (`eslint-rules/tests/study-lenses-zones.test.ts`).
 - [`orchestrate/`](./orchestrate/README.md) is the orchestrator — the session's
   state machine, the selector row, the lifecycle display, the level's control,

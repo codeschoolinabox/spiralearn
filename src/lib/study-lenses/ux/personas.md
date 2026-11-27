@@ -172,10 +172,12 @@ program's keywords are either words or noise.
 - **A frame that reads in their direction.** In a right-to-left script the three
   choices that define a study run right to left, because that is the order they
   are made in.
-- **Never being offered a language that half works.** A translation that does
-  not cover every feature their program uses is not listed for that program:
-  they are offered what works, and a program can stop being available in their
-  language one edit later.
+- **Knowing how much of their program a language covers before they choose it.**
+  A translation that does not cover every feature their program uses is still
+  offered, with its share of what the program uses. What becomes of a word it
+  lacks is theirs to set: the machine stops there and says so, or the word stays
+  in English and the display says that. A program wholly covered in their
+  language can stop being so one edit later.
 - **Being told when their own name is the problem.** A name they chose may
   collide with a translated word; that is a fact about the program, said where
   the machine stopped, in their language.
@@ -266,9 +268,9 @@ what it then lists.
 - **Adding a language without touching this package.** Once packs exist, the
   language is listed here with no change to any code.
 - **Seeing where their language stops.** A program is offered in their language
-  only when every feature it uses is translated; which features are missing is
-  the whole answer the coverage check gives, and Legesher's own record of
-  translated features is where they read it.
+  with the share of its features their packs translate; which features are
+  missing is part of the answer the coverage check gives, and Legesher's own
+  record of translated features is where they read it.
 - **Translating this package's own words in any order.** The orchestrator's
   frame, a language's phase labels and causes, a machine's event labels, a
   lens's text: each is a catalog with its own owner, and none waits for the

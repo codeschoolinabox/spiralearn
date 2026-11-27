@@ -599,22 +599,22 @@ turn; that file records the work's rulings, never a document's rule.
 
 #### No task references in module docs or code
 
-A module's documentation — the `README.md`, `DOCS.md`, twins and `types.ts` of
-any directory that holds code: under `src/`, `scripts/`, `eslint-rules/` and
-`.claude/hooks/`, and the repository root's `README.md` — and all code, its
-comments and test titles included (JSDoc, line and block comments, `#` comments,
-`describe` and `it` names), say the way things are and why that is the right
-choice. They name no task: no review or finding (`full review BLOCKER 1`), no
-ruling, ruling id or ruling date (`(human ruling …)`, `R-8`), no campaign,
-increment, wave, ledger row, plan or handoff, no sourced-claim tag
-(`[measured: …]` and its kin, which plans, handoffs and review reports carry)
-and no stale status (`not yet built`, `coming soon`, `when it lands`).
-`npm run check:provenance` lists the ones a pattern finds — a ruling with a date
-beside it, a `[measured:` tag, those status phrases — in every file this rule
-binds, and `check:merge` refuses them in a file the branch touches; the rule
-binds the rest too, which no check finds. That history is not kept, but for a
-commit made before `9487853f`, in its body: in a module's docs or code it is
-bloat and a drift risk.
+A module's documentation — the `README.md`, `DOCS.md`, twins, a notional
+machine's own `notional-machine.md` and `types.ts` of any directory that holds
+code: under `src/`, `scripts/`, `eslint-rules/` and `.claude/hooks/`, and the
+repository root's `README.md` — and all code, its comments and test titles
+included (JSDoc, line and block comments, `#` comments, `describe` and `it`
+names), say the way things are and why that is the right choice. They name no
+task: no review or finding (`full review BLOCKER 1`), no ruling, ruling id or
+ruling date (`(human ruling …)`, `R-8`), no campaign, increment, wave, ledger
+row, plan or handoff, no sourced-claim tag (`[measured: …]` and its kin, which
+plans, handoffs and review reports carry) and no stale status (`not yet built`,
+`coming soon`, `when it lands`). `npm run check:provenance` lists the ones a
+pattern finds — a ruling with a date beside it, a `[measured:` tag, those status
+phrases — in every file this rule binds, and `check:merge` refuses them in a
+file the branch touches; the rule binds the rest too, which no check finds. That
+history is not kept, but for a commit made before `9487853f`, in its body: in a
+module's docs or code it is bloat and a drift risk.
 
 The rule binds **on touch, per file**: a commit that changes such a file's
 content — a fix, a link or import re-point, a reflow — leaves the whole file

@@ -1346,13 +1346,16 @@ off: audit-2026-11-16 #1 "Keep no bound (Recommended)". Yours:
   module docs and code hold no sourced-claim tag and no stale status, since a
   tag or a status line in a module's docs goes stale where nothing reads it
   again — `check:provenance` lists the ones its patterns find, and `check:merge`
-  refuses those in a touched file; and the lint, hook and guard lines here, in
-  DEV.md and in the commit skill say what the tooling does: audit-2026-11-16 #8
-  "does the docs history/stale check mean agents will flag/remove these when
-  they find them? if so, yes. they don't belong", "Shell-write hook", "Lint
-  blocks merge + CI", "Docs history/stale check"; the opener's deny, GR-R1 "Hook
-  runs the opener,Close the prettier gap,Stryker timeout,markdownlint on .md
-  only"; written here by GR-R16 "ok to 1-10" (its readings 8 and 10).
+  refuses those in a touched file; a notional machine's own
+  `notional-machine.md` is bound beside the twins, being a module's document the
+  check reads and no twin: SL-R61 "Ok to b1 edit"; and the lint, hook and guard
+  lines here, in DEV.md and in the commit skill say what the tooling does:
+  audit-2026-11-16 #8 "does the docs history/stale check mean agents will
+  flag/remove these when they find them? if so, yes. they don't belong",
+  "Shell-write hook", "Lint blocks merge + CI", "Docs history/stale check"; the
+  opener's deny, GR-R1 "Hook runs the opener,Close the prettier gap,Stryker
+  timeout,markdownlint on .md only"; written here by GR-R16 "ok to 1-10" (its
+  readings 8 and 10).
 - [DEV.md § Ruling provenance](./DEV.md#ruling-provenance): governance states
   each rule's current form only — no campaign, session or module-in-progress
   specifics, rule history, dated measurement or example path, git keeping the

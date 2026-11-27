@@ -18,8 +18,8 @@ Adversarial reviews use a separate agent instance acting as devil's advocate.
 The reviewer agent has READ-ONLY access to the repository — it writes only in
 the sandbox its prompt names
 ([§ Before a review spawns](#before-a-review-spawns)) — and produces a
-structured report with concerns, counter-proposals, and a verdict (PROCEED /
-CONSIDER / PAUSE).
+structured report with concerns, counter-proposals, what it could not verify,
+and a verdict (PROCEED / CONSIDER / PAUSE).
 
 Only the **human** can skip or lighten an adversarial review. The implementing
 agent must never skip its own review, and never lowers a dial to avoid one — the
@@ -85,8 +85,8 @@ Every adversarial review prompt follows this structure:
 4. **Constraints**: Read-only, writing only in the sandbox the prompt names, if
    any; must produce structured output
 5. **Output format**: Concerns list (numbered, with severity, each with its
-   proposed fix), counter-proposals, verdict with its percentage (§ Verdict
-   Definitions)
+   proposed fix), counter-proposals, a Not verified list (each item with why, or
+   `none`), verdict with its percentage (§ Verdict Definitions)
 
 ### Verdict Definitions
 
@@ -103,6 +103,9 @@ gives, not a score of the work.
 ### Resolution Rules
 
 - Human always has final authority
+- **Not verified** items owe no fix round: the author relays each to the human
+  in the turn's report, and supplies a missing input and re-spawns only where
+  the rules below already owe a review.
 - PROCEED: continue immediately
 - CONSIDER: apply or decline each proposed fix, then continue (the bullet "A
   CONSIDER is a real consider" below)

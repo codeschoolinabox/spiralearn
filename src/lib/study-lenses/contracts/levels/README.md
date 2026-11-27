@@ -87,9 +87,9 @@ A **report entry** is where the program meets the level's edge: a message id of
 its language's with typed slots, and the span of canonical source it is about.
 An entry is returned **unworded**. The orchestrator resolves it through the
 language's catalogs, in the code's human language, and projects its span onto
-what the learner wrote through the embodiment's entwinement map. An entry
-carries no severity: it never blocks execution — what the orchestrator does on a
-"no" is global and its own, never a property of one entry.
+what the learner wrote through the embodiment's text map. An entry carries no
+severity: it never blocks execution — what the orchestrator does on a "no" is
+global and its own, never a property of one entry.
 
 ## Consulted, never in charge
 

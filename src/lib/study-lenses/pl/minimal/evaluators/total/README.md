@@ -11,7 +11,10 @@ That pairing — accepted at build, refused at `main` — is one the evaluator
 contract allows, and it is the whole of what this evaluator is for: the default
 embodiment module has an evaluation to offer, and a lens that runs it meets a
 refusal as data rather than a throw. An evaluator that runs is proven by its own
-tests against a fixture program, in the first language that has one.
+tests against a fixture program, in the first language that has one. Because it
+never runs, it emits no event and so names no entity: the `running-total`
+machine's events, with the ids they carry, are the ones its
+[document](./notional-machine.md) tabulates and its own tests build.
 
 ## What it answers
 

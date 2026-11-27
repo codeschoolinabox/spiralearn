@@ -75,7 +75,9 @@ and under them a misplaced program type is accepted silently.
   embodiment module nor a lens, and the embodiment module that offers it hands
   it the program value. The kind asks one thing of a program type — that it
   carries the canonical `source`; what else a language's program value carries
-  is that language's.
+  is that language's. Where an event names a static entity of the program, the
+  evaluator derives that entity's id from the program value alone, as its
+  language's modules derive it at build ([map](../map/README.md)).
 - **The event-filtering configuration** — which of its machine's events to emit
   and which to leave out. Its type is the [notional machine](../nm/README.md)'s,
   so every evaluator of one machine takes the same configuration; the lens that

@@ -109,7 +109,11 @@ stands.
   event-filtering configuration — which the [notional machine](../nm/README.md)
   types — and receives shown events, already in the code's human language. It
   shows state only by moving the evaluation's initial state with the machine's
-  own `apply` and `revert`, never by deriving state for itself.
+  own `apply` and `revert`, never by deriving state for itself. An event's `at`
+  names static entities by id, which a lens resolves through the embodiment's
+  `entwinement.byId`, reading own keys only: an id no entity answers to has no
+  place in that embodiment and is drawn nowhere, and an entity's span is
+  canonical, projected through the text map before it is drawn.
 
 ### What a lens may do
 
@@ -130,8 +134,9 @@ stands.
   language for its own text; what it does where a translation is missing is its
   own business. Translating a program between human languages is never a lens's.
 - **Keep its own map private.** A lens with a surface of its own — a block, a
-  flowchart box — keeps its map from that surface to source to itself. The map
-  between the source as written and the canonical source is the embodiment's.
+  flowchart box — keeps its map from that surface to source to itself. The text
+  map between the source as written and the canonical source is the
+  embodiment's.
 
 ## Anatomy of a lens
 

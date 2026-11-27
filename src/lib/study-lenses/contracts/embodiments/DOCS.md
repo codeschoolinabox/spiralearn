@@ -21,19 +21,22 @@ on. _Fetch_ is not a phase here: its product, the pack, arrives as part of the
 build input, and the package sketch draws it.
 
 1. **Canonicalize** (the module's; pure) — the source as written becomes the
-   canonical source, with the entwinement map between the two, under the
-   untranslated posture. With the snippet's human language English, or nothing
-   to translate, both texts are the same and the map is the identity. A failure
-   is a stage cause, and the canonical source is then the source as written.
-   Input: the build input. Output: the canonical source, the map, and what was
-   left untranslated.
+   canonical source, with the text map between the two, under the untranslated
+   posture. With the snippet's human language English, or nothing to translate,
+   both texts are the same and the map is the identity. A failure is a stage
+   cause, and the canonical source is then the source as written. Input: the
+   build input. Output: the canonical source, the map, and what was left
+   untranslated.
 
 2. **Derive** (the module's; direct or behind a promise; never throws, never
    rejects, always settles, tolerates overlapping calls, pure) — the module's
-   own stages read the canonical source into its facts and list the features the
-   program uses. A failed stage is a stage cause on the barring edge; the stages
-   that do not depend on it still run. Input: the canonical source. Output: the
-   facts, the features list, and the barring edge or none.
+   own stages read the canonical source into its facts, tie what they made —
+   each stage's entities to the others' and to the text — index those entities
+   by id and by canonical offset, and list the features the program uses. A
+   failed stage is a stage cause on the barring edge; the stages that do not
+   depend on it still run, and the failed one keeps its place in the indexes.
+   Input: the canonical source. Output: the facts, the entwinement, the features
+   list, and the barring edge or none.
 
 3. **Offer** (the module's; sync, pure) — the module makes its language's
    program value and asks each of the language's evaluators its applicability;
@@ -57,8 +60,8 @@ build input, and the package sketch draws it.
 ```mermaid
 flowchart TD
     INP["build input<br/>(snippet · pack or none · untranslated posture)"]
-    CAN["canonical source + entwinement map<br/>(+ what was left untranslated)"]
-    DER["facts · features list<br/>(barring edge or none)"]
+    CAN["canonical source + text map<br/>(+ what was left untranslated)"]
+    DER["facts · entwinement · features list<br/>(barring edge or none)"]
     EVA["evaluations<br/>(lazy runs · initial states)"]
     EMB["embodiment<br/>(frozen · branded · self-describing)"]
     RDS["consumers' readings<br/>(outside the kind)"]
@@ -106,9 +109,15 @@ flowchart TD
   a promise; a failure is a stage cause on the embodiment; overlapping calls are
   tolerated or serialised by the module.
 - **A build is pure, and fetching is outside it.** It reads its input and
-  nothing else — the pack is handed in — so a superseded build's result may be
-  discarded and nothing is left behind that the discard cannot undo. Because it
-  is pure, evaluation is lazy.
+  nothing else — the pack is handed in — so the result of a build a later one
+  overtook may be discarded and nothing is left behind that the discard cannot
+  undo. Because it is pure, evaluation is lazy.
+- **Static data is tied, indexed, and names no run.** A module's entities carry
+  the shared header and reach one another by reference; the embodiment's
+  entwinement indexes the same objects by id and by canonical offset; an event
+  names entities by id, and nothing static — short of the module's freeze
+  exceptions — reaches an evaluation, an initial state or a function, or names a
+  step.
 - **One text to run on.** Every stage after canonicalizing, every evaluator and
   every level reads the canonical source; every span indexes it; projecting onto
   what the learner wrote is a lookup in the map, done where a span is shown.
@@ -180,14 +189,27 @@ constraint above.
   move state and never make it; where a run starts from depends on the program,
   and only the language that read the program knows it.
 
+- **C11 — Ids over objects on an event.** An event could carry the entity
+  itself, and one reference would then serve every reader. It carries the
+  entity's id because an evaluator is handed a program value and no embodiment,
+  and what it emits must survive a worker boundary: an id is what it can derive
+  for itself and what a clone keeps. The price is one lookup in a lens, through
+  an index built for it, and a miss that is data rather than a defect.
+
 ## Out of scope
 
 - **Which module a load names, and the default** — the orchestrator's policy.
+- **The ties among a language's entities, and how deep they go** — the
+  language's own types, behind its guard; the kind types the header and the
+  indexes.
+- **From an entity to the moments that touched it** — a consumer's, derived from
+  a run's events.
 - **The pending state, the standing for a build in flight, and the stale-build
   drop** — the orchestrator's; what it shows while a build is pending is its
   own.
-- **Fetching, coverage and the selector lists** — the orchestrator's, over the
-  [pack kind](../pack/README.md)'s shapes.
+- **Fetching, coverage and the selector lists** — the orchestrator's, and a
+  lens's for a pack it fetches itself, over the [pack kind](../pack/README.md)'s
+  shapes.
 - **Rendering, and the orchestrator's own copy.**
 - **Translating a program into another human language** — the translator's, on
   the package's `lib/`; the kind sees only the snippet it returns.

@@ -40,10 +40,11 @@ a lens.
 
 4. **Raise** (sync at the lens's edge; a lens that declares it only) — the lens
    builds an embodiment through a module of a language it supports, with the
-   pack and the posture the embodiment it holds carries, and hands it up through
-   the callback. It is told nothing back and stays mounted over what it was
-   mounted with. Input: a program the lens made + the pack and posture it holds.
-   Output: an embodiment, handed up.
+   pack and the posture the embodiment it holds carries — or, building in a
+   language that embodiment carries no pack for, a pack it fetched itself — and
+   hands it up through the callback. It is told nothing back and stays mounted
+   over what it was mounted with. Input: a program the lens made + the pack and
+   posture it holds. Output: an embodiment, handed up.
 
 5. **Unmount** (sync) — the function `mount` returned is called: whatever the
    lens was driving is cancelled and the element is left empty. Teardown is

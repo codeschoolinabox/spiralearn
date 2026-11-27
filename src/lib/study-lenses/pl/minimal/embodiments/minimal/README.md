@@ -27,7 +27,14 @@ word's span. Canonicalizing and totalling never fail.
 
 - **facts** — the numbers read, each with its span, and their total, or `null`
   for the total where reading failed
-  ([`MinimalFacts`](../../types/minimal-facts.ts)).
+  ([`MinimalFacts`](../../types/minimal-facts.ts)). Each number is a static
+  entity: its id is `number:<index>`, the index its place among the program's
+  words, from zero, and its stage is `reading`.
+- **entwinement** — the numbers again, the same objects: `byId` under each
+  number's id, and `byOffset.reading` with one slot per code unit of the
+  canonical source, holding the number that stands there — `-1` fills two slots
+  — and `null` on whitespace and past the point where reading stopped. `reading`
+  is its one stage key, present for every program, the empty one included.
 - **features** — `number` where the program has any number, then `negative`
   where one is below zero; empty for the empty program.
 - **evaluations** — one, [`total`](../../evaluators/total/README.md), beside an
@@ -43,9 +50,9 @@ Its build is synchronous, and passes its result through the package's
 
 ## Its guard
 
-`isMinimalFacts` accepts a value of the facts' shape — an array of numbers with
-their spans, and a total that is a number or `null` — and rejects everything
-else, the `bare` module's facts among it.
+`isMinimalFacts` accepts a value of the facts' shape — an array of numbers, each
+with its id, its stage and its span, and a total that is a number or `null` —
+and rejects everything else, the `bare` module's facts among it.
 
 ## Navigation
 

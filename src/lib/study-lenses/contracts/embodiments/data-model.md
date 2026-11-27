@@ -22,6 +22,7 @@ other member of an embodiment is **derived** from the input by that module's
 | `canonicalSource`, `map`           | derived — from the snippet's source and the pack      |
 | `phases`                           | derived — the module's phase specs, worded in `hl`    |
 | `barringEdge`, `facts`, `features` | derived — by the module's stages                      |
+| `entwinement`                      | derived — indexes over the entities the stages made   |
 | `untranslated`                     | derived — by canonicalizing, under the posture        |
 | `evaluations`                      | derived — closed over the program; never serializable |
 
@@ -42,6 +43,14 @@ Two embodiments are never the same **object**: every build returns a new one,
 and nothing caches. A holder that needs to know whether its embodiment is still
 the active one compares references; a holder that needs to know whether a
 program changed compares snippets.
+
+A **static entity** has two identities, and they answer different questions. Its
+`id` is a function of the program: every build of one program mints it again,
+which is what lets an event, written by an evaluator that never held the entity,
+name it. Its object is one build's: within one embodiment the same frozen object
+stands in the facts, in `entwinement.byId` and in `entwinement.byOffset`, and
+across two builds nothing is the same object. A holder that keeps a place across
+a rebuild keeps the id, never the object.
 
 The **brand** is not identity. It says only that the one freezing function saw
 this object, which is how the orchestrator tells a raised embodiment from a
@@ -110,8 +119,17 @@ obligation.
 
 - **The source is the snippet's.** `map` covers `snippet.source` and
   `canonicalSource` whole, and every span the embodiment stores — in a cause, in
-  what it left untranslated — lies inside `canonicalSource`; a shown event's
-  span, projected, lies inside `snippet.source`. (Checked.)
+  an entity, in what it left untranslated — lies inside `canonicalSource`; a
+  shown event's span, projected, lies inside `snippet.source`. (Checked.)
+- **The entwinement is the facts'.** Every entry of `entwinement.byId` and
+  `entwinement.byOffset` is an object the facts also hold, filed under its own
+  `id` and its own `stage`; the indexes add no entity and hide none the module
+  means a consumer to reach. (Checked, but for the last: which of its objects a
+  module publishes as entities is its own.)
+- **Static data names no run.** Nothing reachable from `facts` or `entwinement`
+  — the walk stopping at the module's freeze exceptions — is an evaluation, an
+  initial state or a function, and nothing in them names a step. (Checked, but
+  for the step: a step is a number like any other.)
 - **The pack is the snippet's.** A pack that is not `null` is for the snippet's
   `pl` and `hl`. An embodiment built with a pack for another language is a
   defect of whoever called `build`, which the module is not asked to detect.
@@ -141,6 +159,11 @@ because closing them would cost more than it buys, and each is caught elsewhere.
 - **A barring edge naming an undeclared phase**, and **a span outside the
   canonical source.** Both are plain strings and numbers to the compiler; the
   conformance suite refuses both.
+- **An id no entity answers to.** An event's `at` holds strings, and nothing in
+  the types ties one to a key of `byId`: evaluators know no module, so a module
+  that derives fewer stages than its language's evaluator names leaves some ids
+  without an entity. It is no defect — the read is `undefined`, and that id has
+  no entity in that embodiment; the event's `span` still places the moment.
 - **A canonical source that is not English.** Where canonicalizing fails, the
   canonical source is the source as written. The barring edge is what says so:
   every phase that needs the canonical text is barred, and no evaluation is

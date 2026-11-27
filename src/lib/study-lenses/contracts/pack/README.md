@@ -18,8 +18,9 @@ pack in exactly one place — **the seam**: the members of the package's `lib/`
 that fetch packs and indexes, translate source through a pack, and check
 coverage. Everything else — an embodiment module, the orchestrator, a lens —
 receives a pack and hands it on whole, and reads a coverage answer through its
-fields. The outside schema's final form changes the seam and this file, and
-nothing else.
+fields. A lens that fetches a pack itself fetches it through the seam's members,
+so the same check stands between an outside pack and a build. The outside
+schema's final form changes the seam and this file, and nothing else.
 
 ## The contract
 
@@ -62,8 +63,8 @@ may translate. A feature the lexicon does not name is never missing from a pack:
 coverage counts only the used features the lexicon names, and a builtin or
 keyword slot is worded through the lexicon wherever it is shown in English. The
 indexes that say which packs exist, and the vetting level of a translation, are
-read by the seam and have no shape here. The entwinement map a translation
-produces is the [map](../map/README.md) kind's.
+read by the seam and have no shape here. The text map a translation produces is
+the [map](../map/README.md) kind's.
 
 ## Glossary — the kind's terms
 

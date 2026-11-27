@@ -49,12 +49,12 @@ here.
 **Resolving** a message turns it into a **resolved message**: the same id and
 slots, with the text a learner reads, in one human language. The catalog
 supplies the template, the pack supplies the words for builtin and keyword
-slots, and the entwinement map projects span slots. A resolved message keeps its
-slots, so a consumer may draw a span as a highlight rather than read it as
-words, and it names the human language its text is in — English, where the
-catalog fell back. A resolved message's `text` is plain text, shown as text and
-never as markup: its slots carry a learner's names, a machine's words and a
-fetched pack's words.
+slots, and the text map projects span slots. A resolved message keeps its slots,
+so a consumer may draw a span as a highlight rather than read it as words, and
+it names the human language its text is in — English, where the catalog fell
+back. A resolved message's `text` is plain text, shown as text and never as
+markup: its slots carry a learner's names, a machine's words and a fetched
+pack's words.
 
 **English is complete, and is the fallback for one message at a time.** Where an
 owner's catalog in some human language lacks a message, that message is resolved
@@ -80,8 +80,8 @@ but its own text. The function that resolves is a member of the package's
   language.
 - **resolved message** — a message with the text a learner reads, in one human
   language.
-- **resolving** — wording a message through its catalog, the pack and the
-  entwinement map.
+- **resolving** — wording a message through its catalog, the pack and the text
+  map.
 - **learner copy** — any text a learner reads about a program; always a message.
 
 ## Navigation

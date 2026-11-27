@@ -22,12 +22,13 @@ the kind's shapes are exactly what those moves need:
 
 1. **Fetch.** The pack for the snippet's `pl` and `hl` is fetched before the
    build, never inside it; English, and a language with nothing to translate,
-   have none.
+   have none. Which pack that is belongs to the module that will build; where
+   the choice of module is recorded, so that the fetch can follow it, is open.
 2. **Build.** The module the load names — or the language's default, the one
    whose id is the language's — builds the **active embodiment** from the
    snippet, the pack and the untranslated posture, directly or behind a promise;
-   the build never throws and never rejects, and a load superseded before its
-   build completes never becomes active.
+   the build never throws and never rejects, and a load overtaken by a later one
+   before its build completes never becomes active.
 3. **Read.** From the embodiment's phases and its barring edge the orchestrator
    knows which phases exist, in what order, with what display copy, and which of
    them are open; from its features and what it left untranslated, what the
@@ -38,7 +39,10 @@ the kind's shapes are exactly what those moves need:
 
 The orchestrator never reads `facts`. It carries them, sealed, from the module
 that built them to the consumers that know how to open them. What a lens builds
-and raises is the lens kind's ([`../lenses/`](../lenses/README.md)).
+and raises is the lens kind's ([`../lenses/`](../lenses/README.md)). The four
+moves are the orchestrator's on a load, and fetching is not its alone: a lens
+that builds may fetch a pack itself, for a language the embodiment it holds
+carries none for.
 
 ```mermaid
 flowchart LR
@@ -67,7 +71,7 @@ level judgement (a level's, over the finished embodiment, behind the module's
 guard); any language's facts, its freeze set, its readers and parsers — those
 are the module's, under its own directory, with its own documents and tests; the
 snippet ([`../snippet/`](../snippet/README.md)), the features list
-([`../features/`](../features/README.md)), the entwinement map
+([`../features/`](../features/README.md)), the text map and the static entity
 ([`../map/`](../map/README.md)), learner copy
 ([`../message/`](../message/README.md)), the pack
 ([`../pack/`](../pack/README.md)) and the evaluator
@@ -92,9 +96,11 @@ object — data and pure functions, never an actor:
 | `guard`  | the type guard that recognises the module's own `facts`; the one way a consumer narrows the opaque member                                              |
 
 A language may have several modules — two interpreters of one language, say —
-and each embodiment names the one that built it. A module's public surface is
-this object and the module's own types; a file beside them is an implementer,
-and importing one is outside the contract.
+and each embodiment names the one that built it. What must be known before a
+build — the phase list, which pack is fetched — is a module's; a setting of the
+program's own that only a build reads is a field its language adds to the
+snippet. A module's public surface is this object and the module's own types; a
+file beside them is an implementer, and importing one is outside the contract.
 
 The phase list is the module's declaration, not the embodiment's: the lifecycle
 never changes shape while a learner types in one language, and a phase that
@@ -127,9 +133,9 @@ program in another human language is the translator's, a member of the package's
 
 **Canonicalizing is the first stage of every build.** Where the snippet's `hl`
 is not English, the module translates the source to English through the pack and
-keeps the [entwinement map](../map/README.md) between the two texts; every later
-stage runs on the canonical source. With `hl` English, or nothing to translate,
-both texts are the same and the map is the identity. What can stop it:
+keeps the [text map](../map/README.md) between the two texts; every later stage
+runs on the canonical source. With `hl` English, or nothing to translate, both
+texts are the same and the map is the identity. What can stop it:
 
 - under every posture — no pack handed where `hl` is not English and the
   language has something to translate; a learner's own name that collides with a
@@ -156,9 +162,18 @@ nothing else:
 - **the snippet and the module id** — the snippet as handed, the language's own
   fields resolved to their defaults, and the id of the module that built it. An
   embodiment is self-describing;
-- **the canonical source and the entwinement map** — every span in the facts and
-  the causes, and in the events a machine emits, indexes the canonical source; a
-  shown event's span is projected onto the source as written;
+- **the canonical source and the text map** (`map`) — every span in the facts,
+  the entities and the causes, and in the events a machine emits, indexes the
+  canonical source; a shown event's span is projected onto the source as
+  written;
+- **the entwinement** (`entwinement`) — the two indexes over the program's
+  [static entities](../map/README.md#static-entities), by id and by canonical
+  offset: the entry points into the module's static data that need no guard.
+  Required, and empty for a module with nothing to tie. Their entries are the
+  same frozen objects the facts hold, each carrying the shared header; a
+  language-bound consumer that goes from an event's id to its typed entity reads
+  it from its language's facts, behind the guard — through an index there, where
+  the language publishes one — so the guard stays the one narrowing;
 - **the phases** — the module's phase specs with their copy resolved in the
   snippet's `hl`;
 - **the barring edge** (`barringEdge`) — accessibility, as one value or none:
@@ -183,7 +198,8 @@ nothing else:
   what a coverage check reads, and part of what a level's judgement reads;
 - **the pack and the posture it was built with, and what it left untranslated**
   — so that a lens rebuilding in the same `pl` and `hl` needs nothing more than
-  what it was mounted with.
+  what it was mounted with. The pack an embodiment carries is one source of a
+  pack, not the only one: a lens may fetch one itself.
 
 An embodiment carries **no level verdict** and no chosen level: `build` runs no
 level, and a program that breaks the learner's level is still built whole.
@@ -247,8 +263,9 @@ What every language's module is held to, in the present tense:
    cause on the embodiment, never a throw and never a rejection; a promised
    build settles. `build` may be called again before an earlier call settles: a
    module tolerates overlapping builds, or serialises them itself. The build is
-   pure: it reads nothing but its input, and a superseded build's result may be
-   discarded with nothing left behind that the discard cannot undo.
+   pure: it reads nothing but its input, and the result of a build a later one
+   overtook may be discarded with nothing left behind that the discard cannot
+   undo.
 4. **Failures are data.** A failed stage publishes a stage cause; its span is in
    UTF-16 code units into the canonical source — the package's one span
    currency.
@@ -270,27 +287,42 @@ What every language's module is held to, in the present tense:
 9. **An embodiment describes its input.** Its snippet, pack and posture are the
    ones `build` was handed; its module id is the module's; its phases are the
    module's, in order.
-10. **Two texts, one map.** The entwinement map covers the source as written and
-    the canonical source whole, and is the identity where nothing was
-    translated; every span the embodiment stores lies inside the canonical
-    source, and every span of a shown event inside the source as written.
+10. **Two texts, one map.** The text map covers the source as written and the
+    canonical source whole, and is the identity where nothing was translated;
+    every span the embodiment stores lies inside the canonical source, and every
+    span of a shown event inside the source as written.
 11. **Evaluations are the accepted ones, and inert.** An evaluation is offered
     exactly where its evaluator's applicability accepted the program; none runs
     before its handle is consumed; the events its handle delivers are shown
     events, resolved in the snippet's `hl` and projected onto the source as
     written; each carries its machine's initial state.
 12. **Level-blind, and consumer-blind.** A module imports its own language's
-    evaluators, to offer them, and that language's program type; it imports no
-    lens, no level and nothing of the orchestrator.
+    evaluators, to offer them, the notional machines those evaluators emit, to
+    word their events, and that language's program type; it imports no lens, no
+    level and nothing of the orchestrator.
+13. **The entwinement indexes what the module published.** Every key of `byId`
+    is its entity's `id`, and every entity's span lies inside the canonical
+    source. The keys of `byOffset` are the same for every program of a module, a
+    barred one included; each of its lists is as long as the canonical source;
+    each entry's `stage` is its key; each entry is a `byId` value whose span
+    covers its offset, and no entity of that stage with a strictly smaller span
+    covers it; a slot is `null` only where no `byId` entity of its stage covers
+    its offset, and the stage of every `byId` entity with a non-empty span is a
+    key. Every entry of either index is an object reachable from `facts`. Two
+    builds of one input publish equal sets of ids and equal headers.
+14. **Static data names no run.** Nothing reachable from an embodiment's `facts`
+    or `entwinement` — the walk stopping at the module's freeze exceptions, as
+    the freeze does — is one of its evaluations, an object that is one of their
+    initial states, or a function.
 
 ## What a module and a consumer may rely on
 
 Stated here at contract level; the intake that enforces them is the
 orchestrator's, and it names the asserting site in its own documents.
 
-- A build's embodiment arrives when the build completes; a load superseded
-  before then never becomes active, and what the orchestrator shows while a
-  build is pending is its own.
+- A build's embodiment arrives when the build completes; a load overtaken by a
+  later one before then never becomes active, and what the orchestrator shows
+  while a build is pending is its own.
 - A throwing or rejecting `build` is a defect, never a program state: a loud
   development-mode report names the module, and no second build is attempted for
   that load.
@@ -312,12 +344,15 @@ other. The factory awaits `build`, so one body serves a direct and a promised
 build alike. It has a case for a module that offers no evaluator.
 
 What the suite cannot check is said so here: the phase order's monotonicity;
-that published copy carries no machine vocabulary; and, against a language with
-nothing to translate, the clauses on the posture and on a pack — those are
-proven by the first language that has a pack. Every other clause is a case of
-the factory. The kind's own suite, `tests/type-contracts.test.ts`, pins the
-contract's type-level claims — what the compiler can be made to refuse, and the
-limits it cannot.
+that published copy carries no machine vocabulary; that nothing in the facts or
+the entwinement names a step, a step being a number like any other; and, against
+a language with nothing to translate, the clauses on the posture and on a pack —
+those are proven by the first language that has a pack. That the ids a running
+evaluator names resolve in its default module's embodiment, for every stage that
+ran to its end, is proven the same way, by the first language whose evaluator
+runs. Every other clause is a case of the factory. The kind's own suite,
+`tests/type-contracts.test.ts`, pins the contract's type-level claims — what the
+compiler can be made to refuse, and the limits it cannot.
 
 ## What lives here
 
@@ -352,9 +387,12 @@ the kind owns.
 - **guard** — the module's type guard over `facts`: the one way the opaque
   member is narrowed, by the module that produced it. One per module.
 - **embodiment** — what a builder returns, deep-frozen and branded: the snippet
-  and the module id, the canonical source and the map, the phases, the barring
-  edge, the opaque facts, the evaluations, the features, and the pack and
-  posture it was built with.
+  and the module id, the canonical source and the text map, the entwinement, the
+  phases, the barring edge, the opaque facts, the evaluations, the features, and
+  the pack and posture it was built with.
+- **entwinement** (the member) — an embodiment's two indexes over its static
+  entities, by id and by canonical offset; the [map kind](../map/README.md)
+  types them.
 - **brand** — the mark the one freezing function leaves on an embodiment, by
   which anything handed one can tell it was built.
 - **phase** — a place a learner stops to study, named by the module in its own
@@ -370,7 +408,7 @@ the kind owns.
   necessarily a phase. A **phase** is declared, shown and barred; a stage is
   run, and may fail.
 - **canonicalizing** — the first stage of every build: the source as written
-  into canonical source, with the entwinement map between them.
+  into canonical source, with the text map between them.
 - **stage cause** — what a failed stage publishes: `stage`, `framing`, and the
   `span` where the machine reports one.
 - **framing** — the learner-facing words a module authors around a stage's

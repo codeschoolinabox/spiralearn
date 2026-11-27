@@ -13,7 +13,7 @@
 
 import type { EvaluatorRefusal, ExecutionBase } from '../evaluators/types.js';
 import type { FeatureId, Features } from '../features/types.js';
-import type { EntwinementMap, Span } from '../map/types.js';
+import type { Entwinement, Span, TextMap } from '../map/types.js';
 import type { Message, ResolvedMessage } from '../message/types.js';
 import type { NotionalMachineId } from '../nm/types.js';
 import type { Pack } from '../pack/types.js';
@@ -194,11 +194,15 @@ export type Evaluation<
  * `snippet` is the snippet as handed, the language's own fields resolved, and
  * `module` the id of the module that built it: an embodiment is
  * self-describing. `canonicalSource` is the program in English and `map` the
- * entwinement map between it and `snippet.source`; where nothing was
- * translated the two texts are the same and the map is the identity, and
- * where canonicalizing failed `canonicalSource` is the source as written.
- * `phases` are the module's, in order, their copy resolved. `barringEdge` is
- * accessibility, as one value or `null` — `null` says every phase is open.
+ * text map between it and `snippet.source`; where nothing was translated the
+ * two texts are the same and the map is the identity, and where
+ * canonicalizing failed `canonicalSource` is the source as written.
+ * `entwinement` holds the two indexes over the program's static entities, by
+ * id and by canonical offset — the same frozen objects `facts` holds, reached
+ * without the guard through the header they share; a module with nothing to
+ * tie publishes both empty. `phases` are the module's, in order, their copy
+ * resolved. `barringEdge` is accessibility, as one value or `null` — `null`
+ * says every phase is open.
  *
  * `facts` is the module's own truth about the program, `unknown` on the
  * envelope: the orchestrator carries it sealed and never reads it; a consumer
@@ -221,7 +225,8 @@ export type Embodiment<Facts = unknown, TSnippet extends Snippet = Snippet> = {
 	readonly snippet: TSnippet;
 	readonly module: ModuleId;
 	readonly canonicalSource: string;
-	readonly map: EntwinementMap;
+	readonly map: TextMap;
+	readonly entwinement: Entwinement;
 	readonly phases: ReadonlyArray<Phase>;
 	readonly barringEdge: BarringEdge | null;
 	readonly facts: Facts;
@@ -250,8 +255,8 @@ export type Embodiment<Facts = unknown, TSnippet extends Snippet = Snippet> = {
  * which is what `PromiseLike` admits; it never throws, never rejects and
  * always settles — a failure is a stage cause on the embodiment; it may be
  * called again before an earlier call settles, so a module tolerates
- * overlapping builds or serialises them; and it is pure, so a superseded
- * build's result may be discarded with nothing left behind. `guard` accepts
+ * overlapping builds or serialises them; and it is pure, so the result of a
+ * build a later one overtook may be discarded with nothing left behind. `guard` accepts
  * the facts the module's own build produced and rejects every other module's
  * — the property every consumer's narrowing rests on, conformance-tested.
  * The members are readonly function properties, never methods. A module

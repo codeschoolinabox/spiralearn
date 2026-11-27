@@ -28,15 +28,15 @@ every human language.
 
 ## What it has
 
-| member               | where                                                                       | what it is                                                                      |
-| -------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| its types            | [`types/`](./types/)                                                        | its facts and its program type; it adds no field to the snippet                 |
-| its catalogs         | [`catalogs/`](./catalogs/)                                                  | its phase labels, its stage cause's framing and its level's report, in English  |
-| the default module   | [`embodiments/minimal/`](./embodiments/minimal/README.md)                   | three phases, a reading stage that can fail, one evaluation offered             |
-| a second module      | [`embodiments/bare/`](./embodiments/bare/README.md)                         | one phase, nothing that can fail, no evaluation offered                         |
-| one evaluator        | [`evaluators/total/`](./evaluators/total/README.md)                         | accepts every program and refuses to run any; emits the `running-total` machine |
-| one notional machine | [`evaluators/total/running-total/`](./evaluators/total/notional-machine.md) | a running sum: one event per number, each with a diff                           |
-| one level            | [`levels/naturals/`](./levels/naturals/README.md)                           | admits programs with no number below zero                                       |
+| member               | where                                                                       | what it is                                                                                 |
+| -------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| its types            | [`types/`](./types/)                                                        | its facts and its program type; it adds no field to the snippet                            |
+| its catalogs         | [`catalogs/`](./catalogs/)                                                  | its phase labels, its stage cause's framing and its level's report, in English             |
+| the default module   | [`embodiments/minimal/`](./embodiments/minimal/README.md)                   | three phases, a reading stage that can fail, each number an entity, one evaluation offered |
+| a second module      | [`embodiments/bare/`](./embodiments/bare/README.md)                         | one phase, nothing that can fail, no entity, no evaluation offered                         |
+| one evaluator        | [`evaluators/total/`](./evaluators/total/README.md)                         | accepts every program and refuses to run any; emits the `running-total` machine            |
+| one notional machine | [`evaluators/total/running-total/`](./evaluators/total/notional-machine.md) | a running sum: one event per number, each with a diff                                      |
+| one level            | [`levels/naturals/`](./levels/naturals/README.md)                           | admits programs with no number below zero                                                  |
 
 Its **features** are two ids: `number`, which a program with any number uses,
 and `negative`, which a program with a number below zero uses.
@@ -47,7 +47,11 @@ and `negative`, which a program with a number below zero uses.
   and on the untranslated posture are not exercised here: the first language
   with a pack proves them.
 - **A run.** Its one evaluator only refuses. An evaluator that runs is proven by
-  its own tests against a fixture program, in the first language that has one.
+  its own tests against a fixture program, in the first language that has one —
+  and so is the claim that the ids a running evaluator names resolve in its
+  default module's embodiment. Here a number's id, `number:<index>`, is spelled
+  alike by the default module and by the `running-total` machine's document, and
+  no run puts the two together.
 - **A lens of its own.** A language holds no lens; the test-only lens that
   supports it is [`../../lenses/minimal/`](../../lenses/minimal/README.md).
 

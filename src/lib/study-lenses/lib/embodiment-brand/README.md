@@ -13,7 +13,11 @@ No DOCS.md: no data crosses this module's files.
   freeze exceptions — objects reachable from the embodiment that the module
   holds but does not own — and returns the same object, deep-frozen and branded.
   Everything reachable is frozen except what the exceptions name; the
-  evaluations' functions are frozen as objects and stay callable.
+  evaluations' functions are frozen as objects and stay callable. An
+  embodiment's static entities are reached many ways — from the facts, from both
+  indexes of its entwinement, from one another — and their ties may run in
+  circles: an object met a second time is not walked again, so shared and cyclic
+  references are frozen once and the walk ends.
 - **`isEmbodiment`** takes any value and says whether `freezeAndBrand` returned
   it. It is how the orchestrator tells an embodiment a lens raised from a
   hand-made object of the same shape.
@@ -36,8 +40,8 @@ freeze exceptions. Or, for `isEmbodiment`, anything.
 **Out** — the same embodiment, frozen and branded; or a boolean.
 
 **Imports** — the embodiment kind's types, type-only, and the package's
-deep-freeze utilities. It knows no language, no lens and nothing of the
-orchestrator.
+deep-freeze utilities: `deepFreezeExcept` is the walk it is built on. It knows
+no language, no lens and nothing of the orchestrator.
 
 ## Glossary
 

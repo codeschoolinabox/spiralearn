@@ -30,6 +30,7 @@ Every event of every NM has the same envelope ([`types.ts`](./types.ts)):
 | `kind`  | which event of the machine's vocabulary this is                                        |
 | `label` | the event as learner copy: one of the machine's message ids, with typed slots          |
 | `span`  | optional: the stretch of canonical source the moment belongs to                        |
+| `at`    | optional: the ids of the static entities the moment belongs to; absent, never empty    |
 | `diff`  | optional: what the moment changes in the machine's state; absent where it changes none |
 
 **Order is the run's.** Step numbers are minted where the run happens and are
@@ -38,15 +39,27 @@ the run, produced or filtered out; a diff names only steps a state-tracking
 configuration keeps.
 
 **Events refer to the static program; the static program never refers to
-events.** An event points at the program by its `span`, and its diff may name
-static places and earlier steps in whatever identities its language gives them —
-a scope by the place that opens it, a frame by the step that made it. The
-embodiment's own facts know nothing of any run. A diff carries no bare text a
-pack translates: a builtin or keyword is a `builtin` or `keyword`
-[slot](../message/README.md), and a place is named by an identity the initial
-state shares, never by a span; only an event's own `span` and its label are
-projected and resolved before a lens receives it. How a lens shows a diff's
-builtin and keyword slots is each machine's to state, in its own document.
+events.** An event points at the program two ways: by its `span`, a stretch of
+the canonical text, and by `at`, the ids of the
+[static entities](../map/README.md#static-entities) its moment belongs to — the
+node being evaluated, the binding being read. The evaluator derives each id from
+the program value it was handed, as the language's modules derive the same id at
+build, so an event names an entity without ever having held it. `at` is absent
+where a moment belongs to no entity and is never an empty list; its order means
+nothing; and it is not derived from `span`, nor `span` from it — `span` stays
+for a module that publishes no entities. A lens resolves an id in one step,
+through the embodiment's `entwinement.byId`; an id no entity answers to is no
+defect — that id has no entity in that embodiment, and the lens draws nothing
+for it; the moment's `span`, and any other id it carries, still place it. An
+event's diff may name static places and earlier steps: a static place — a scope,
+a binding — by its entity's id, and a place a run made — a frame — by the step
+that made it. The embodiment's own facts and entities know nothing of any run. A
+diff carries no bare text a pack translates: a builtin or keyword is a `builtin`
+or `keyword` [slot](../message/README.md), and a place is named by an identity
+the initial state shares, never by a span; only an event's own `span` and its
+label are projected and resolved before a lens receives it — its ids arrive as
+the evaluator wrote them. How a lens shows a diff's builtin and keyword slots is
+each machine's to state, in its own document.
 
 **The label is a message, never a sentence.** An event's vocabulary is learner
 copy: a message id of the machine's own, with
@@ -54,7 +67,10 @@ copy: a message id of the machine's own, with
 are resolved into the code's human language — labels through the machine's
 catalogs, builtin and keyword slots through the pack — before a lens receives
 them. A lens receives **shown events**: the same moments with their labels
-resolved and their spans projected onto the source as written.
+resolved and their spans projected onto the source as written, their ids kept.
+So two span currencies meet in a lens's hands: a shown event's own `span` is
+already in the source as written, and the span of an entity an id resolves to is
+canonical, projected by the lens through the text map before it is drawn.
 
 ## State, by diffs
 
@@ -76,8 +92,10 @@ being replayed.
 **The state a run starts from** is offered beside the evaluation that will
 change it, by the embodiment that offers the evaluation. How it is derived is
 each language's: a language whose static stages build the program's scopes
-starts from that structure, holding no values; a language with nothing static to
-start from starts empty. A whole-state machine — one whose state is a term being
+starts from that structure, holding no values, each place in it named by its
+entity's id; a language with nothing static to start from starts empty. An
+initial state is on the run's side of the one-way rule: it names entities, and
+no entity names it. A whole-state machine — one whose state is a term being
 rewritten — fits the same contract: its diff is the term before and the term
 after.
 
@@ -121,17 +139,18 @@ under `tests/` that every NM's own tests call: applying a run's diffs in order
 and reverting them in reverse returns the starting state; a diff applied and
 reverted leaves the state as it was; both functions leave their inputs
 untouched; every label's id is in the English catalog and every slot its
-template names is on the event; a configuration that tracks state yields a run
-whose every state-changing moment carries its diff.
+template names is on the event; an event's `at` is absent or holds at least one
+id; a configuration that tracks state yields a run whose every state-changing
+moment carries its diff.
 
 ## Glossary — the kind's terms
 
 - **notional machine (NM)** — an event vocabulary and the state its events
   change; an evaluator's, never a language's or a level's.
 - **event** — one moment of a run: a step, a kind, a label, and where it has
-  them a span and a diff.
+  them a span, the ids of the static entities it belongs to, and a diff.
 - **shown event** — an event with its label resolved in the code's human
-  language; what a lens receives.
+  language and its span projected, its ids kept; what a lens receives.
 - **step** — an event's number in its run, from zero.
 - **state** — what the machine holds at one step; the NM's own type.
 - **diff** — the reversible change one event makes to the state; absent where an
@@ -151,5 +170,5 @@ whose every state-changing moment carries its diff.
 - [`types.ts`](./types.ts) — `NotionalMachineId`, `MachineEvent`, `ShownEvent`,
   `FilterRefusal`, `NotionalMachine`.
 - Emitted by: [`../evaluators/`](../evaluators/README.md). Labels are
-  [`../message/`](../message/README.md)'s; spans are
+  [`../message/`](../message/README.md)'s; spans and entity ids are
   [`../map/`](../map/README.md)'s.

@@ -18,6 +18,9 @@ has a barring edge.
 
 - **facts** — the length of the text, in UTF-16 code units
   ([`BareFacts`](../../types/bare-facts.ts)).
+- **entwinement** — empty, both indexes: it derives no entity, so it has nothing
+  to tie. An id the language's machine names — `number:0` — finds no entity in
+  an embodiment this module built, which is no defect.
 - **features** — none: it reads no number.
 - **evaluations** — none.
 - **the rest of the envelope** as the contract states it: the snippet and the

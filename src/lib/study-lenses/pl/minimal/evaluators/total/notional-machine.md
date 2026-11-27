@@ -13,13 +13,16 @@ One number: the **running total**. A run starts from zero.
 
 A run over a program of _n_ numbers has _n_ + 1 moments, in order:
 
-| kind   | when                     | label                 | span              | diff                                          |
-| ------ | ------------------------ | --------------------- | ----------------- | --------------------------------------------- |
-| `add`  | once per number, in turn | "add" with the number | the number's span | the total before, and the total after         |
-| `done` | once, last               | "done"                | none              | none — it is worth showing, and moves nothing |
+| kind   | when                     | label                 | span              | at                           | diff                                          |
+| ------ | ------------------------ | --------------------- | ----------------- | ---------------------------- | --------------------------------------------- |
+| `add`  | once per number, in turn | "add" with the number | the number's span | the number's id, and no more | the total before, and the total after         |
+| `done` | once, last               | "done"                | none              | absent                       | none — it is worth showing, and moves nothing |
 
 Steps count from zero over every moment, so the `done` of a program of three
-numbers is step 3 whatever was filtered out.
+numbers is step 3 whatever was filtered out. A number's id is `number:<index>`,
+the index its place among the program's words, from zero — the id the default
+embodiment module gives the same number, so the `add` of the third number is
+`at: ['number:2']` and resolves to that number in the embodiment's entwinement.
 
 ## Moving the state
 

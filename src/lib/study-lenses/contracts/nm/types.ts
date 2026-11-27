@@ -7,7 +7,7 @@
  * emitted by several evaluators, and a language may run under several.
  */
 
-import type { Span } from '../map/types.js';
+import type { EntityId, Span } from '../map/types.js';
 import type { Catalog, Message, ResolvedMessage } from '../message/types.js';
 
 /** The id of a notional machine, unique within its programming language. */
@@ -23,7 +23,11 @@ export type NotionalMachineId = string;
  * the event's place in the machine's vocabulary. `label` is the event as
  * learner copy — a message id of the machine's own, with typed slots. `span`
  * is the stretch of canonical source the moment belongs to, where it has one:
- * an event refers to the program's static structure, never the reverse.
+ * an event refers to the program's static structure, never the reverse. `at`
+ * names the static entities the moment belongs to, by ids the evaluator
+ * derives from the program value; it is absent where the moment belongs to
+ * none and is never empty, its order means nothing, and neither it nor `span`
+ * is derived from the other.
  *
  * `diff` is what the moment changes in the machine's state, in a form that
  * can be undone as well as done — it carries what was there before as well
@@ -36,13 +40,14 @@ export type MachineEvent<Kind extends string = string, Diff = unknown> = {
 	readonly kind: Kind;
 	readonly label: Message;
 	readonly span?: Span;
+	readonly at?: ReadonlyArray<EntityId>;
 	readonly diff?: Diff;
 };
 
 /**
  * An event as a lens receives it: the same moment with its label resolved in
  * the code's human language and its span projected onto the source as
- * written.
+ * written; its ids are kept as the evaluator wrote them.
  *
  * @remarks
  * Distributive over a union of events, so narrowing a shown event on its

@@ -2,12 +2,12 @@
 
 The kind contracts of the study-lenses package, gathered in one directory: what
 a **snippet** is, how a program's **features** are listed, what a **pack** and
-its coverage are, what a **message** and a catalog are, what the entwinement
-**map** is, what a **notional machine** is, what an **evaluator** is, what an
-**embodiment module** publishes, what a **language level** is, and what a
-**lens** is. Nothing here runs in a learner's session. Each subdirectory holds a
-`README.md` (the kind's mechanics and the rules every member obeys) and a
-`types.ts` (the contract the compiler holds every member to); a `DOCS.md` (the
+its coverage are, what a **message** and a catalog are, what the text **map**
+and a static entity are, what a **notional machine** is, what an **evaluator**
+is, what an **embodiment module** publishes, what a **language level** is, and
+what a **lens** is. Nothing here runs in a learner's session. Each subdirectory
+holds a `README.md` (the kind's mechanics and the rules every member obeys) and
+a `types.ts` (the contract the compiler holds every member to); a `DOCS.md` (the
 kind's architectural sketch) where data crosses the kind's files or its members'
 hands, and the README's no-DOCS line where it does not; the kind's own tests
 where it has them; and the twins two kinds owe — the evaluator kind's machine
@@ -28,7 +28,7 @@ contracts/
   README.md          this file — what a contract directory is, and the rule between them
   snippet/           a program as written, and the two ids it carries
   features/          how the language features a program uses are named and listed
-  map/               a span of source, and the entwinement map between a program's two texts
+  map/               a span of source, the text map between a program's two texts, and the static entity
   message/           learner copy as a message id with typed slots, and the catalog that words it
   pack/              translation data for one language in one human language, and coverage
   nm/                a notional machine: an event vocabulary and the state its events change
@@ -47,8 +47,9 @@ it.
 - [`features/`](./features/README.md) — the envelope by which a program's
   features are listed: ids a language mints, read as opaque strings by everyone
   else.
-- [`map/`](./map/README.md) — the span, in UTF-16 code units, and the
-  entwinement map between the source as written and the canonical source.
+- [`map/`](./map/README.md) — the span, in UTF-16 code units; the text map
+  between the source as written and the canonical source; and the static entity,
+  with the two indexes that reach one.
 - [`message/`](./message/README.md) — everything a learner reads about a
   program, as a message id with typed slots; the catalog; resolving.
 - [`pack/`](./pack/README.md) — translation data and the coverage answer, both
@@ -91,18 +92,40 @@ fails the second language's run and no other. The embodiment, level, lens and
 notional-machine kinds each have one. A factory imports only `contracts/` and
 the test runner; the tests that call it live with the member they prove.
 
-## Entwinement — one word, one map
+## Entwinement — one word, every tie
 
-**Entwinement** is the tie between a program's two texts: the source as its
-author wrote it, in their human language, and the canonical source, in English,
-which every stage after canonicalizing runs on. The [map kind](./map/README.md)
-types it — the entwinement map an embodiment carries. The word is defined here
-so every contract and every language uses the one word for it.
+**Entwinement** is the binding of everything static about a program: every
+stage's data tied to the other stages' and to the text, and every event of a run
+tied back to that data. Its first strand is the tie between a program's two
+texts: the source as its author wrote it, in their human language, and the
+canonical source, in English, which every stage after canonicalizing runs on.
+The [map kind](./map/README.md) types that strand — the **text map** an
+embodiment carries — and the vocabulary of the rest: the **static entity**, the
+header every piece of static data a language publishes carries, and the two
+indexes, by id and by canonical offset, through which a consumer that knows no
+language reaches one without walking a tree. The word is defined here so every
+contract and every language uses the one word for it.
 
-A language that reads a program may also tie what it built back to the
-characters it read — a syntax tree's nodes to their spans, say. That binding is
-the language's own, kept in its facts in whatever shape it gives it, and it has
-no type and no shared name here.
+A language that reads a program ties what it built back to the characters it
+read — each entity's span, which the shared header carries — and each stage's
+data to the others': a token to the node it belongs to, a node to its tokens, a
+scope to the node that opens it. Every language is encouraged to tie as deeply
+as its data allows. The ties among its entities are the language's own:
+references among its own frozen objects, kept in its facts in whatever shape it
+gives them, with no type here. What is shared is the header each entity carries,
+and the `entwinement` member of an [embodiment](./embodiments/README.md), which
+holds the two indexes over the same objects — both empty for a module with
+nothing to tie.
+
+The binding runs one way. An [event](./nm/README.md) names the static entities
+its moment belongs to, by id; nothing static names a run, an event or a step.
+How deep a language ties is its own, and no suite measures it. What the
+embodiment conformance suite holds is that the indexes a module publishes are
+sound — every entity filed under its own id and stage, every span inside the
+canonical source, the same stage keys for every program, two builds of one input
+publishing the same ids — and that nothing static reaches a run
+([the join contract](./embodiments/README.md#the-join-contract), clauses 13 and
+14).
 
 ## Navigation
 

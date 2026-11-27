@@ -1,20 +1,21 @@
 # lib
 
 Shared leaf libraries of the study-lenses package: peer-independent machinery
-every region but `contracts/` may import directly (`contracts/` imports only
-contracts — [DEV.md § Module Boundaries](../../../../DEV.md#module-boundaries)).
-The rule that places a leaf here is **up-or-across** (the package README's
-glossary states it): a shelf belongs to the directory that holds it, a member
-reaches its own and enclosing shelves and never a sibling's, and a shared leaf
-may sit on any shelf every importer reaches — this one is reached by every
-region, so it is where what two languages import sits, and what the orchestrator
-and a language both import when it knows no language — a language's own leaf the
-orchestrator reaches for is a dated edge to retire, not a leaf to hoist (the
-package glossary's **up-or-across**). The lowest reachable shelf is not
-required; where a leaf sits above that is judgement. Asking whether a leaf could
-ever be used by another language's evaluators asks about prospective use; it was
-once a placement ground and is judgement now. For two candidates the measured
-answer was yes (they import only the evaluator contract's types), yet
+every region but `contracts/` and `hl/` may import directly (each of those two
+imports only contracts —
+[DEV.md § Module Boundaries](../../../../DEV.md#module-boundaries)). The rule
+that places a leaf here is **up-or-across** (the package README's glossary
+states it): a shelf belongs to the directory that holds it, a member reaches its
+own and enclosing shelves and never a sibling's, and a shared leaf may sit on
+any shelf every importer reaches — this one is reached by every region that may
+import a leaf, so it is where what two languages import sits, and what the
+orchestrator and a language both import when it knows no language — a language's
+own leaf the orchestrator reaches for is a dated edge to retire, not a leaf to
+hoist (the package glossary's **up-or-across**). The lowest reachable shelf is
+not required; where a leaf sits above that is judgement. Asking whether a leaf
+could ever be used by another language's evaluators asks about prospective use;
+it was once a placement ground and is judgement now. For two candidates the
+measured answer was yes (they import only the evaluator contract's types), yet
 `execution-handle/` and `environment-refusal/` live in
 `../languages/js/evaluators/lib/`: JavaScript's evaluators alone import them
 (`git grep -nE "from '[^']*languages/js/evaluators/lib/" -- src/lib/study-lenses src/pages ':!src/lib/study-lenses/languages/js'`

@@ -1,7 +1,7 @@
 # minimal
 
-The contracts' test-only programming language. A `minimal` program is **whole
-numbers separated by whitespace**, and nothing else:
+The contracts' test-only programming language. A `minimal` program is **integers
+separated by whitespace**, and nothing else:
 
 ```text
 3 -1 20

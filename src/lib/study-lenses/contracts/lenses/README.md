@@ -118,10 +118,13 @@ stands.
   lens that does not declare it never calls it.
 - **Build.** A lens builds through the embodiment modules of the languages it
   supports or translates into — to raise, and to work on variants of the program
-  — with the pack and the posture the embodiment it was given carries. The
-  embodiments it builds and does not raise are a world inside the lens that it
-  orchestrates itself. A lens that translates a program builds in the language
-  it translates into, and supporting the language it raises is its own business.
+  — with the pack and the posture the embodiment it was given carries. That pack
+  is one source of a pack, not the only one: a lens may fetch a pack itself, as
+  one that translates a program into another language does where that language
+  has a pack, the embodiment it holds carrying none for it. The embodiments it
+  builds and does not raise are a world inside the lens that it orchestrates
+  itself. A lens that translates a program builds in the language it translates
+  into, and supporting the language it raises is its own business.
 - **Translate its own text, and nothing else.** A lens handles an embodiment in
   whatever human language it is given, and by default follows the code's human
   language for its own text; what it does where a translation is missing is its

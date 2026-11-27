@@ -45,9 +45,9 @@ after it, since each is offered by a module.
 
 ## Members
 
-- [`minimal/`](./minimal/README.md) — the contracts' test-only language: whole
-  numbers separated by spaces. It exists so that each kind's conformance suite
-  is proven against a member small enough to read whole, and so that the
+- [`minimal/`](./minimal/README.md) — the contracts' test-only language:
+  integers separated by whitespace. It exists so that each kind's conformance
+  suite is proven against a member small enough to read whole, and so that the
   orchestrator can be shown a build that stops. No learner route reaches it.
 
 ## Navigation

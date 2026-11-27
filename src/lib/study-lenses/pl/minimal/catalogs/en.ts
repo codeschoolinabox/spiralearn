@@ -13,7 +13,7 @@ const en: Catalog = {
 		'minimal.phase.numbers.short': 'Numbers',
 		'minimal.phase.total': 'Total · added up',
 		'minimal.phase.total.short': 'Total',
-		'minimal.cause.not-a-number': '{word} is not a whole number',
+		'minimal.cause.not-a-number': '{word} is not an integer',
 		'minimal.level.naturals': 'No numbers below zero',
 		'minimal.level.naturals.below-zero': '{number} is below zero',
 	},

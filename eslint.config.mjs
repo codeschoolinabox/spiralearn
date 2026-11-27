@@ -152,8 +152,7 @@ const keepsBugCatchers = (plugin, prefix, recommended) =>
 // README's glossary; the human's rule). The generic shelf lib/ and the
 // package's components/ are shelves themselves: their leaves are public by
 // definition to the regions that may import them, and only a member's own
-// nested shelf is private. components/ is a region, the human's rule, and has
-// no member yet.
+// nested shelf is private. components/ is a region, the human's rule.
 const STUDY_LENSES_REGIONS = [
 	'contracts',
 	'lenses',
@@ -176,14 +175,12 @@ const STUDY_LENSES_COMPONENTS_REFUSES = ['lenses', 'languages', 'orchestrate'];
 const STUDY_LENSES_LANGUAGES = ['languages/js', 'languages/scm'];
 // Leaves of a language's lib/ that a region outside the language still
 // consumes — keyed by leaf, naming the regions permitted to consume it, each
-// an exception a Phase 0 retires: orchestrate/ imports distilling/, the level
-// contract imports distilling/ and screening/. Drop a region from a leaf's list
-// the day its import goes, and tier 1 closes over that pair; every other region
-// is already held to it.
+// an exception a Phase 0 retires: orchestrate/ imports distilling/. Drop a
+// region from a leaf's list the day its import goes, and tier 1 closes over
+// that pair; every other region is already held to it.
 const STUDY_LENSES_LIB_EXCEPTIONS = {
 	'languages/js': {
-		distilling: ['contracts', 'orchestrate'],
-		screening: ['contracts'],
+		distilling: ['orchestrate'],
 	},
 };
 // Reaches down into a shelf inside one region that the human has ruled, each
@@ -616,8 +613,7 @@ export default tseslint.config(
 	// (eslint-rules/tests/study-lenses-shelves.test.ts), and the zone test
 	// beside it lints fixtures against these zones. The third tier the layout
 	// names — contracts/ imports only contracts/ — is stated in DEV.md § Module
-	// Boundaries and NOT encoded until the three contracts → languages/js
-	// edges retire. The cross product also yields zones for a shelf a region
+	// Boundaries and not encoded here. The cross product also yields zones for a shelf a region
 	// does not hold today (contracts/ has none): forward protection at no cost,
 	// and a zone count is not a count of zones that can fire. No glob spans the
 	// whole package, so evaluators-deprecated/, which is not a region, stays

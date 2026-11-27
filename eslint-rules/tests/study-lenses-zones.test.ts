@@ -11,7 +11,7 @@ import config, { STUDY_LENSES_REGIONS } from '../../eslint.config.mjs';
 // The permanent test of Zone 2c, the study-lenses boundary zones. It lints
 // in-memory importers against the live zone object with an UNTYPED parser:
 // under the repo's typed parser an eslint run for a known filename lints the
-// file on disk, not the text given (2f952636's body). The zones resolve every
+// file on disk, not the text given. The zones resolve every
 // import, and eslint-plugin-import skips one it cannot resolve, so every
 // fixture's target must exist on disk — or a wrong path passes vacuously.
 // Plain JavaScript in a .ts file, as in study-lenses-shelves.test.ts.
@@ -41,15 +41,21 @@ const lintConfig = [
 	},
 ];
 
-// Tier 1 between regions, tier 2 between languages, and nested shelves.
-// Every nested case is a lib/: no file sits under any components/ on disk yet
-// (the Scheme drawings' are README-only), so a nested components/ reach is
-// held by the shape tests below until the first one lands — then add it here.
+// Tier 1 between regions, tier 2 between languages, nested shelves — a lib/
+// and a components/ — and the package's components/ edges.
 const FIRES = [
+	['orchestrate', 'languages/scm/lenses/components/drawings/shorten-label.ts'],
 	['orchestrate', 'languages/js/lib/scoping/derive-scope-usage.ts'],
 	['orchestrate', 'languages/js/lib/screening/parse-settings.ts'],
 	['orchestrate', 'lenses/lib/js-keywords.ts'],
 	['contracts/levels', 'languages/js/lib/engine/evaluate.ts'],
+	['contracts/levels', 'languages/js/lib/distilling/types.ts'],
+	['contracts/levels', 'languages/js/lib/screening/types.ts'],
+	['contracts', 'components/create-react-mount/index.ts'],
+	['lib', 'components/create-react-mount/index.ts'],
+	['components', 'lenses/minimal/index.ts'],
+	['components', 'languages/js/embodiments/js/index.ts'],
+	['components', 'orchestrate/derive-study.ts'],
 	['languages/scm', 'languages/js/embodiments/js/types.ts'],
 	['languages/scm', 'languages/js/lib/scoping/types.ts'],
 	['languages/js', 'languages/scm/lib/reading/is-atom.ts'],
@@ -63,14 +69,17 @@ const FIRES = [
 	['languages/js', 'lenses/writeme/lib/code-lines.ts'],
 	['orchestrate', 'lenses/parsons/lib/best-lise.ts'],
 ];
-// Public surfaces, contracts, a region's own shelves, the dated exceptions,
-// and one reach between two members of a region, which is the shelf test's.
+// Public surfaces, contracts, a region's own shelves, the dated exception,
+// what the package's components/ may import and who may import it, and one
+// reach between two members of a region, which is the shelf test's.
 const SILENT = [
 	['orchestrate', 'languages/js/lib/distilling/assemble-parse-facts.ts'],
-	['contracts/levels', 'languages/js/lib/distilling/types.ts'],
-	['contracts/levels', 'languages/js/lib/screening/types.ts'],
 	['orchestrate', 'languages/js/embodiments/js/index.ts'],
 	['lib', 'contracts/evaluators/types.ts'],
+	['components', 'contracts/lenses/types.ts'],
+	['components', 'lib/utils/deep-freeze.ts'],
+	['lenses', 'components/create-react-mount/index.ts'],
+	['orchestrate', 'components/create-react-mount/index.ts'],
 	['languages/js/lenses', 'contracts/lenses/types.ts'],
 	['languages/js/lenses', 'languages/js/lib/scoping/types.ts'],
 	[
@@ -101,9 +110,8 @@ describe('Zone 2c — reaches the zones allow', () => {
 	});
 });
 
-// No package-level components/ has a member yet, so no import can target
-// one; its zones are held by shape until the first member exists (the human's
-// call).
+// The package's components/ edges, by shape on the live object; the fixtures
+// above lint the same edges against its first member.
 describe("Zone 2c — the package's components/", () => {
 	it('is a region', () => {
 		expect(STUDY_LENSES_REGIONS).toContain('components');

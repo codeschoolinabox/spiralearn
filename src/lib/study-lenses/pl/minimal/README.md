@@ -1,0 +1,58 @@
+# minimal
+
+The contracts' test-only programming language. A `minimal` program is **whole
+numbers separated by whitespace**, and nothing else:
+
+```text
+3 -1 20
+```
+
+It exists for two reasons. Each kind's conformance suite needs a member to be
+proven against, and a suite proven only against a real language cannot be told
+apart from that language's quirks. And the orchestrator needs a language whose
+build can stop, so that a barred phase and its cause can be shown before any
+real language is in place. `minimal` is small enough that every one of its
+members can be read whole. No learner route reaches it.
+
+## The language
+
+- A **number** is an optional `-` followed by one or more digits. `7`, `-7` and
+  `007` are numbers; `+7`, `7.5` and `seven` are not.
+- A program is zero or more numbers separated by spaces, tabs or line breaks.
+  The empty program is a program.
+- Its **total** is the sum of its numbers; the empty program's is zero.
+
+It has nothing to translate: no keyword, no builtin. Its canonical source is
+always its source as written, under the identity map, and it is available in
+every human language.
+
+## What it has
+
+| member               | where                                                                       | what it is                                                                      |
+| -------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| its types            | [`types/`](./types/)                                                        | its facts and its program type; it adds no field to the snippet                 |
+| its catalogs         | [`catalogs/`](./catalogs/)                                                  | its phase labels, its stage cause's framing and its level's report, in English  |
+| the default module   | [`embodiments/minimal/`](./embodiments/minimal/README.md)                   | three phases, a reading stage that can fail, one evaluation offered             |
+| a second module      | [`embodiments/bare/`](./embodiments/bare/README.md)                         | one phase, nothing that can fail, no evaluation offered                         |
+| one evaluator        | [`evaluators/total/`](./evaluators/total/README.md)                         | accepts every program and refuses to run any; emits the `running-total` machine |
+| one notional machine | [`evaluators/total/running-total/`](./evaluators/total/notional-machine.md) | a running sum: one event per number, each with a diff                           |
+| one level            | [`levels/naturals/`](./levels/naturals/README.md)                           | admits programs with no number below zero                                       |
+
+Its **features** are two ids: `number`, which a program with any number uses,
+and `negative`, which a program with a number below zero uses.
+
+## What it lacks, on purpose
+
+- **Anything to translate.** So the clauses of the embodiment contract on a pack
+  and on the untranslated posture are not exercised here: the first language
+  with a pack proves them.
+- **A run.** Its one evaluator only refuses. An evaluator that runs is proven by
+  its own tests against a fixture program, in the first language that has one.
+- **A lens of its own.** A language holds no lens; the test-only lens that
+  supports it is [`../../lenses/minimal/`](../../lenses/minimal/README.md).
+
+## Navigation
+
+- Parent: [`../README.md`](../README.md) — the language axis.
+- The contracts its members are held to:
+  [`../../contracts/`](../../contracts/README.md).

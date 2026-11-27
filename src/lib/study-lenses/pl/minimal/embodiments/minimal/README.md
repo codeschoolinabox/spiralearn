@@ -1,0 +1,54 @@
+# minimal — the default embodiment module
+
+The module that builds a `minimal` program's embodiment: it reads the program's
+numbers, adds them up, and says where reading stopped if it did. It is the
+language's default module, so its id is the language's.
+
+No DOCS.md: no data crosses this module's files.
+
+## Its lifecycle
+
+Three phases, the same for every program:
+
+| phase     | what a learner studies there | the stage behind it                                 |
+| --------- | ---------------------------- | --------------------------------------------------- |
+| `text`    | the program as written       | canonicalizing — the identity: nothing to translate |
+| `numbers` | each number, read in order   | reading                                             |
+| `total`   | the sum                      | totalling                                           |
+
+**Reading** splits the canonical source on whitespace and reads each word as a
+number. It fails at the first word that is not one. That failure is studied in
+`numbers` — which stays open, showing the numbers read before it — and the
+barring edge falls on `total`, the first phase that needs every number: its
+cause names the stage, frames the failure with the word quoted, and carries the
+word's span. Canonicalizing and totalling never fail.
+
+## What it builds
+
+- **facts** — the numbers read, each with its span, and their total, or `null`
+  for the total where reading failed
+  ([`MinimalFacts`](../../types/minimal-facts.ts)).
+- **features** — `number` where the program has any number, then `negative`
+  where one is below zero; empty for the empty program.
+- **evaluations** — one, [`total`](../../evaluators/total/README.md), beside an
+  initial state whose running sum is zero. It is offered for every program,
+  barred or not: that evaluator's applicability accepts them all.
+- **the rest of the envelope** as the contract states it: the snippet and the
+  module id, the canonical source and the identity map, the three phases with
+  their labels resolved, the pack and the posture as handed, and nothing left
+  untranslated.
+
+Its build is synchronous, and passes its result through the package's
+`freezeAndBrand`. It holds no freeze exception.
+
+## Its guard
+
+`isMinimalFacts` accepts a value of the facts' shape — an array of numbers with
+their spans, and a total that is a number or `null` — and rejects everything
+else, the `bare` module's facts among it.
+
+## Navigation
+
+- Parent: [`../README.md`](../README.md) — the language's embodiment modules.
+- The contract:
+  [`../../../../contracts/embodiments/`](../../../../contracts/embodiments/README.md).

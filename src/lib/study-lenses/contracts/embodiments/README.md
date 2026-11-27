@@ -1,371 +1,398 @@
 # embodiments
 
-The embodiment spine. Every region that renders or consults the program works
+The embodiment kind. Every member that renders or consults the program works
 from one question — _what is true about this program?_ — and the answer is built
 per language, by an **embodiment module** that lives in its own directory under
-the language axis, [`languages/<id>/embodiments/`](../../languages/README.md)
-(`languages/js/embodiments/js/` holds the JavaScript one). This directory holds
+the language axis, `pl/<id>/embodiments/<module id>/`. This directory holds
 nothing that runs in a learner's session: it states what every module publishes
-and what every consumer may rely on — the snippet, the module contract, the
-embodiment envelope, and the join contract a second language is held to. The
-package [README](../../README.md) owns what the shared words mean; this document
-owns the contract they name.
+and what every consumer may rely on — the module contract, what a build takes,
+the embodiment, and the join contract every language is held to. The package
+[README](../../README.md) owns what the shared words mean; this document owns
+the contract they name.
 
-The centre of the design is the human's (human ruling 2026-09-16): everything
-centres on the snippet's code and language; the orchestrator manages the study
-experience, and every module — embodiments, lenses, language levels, evaluators,
-editor features — owns its own **applicability** and opts in for the current
-snippet. Nothing here decides pedagogy, and nothing here knows a language: the
-spine is language-blind by construction.
+Everything centres on the snippet — its code and its two languages; the
+orchestrator manages the study experience, and a lens and an evaluator each own
+their **applicability**. Nothing here decides pedagogy, and nothing here knows a
+language: the kind is language-blind by construction.
 
 ## The courier model
 
-The orchestrator is a courier, not a reader (human ruling 2026-09-17). Per
-settle it makes four moves, and the shell's shapes are exactly what those moves
-need:
+The orchestrator is a courier, not a reader. On a load it makes four moves, and
+the kind's shapes are exactly what those moves need:
 
-1. **Ask.** Every embodiment module on the roster answers `applicability` over
-   the snippet alone — cheap, synchronous, never a parse.
-2. **Build.** Exactly one of the modules that opted in builds the **active
-   embodiment** — directly, or behind a promise (human ruling 2026-09-17: a
-   build may be asynchronous); the build never throws and never rejects, and a
-   settle superseded before its build completes never becomes active.
-3. **Read.** From the module's static `phases` and the embodiment's barring edge
-   the orchestrator knows which phases exist, in what order, with what display
-   copy, and which of them are open. What its rail, panel and caption draw from
-   that is its own, in its own documents.
-4. **Route.** Every consumer — lens, evaluator, language level — answers its own
-   applicability over the pair `(snippet, embodiment)`; the mounted lens
-   receives the pair with its configuration, a level receives the embodiment, a
-   lens hands its evaluator a spec built from the same pair.
+1. **Fetch.** The pack for the snippet's `pl` and `hl` is fetched before the
+   build, never inside it; English, and a language with nothing to translate,
+   have none.
+2. **Build.** The module the load names — or the language's default, the one
+   whose id is the language's — builds the **active embodiment** from the
+   snippet, the pack and the untranslated posture, directly or behind a promise;
+   the build never throws and never rejects, and a load superseded before its
+   build completes never becomes active.
+3. **Read.** From the embodiment's phases and its barring edge the orchestrator
+   knows which phases exist, in what order, with what display copy, and which of
+   them are open; from its features and what it left untranslated, what the
+   selectors and the lifecycle display say. What it draws from that is its own,
+   in its own documents.
+4. **Hand on.** The mounted lens receives the embodiment whole; the level the
+   learner holds is run over it; a lens drives the evaluations it carries.
 
 The orchestrator never reads `facts`. It carries them, sealed, from the module
-that built them to the consumers that know how to open them. What it assembles
-from the answers — the **study**: which lenses sit on which phase — is its own
-and is defined in [`orchestrate/`](../../orchestrate/README.md).
+that built them to the consumers that know how to open them. What a lens builds
+and raises is the lens kind's ([`../lenses/`](../lenses/README.md)).
 
 ```mermaid
 flowchart LR
-    snip["snippet<br/>(source · lang? · goal?)"]
-    mods["the modules that opted in"]
-    act["one active embodiment<br/>(barring edge + opaque facts)"]
-    cons["fitting consumers<br/>(lenses · evaluators · levels)"]
-    snip -->|"each module's applicability, over the snippet alone"| mods
-    mods -->|"build — direct or behind a promise; never throws, never rejects"| act
-    act -->|"routed sealed — opened only by the module's guard"| cons
-    snip -->|"the same snippet, beside the embodiment"| cons
+    snip["snippet<br/>(source · pl · hl · title · the language's fields)"]
+    inp["build input<br/>(snippet · pack or none · untranslated posture)"]
+    act["one embodiment<br/>(self-describing · barring edge · sealed facts · lazy evaluations)"]
+    cons["consumers<br/>(a lens · the level held · the lifecycle display)"]
+    snip -->|"the pack fetched before the build, never inside it"| inp
+    inp -->|"build — direct or behind a promise; never throws, never rejects"| act
+    act -->|"handed on whole — facts opened only by the module's guard"| cons
+    cons -->|"a lens builds through the same module, and raises"| act
 ```
 
 ## The boundary
 
-**In** — a snippet, and a roster of embodiment modules the orchestrator composes
-(the roster is the orchestrator's; the shell receives nothing of its own — it
-has no runtime).
+**In** — a build input: the snippet, the pack for its `pl` and `hl` where one is
+needed, and the untranslated posture. The kind receives nothing of its own — it
+has no runtime.
 
 **Out** — the contract: the types every module implements and every consumer
 imports, and the conformance suite every module's own tests register.
 
-**Not owned** — the study (assembled in `orchestrate/`); the rosters and the
-choice among several opted-in modules; rendering, display copy the orchestrator
-authors for its own stations, and the count lines; the language table and the
-editor's grammar; level validation and any distilling of a language's facts (the
-level's, behind the module's guard — how a level reaches a language's distilled
-facts is the level spine's own question); any language's facts, its freeze set,
-its readers and parsers — those are the module's, under its own directory, with
-its own documents and tests.
+**Not owned** — which module a load names, and the default where it names none;
+fetching; rendering, and the copy the orchestrator authors for its own frame;
+level judgement (a level's, over the finished embodiment, behind the module's
+guard); any language's facts, its freeze set, its readers and parsers — those
+are the module's, under its own directory, with its own documents and tests; the
+snippet ([`../snippet/`](../snippet/README.md)), the features list
+([`../features/`](../features/README.md)), the entwinement map
+([`../map/`](../map/README.md)), learner copy
+([`../message/`](../message/README.md)), the pack
+([`../pack/`](../pack/README.md)) and the evaluator
+([`../evaluators/`](../evaluators/README.md)) — each its own kind's.
 
-**Depends on** — nothing. The spine's `types.ts` has no import: no parser, no
+**Depends on** — the sibling kinds, type-only, and nothing else: no parser, no
 component library, no editor type crosses it. A language-bound consumer imports
-its module's `guard` — a runtime edge from that consumer's region into the
-module's directory, which the module's own documents and the lint zones account
-for; the spine itself is imported by everyone and imports no one.
-
-## The snippet
-
-A snippet is the raw program passed in for study: `source`, the text; `lang`,
-the id of the language it is written in, where one is listed; `goal`, the
-language-owned axis of how the program is read, where the language has one. The
-contract names it twice, because two positions see it differently — the pattern
-the orchestrator already uses for its host props and its settled snippet:
-
-- a **snippet** (`Snippet`) is what every module's `applicability` reads: `lang`
-  optional, `goal` as listed and unresolved. `lang` is optional and the
-  orchestrator never invents one (human ruling 2026-09-17): a fence or a host
-  may list none, and every module's applicability still runs — the applicability
-  is the only thing that decides whether an embodiment is relevant to a snippet.
-  An applicability does not depend on `goal`: at that position it may name
-  another module's goal, or nothing.
-- a **resolved snippet** (`ResolvedSnippet`) is what the chosen module's `build`
-  receives, and what a consumer receives beside an active embodiment: `goal`
-  decided — the key is always present, and that presence is what "decided"
-  means; its value is `undefined` where the language has no goal axis. The
-  orchestrator resolves it once per settle, after the module is chosen: a stated
-  goal the module publishes stands; an absent or unpublished one resolves to the
-  module's default, with a development-mode report when unpublished; a module
-  without goals receives `undefined`. A resolved snippet is a snippet, so a
-  consumer's applicability reads either; a snippet is not a resolved one, so a
-  builder cannot be handed an unresolved goal — a type fact, unlike the
-  applicabilities' arity.
-
-A registered language is a record the orchestrator keeps beside its language
-table; the id string is all a snippet carries.
+its module's `guard` — a runtime edge from that consumer into the module's
+directory; the kind itself is imported by everyone and imports no member.
 
 ## An embodiment module
 
-One per language directory, exported as a passive object — data and pure
-functions, never an actor:
+One per directory under a language's `embodiments/`, exported as a passive
+object — data and pure functions, never an actor:
 
-| member          | what it is                                                                                                                                                |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`            | the module's identity: the roster refuses a collision loudly, and a fence may name it                                                                     |
-| `label`         | what a learner reads in the selector when more than one module opted in                                                                                   |
-| `phases`        | the phase specs, in order, after `source` — static: the same for every snippet; may be empty                                                              |
-| `goals`         | optional: the goal names the language publishes — at least one where present, the first being the default; absent means the language has no goal axis     |
-| `applicability` | a `SnippetApplicability` — cheap, synchronous, never parses; reads the snippet, and whatever of it the module cares about, `lang` included or not         |
-| `build`         | the builder: resolved snippet in, frozen embodiment out — directly or behind a promise; never throws, never rejects — a failure is data on the embodiment |
-| `guard`         | the type guard that recognises the module's own `facts`; the one way a consumer narrows the opaque member (human ruling 2026-09-17: a required member)    |
+| member   | what it is                                                                                                                                             |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`     | the module's identity, unique within its language; a language's default module carries the language's own id                                           |
+| `pl`     | the id of the programming language whose snippets it builds                                                                                            |
+| `phases` | the phase specs, in order — static: the same for every snippet                                                                                         |
+| `build`  | the builder: a build input in, frozen embodiment out — directly or behind a promise; never throws, never rejects — a failure is data on the embodiment |
+| `guard`  | the type guard that recognises the module's own `facts`; the one way a consumer narrows the opaque member                                              |
 
-No module declares which languages it serves (human ruling 2026-09-17): language
-is a matter for its applicability and its guard, and a declared list would be a
-second thing to keep in step with them. A module's public surface is this object
-and the module's own `types.ts`; a file beside them is an implementer, and
-importing one is outside the contract.
+A language may have several modules — two interpreters of one language, say —
+and each embodiment names the one that built it. A module's public surface is
+this object and the module's own types; a file beside them is an implementer,
+and importing one is outside the contract.
 
-The phase list is the module's declaration, not the embodiment's: the rail never
-changes shape while a learner types in one language, and a phase that appears
-and vanishes per keystroke cannot exist. A **phase spec** is a name in the
-module's own vocabulary and the copy a learner reads for it — a label and an
-authored short label, never a truncation. `source` is the orchestrator's own
-station and no module publishes it.
+The phase list is the module's declaration, not the embodiment's: the lifecycle
+never changes shape while a learner types in one language, and a phase that
+appears and vanishes per keystroke cannot exist. A **phase spec** is a name in
+the module's own vocabulary and the copy a learner reads for it — a label and an
+authored short label, never a truncation — each a
+[message](../message/README.md) of the language's own. A module declares its
+whole lifecycle, the phase that shows the text as written included: plain text
+has two phases, a language that is parsed and run has more, and the contract
+reserves no phase name. A module declares at least one phase; an empty list is a
+module defect.
+
+## What a build takes
+
+`build` takes one **build input** ([`types.ts`](./types.ts)):
+
+- **the snippet** — typed as the [base snippet](../snippet/README.md), so a
+  caller that does not know the language can hand one over; the module reads its
+  language's own fields off it, a missing one at its default;
+- **the pack** for the snippet's `pl` and `hl`, or `null`: English has none, a
+  language with nothing to translate has none, and none is handed when the
+  translations root cannot be reached;
+- **the untranslated posture** — what the build does with a code element the
+  pack leaves untranslated: `error`, the default; `warn`; or `pass-through`.
+
+The pack and the posture are inputs, so the build stays pure, and a change of
+either is a new build. No second function sits beside `build`: rendering a
+program in another human language is the translator's, a member of the package's
+`lib/`, and what it returns is a snippet, which is built like any other.
+
+**Canonicalizing is the first stage of every build.** Where the snippet's `hl`
+is not English, the module translates the source to English through the pack and
+keeps the [entwinement map](../map/README.md) between the two texts; every later
+stage runs on the canonical source. With `hl` English, or nothing to translate,
+both texts are the same and the map is the identity. What can stop it:
+
+- under every posture — no pack handed where `hl` is not English and the
+  language has something to translate; a learner's own name that collides with a
+  translated word; a word the pack cannot place;
+- under `error` only — a code element the pack leaves untranslated. Under `warn`
+  and `pass-through` that element stays in English, canonicalizing goes on, and
+  the embodiment lists it among what it left **untranslated**, so the lifecycle
+  display can say so. How each of the two is shown is the orchestrator's.
+
+Each is a stage cause like any other. Where canonicalizing fails there is no
+English text to run on: the embodiment's canonical source is then the source as
+written, under the identity map, so the cause's span still projects, and the
+barring edge bars every phase that needs the canonical text, and no evaluation
+is offered.
 
 ## The embodiment
 
-What `build` returns, deep-frozen by the module (human ruling 2026-09-17: the
-builder freezes what it built — it alone knows which objects it borrowed and
-must not reach):
+What `build` returns, deep-frozen and branded by the one function every module
+passes its result through, a member of the package's `lib/` — the builder
+freezes what it built, since it alone knows which objects it borrowed and must
+not reach. An embodiment describes the literal snippet it was built from, and
+nothing else:
 
+- **the snippet and the module id** — the snippet as handed, the language's own
+  fields resolved to their defaults, and the id of the module that built it. An
+  embodiment is self-describing;
+- **the canonical source and the entwinement map** — every span in the facts and
+  the causes, and in the events a machine emits, indexes the canonical source; a
+  shown event's span is projected onto the source as written;
+- **the phases** — the module's phase specs with their copy resolved in the
+  snippet's `hl`;
 - **the barring edge** (`barringEdge`) — accessibility, as one value or none:
   the first phase that needed a failed stage's result, and the cause. Every
   phase from that one on is barred with that cause; every phase before it is
-  open; no edge means every phase is open (human ruling 2026-09-17). A stage's
-  failure never bars the phase that studies it — the failure renders inside that
-  phase, and the edge falls on the first phase after it that depends on the
-  stage's result: in the JavaScript module a spelling failure leaves `tokens`
-  open and puts the edge at `ast`. The orchestrator draws the edge _between_
-  stations, just before the edge's phase — that rendering is
-  [`orchestrate/`](../../orchestrate/README.md)'s, and its glossary entry of the
-  same name names the boundary this value describes. Barring is a suffix by
-  construction — there is nothing to normalise and no scattered set to refuse —
-  which asks one thing of a module: order its phases so that a phase never
-  precedes one it depends on.
+  open; no edge means every phase is open. A stage's failure never bars the
+  phase that studies it — the failure renders inside that phase, and the edge
+  falls on the first phase after it that depends on the stage's result: a
+  spelling failure leaves the phase that shows the tokens open and puts the edge
+  at the phase that shows the tree. Barring is a suffix by construction — there
+  is nothing to normalise and no scattered set to refuse — which asks one thing
+  of a module: order its phases so that a phase never precedes one it depends
+  on;
 - **`facts`** — the module's own truth about the program, typed `unknown` on the
   envelope. Opaque to the orchestrator; opened by a consumer only through the
-  module's guard, and re-narrowed on every read that crosses a function boundary
-  — the idiom the `spellme` lens core documents.
+  module's guard, and re-narrowed on every read that crosses a function
+  boundary. A guard is per module: two modules of one language recognise their
+  own facts and reject each other's;
+- **the evaluations** — one for each of the language's evaluators whose
+  applicability accepted the program, lazy (below);
+- **the features** — the [features list](../features/README.md) of the program:
+  what a coverage check reads, and part of what a level's judgement reads;
+- **the pack and the posture it was built with, and what it left untranslated**
+  — so that a lens rebuilding in the same `pl` and `hl` needs nothing more than
+  what it was mounted with.
+
+An embodiment carries **no level verdict** and no chosen level: `build` runs no
+level, and a program that breaks the learner's level is still built whole.
 
 A **stage** is one step of the module's own derivation, named in the module's
 vocabulary. A stage is not a phase: a phase is where a stage is studied, and a
-module may derive something no phase shows (human ruling 2026-09-17 — in the
-JavaScript module the source⇄tree binding is such a stage). A **stage cause** is
-what a failed stage publishes: the `stage` that failed, the machine's own
-`message` verbatim, its `offset` in UTF-16 code units when the machine reports
-one, a plain `position` (line and column) when it reports that, and the
-`framing` a learner reads around the machine's words. The framing is required
-and is the module's (human ruling 2026-09-17): the stage name is machine
-vocabulary that no surface may draw, and the orchestrator has no words of its
-own for a stage it does not know. Display copy travels with the embodiment for
-the same reason a lens carries its own label — an author outside the
-orchestrator's region owns the string. The obligation travels with the
-ownership: published copy is learner copy — a label, a short label or a framing
-carries no machine vocabulary, by the same rule the orchestrator's own strings
-and every lens's label already answer to (its `has-machine-vocabulary` test),
-and the conformance suite applies that rule to every module's copy.
+module may derive something no phase shows — the binding between a syntax tree
+and the characters it read is such a stage. A **stage cause** is what a failed
+stage publishes: the `stage` that failed; the `framing` a learner reads — a
+resolved message of the language's own, in the snippet's `hl`, the machine's own
+words riding inside it as a value slot; and the `span` of canonical source the
+failure belongs to, where the machine reports one. The framing is required and
+is the module's: the stage name is machine vocabulary that no surface may draw,
+and the orchestrator has no words of its own for a stage it does not know.
+Display copy travels with the embodiment for the same reason a lens carries its
+own label — an author outside the orchestrator owns the words. The obligation
+travels with the ownership: published copy is learner copy — a label, a short
+label or a framing carries no machine vocabulary.
+
+## Evaluations
+
+`build` is pure and always settles, so evaluation is **lazy**: for each
+evaluator of the language whose applicability accepted the program, the
+embodiment carries an **evaluation** — the run, closed over the program, not yet
+started. An evaluation names its evaluator and the
+[notional machine](../nm/README.md) that evaluator emits, and carries two
+things:
+
+- **`run`** — given the machine's event-filtering configuration, which the lens
+  supplies, it answers as the evaluator's `main` would — with a handle, or a
+  refusal as data — the handle being the evaluator's, wrapped by the module so
+  that its events arrive resolved. The events a handle from `run` delivers are
+  **shown events** — labels resolved in the snippet's `hl`, spans projected onto
+  the source as written — so a lens translates nothing. Creation stays inert:
+  nothing runs before the handle is first consumed;
+- **`initialState`** — the state a run of that machine starts from, for the
+  machine's `apply` and `revert` to move. The language derives it as it sees
+  fit: from its static stages where it has them, structure holding no values;
+  empty where it has none. It is `null` where the evaluation names no machine.
+
+A module calls each evaluator's applicability once per build, over the program
+value its language declares, and offers only those that accepted. A language
+with no evaluator conforms: its module offers none, names no machine and
+declares no program type. An evaluation's types beyond this envelope are its
+machine's and its evaluator's; a lens that draws a machine checks the machine
+the evaluation names and asserts the evaluation to that machine's types — the
+one type assertion the contract leaves to a consumer, since no type ties a
+machine id to its types.
 
 ## The join contract
 
-What a second language is held to, in the present tense:
+What every language's module is held to, in the present tense:
 
-1. **Identity, phases, an opt-in, a builder and a guard.** A module exports its
-   `id`, its `label`, its `phases`, its `goals` where the language has any (at
-   least one where present), an `applicability` that reads the snippet alone, a
-   `build`, and a `guard`. The applicability is cheap and synchronous and parses
-   nothing; reading only the snippet is a conformance obligation, not a type
-   fact — the type system admits a second _optional_ parameter in both
-   directions and refuses only a _required_ one.
-2. **A module recognises its own output.** For every snippet the module opts in
-   on, `guard` accepts the `facts` its `build` produced, and `guard` rejects
-   every other module's facts — the property every consumer's narrowing rests
-   on.
+1. **Identity, a language, phases, a builder and a guard.** A module exports its
+   `id`, its `pl`, its `phases`, a `build` and a `guard`.
+2. **A module recognises its own output.** `guard` accepts the `facts` its
+   `build` produced, and `guard` rejects every other module's facts — the
+   property every consumer's narrowing rests on.
 3. **The build never throws, never rejects, and always settles.** `build`
    returns the embodiment directly or behind a promise; a failure is a stage
    cause on the embodiment, never a throw and never a rejection; a promised
-   build settles. `build` may be called again for a later settle before an
-   earlier call settles: a module tolerates overlapping builds, or serialises
-   them itself. The build is pure: the orchestrator may discard a superseded
-   settle's result, so a build leaves nothing behind that the discard cannot
-   undo.
-4. **Failures are data.** A failed stage publishes a stage cause; its offsets
-   are UTF-16 code units into the source — the package's one span currency.
-5. **A stage is not a phase.** Every phase a cause bars is a published phase
+   build settles. `build` may be called again before an earlier call settles: a
+   module tolerates overlapping builds, or serialises them itself. The build is
+   pure: it reads nothing but its input, and a superseded build's result may be
+   discarded with nothing left behind that the discard cannot undo.
+4. **Failures are data.** A failed stage publishes a stage cause; its span is in
+   UTF-16 code units into the canonical source — the package's one span
+   currency.
+5. **A stage is not a phase.** Every phase a cause bars is a declared phase
    name; the cause's own `stage` need not be one, and it carries its own
    `framing`.
 6. **Accessibility is the barring edge.** At most one edge, or none; the suffix
    rule is structural. The module's phase order is monotone in dependency — an
    obligation the suite cannot check, since the dependencies are the module's
    own.
-7. **Published data is frozen plain data.** Everything reachable from the
-   embodiment is deep-frozen and holds no `Map` or `Set`, stopping only at the
-   freeze exceptions the module documents — objects it holds but does not own.
+7. **Published data is frozen plain data.** Every embodiment passes through the
+   one function that deep-freezes and brands it; everything reachable from it is
+   frozen and holds no `Map` or `Set`, stopping only at the freeze exceptions
+   the module documents — objects it holds but does not own.
 8. **Published copy is learner copy.** A phase's label and short label and every
-   cause's framing are read by a learner and carry no machine vocabulary.
-9. **A module's consumers are its own.** Its lenses declare `phase:` in its
-   phase names and answer `false` for another module's embodiment; its
-   evaluators' specs carry its own facts behind its guard.
+   cause's framing are messages of the language's own, resolved in the snippet's
+   `hl` — in English where the language's catalog lacks one — and carry no
+   machine vocabulary.
+9. **An embodiment describes its input.** Its snippet, pack and posture are the
+   ones `build` was handed; its module id is the module's; its phases are the
+   module's, in order.
+10. **Two texts, one map.** The entwinement map covers the source as written and
+    the canonical source whole, and is the identity where nothing was
+    translated; every span the embodiment stores lies inside the canonical
+    source, and every span of a shown event inside the source as written.
+11. **Evaluations are the accepted ones, and inert.** An evaluation is offered
+    exactly where its evaluator's applicability accepted the program; none runs
+    before its handle is consumed; the events its handle delivers are shown
+    events, resolved in the snippet's `hl` and projected onto the source as
+    written; each carries its machine's initial state.
+12. **Level-blind, and consumer-blind.** A module imports its own language's
+    evaluators, to offer them, and that language's program type; it imports no
+    lens, no level and nothing of the orchestrator.
 
 ## What a module and a consumer may rely on
 
 Stated here at contract level; the intake that enforces them is the
 orchestrator's, and it names the asserting site in its own documents.
 
-- Exactly one active embodiment exists per settle when any module opts in,
-  arriving when its build completes; a settle superseded before then never
-  becomes active, and what the orchestrator shows while a build is pending is
-  its own. Which module builds, when several opt in, is the orchestrator's
-  policy (a fence's choice, else a session choice, else roster order) — see
-  [`orchestrate/`](../../orchestrate/README.md). When none opts in, the surface
-  is the editor and the source-phase lenses.
-- A throwing applicability — a module's or a consumer's — is a defect, never a
-  program state: the offender is treated as not opted in, a loud
-  development-mode report names it, and the settle continues. A throwing or
-  rejecting `build` is a defect too, and it ends its settle with no active
-  embodiment — the none branch — with a report; no second build is attempted for
-  that settle.
-- A fence naming a module that did not opt in, or an id no roster entry carries,
-  is ignored with a development-mode report; the default choice applies.
-- A session choice among opted-in modules applies while its module opts in and
-  is not forgotten when it does not.
-- A lens declaring a phase the active module does not publish attaches nowhere;
-  development reports it only when the lens's applicability said yes, and a
-  focus request naming it falls back to normal rendering.
-- Phase names are scoped to the active module and `source` is reserved. A
-  duplicate name, a published `source`, or an edge naming an unpublished phase
-  is a module defect: reported, and the module treated as not opted in. A module
-  with no phases has no edge. The number of phases has no domain — no copy,
-  count or type may assume one.
-- The intake's development-mode reports are exactly these: a throwing or
-  rejecting applicability or build; a lens declaring an unpublished phase when
-  its applicability said yes; a malformed module declaration; a fence naming a
-  module that is not there; a stated goal the module does not publish. The
-  suffix rule needs none — the barring edge made it unbreakable.
+- A build's embodiment arrives when the build completes; a load superseded
+  before then never becomes active, and what the orchestrator shows while a
+  build is pending is its own.
+- A throwing or rejecting `build` is a defect, never a program state: a loud
+  development-mode report names the module, and no second build is attempted for
+  that load.
+- Phase names are scoped to the module. A duplicate name, or an edge naming an
+  undeclared phase, is a module defect. The number of phases has no domain — no
+  copy, count or type may assume one.
+- What a lens raises is an embodiment a module built: the brand is how that is
+  recognised, and nothing else makes one.
 
 ## Conformance
 
-The join contract is a behavioural bar, and the spine has no runtime to test it
-with, so the bar is a **conformance suite**: under `tests/conformance/`, one
-spec module per clause, each a describe-registering factory over an injected
-embodiment module — the pattern of the engine's agnostic tier, whose spec
-modules carry no `.test.ts` suffix so the unit project never collects them on
-their own — registered by every module's own tests, so a clause that one
+The join contract is a behavioural bar, and the kind has no runtime to test it
+with, so the bar is a **conformance suite**: under `tests/`, a registering
+factory over an injected embodiment module and the build inputs its language
+supplies, which carries no `.test.ts` suffix so the unit project never collects
+it on its own — registered by every module's own tests, so a clause that one
 language satisfies and another does not fails the second language's run and no
-other. A spec module awaits `build`, so one body serves a direct and a promised
-build alike. One clause the suite cannot check is said so in the contract (the
-phase order's monotonicity); every other clause is a spec module. The spine's
-own suite, `tests/type-contracts.test.ts`, pins the contract's type-level claims
-— what the compiler can be made to refuse, and the limits it cannot — and is
-live-green: a types-only contract has no behaviour to bank skipped.
+other. The factory awaits `build`, so one body serves a direct and a promised
+build alike. It has a case for a module that offers no evaluator.
+
+What the suite cannot check is said so here: the phase order's monotonicity;
+that published copy carries no machine vocabulary; and, against a language with
+nothing to translate, the clauses on the posture and on a pack — those are
+proven by the first language that has a pack. Every other clause is a case of
+the factory. The kind's own suite, `tests/type-contracts.test.ts`, pins the
+contract's type-level claims — what the compiler can be made to refuse, and the
+limits it cannot.
 
 ## What lives here
 
-| File                                                                          | Audience       | What it is                                                                       |
-| ----------------------------------------------------------------------------- | -------------- | -------------------------------------------------------------------------------- |
-| `README.md` (this)                                                            | contributors   | the spine's domain model and glossary                                            |
-| [`DOCS.md`](./DOCS.md)                                                        | developers     | the architectural sketch: the data's journey and the constraints on every module |
-| [`types.ts`](./types.ts)                                                      | every consumer | the contract — the snippet, the module, the embodiment, the two applicabilities  |
-| `tests/type-contracts.test.ts`                                                | implementers   | the type-level claims, live-green                                                |
-| `tests/conformance/`                                                          | implementers   | the behavioural bar, one spec module per clause, registered by each module       |
-| [`languages/js/embodiments/js/`](../../languages/js/embodiments/js/README.md) | contributors   | the JavaScript embodiment module, with its own documents, twins and tests        |
+| File                                  | Audience       | What it is                                                                       |
+| ------------------------------------- | -------------- | -------------------------------------------------------------------------------- |
+| `README.md` (this)                    | contributors   | the kind's domain model and glossary                                             |
+| [`DOCS.md`](./DOCS.md)                | developers     | the architectural sketch: the data's journey and the constraints on every module |
+| [`data-model.md`](./data-model.md)    | every holder   | the data twin: who holds an embodiment, for how long, and what is ground in it   |
+| [`types.ts`](./types.ts)              | every consumer | the contract — the module, the build input, the embodiment, the evaluation       |
+| `tests/type-contracts.test.ts`        | implementers   | the type-level claims                                                            |
+| `tests/describe-embodiment-module.ts` | implementers   | the behavioural bar, registered by each module's own tests                       |
+| `pl/<id>/embodiments/<module id>/`    | contributors   | each language's modules, with their own documents, twins and tests               |
 
-## Glossary — the spine's terms
+## Glossary — the kind's terms
 
 The package glossary owns the shared meanings; these entries add the mechanics
-the spine owns.
+the kind owns.
 
-- **snippet** — the raw program passed in: `source`, `lang` where a language is
-  listed, `goal` where the language has one — as listed, unresolved: what every
-  module's applicability reads.
-- **resolved snippet** — the snippet with its `goal` decided against the chosen
-  module's goals — the key always present, `undefined` where the language has no
-  goal axis: what `build` receives, and what a consumer receives beside an
-  active embodiment. A subtype of the snippet, never the reverse.
-- **language** — what a snippet is written in, named by its id string (`lang`).
-  The registered record — id, label, grammar key — and its table are the
-  orchestrator's; the spine carries the id only.
-- **goal** — a language-owned axis of how the program is read, published by the
-  module with a default. The JavaScript module's goals are `module` and
-  `script`, its snippet type.
-- **embodiment module** — the passive object under a language directory: `id`,
-  `label`, `phases`, `goals`, `applicability`, `build`, `guard`. Not a study
-  utility: it has no main operation, it produces what the utilities consume.
-- **builder** — the module's `build`: resolved snippet in, frozen embodiment
-  out, directly or behind a promise; never a throw, never a rejection, always a
+- **embodiment module** — the passive object under a language's `embodiments/`:
+  `id`, `pl`, `phases`, `build`, `guard`. It has no main operation of its own
+  beyond the build: it produces what every consumer reads.
+- **module id** — a module's identity within its language; the default module's
+  is the language's id.
+- **build input** — what `build` takes: the snippet, the pack or `null`, and the
+  untranslated posture.
+- **builder** — the module's `build`: a build input in, frozen embodiment out,
+  directly or behind a promise; never a throw, never a rejection, always a
   settlement; tolerant of overlapping calls; pure.
+- **untranslated posture** — what a build does with a code element its pack
+  leaves untranslated: `error` (a stage cause; the default), `warn` or
+  `pass-through` (the element stays in English and is listed).
 - **guard** — the module's type guard over `facts`: the one way the opaque
-  member is narrowed, by the module that produced it.
-- **embodiment** — what a builder returns: the barring edge and the opaque
-  facts, deep-frozen. Nothing else — copy lives on the module's phase specs and
-  on the cause, the study lives in the orchestrator.
-- **active embodiment** — the one embodiment built this settle; every consumer
-  opts in against it, and no other exists.
+  member is narrowed, by the module that produced it. One per module.
+- **embodiment** — what a builder returns, deep-frozen and branded: the snippet
+  and the module id, the canonical source and the map, the phases, the barring
+  edge, the opaque facts, the evaluations, the features, and the pack and
+  posture it was built with.
+- **brand** — the mark the one freezing function leaves on an embodiment, by
+  which anything handed one can tell it was built.
 - **phase** — a place a learner stops to study, named by the module in its own
-  vocabulary; `source` is the orchestrator's station and precedes every module
-  phase.
+  vocabulary.
 - **phase spec** — a phase's name, its label, and its authored short label: the
   module's static declaration of one phase.
 - **accessibility** — whether a phase is open or barred, read off the barring
   edge: barred from the edge's phase on, open before it.
 - **barring edge** — the embodiment's one value for accessibility: the first
   barred phase and the cause that bars it, or nothing; never the phase that
-  studies the failed stage. The orchestrator draws it between stations, and its
-  glossary entry of the same name names that boundary.
+  studies the failed stage.
 - **stage** — one step of a module's own derivation, in its own vocabulary; not
-  necessarily a phase.
-- **stage cause** — what a failed stage publishes: `stage`, `framing`,
-  `message`, and the machine's `offset` and `position` where it reports them.
+  necessarily a phase. A **phase** is declared, shown and barred; a stage is
+  run, and may fail.
+- **canonicalizing** — the first stage of every build: the source as written
+  into canonical source, with the entwinement map between them.
+- **stage cause** — what a failed stage publishes: `stage`, `framing`, and the
+  `span` where the machine reports one.
 - **framing** — the learner-facing words a module authors around a stage's
   machine message; required on every cause.
 - **facts** — the module's own truth about the program, opaque on the envelope
-  and opened by the guard. The JavaScript module names its value **Facts**.
-- **applicability** — the opt-in predicate: a module's reads the snippet alone
-  (`SnippetApplicability`); a consumer's reads the snippet and the active
-  embodiment where one was built (`Applicability`). "Opts in" is its verb.
-- **consumer** — a lens, an evaluator or a language level: anything that opts in
-  against the pair `(snippet, embodiment)` and reads what a module built.
-- **language-blind / language-bound consumer** — a consumer that answers from
-  the snippet alone serves every language; one that reads a module's facts
-  serves that module and answers `false` to every other embodiment.
+  and opened by the guard.
+- **evaluation** — what an embodiment carries for one accepted evaluator: the
+  run, closed over the program, not yet started, beside its machine's initial
+  state.
+- **consumer** — a lens or a language level: anything that reads what a module
+  built.
+- **language-blind / language-bound consumer** — a consumer that reads only what
+  the envelope types serves every language; one that reads a module's facts
+  serves that module and finds its guard rejecting every other embodiment.
 - **machine vocabulary** — the package's own words (`embodiment`, `lens`,
   `applicability`, the data names of phases and stages …) that no learner-facing
-  string may carry — the word "phase" itself passes; the orchestrator's
-  `has-machine-vocabulary` test is the rule's one home, and published copy
-  answers to it.
-- **spine** — a region's contract root: the README, `types.ts` and DOCS every
-  module or kind under it implements — the lens spine, the level spine, this
-  one.
-- **station** — the orchestrator's word for a phase as its rail renders it;
-  defined in [`orchestrate/`](../../orchestrate/README.md), used here only to
-  say what a module does not own.
-- **roster** — an ordered, append-only collection the orchestrator composes,
-  built-in entries before injected ones, collisions loud: there are three —
-  embodiment modules, lenses, language levels.
-- **fence** — the code fence in curriculum markdown that brings a snippet in: it
-  lists the initial language and may name the module to build.
+  string may carry — the word "phase" itself passes.
 - **freeze exception** — an object reachable from an embodiment that the module
   holds but does not own — a process-global the parser shares across every
-  parse, say — which the module's freeze must not reach and its documents name.
-- **conformance suite** — the behavioural bar under `tests/conformance/`: one
-  spec module per join-contract clause, registered by every module's tests.
-- **study** — the orchestrator's assembly of which lenses sit on which phase;
-  defined in [`orchestrate/`](../../orchestrate/README.md), never here.
+  parse, say — which the freeze must not reach and the module's documents name.
+- **conformance suite** — the behavioural bar under `tests/`: a registering
+  factory over the join contract's clauses, registered by every module's tests.
 
 ## Navigation
 
@@ -373,8 +400,11 @@ the spine owns.
   package glossary.
 - [`DOCS.md`](./DOCS.md) — the architectural sketch, the data flow and the
   structural constraints.
+- [`data-model.md`](./data-model.md) — the data twin.
 - [`types.ts`](./types.ts) — the contract.
-- [`languages/js/embodiments/js/`](../../languages/js/embodiments/js/README.md)
-  — the JavaScript embodiment module.
-- [`../../orchestrate/`](../../orchestrate/README.md) — the study, the rosters,
-  the language table, the intake.
+- Sibling kinds an embodiment is made of: [`../snippet/`](../snippet/README.md),
+  [`../features/`](../features/README.md), [`../map/`](../map/README.md),
+  [`../message/`](../message/README.md), [`../pack/`](../pack/README.md),
+  [`../evaluators/`](../evaluators/README.md), [`../nm/`](../nm/README.md).
+- Its readers: [`../levels/`](../levels/README.md),
+  [`../lenses/`](../lenses/README.md).

@@ -1,81 +1,78 @@
 /**
- * The embody spine's contract: the snippet a module opts in on, the module
- * every language directory exports, the embodiment a build returns, and the
- * two applicabilities. README.md carries the domain model, the join contract
- * and the glossary; DOCS.md carries the architectural sketch this file locks.
+ * The embodiment kind's contract: the module every language exports, what its
+ * build takes, the embodiment a build returns, and the evaluation an
+ * embodiment carries. README.md carries the domain model, the join contract
+ * and the glossary; data-model.md carries who holds an embodiment and for how
+ * long; DOCS.md carries the architectural sketch this file locks.
  *
- * This file imports nothing: no parser, no component library, no editor type
- * crosses the spine. A language's own shapes live in its module's `types.ts`
- * (`js/types.ts` is the JavaScript module's), and reach a consumer only
- * through that module's guard.
+ * This file imports its sibling kinds, type-only, and nothing else: no
+ * parser, no component library, no editor type crosses it. A language's own
+ * shapes live in that language's directory, and reach a consumer only through
+ * its module's guard.
  */
+
+import type { EvaluatorRefusal, ExecutionBase } from '../evaluators/types.js';
+import type { FeatureId, Features } from '../features/types.js';
+import type { EntwinementMap, Span } from '../map/types.js';
+import type { Message, ResolvedMessage } from '../message/types.js';
+import type { NotionalMachineId } from '../nm/types.js';
+import type { Pack } from '../pack/types.js';
+import type { ProgrammingLanguageId, Snippet } from '../snippet/types.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Names
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * The id string of a registered language — `js`, `scm` — as a snippet lists
- * it. The registered record (id, label, grammar key) and its table are the
- * orchestrator's; the spine carries the id alone, and no module declares
- * which ids it serves (human ruling 2026-09-17: language is a matter for a
- * module's applicability and its guard).
+ * The id of an embodiment module, unique within its programming language. A
+ * language's default module carries the language's own id.
  */
-export type LanguageId = string;
+export type ModuleId = string;
 
 /**
- * A goal name a module publishes: a language-owned axis of how the program
- * is read. The JavaScript module's goals are `module` and `script`.
- */
-export type Goal = string;
-
-/**
- * A phase name in a module's own vocabulary. `source` is the orchestrator's
- * station and no module publishes it; names are scoped to the active module.
+ * A phase name in a module's own vocabulary. Names are scoped to the module
+ * that declares them, and the contract reserves none.
  */
 export type PhaseName = string;
 
 /**
  * A stage name in a module's own vocabulary — one step of its derivation. A
- * stage is not a phase: a module may derive something no phase shows (human
- * ruling 2026-09-17).
+ * stage is not a phase: a module may derive something no phase shows.
  */
 export type StageName = string;
 
 // ─────────────────────────────────────────────────────────────────────────────
-// The snippet
+// What a build takes
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * The raw program passed in for study, as every module's applicability reads
- * it: `lang` where a language is listed — the orchestrator never invents one,
- * and every module's applicability runs whatever `lang` is (human ruling
- * 2026-09-17) — and `goal` as listed, unresolved. An applicability does not
- * depend on `goal`: at this position it may name another module's goal, or
- * nothing.
+ * What a build does with a code element its pack leaves untranslated.
  *
- * `goal` admits an explicit `undefined` so that a resolved snippet, whose
- * `goal` key is always present, is assignable here.
+ * @remarks
+ * `error`, the default, makes it a stage cause at canonicalizing. Under `warn`
+ * and `pass-through` the element stays in English, canonicalizing goes on, and
+ * the embodiment lists it. How each of those two is shown is the
+ * orchestrator's; a build treats them alike.
  */
-export type Snippet = {
-	readonly source: string;
-	readonly lang?: LanguageId;
-	readonly goal?: Goal | undefined;
-};
+export type UntranslatedPosture = 'error' | 'warn' | 'pass-through';
 
 /**
- * The snippet with its goal decided against the chosen module's goals: what
- * `build` receives, and what a consumer receives beside an active embodiment.
- * The key is always present — that presence is what "decided" means — and
- * `undefined` says the language has no goal axis. Resolved once per settle,
- * after the module is chosen: a stated goal the module publishes stands, an
- * absent or unpublished one resolves to the module's default. A resolved
- * snippet is a snippet; a snippet is not a resolved one.
+ * What `build` takes: the snippet, the pack for its `pl` and `hl`, and the
+ * untranslated posture.
+ *
+ * @remarks
+ * `pack` is `null` for English, for a language with nothing to translate, and
+ * where none could be fetched; it is fetched before the build, never inside
+ * it, so the build stays pure. An absent `posture` is `error`. `snippet` is
+ * typed as the base snippet, so whatever calls a build without knowing the
+ * language can: the module reads its language's own fields off it, a missing
+ * one at its default, and the embodiment carries the snippet with those
+ * fields resolved.
  */
-export type ResolvedSnippet = {
-	readonly source: string;
-	readonly lang?: LanguageId;
-	readonly goal: Goal | undefined;
+export type BuildInput = {
+	readonly snippet: Snippet;
+	readonly pack: Pack | null;
+	readonly posture?: UntranslatedPosture;
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -85,53 +82,103 @@ export type ResolvedSnippet = {
 /**
  * One phase as a module declares it — static, the same for every snippet:
  * its name, the label a learner reads, and an authored short label (never a
- * truncation). Both labels are learner copy and carry no machine vocabulary
- * (README § The join contract, clause 8).
+ * truncation). Both labels are messages of the language's own, and carry no
+ * machine vocabulary.
  */
 export type PhaseSpec = {
 	readonly name: PhaseName;
-	readonly label: string;
-	readonly shortLabel: string;
+	readonly label: Message;
+	readonly shortLabel: Message;
 };
 
 /**
- * A place in the source as the machine reports it — plain fields, never a
- * parser's own position object.
+ * One phase as an embodiment carries it: the module's phase spec with its
+ * copy resolved in the snippet's human language.
  */
-export type SourcePosition = {
-	readonly line: number;
-	readonly column: number;
+export type Phase = {
+	readonly name: PhaseName;
+	readonly label: ResolvedMessage;
+	readonly shortLabel: ResolvedMessage;
 };
 
 /**
  * What a failed stage publishes: the stage that failed, in the module's own
- * vocabulary; the learner-facing `framing` the module authors around the
- * machine's words — required, because a stage name is machine vocabulary no
- * surface may draw and the orchestrator has no words of its own for a stage
- * it does not know (human ruling 2026-09-17); the machine's `message`,
- * verbatim; and the place, where the machine reports one — `offset` in
- * UTF-16 code units, the package's one span currency.
+ * vocabulary; the learner-facing `framing` — required, because a stage name
+ * is machine vocabulary no surface may draw and the orchestrator has no words
+ * of its own for a stage it does not know; and the place, where the machine
+ * reports one.
+ *
+ * @remarks
+ * `framing` is a message of the language's own, resolved in the snippet's
+ * human language; the machine's own words ride inside it as a `value` slot.
+ * `span` indexes the canonical source, in UTF-16 code units.
  */
 export type StageCause = {
 	readonly stage: StageName;
-	readonly framing: string;
-	readonly message: string;
-	readonly offset?: number;
-	readonly position?: SourcePosition;
+	readonly framing: ResolvedMessage;
+	readonly span?: Span;
 };
 
 /**
- * The embodiment's one value for accessibility (human ruling 2026-09-17):
- * the first phase that needed a failed stage's result, and the cause. Every
- * phase from `from` on is barred with that cause; every phase before it is
- * open. A stage's failure never bars the phase that studies it — the edge
- * falls on the first phase after it that depends on the stage's result.
- * Barring is a suffix by construction: nothing is normalised at intake, and
- * a module orders its phases so that none precedes one it depends on.
+ * The embodiment's one value for accessibility: the first phase that needed a
+ * failed stage's result, and the cause. Every phase from `from` on is barred
+ * with that cause; every phase before it is open. A stage's failure never
+ * bars the phase that studies it — the edge falls on the first phase after it
+ * that depends on the stage's result. Barring is a suffix by construction:
+ * nothing is normalised at intake, and a module orders its phases so that
+ * none precedes one it depends on.
  */
 export type BarringEdge = {
 	readonly from: PhaseName;
 	readonly cause: StageCause;
+};
+
+/**
+ * One code element a build left in English because its pack does not
+ * translate it: the feature, and where it stands in the canonical source.
+ */
+export type UntranslatedElement = {
+	readonly feature: FeatureId;
+	readonly span: Span;
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The evaluation
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * What an embodiment carries for one evaluator whose applicability accepted
+ * the program: the run, closed over the program, not yet started, beside the
+ * state a run starts from.
+ *
+ * @remarks
+ * `name` is the evaluator's and `nm` the notional machine it emits, or `null`
+ * for one that emits none. `run` answers as the evaluator's `main` does —
+ * with its handle, or a refusal as data — and the events its handle delivers
+ * are shown events: labels resolved in the snippet's human language, spans
+ * projected onto the source as written. Creation is inert: nothing runs
+ * before the handle is first consumed.
+ *
+ * `initialState` is the state a run of the named machine starts from, derived
+ * by the language as it sees fit and moved only by that machine's own
+ * functions; it is `null` where `nm` is `null`.
+ *
+ * `TFilter` is the machine's event-filtering configuration, which the lens
+ * that runs the evaluation supplies; an absent one emits everything. The bare
+ * `Evaluation` names the shape only: its `run` takes no filter and answers
+ * with the settle base. A lens that draws a machine checks `nm` and asserts
+ * the evaluation to that machine's filter, events and state: no type ties a
+ * machine id to its types.
+ */
+export type Evaluation<
+	TFilter = never,
+	THandle extends ExecutionBase<unknown> = ExecutionBase<unknown>,
+	TState = unknown,
+> = {
+	readonly name: string;
+	readonly nm: NotionalMachineId | null;
+	readonly initialState: TState;
+	readonly run: (filter?: TFilter) => THandle | EvaluatorRefusal;
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -139,89 +186,88 @@ export type BarringEdge = {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * What a build returns, deep-frozen by the module that built it (human
- * ruling 2026-09-17: the builder freezes what it built, stopping only at the
- * freeze exceptions its documents name).
+ * What a build returns, deep-frozen and branded by the one function every
+ * module passes its result through, stopping only at the freeze exceptions
+ * the module's documents name.
  *
  * @remarks
- * Two members and nothing else. `barringEdge` is accessibility, as one value
- * or `null` — `null` says every phase is open. `facts` is the module's own
- * truth about the program, `unknown` on the envelope: the orchestrator routes
- * it sealed and never reads it; a consumer opens it only through the module's
- * guard, re-narrowing on every read that crosses a function boundary. A
- * module publishes `Embodiment<ItsFacts>`, which is assignable to the bare
- * `Embodiment` — so a heterogeneous roster types.
+ * `snippet` is the snippet as handed, the language's own fields resolved, and
+ * `module` the id of the module that built it: an embodiment is
+ * self-describing. `canonicalSource` is the program in English and `map` the
+ * entwinement map between it and `snippet.source`; where nothing was
+ * translated the two texts are the same and the map is the identity, and
+ * where canonicalizing failed `canonicalSource` is the source as written.
+ * `phases` are the module's, in order, their copy resolved. `barringEdge` is
+ * accessibility, as one value or `null` — `null` says every phase is open.
+ *
+ * `facts` is the module's own truth about the program, `unknown` on the
+ * envelope: the orchestrator carries it sealed and never reads it; a consumer
+ * opens it only through the module's guard, re-narrowing on every read that
+ * crosses a function boundary. `evaluations` holds one entry per evaluator
+ * that accepted the program. `features` is the program's features list.
+ *
+ * `pack` and `posture` are the ones the build was handed — `posture` `error`
+ * where none was — so that whoever holds an embodiment can build again in the
+ * same languages; `untranslated` lists what canonicalizing left in English
+ * under `warn` or `pass-through`, and is empty under `error`.
+ *
+ * No level verdict is here: a build runs no level.
+ *
+ * A module publishes `Embodiment<ItsFacts, ItsSnippet>`, which is assignable
+ * to the bare `Embodiment` — so whatever holds embodiments of several
+ * languages types.
  */
-export type Embodiment<Facts = unknown> = {
+export type Embodiment<Facts = unknown, TSnippet extends Snippet = Snippet> = {
+	readonly snippet: TSnippet;
+	readonly module: ModuleId;
+	readonly canonicalSource: string;
+	readonly map: EntwinementMap;
+	readonly phases: ReadonlyArray<Phase>;
 	readonly barringEdge: BarringEdge | null;
 	readonly facts: Facts;
+	readonly evaluations: ReadonlyArray<Evaluation>;
+	readonly features: Features;
+	readonly pack: Pack | null;
+	readonly posture: UntranslatedPosture;
+	readonly untranslated: ReadonlyArray<UntranslatedElement>;
 };
-
-// ─────────────────────────────────────────────────────────────────────────────
-// The two applicabilities
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * A module's opt-in: cheap, synchronous, never a parse, over the snippet
- * alone. Reading only the snippet is a conformance obligation, not a type
- * fact — the type system admits a second optional parameter and refuses only
- * a required one (human ruling 2026-09-17: two applicability types, one per
- * stage).
- */
-export type SnippetApplicability = (snippet: Snippet) => boolean;
-
-/**
- * A consumer's opt-in — a lens's, an evaluator's, a language level's — over
- * the snippet and the active embodiment where one was built. A snippet-only
- * applicability is assignable here, so a language-blind consumer keeps the
- * narrower form and serves every language. One limit the type cannot state:
- * beside an embodiment the snippet handed over is the resolved one, and no
- * overload ties the two parameters together — a consumer that reads `goal`
- * beside an embodiment may rely on it being decided, and the type says only
- * that a snippet arrived.
- */
-export type Applicability = (
-	snippet: Snippet,
-	embodiment?: Embodiment,
-) => boolean;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The embodiment module
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * What every language directory exports: a passive object — data and pure
- * functions, never an actor. The module's public surface is this object and
- * the module's own `types.ts`; importing an implementer beside them is
- * outside the contract.
+ * What every directory under a language's `embodiments/` exports: a passive
+ * object — data and pure functions, never an actor. The module's public
+ * surface is this object and the module's own types; importing an implementer
+ * beside them is outside the contract.
  *
  * @remarks
- * `phases` is the module's static declaration, the same for every snippet,
- * so the rail never changes shape while a learner types in one language.
- * `goals` is optional; where present it holds at least one name and the
- * first is the default. `build` returns the embodiment directly or behind a
- * promise — any thenable, which is what `PromiseLike` admits (human ruling
- * 2026-09-17: a build may be asynchronous); it never
- * throws, never rejects and always settles — a failure is a stage cause on
- * the embodiment; it may be called again for a later settle before an
- * earlier call settles, so a module tolerates overlapping builds or
- * serialises them; and it is pure, so the orchestrator may discard a
- * superseded settle's result with nothing left behind. `guard` is required
- * (human ruling
- * 2026-09-17): it accepts the facts the module's own build produced and
- * rejects every other module's — the property every consumer's narrowing
- * rests on, conformance-tested. The members are readonly function
- * properties, never methods, so parameter variance keeps the roster
- * assignability signal the evaluators' contract established.
+ * `id` is unique within the language `pl` names. `phases` is the module's
+ * static declaration of its whole lifecycle, the same for every snippet, so
+ * the lifecycle never changes shape while a learner types in one language.
+ * `build` returns the embodiment directly or behind a promise — any thenable,
+ * which is what `PromiseLike` admits; it never throws, never rejects and
+ * always settles — a failure is a stage cause on the embodiment; it may be
+ * called again before an earlier call settles, so a module tolerates
+ * overlapping builds or serialises them; and it is pure, so a superseded
+ * build's result may be discarded with nothing left behind. `guard` accepts
+ * the facts the module's own build produced and rejects every other module's
+ * — the property every consumer's narrowing rests on, conformance-tested.
+ * The members are readonly function properties, never methods. A module
+ * publishing its own facts and snippet types is assignable to the bare
+ * `EmbodimentModule`, so whatever holds the modules of several languages
+ * types.
  */
-export type EmbodimentModule<Facts = unknown> = {
-	readonly id: string;
-	readonly label: string;
+export type EmbodimentModule<
+	Facts = unknown,
+	TSnippet extends Snippet = Snippet,
+> = {
+	readonly id: ModuleId;
+	readonly pl: ProgrammingLanguageId;
 	readonly phases: ReadonlyArray<PhaseSpec>;
-	readonly goals?: readonly [Goal, ...Goal[]];
-	readonly applicability: SnippetApplicability;
 	readonly build: (
-		snippet: ResolvedSnippet,
-	) => Embodiment<Facts> | PromiseLike<Embodiment<Facts>>;
+		input: BuildInput,
+	) => Embodiment<Facts, TSnippet> | PromiseLike<Embodiment<Facts, TSnippet>>;
 	readonly guard: (facts: unknown) => facts is Facts;
 };

@@ -1,0 +1,43 @@
+# bare — the smallest embodiment module
+
+A second module of `minimal`, and the smallest one the embodiment contract
+admits: it shows a program's text and reads nothing of it. It exists so that the
+contract's conformance suite is proven against a module that offers no
+evaluator, names no notional machine and declares no program type — which is
+what a language with no evaluation is.
+
+No DOCS.md: no data crosses this module's files.
+
+## Its lifecycle
+
+One phase, `text`: the program as written. Canonicalizing is the identity, as
+for every `minimal` program, and no other stage runs, so no build of this module
+has a barring edge.
+
+## What it builds
+
+- **facts** — the length of the text, in UTF-16 code units
+  ([`BareFacts`](../../types/bare-facts.ts)).
+- **features** — none: it reads no number.
+- **evaluations** — none.
+- **the rest of the envelope** as the contract states it: the snippet and the
+  module id, `bare`; the canonical source and the identity map; the one phase
+  with its label resolved; the pack and the posture as handed; nothing left
+  untranslated.
+
+Its build returns behind a promise, where the default module's returns directly,
+so the conformance suite is proven against both shapes; it passes its result
+through the package's `freezeAndBrand`.
+
+## Its guard
+
+`isBareFacts` accepts a value of the facts' shape — a length that is a whole
+number, and no other member — and rejects everything else, the default module's
+facts among it.
+
+## Navigation
+
+- Parent: [`../README.md`](../README.md) — the language's embodiment modules.
+- The contract:
+  [`../../../../contracts/embodiments/`](../../../../contracts/embodiments/README.md)
+  — § Evaluations says why a module with none conforms.

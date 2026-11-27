@@ -1,14 +1,13 @@
-# language-levels
+# levels
 
 Language levels as passive, consultable libraries. A level is a curated slice of
-JavaScript packaged as data and pure functions: a validator over the parse
-facts, the snippet types it admits, reference and notional-machine
-documentation, editor-support data, and semantic-model builders. A level
+a programming language packaged as data and one pure function: a judgement over
+a whole embodiment, and the catalogs that word what it reports. A level
 **answers when consulted — it is never a plugin and never an actor** — and
 levels never ship lenses.
 
-The package [README](../../README.md) owns what a language level, the
-none-state, and strict/warn mean; this document owns the level contract's
+The package [README](../../README.md) owns what a language level, a verdict, the
+chosen level and warn/block mean; this document owns the level contract's
 mechanics.
 
 ## What lives here
@@ -16,158 +15,164 @@ mechanics.
 ```text
 contracts/levels/
   README.md       this file — the level contract's mechanics + navigation
-  DOCS.md         the region's architectural sketch
-  types.ts        the level spine — the contract every level satisfies
+  DOCS.md         the kind's architectural sketch
+  types.ts        the contract every level satisfies
+  tests/          the kind's type-level claims, and the conformance suite
+                  every level's own tests register
 ```
 
-The levels themselves live with their language, under `languages/<id>/levels/` —
-[`jej/`](../../languages/js/levels/jej/README.md) and
-[`scaffold/`](../../languages/js/levels/scaffold/README.md) under
-`languages/js/levels/` — since the layout transport of 2026-09-21/22. A level is
-a projection of its language's notional machine, "a filter on static code for
-the orchestrator to gate" that defines a sub-language, not a different language
-(human ruling 2026-09-21); U5's Phase 0 states the rule here.
+The levels themselves live with their language, under `pl/<id>/levels/`. A level
+defines a sub-language, not a different language: a filter on the code a learner
+wrote, for the orchestrator to warn or block on. It carries no events and no
+machine; levels and evaluators are independent axes, many to many.
 
-## The level spine
+## The level contract
 
-Every level exports one object satisfying the spine:
+Every level exports one object satisfying the contract:
 
-- **key** — the level's registry identity. The empty key is reserved for the
-  none-state: its selector entry is a label, not a level, and no level may claim
-  it. Injection is append-only; a key collision is a loud composition error.
-- **label** — the level's display name in the selector.
-- **validate** — pure and synchronous: the parse facts in, violations out. It
-  never parses and never derives scopes — one parse truth, one scope analysis —
-  and it is never consulted about a program that does not parse or whose scope
-  analysis did not complete (a failed parse or scope-analysis stage leaves the
-  parse facts unconstructible): the undetermined verdict is the caller's,
-  produced without consulting any level.
-- **snippetTypes** — the snippet types the level admits, spoken in a local
-  `'script' | 'module'` vocabulary that structurally mirrors the package's —
-  never imported from embody. Whether the current type is admitted is the
-  orchestrator's check, made the same way as code conformance.
-- **docs** — reference and notional-machine documentation; consumed by the
-  selector's hover and by level-aware lenses.
-- **editorSupport** — data, never editor code, in three channels: completion,
-  hover documentation, format options. One generic editor adapter consumes the
-  data when the level is selected, and the channels' inner shapes belong to that
-  adapter's contract. Lint diagnostics are **not** here: they are a presentation
-  adapter over the same validate result — never a second validation source.
-- **models** — semantic-model builders, one exported builder per model: per-use
-  construction, single algorithmic truth. Each builder's input and output belong
-  to the level — the spine keys the record; the shapes are known to the lenses
-  and evaluators that import the level directly. (A realm model needs no program
-  at all; a trace interpretation reads execution; a scope narrowing reads the
-  embodiment's environment fact — one input type fits none of them.)
+- **id** — the level's identity, unique within its programming language. A
+  level's id is per language: two languages may each have a level of the same
+  id, and they are two levels.
+- **pl** — the id of the programming language it judges.
+- **label** — the level's display name, as a [message](../message/README.md) of
+  its language's, worded by the level's catalogs.
+- **judge** — pure, synchronous and total: a whole embodiment in, a
+  **judgement** out. It never reads the source again and never derives what the
+  build already derived — one truth about the program, the embodiment's.
+- **catalogs** — its language's catalogs for the level's label and for every
+  message its report can carry, one per human language, the English one
+  complete. The ids are the language's; the level carries the catalogs so that
+  whoever runs it can word what it returns.
 
 The shape, compactly (the full contract with its doc-comments is
 [`types.ts`](./types.ts)):
 
 ```ts
-type LanguageLevel = {
-	key: string; // '' reserved for the none-state
-	label: string;
-	validate: (facts: ParseFacts) => ReadonlyArray<Violation>;
-	snippetTypes: ReadonlyArray<SnippetType>;
-	docs: LevelDocs;
-	editorSupport: EditorSupport;
-	models: ModelBuilders;
+type Level = {
+	id: LevelId; // per programming language
+	pl: ProgrammingLanguageId;
+	label: Message;
+	judge: (embodiment: Embodiment) => Judgement;
+	catalogs: ReadonlyArray<Catalog>;
 };
+type Judgement = { verdict: Verdict; report: ReadonlyArray<ReportEntry> };
+type Verdict = 'yes' | 'no' | 'cannot-judge';
+type ReportEntry = Message & { span: Span };
 ```
+
+## The judgement
+
+A level's `judge` reads **a whole embodiment**: its features list, its canonical
+source, and its own language's facts, opened through the guard of the module
+that built it. So a level can check more than which features appear — a function
+defined below the top level, say.
+
+It answers with a **verdict** and a **report**:
+
+- **`yes`** — the program stays inside the level. The report may still carry
+  entries, or be empty.
+- **`no`** — the program steps outside the level. The report says where.
+- **`cannot-judge`** — the level cannot tell. That is its answer for an
+  embodiment whose barring edge bars what the judgement needs — a program that
+  cannot be read has no reading to judge — and for an embodiment whose facts no
+  guard the level reads opens — another language's, or a module of its own
+  language it does not read. A typo never reads as a level violation.
+
+The three answers are the level's own to return: nothing upstream decides
+"cannot judge" for it, and `judge` is total — it returns one of the three for
+every embodiment it is handed, and never throws. No level held is an absence,
+not a fourth answer: with no level held nothing is judged.
+
+A **report entry** is where the program meets the level's edge: a message id of
+its language's with typed slots, and the span of canonical source it is about.
+An entry is returned **unworded**. The orchestrator resolves it through the
+language's catalogs, in the code's human language, and projects its span onto
+what the learner wrote through the embodiment's entwinement map. An entry
+carries no severity: it never blocks execution — what the orchestrator does on a
+"no" is global and its own, never a property of one entry.
 
 ## Consulted, never in charge
 
-A level is stateless and pure: the same parse facts produce the same violations,
-and callers own all memoization (one memoized validate per settle and per level,
-shared by the selector's fit marks, the gutter, and the enforcement mask — all
-of which live outside this region). Three consumers project the one validate
-result: the selector asks "any violations?", the gutter asks "where?", the mask
-asks "empty or not?" — the level answers once.
+A level is stateless and pure: the same embodiment produces the same judgement,
+and callers own all memoization. **The orchestrator runs it** — over an
+embodiment `build` returned or a lens raised, never inside `build` — and the
+verdict is session state, never on the embodiment. It runs the one level the
+learner holds, and no other.
 
-A level is present, never imposed. Every registered level gets a fit mark, but
-only the selected level — the host's initial choice or the learner's own — and
-only under the strict posture, masks anything. And a level is a slice, never a
-rung: nothing here ranks levels or moves a learner between them; progression
-belongs to the curriculum around the instrument.
+A level is present, never imposed. A verdict is never a lifecycle stage, never a
+build input and never the barring of a phase: a program that breaks the
+learner's level is still built whole, it reads, and its evaluators are offered.
+Lens and evaluator applicabilities never see a verdict or the chosen level. And
+a level is a slice, never a rung: nothing here ranks levels or moves a learner
+between them; progression belongs to the curriculum around the package. Nothing
+guarantees that a language's levels nest — a verdict speaks for the level judged
+and for no other.
 
 ## What a level ships — and never ships
 
-A registered level powers the level selector, the editor's support, and
-enforcement — identically whether it is built-in or injected. **Levels never
-ship lenses**: a level's machine-facing lenses come from that level's own
-author, importing the level directly. No level gets anything special from the
-architecture; JEJ is simply the first.
+A level ships its judgement and its catalogs. **Levels never ship lenses**: a
+lens gates on what a program is — its features, its facts — never on a level. No
+level gets anything special from the architecture; each is simply one of its
+language's.
 
-## One parse truth
+What a language attaches to its own levels beyond this contract — reference
+documentation, data for an editor, models of the machine the slice runs on — is
+that language's, typed in its own directory, and no contract member names it.
 
-validate consumes the **parsed values** — the token stream, the set-aside
-comments, the syntax tree, and the escape list the embodiment's parse and
-scope-analysis stages carry — never any stage envelope, never a second parse,
-and never a second scope analysis. `ParseFacts` is not a slice of the
-embodiment's Facts: it is the shared `lib/distilling` leaf's reduction of those
-values, published there and **re-exported** by this region rather than
-re-declared — one shape, one source. No type edge runs from levels into embody,
-and what keeps that true is that the publishing leaf types the vocabulary in the
-parser's own terms and imports nothing else. The escape list is the one scope
-resolution's, projected.
+## Conformance
+
+What no type holds is checked by the level conformance suite, a registering
+factory under `tests/` that every level's own tests call with the level and
+embodiments its language builds: `judge` returns one of the three answers and
+never throws; it leaves the embodiment untouched and answers the same twice;
+every entry's id is in the level's English catalog and every slot its template
+names is on the entry; every entry's span lies inside the embodiment's canonical
+source; an embodiment whose facts none of the level's guards opens is answered
+`cannot-judge`.
 
 ## Adding a level
 
-A level is one directory exporting one spine object:
+A level is one directory exporting one object:
 
 ```text
-language-levels/<key>/
-  README.md      what this level curates, for whom, on what notional machine
-  DOCS.md        why this slice — decisions + its own data flow
-  index.ts       the LanguageLevel object (default export)
-  types.ts       the level's own model types
-  …              validators, docs content, model builders — the level's business
+pl/<id>/levels/<level id>/
+  README.md      what this level curates, and for whom
+  index.ts       the Level object (default export)
+  …              its judgement, its catalogs, its types — the level's business
 ```
 
-A level ships no lenses — its machine-facing lenses come from you, its author,
-importing your level directly.
+A level imports its own language's embodiment modules for their guards and
+types, and nothing of another language, a lens or the orchestrator. It is listed
+in the orchestrator's registry by the orchestrator; a host adds none.
 
-Embedding sites inject levels through the language-levels prop — append-only,
-key collision loud, no replacement or shadowing of built-ins. The scaffolding
-level
-([`languages/js/levels/scaffold/`](../../languages/js/levels/scaffold/README.md))
-exercising that injection path is the recipe's executable exemplar; it is an
-injected-only artifact — never on the built-in roster, so it can never enter a
-production selector.
-
-## Glossary — region terms
+## Glossary — the kind's terms
 
 The package glossary owns the shared meanings; these entries add the mechanics
-this region owns.
+this kind owns.
 
-- **level key** — the registry identity; `''` is the reserved none-state key, a
-  label and not a level.
-- **ParseFacts** — the parsed values a validator consumes: the token stream, the
-  set-aside comments, the syntax tree, and the escape list. Values, never
-  envelopes.
-- **escape list** — the scope resolution's unresolved references: every name no
-  program scope declares, each carried with its name, its identifier node, and
-  its canonical path. The one scope input a validator reads; levels derive no
-  scopes of their own.
-- **Violation** — one place the program steps outside the level: the node type,
-  the machine-worded message, the source range, and the node's path. A violation
-  carries no severity: it never blocks execution — enforcement posture is global
-  and orchestrator-side, never per-violation.
-- **editor-support data** — what a level ships for the editor: the completion,
-  hover, and format channels. Data for the one generic adapter — never editor
-  code; the channels' inner shapes are the adapter's contract.
-- **model builder** — a pure function deriving one semantic model; one exported
-  builder per model, built at use time by the consumer. A builder's input and
-  output are the level's own — `docs.notionalMachine` is prose _about_ the
-  machine; the models are the machine _as data_.
+- **level id** — a level's identity within its programming language.
+- **judge** — a level's one function: a whole embodiment in, a judgement out;
+  pure, synchronous, total.
+- **judgement** — what `judge` returns: a verdict and its report.
+- **verdict** — one of three answers: `yes`, `no`, `cannot-judge`. The word is
+  the package's for a level's answer, and is used for nothing else.
+- **cannot judge** — the answer of a level that cannot tell: the program could
+  not be read as far as the judgement needs, or the embodiment's facts are ones
+  no guard the level reads opens.
+- **report** — the entries a judgement carries; it may be empty under any
+  verdict.
+- **report entry** — one place the program meets the level's edge: a message of
+  its language's with typed slots, and a canonical span. Unworded, and without
+  severity.
 
 ## Navigation
 
 - Package root: [`../../README.md`](../../README.md) — the domain model and the
   package glossary.
-- [`DOCS.md`](./DOCS.md) — this region's architectural sketch.
-- [`types.ts`](./types.ts) — the level spine: `LanguageLevel`, `ParseFacts`
-  (over acorn's own types, type-only), `Violation`, `SnippetType` (a local
-  structural mirror, never imported from embody), `EditorSupport`,
-  `ModelBuilders`.
+- [`DOCS.md`](./DOCS.md) — this kind's architectural sketch.
+- [`types.ts`](./types.ts) — the contract: `Level`, `LevelId`, `Judgement`,
+  `Verdict`, `ReportEntry`.
+- What a level reads: [`../embodiments/`](../embodiments/README.md) and
+  [`../features/`](../features/README.md). What its report is made of:
+  [`../message/`](../message/README.md) and [`../map/`](../map/README.md).
 - Each level's own directory documents that level.

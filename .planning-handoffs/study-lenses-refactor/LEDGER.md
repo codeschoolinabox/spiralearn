@@ -30,12 +30,12 @@ Paths are under `src/lib/study-lenses/` unless they start elsewhere.
 | Directory                                                                          | State       | Note                                                                                                                   |
 | ---------------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------- |
 | the package root — `README.md`, `DOCS.md`, `PEDAGOGY.md`, `machine-twin.md`, `ux/` | underway    | the package model and its twins                                                                                        |
-| `contracts/`                                                                       | underway    | holds `embodiments/`, `evaluators/`, `lenses/`, `levels/`; in the gate                                                 |
-| `lib/`                                                                             | not started | holds `local-llm/`, `utils/`; in the gate                                                                              |
+| `contracts/`                                                                       | underway    | holds the ten kinds, each a directory; in the gate                                                                     |
+| `lib/`                                                                             | not started | holds `local-llm/`, `utils/`; `embodiment-brand/` has its own row; in the gate                                         |
 | `components/`                                                                      | no claim    | the shelf as a whole carries no claim; each member has its own row                                                     |
-| `components/`, the adapter from a React component to a mount function              | not started | its folder is made with the contracts                                                                                  |
+| `components/`, the adapter from a React component to a mount function              | underway    | `components/create-react-mount/`; in the gate                                                                          |
 | `hl/`                                                                              | not started | not made                                                                                                               |
-| `pl/`                                                                              | not started | not made; each language adds its own rows when its directory is made                                                   |
+| `pl/` — its own file (`README.md`)                                                 | underway    | each language adds its own rows when its directory is made                                                             |
 | `lenses/` — its own files (`README.md`, `agent-lenses.concept.md`)                 | not started |                                                                                                                        |
 | `lenses/lib/`                                                                      | not started |                                                                                                                        |
 | `lenses/parsons/`                                                                  | not started |                                                                                                                        |
@@ -43,7 +43,7 @@ Paths are under `src/lib/study-lenses/` unless they start elsewhere.
 | `orchestrate/` — its own files                                                     | not started |                                                                                                                        |
 | `orchestrate/editor/`                                                              | not started | becomes `lenses/editor/`                                                                                               |
 | `orchestrate/event-bus/`                                                           | not started |                                                                                                                        |
-| `orchestrate/generator/`                                                           | not started | open line 13                                                                                                           |
+| `orchestrate/generator/`                                                           | not started | open line 12                                                                                                           |
 | `orchestrate/guide/`                                                               | not started |                                                                                                                        |
 | `orchestrate/level-ui/`                                                            | not started |                                                                                                                        |
 | `orchestrate/lib/`                                                                 | not started |                                                                                                                        |
@@ -60,6 +60,9 @@ Paths are under `src/lib/study-lenses/` unless they start elsewhere.
 | `src/pages/see-the-tree-preview.tsx`                                               | not started | imports Scheme's lens and embodiment module                                                                            |
 | `src/pages/slot-fill-preview.tsx`                                                  | not started | imports Scheme's lens and embodiment module                                                                            |
 | `src/theme/MDXComponents.js` and `spiralearn/sandbox/*/index.mdx`                  | not started | the site's wiring to the orchestrator; no type-check, unit test or lint rule follows its imports; the build reads them |
+| `lib/embodiment-brand/`                                                            | underway    | the function that freezes and brands an embodiment, and its guard; in the gate                                         |
+| `pl/minimal/`                                                                      | underway    | the contracts' test-only language; in the gate                                                                         |
+| `lenses/minimal/`                                                                  | underway    | the contracts' test-only lens; in the gate                                                                             |
 
 ## Open lines
 
@@ -125,14 +128,10 @@ it by the directory it sits in: the session that refactors that directory.
     above all, and `orchestrate/README.md` — cite the package's journeys by
     number. Journeys 1 to 9 keep their numbers; what each says has changed, so a
     citation is re-read at its directory's migration.
-12. **Whether a level may answer "cannot judge".** The package README keeps "a
-    typo never reads as a level violation — … the level honestly says it cannot
-    judge"; the level contract settles whether that is a third answer beside yes
-    and no.
-13. **Asking a model for a program.** The package README has it as a lens that
+12. **Asking a model for a program.** The package README has it as a lens that
     raises what the learner accepts; `orchestrate/generator/` is where it lives
     until the orchestrator or that lens is refactored.
-14. **The orchestrator's machine twin is unwritten.** The package's
+13. **The orchestrator's machine twin is unwritten.** The package's
     `machine-twin.md` models only what a host and a lens can observe — the
     door's and a lens's mounting lifecycle. The session's own machine — the
     selector row's narrowing, fetching and the unreachable root, the chosen
@@ -142,12 +141,58 @@ it by the directory it sits in: the session that refactors that directory.
     `git show af3b6d49:src/lib/study-lenses/machine-twin.md`: § States and
     transitions for the session's states and the selector row, § The machines
     nested in it for the chosen level, the translations root and history.
-15. **A learner layer of lens configuration, which the package model does not
+14. **A learner layer of lens configuration, which the package model does not
     have.** The package README's cascade is a lens's defaults, then the host's
     layers; a setting a learner changes inside a lens is that lens's own.
-    `contracts/lenses/README.md`, `contracts/lenses/types.ts` and
-    `orchestrate/types.ts` still describe a learner's layer, last in the cascade
-    —
+    `orchestrate/types.ts` still describes a learner's layer, last in the
+    cascade —
     `git grep -l -i -E "learner.s own changes|final layer" -- src/lib/study-lenses ':!*deprecated*'`
     — and `orchestrate/lib/composing/` resolves one. Each is brought to the
-    model when its directory is refactored, and none is ported across.
+    model when the orchestrator is refactored, and none is ported across.
+15. **What the evaluator kind held of JavaScript.** The evaluation spec — its
+    `facts`, `execution`, `seconds` and `iterations`, its placement rule and its
+    function-body and module semantics — the execution axis, the error-phase
+    vocabulary, the posed source and its positions, the machinery-defect kinds,
+    enrichment's accessors and the engine's vocabulary correspondence left the
+    contract, being one language's. JavaScript's migration re-homes each under
+    `pl/js/`, from
+    `git show 280e5653:src/lib/study-lenses/contracts/evaluators/` — its
+    `README.md`, `DOCS.md`, `machine-twin.md` and `types.ts`.
+16. **What the level kind held of JavaScript.** `validate` over the parse facts,
+    with `ParseFacts`, `UnresolvedReference`, `Violation` and `SourceRange`; the
+    snippet types a level admits; a level's reference and machine documentation,
+    its editor-support data and its model builders left the contract, being one
+    language's. JavaScript's migration re-homes each under `pl/js/`, from
+    `git show 280e5653:src/lib/study-lenses/contracts/levels/` — its
+    `README.md`, `DOCS.md` and `types.ts`.
+17. **What the lens kind held of today's lenses.** The form over the JavaScript
+    embodiment, with `recommend` and its `Recommendation`; the phase a lens
+    declares, and panel exclusion; the prose on the particular lenses and their
+    families; the whole-program exception to a gate's budget, which the quiz
+    lens takes — left the contract. Each lens's migration brings its own
+    documents to the contract, from
+    `git show 280e5653:src/lib/study-lenses/contracts/lenses/` — its
+    `README.md`, `DOCS.md` and `types.ts`.
+18. **What the embodiment kind held of JavaScript, and of the orchestrator.**
+    The goal axis — `Goal`, a module's `goals`, goal resolution and the resolved
+    snippet — is JavaScript's, re-homed under `pl/js/` at its migration. Which
+    module builds where several could, what a fence may name, a session's choice
+    among modules and the intake's development-mode reports were the
+    orchestrator's, stated there for it, and so were the language table, the
+    editor's grammar, the count lines and the `has-machine-vocabulary` test the
+    conformance suite applied to a module's copy — the embodiment kind now names
+    that check among what its suite cannot make; the orchestrator's Phase 0
+    states its own. Both from
+    `git show 280e5653:src/lib/study-lenses/contracts/embodiments/README.md` and
+    the `DOCS.md` beside it.
+19. **`lenses/README.md` speaks the lens kind as it stood** — a text lens and a
+    machine lens, a lens placed by what it reads — and does not list
+    `lenses/minimal/`. It is brought to the lens contract when the row of
+    `lenses/`'s own files is refactored.
+20. **A host-injected level, and the none-state key, which the level kind no
+    longer has.** The package README has a host add no level and no level held
+    as an absence. `orchestrate/index.tsx` and its README still take a
+    `languageLevels` prop, append-only with `''` reserved, and
+    `spiralearn/sandbox/orchestrate/index.mdx` passes one —
+    `git grep -l languageLevels -- src spiralearn`. Each is brought to the model
+    when the orchestrator is refactored, and none is ported across.

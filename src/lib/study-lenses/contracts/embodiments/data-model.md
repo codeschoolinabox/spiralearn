@@ -1,0 +1,159 @@
+# The embodiment, as data
+
+The embodiment kind's data twin. The [README](./README.md) says what an
+embodiment is and [`types.ts`](./types.ts) what it is made of; this document
+says what neither can: what makes two embodiments the same, who holds one, how
+long it lives, which of its members are ground and which are derived, and what
+must stay true between an embodiment and the things beside it. It models the
+shapes this kind hands on — the build input and the embodiment — and nothing of
+any language's own facts, which are that language's to model.
+
+## Ground and derived
+
+Four values are **ground**: the three of the build input — the snippet, the pack
+and the untranslated posture — and which module builds. Nothing else is. Every
+other member of an embodiment is **derived** from the input by that module's
+`build`, and can be derived again:
+
+| member                             | standing                                              |
+| ---------------------------------- | ----------------------------------------------------- |
+| `snippet`, `pack`, `posture`       | ground — the input, carried as handed                 |
+| `module`                           | ground — which module built it                        |
+| `canonicalSource`, `map`           | derived — from the snippet's source and the pack      |
+| `phases`                           | derived — the module's phase specs, worded in `hl`    |
+| `barringEdge`, `facts`, `features` | derived — by the module's stages                      |
+| `untranslated`                     | derived — by canonicalizing, under the posture        |
+| `evaluations`                      | derived — closed over the program; never serializable |
+
+Because the build is pure, the four ground values determine the rest. That is
+why anything that must outlive a session stores inputs and never an embodiment;
+rebuilding gives the same embodiment only from the same four ground values —
+which of them a history snapshot keeps, and what a rebuild from fewer means, is
+the orchestrator's to state.
+
+## Identity
+
+Two embodiments are **the same program in the same reading** when their ground
+values are equal: the same snippet, field for field; the same pack, or both
+none; the same posture; the same module. Nothing compares the derived members —
+they follow.
+
+Two embodiments are never the same **object**: every build returns a new one,
+and nothing caches. A holder that needs to know whether its embodiment is still
+the active one compares references; a holder that needs to know whether a
+program changed compares snippets.
+
+The **brand** is not identity. It says only that the one freezing function saw
+this object, which is how the orchestrator tells a raised embodiment from a
+hand-made object of the same shape. A branded embodiment is trusted as built;
+which module built it is `module`, and whose facts it holds is the guard's to
+say.
+
+## Holders and ownership
+
+Nobody owns an embodiment after it is built — it is frozen, so every holder
+holds it read-only and none can spoil another's copy.
+
+- **The orchestrator** holds exactly one, the active embodiment: the last one it
+  built on a load, or the last one a lens raised. It reads the envelope and
+  never opens the facts.
+- **A mounted lens** holds the one it was handed at mount, for as long as it is
+  mounted, and is never handed another: a raise it makes changes what the
+  orchestrator holds, not what the lens was given.
+- **A lens that builds** holds the embodiments it built — its previews, its
+  variants — as its own working state. They are a world inside the lens: none is
+  known to the orchestrator unless the lens raises it, and all are let go at
+  unmount.
+- **A level's judgement** is handed one for the length of a call and keeps
+  nothing.
+
+The members an embodiment carries **by reference** are shared with whoever else
+holds them: the pack is the one the orchestrator fetched, and a module's freeze
+exceptions are objects the module holds but does not own. Neither is copied, and
+neither may be written through the embodiment.
+
+## Lifetime
+
+An embodiment is created in one place — a module's `build`, at the moment it
+passes its result through the freezing function — and is never changed after.
+There is no update: an edit, a change of human language, a change of posture and
+a change of module each make a new snippet or a new input, and a new embodiment.
+
+It ends when its last holder lets go. The orchestrator lets go of the active one
+when a load or a raise replaces it; a lens lets go at unmount.
+
+An **evaluation's handle** has a shorter life than the embodiment that offers
+it. `run` may be called any number of times, each call a new inert handle; a
+handle a lens started dies with that lens's mount, while the embodiment may live
+on in the orchestrator's hands. An **initial state** is frozen with the
+embodiment and is never the state a run is in: a holder that moves state holds
+its own, made by the machine's functions from this one.
+
+## What is never written down
+
+**An embodiment is never persisted, never sent and never copied.** Its
+evaluations are closures; they do not serialize, and a structured clone of an
+embodiment is not an embodiment — it has lost its evaluations and its brand.
+What crosses a boundary is always the ground: a snippet into history, a snippet
+and a module id through the public door, a program value into an evaluator.
+
+A resolved message on an embodiment — a phase's label, a cause's framing — is
+text in one human language, fixed at build. It is not a live binding to a
+catalog: a change of the code's human language is a new build, and the old
+embodiment goes on saying what it said.
+
+## What must hold between values
+
+These bind an embodiment to the things beside it. The types cannot state them;
+the conformance suite checks the ones marked so, and the rest are the module's
+obligation.
+
+- **The source is the snippet's.** `map` covers `snippet.source` and
+  `canonicalSource` whole, and every span the embodiment stores — in a cause, in
+  what it left untranslated — lies inside `canonicalSource`; a shown event's
+  span, projected, lies inside `snippet.source`. (Checked.)
+- **The pack is the snippet's.** A pack that is not `null` is for the snippet's
+  `pl` and `hl`. An embodiment built with a pack for another language is a
+  defect of whoever called `build`, which the module is not asked to detect.
+- **The facts are the module's.** The module named by `module` is the one whose
+  guard accepts `facts`. (Checked.)
+- **The features are the program's.** Every id in `features` is one the language
+  mints, and the list agrees with the facts it was read from; a level and a
+  coverage check trust it without re-reading the source.
+- **The evaluations are this program's.** Each is closed over the program value
+  the module made from this snippet's canonical source, and each `initialState`
+  is the state a run of that program starts from. (Checked, for the accepted
+  set.)
+- **A verdict is beside an embodiment, never on it.** What a level answered
+  about an embodiment is the orchestrator's session state, held with the
+  reference of the embodiment it was answered for, and stale the moment another
+  becomes active.
+
+## States left representable
+
+The types admit some values no build produces. They are left representable
+because closing them would cost more than it buys, and each is caught elsewhere.
+
+- **An unbranded object of the embodiment's shape.** The brand is a runtime
+  mark, not a type: the compiler accepts a hand-written literal wherever an
+  embodiment is expected, which is what lets a test write one. The guard beside
+  the freezing function is what refuses it where it matters — at a raise.
+- **A barring edge naming an undeclared phase**, and **a span outside the
+  canonical source.** Both are plain strings and numbers to the compiler; the
+  conformance suite refuses both.
+- **A canonical source that is not English.** Where canonicalizing fails, the
+  canonical source is the source as written. The barring edge is what says so:
+  every phase that needs the canonical text is barred, and no evaluation is
+  offered.
+- **`untranslated` under `error`.** The posture and the list are separate
+  members; under `error` a build that found an untranslated element stopped at
+  canonicalizing, so the list is empty. Nothing in the types ties the two.
+
+## Navigation
+
+- [README.md](./README.md) — the kind's domain model, the join contract and the
+  glossary.
+- [DOCS.md](./DOCS.md) — the phases the data passes through, and the data flow.
+- [`types.ts`](./types.ts) — the shapes themselves.
+- [`../../machine-twin.md`](../../machine-twin.md) — when the orchestrator and a
+  lens come to hold an embodiment: the mounting lifecycle.

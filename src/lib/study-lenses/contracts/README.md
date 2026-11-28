@@ -30,7 +30,7 @@ contracts/
   features/          how the language features a program uses are named and listed
   map/               a span of source, the text map between a program's two texts, and the static entity
   message/           learner copy as a message id with typed slots, and the catalog that words it
-  pack/              translation data for one language in one human language, and coverage
+  pack/              translation data for one language in one human language, coverage, and the translations root
   nm/                a notional machine: an event vocabulary and the state its events change
   evaluators/        the evaluator-kind contract, with the kind's machine twin
   embodiments/       the embodiment contract: the module, the build input, the envelope, the join contract; its data twin
@@ -53,7 +53,8 @@ it.
 - [`message/`](./message/README.md) — everything a learner reads about a
   program, as a message id with typed slots; the catalog; resolving.
 - [`pack/`](./pack/README.md) — translation data and the coverage answer, both
-  provisional, read inside at one seam.
+  provisional, read inside at one seam; and the translations root they are
+  fetched from, opaque outside it.
 - [`nm/`](./nm/README.md) — the notional machine: events with reversible diffs,
   the functions that apply and revert them, the filtering configuration.
 - [`evaluators/`](./evaluators/README.md) — the evaluator kind: headless program

@@ -37,7 +37,8 @@ Pressing the button builds a new program — the same numbers with each sign
 flipped, separated by single spaces — through the default `minimal` module, with
 the pack and the posture the mounted embodiment carries, and raises the result.
 The lens is told nothing back, and what it shows does not change: it goes on
-showing the embodiment it was mounted with until it is mounted again.
+showing the embodiment it was mounted with until it is mounted again. It fetches
+nothing, so it never reads the translations root it is told.
 
 Unmounting removes everything it rendered and leaves the element empty.
 

@@ -13,6 +13,7 @@
 
 import type { Embodiment } from '../embodiments/types.js';
 import type { Catalog, Message } from '../message/types.js';
+import type { TranslationsRoot } from '../pack/types.js';
 import type {
 	HumanLanguageId,
 	ProgrammingLanguageId,
@@ -58,15 +59,19 @@ export type LensConfig = Readonly<Record<string, SerializableValue>>;
 export type Raise = (embodiment: Embodiment) => void;
 
 /**
- * What a lens is told at mount — exactly four things, and nothing afterwards.
+ * What a lens is told at mount — exactly five things, and nothing afterwards.
  *
  * @remarks
  * `ui` is the human language of the orchestrator's own frame, which a lens
  * may follow or not for its own text. `embodiment` and `config` arrive
  * frozen; a lens never mutates either. `config` here is the RESOLVED record —
  * the output of the lens's `config` factory (same word, two roles: the lens
- * object's member is the factory, this parameter is its result). `raise` is
- * handed to every lens, and only a lens that declares `raises` calls it. The
+ * object's member is the factory, this parameter is its result).
+ * `translationsRoot` is the session's root, the same at every mount of a
+ * session: a lens that fetches a pack fetches it from there and from nowhere
+ * else, handing the root whole to the package's fetching members, on its
+ * `lib/`. `raise` is handed to every lens, and only a lens that declares
+ * `raises` calls it. The
  * `facts` of the embodiment are opaque; a lens opens them only through the
  * guard of a module of a language it supports, re-narrowing wherever they
  * cross a function boundary.
@@ -75,6 +80,7 @@ export type LensParameters = {
 	readonly ui: HumanLanguageId;
 	readonly embodiment: Embodiment;
 	readonly config: LensConfig;
+	readonly translationsRoot: TranslationsRoot;
 	readonly raise: Raise;
 };
 

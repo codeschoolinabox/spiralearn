@@ -1,6 +1,7 @@
 /**
  * The pack kind's contract: translation data for one programming language in
- * one human language, and the coverage answer read off a translation.
+ * one human language, the coverage answer read off a translation, and the
+ * translations root that data is fetched from.
  * README.md carries the domain model and the glossary.
  *
  * @remarks
@@ -49,3 +50,14 @@ export type Coverage = {
 	readonly used: Features;
 	readonly missing: Features;
 };
+
+/**
+ * Where packs and indexes are fetched from: an address, as text, one for a
+ * whole session.
+ *
+ * @remarks
+ * Opaque outside the seam: whoever holds a root hands it to the seam's
+ * fetching members whole and builds no address from it, so how a pack is
+ * addressed under a root stays the seam's alone.
+ */
+export type TranslationsRoot = string;

@@ -19,8 +19,11 @@ that fetch packs and indexes, translate source through a pack, and check
 coverage. Everything else — an embodiment module, the orchestrator, a lens —
 receives a pack and hands it on whole, and reads a coverage answer through its
 fields. A lens that fetches a pack itself fetches it through the seam's members,
-so the same check stands between an outside pack and a build. The outside
-schema's final form changes the seam and this file, and nothing else.
+so the same check stands between an outside pack and a build. Where they fetch
+from is the session's **translations root**: the orchestrator and a lens each
+hand the root they hold to the seam's members whole, and build no address from
+it — how a pack or an index is addressed under a root is the seam's alone. The
+outside schema's final form changes the seam and this file, and nothing else.
 
 ## The contract
 
@@ -70,7 +73,9 @@ the [map](../map/README.md) kind's.
 
 - **pack** — translation data for one programming language, one version and one
   human language: feature ids to that language's words, reversibly.
-- **translations root** — where packs and indexes are fetched from.
+- **translations root** — where packs and indexes are fetched from: an address,
+  as text, one for a whole session ([`types.ts`](./types.ts)). Opaque outside
+  the seam: everything else hands it on whole.
 - **the seam** — the only members that read inside a pack: fetching,
   translating, the coverage check.
 - **lexicon** — a programming language's own list of the features a pack may
@@ -84,6 +89,8 @@ the [map](../map/README.md) kind's.
 ## Navigation
 
 - Parent: [`../README.md`](../README.md).
-- [`types.ts`](./types.ts) — `Pack`, `Coverage`.
+- [`types.ts`](./types.ts) — `Pack`, `Coverage`, `TranslationsRoot`.
 - Reads: [`../features/`](../features/README.md). Taken by:
-  [`../embodiments/`](../embodiments/README.md), whose `build` is handed a pack.
+  [`../embodiments/`](../embodiments/README.md), whose `build` is handed a pack,
+  and [`../lenses/`](../lenses/README.md), whose mount parameters carry the
+  translations root.

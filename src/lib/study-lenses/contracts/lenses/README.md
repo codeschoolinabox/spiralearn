@@ -50,9 +50,11 @@ mount function.
   configuration cascade, it returns the lens's complete configuration, defaults
   included. A lens without a factory gets the cascade's result as it stands.
 - **mount** — the mount function, `mount(element, parameters) → unmount`. It
-  receives the element to render into and exactly four things: the UI's human
-  language, the frozen embodiment, the lens's own resolved configuration, and
-  the `raise` callback. Everything the lens shows derives from those inputs.
+  receives the element to render into and exactly five things: the UI's human
+  language, the frozen embodiment, the lens's own resolved configuration, the
+  session's translations root, and the `raise` callback. Everything the lens is
+  told is among those inputs; what it fetches or runs for itself afterwards — a
+  pack, from that root, among it — it pulls, and is never sent.
 
 The shape, compactly (the full contract with its doc-comments is
 [`types.ts`](./types.ts)):
@@ -73,6 +75,7 @@ type LensParameters = {
 	ui: HumanLanguageId;
 	embodiment: Embodiment;
 	config: LensConfig;
+	translationsRoot: TranslationsRoot;
 	raise: (embodiment: Embodiment) => void;
 };
 ```
@@ -80,7 +83,7 @@ type LensParameters = {
 **A lens is a mount function, never a framework's component.** The contract
 imports no framework, so a lens may be written in any, or in none. One adapter,
 a member of the package's `components/`, turns a React component that takes the
-four parameters as props into a mount function, for a lens written in React.
+mount parameters as props into a mount function, for a lens written in React.
 
 ### What a lens is told, and when
 
@@ -88,6 +91,10 @@ Everything a lens will ever be told arrives at mount, and nothing is sent into a
 mounted lens. Whatever it needs to know later, it learns by being mounted again.
 The package's [machine twin](../../machine-twin.md), § A lens's life, says when
 a lens is remounted, and that a raise never remounts it.
+
+The translations root a lens is told is the session's — the one the host named,
+or the default where it named none — and the same at every mount of that
+session: it is never a reason a lens is mounted again.
 
 What a lens offers the learner inside itself is its own choice. No rule obliges
 it to offer a setting, and what a learner changes inside a mounted lens is that
@@ -125,10 +132,16 @@ stands.
   — with the pack and the posture the embodiment it was given carries. That pack
   is one source of a pack, not the only one: a lens may fetch a pack itself, as
   one that translates a program into another language does where that language
-  has a pack, the embodiment it holds carrying none for it. The embodiments it
-  builds and does not raise are a world inside the lens that it orchestrates
-  itself. A lens that translates a program builds in the language it translates
-  into, and supporting the language it raises is its own business.
+  has a pack, the embodiment it holds carrying none for it. It fetches that pack
+  from the translations root it was told at mount and from nowhere else, handing
+  the root whole to the package's fetching members, on its `lib/`
+  ([the pack kind](../pack/README.md)'s seam), so that a host's pinned or
+  offline root holds for a lens as it does for the orchestrator; where the root
+  gives it no pack, its build is a build with no pack, as the pack kind states
+  it. The embodiments it builds and does not raise are a world inside the lens
+  that it orchestrates itself. A lens that translates a program builds in the
+  language it translates into, and supporting the language it raises is its own
+  business.
 - **Translate its own text, and nothing else.** A lens handles an embodiment in
   whatever human language it is given, and by default follows the code's human
   language for its own text; what it does where a translation is missing is its
@@ -207,6 +220,11 @@ empty and may be called twice; the lens's label and every id its catalogs word
 are in its English catalog; a lens that does not declare `raises` never calls
 `raise`, and one that does raises only embodiments a build made.
 
+One rule the suite does not hold: that a lens fetches a pack from the root it
+was told and from nowhere else. The suite cannot tell a lens's requests for a
+pack from its other requests, so each lens that fetches a pack states, in its
+own tests, how that is checked.
+
 ## Glossary — the kind's terms
 
 The package glossary owns the shared meanings; these entries add the mechanics
@@ -214,8 +232,9 @@ this kind owns.
 
 - **lens id** — a lens's identity within the kind; what the orchestrator's
   registry keys it by.
-- **mount parameters** — the four things a lens is told at mount: the UI's human
-  language, the embodiment, its resolved configuration, and `raise`.
+- **mount parameters** — the five things a lens is told at mount: the UI's human
+  language, the embodiment, its resolved configuration, the translations root,
+  and `raise`.
 - **unmount** — the function `mount` returns; calling it is the whole of a
   lens's teardown.
 - **lens core** — the pure functions behind a lens's view, taking the embodiment
@@ -242,5 +261,6 @@ this kind owns.
   `LensParameters`, `Mount`, `Unmount`, `Raise`, `LensConfig`.
 - What a lens is handed: [`../embodiments/`](../embodiments/README.md). What it
   draws: [`../nm/`](../nm/README.md). What it runs:
-  [`../evaluators/`](../evaluators/README.md).
+  [`../evaluators/`](../evaluators/README.md). Where a pack it fetches comes
+  from: [`../pack/`](../pack/README.md).
 - Each lens's own directory documents that lens.

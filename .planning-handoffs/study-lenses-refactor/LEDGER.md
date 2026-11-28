@@ -63,6 +63,7 @@ Paths are under `src/lib/study-lenses/` unless they start elsewhere.
 | `lib/embodiment-brand/`                                                            | underway    | the function that freezes and brands an embodiment, and its guard; in the gate                                                                     |
 | `pl/minimal/`                                                                      | underway    | the contracts' test-only language; in the gate                                                                                                     |
 | `lenses/minimal/`                                                                  | underway    | the contracts' test-only lens; in the gate                                                                                                         |
+| `lib/showing/`                                                                     | underway    | resolving a message, projecting a span, reading the text map the other way, wrapping a run's events; in the gate                                   |
 
 ## Open lines
 

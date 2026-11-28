@@ -66,9 +66,11 @@ for types" rule, scoped to structural fact-types a leaf genuinely projects. "A
 contract's" is broader than the tree: the fact-types a leaf projects today are
 the JavaScript module's `Facts` (`languages/js/embodiments/js/types.ts`), which
 the embodiment contract carries only as an opaque parameter
-(`Embodiment<Facts = unknown>`, `contracts/embodiments/types.ts`). One member
-reads a contract's own envelope: `embodiment-brand/` freezes and marks the
-embodiment, whose type is its whole subject.
+(`Embodiment<Facts = unknown>`, `contracts/embodiments/types.ts`). Two members
+read a contract's own envelope: `embodiment-brand/` freezes and marks the
+embodiment, whose type is its whole subject, and `showing/` words messages and
+wraps a run's handle, the message, map, notional-machine and evaluator kinds'
+shapes its subject.
 
 - [`embodiment-brand/`](./embodiment-brand/README.md) — the one immutability
   boundary: the function every embodiment module passes its result through,
@@ -76,6 +78,10 @@ embodiment, whose type is its whole subject.
 - [`local-llm/`](./local-llm/README.md) — the device-local LLM runtime: brings a
   small model up on the learner's own machine and turns a prompt into generated
   code, or refuses with a typed cause.
+- [`showing/`](./showing/README.md) — the crossing from canonical data to what a
+  learner is shown: resolving a message, projecting a span through the text map,
+  reading the map the other way, and wrapping a run so that it delivers shown
+  events.
 - [`utils/`](./utils/README.md) — the deep-object utilities: deep freeze, freeze
   in place, freeze except a named set, clone, clone-and-freeze, merge, equality,
   a plain-object test and a debounce — the package's own copy of the

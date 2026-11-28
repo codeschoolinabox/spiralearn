@@ -50,7 +50,8 @@ which is what lets an event, written by an evaluator that never held the entity,
 name it. Its object is one build's: within one embodiment the same frozen object
 stands in the facts, in `entwinement.byId` and in `entwinement.byOffset`, and
 across two builds nothing is the same object. A holder that keeps a place across
-a rebuild keeps the id, never the object.
+a rebuild of the same program keeps the id, never the object; across an edit
+nothing is promised, and the same id may name another entity.
 
 The **brand** is not identity. It says only that the one freezing function saw
 this object, which is how the orchestrator tells a raised embodiment from a

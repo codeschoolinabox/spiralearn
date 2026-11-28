@@ -59,11 +59,11 @@ orchestrator's. This document constrains only the package-level shape.
    and by their applicability to the active embodiment. The lifecycle display is
    drawn from the embodiment and the verdict, in the code HL, inside a frame in
    the UI HL. The lens is mounted with the UI HL, the embodiment, its resolved
-   configuration and the callback it raises through. Where the session is
-   configured to block on a level's "no" and the verdict is one, the study is
-   held back until the code conforms or the learner lifts the block. Input: the
-   embodiment + the verdict + the session's choices + the resolved
-   configuration. Output: the rendered session.
+   configuration, the translations root and the callback it raises through.
+   Where the session is configured to block on a level's "no" and the verdict is
+   one, the study is held back until the code conforms or the learner lifts the
+   block. Input: the embodiment + the verdict + the session's choices + the
+   resolved configuration + the translations root. Output: the rendered session.
 
 6. **Interact** (async at the edges) — the learner and the mounted lens move the
    session, each re-entering its own phase. A raise is adopted and re-enters
@@ -87,7 +87,7 @@ flowchart TD
     SNP["snippet<br/>(source as written, pl, hl, title, the language's fields)"]
     EMB["frozen embodiment<br/>(snippet + module id · canonical source + text map · entwinement · phases + barring edge ·<br/>facts · lazy evaluations · features · learner copy in the code HL · the pack and posture)"]
     VER["the held level's verdict<br/>(with its report)"]
-    SES["session state<br/>(chosen level · lens · UI HL · the host's configuration layers · history)"]
+    SES["session state<br/>(chosen level · lens · UI HL · the host's configuration layers · the translations root · history)"]
     SUR["rendered session<br/>(selector row · lifecycle display · level control · the mounted lens)"]
     EVT["evaluation events<br/>(canonical, then in the code HL)"]
     HST -->|"open — checked against what is supported, never throws"| SNP
@@ -98,7 +98,7 @@ flowchart TD
     SES -->|"names the level held"| VER
     EMB -->|"mount — the lifecycle display and the lens"| SUR
     VER -->|"warn, or block by configuration"| SUR
-    SES -->|"lens · UI HL · resolved configuration"| SUR
+    SES -->|"lens · UI HL · resolved configuration · the translations root"| SUR
     TRN -->|"filter the selector lists"| SUR
     SUR -->|"a lens raises an embodiment — adopted, the lens left mounted"| EMB
     SUR -->|"hl or pl change · history step · a selected snippet — a new snippet, through the load path"| SNP
@@ -164,6 +164,10 @@ flowchart TD
 - **One composition root.** The orchestrator holds the registries of lenses,
   levels and languages and resolves the configuration cascade; a host adds to
   none of them.
+- **One translations root per session.** The door settles it once, at Open — the
+  host's, or the default — and it never changes while the session lasts. The
+  orchestrator fetches from it and tells it to every lens at mount, so a lens's
+  own fetch of a pack goes to the same root and to no other.
 - **Fetched data is data.** Indexes and packs are untrusted JSON, whether the
   orchestrator fetched them from the translations root or a lens fetched a pack
   itself, through the same fetching members of `lib/`: each is checked against

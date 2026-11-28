@@ -402,7 +402,10 @@ A **catalog** maps message ids to text in one HL. Catalogs are this package's
 own, and whoever owns the ids owns the catalogs: a PL its phase labels,
 stage-cause framings and level reports; an NM its event labels; a lens its text;
 the orchestrator its UI and guides, in `orchestrate/`. A lens may fetch text, or
-a pack, from Legesher at its own discretion; nothing requires it.
+a pack, at its own discretion; nothing requires it. A pack it fetches comes from
+the translations root it was told at mount, and from nowhere else. Where a lens
+fetches its own text from is its own; the translations root does not govern it,
+and an offline host cannot rely on it.
 
 What this package builds itself, because no Legesher code is used: the
 translator (to English and back, over a pack), the text map, the handling of
@@ -548,11 +551,12 @@ support. A lens is a view into a program and its NMs. It exports a **mount
 function**, `mount(element, parameters) → unmount`, never a framework's
 component; one adapter turns a React component into a mount function, for a lens
 written in React. At mount it receives, as those parameters, **the UI HL, the
-embodiment and its resolved configuration**, and does with them what it will; it
-**may raise an embodiment** — through a `raise` callback that is also among
-those parameters — which replaces the orchestrator's active program and leaves
-the raising lens mounted: a lens is remounted only on a change the orchestrator
-instigates, and nothing is ever sent into a mounted lens.
+embodiment, its resolved configuration and the session's translations root**,
+and does with them what it will; it **may raise an embodiment** — through a
+`raise` callback that is also among those parameters — which replaces the
+orchestrator's active program and leaves the raising lens mounted: a lens is
+remounted only on a change the orchestrator instigates, and nothing is ever sent
+into a mounted lens.
 
 - The **editor** is a lens that raises; it shows and edits the source as
   written, in the code HL, and is the lens a selected snippet opens in — the
@@ -581,7 +585,8 @@ instigates, and nothing is ever sent into a mounted lens.
   embodiments are a world inside a world that it orchestrates itself; only what
   it raises reaches the orchestrator. The pack and the posture its build takes
   are the ones the embodiment it was given carries — or, where it builds in a
-  language that embodiment carries no pack for, a pack it fetched itself.
+  language that embodiment carries no pack for, a pack it fetched itself, from
+  the translations root it was told at mount.
 - A lens owns **its own text**, as catalogs. By default it follows the code HL;
   what it does where a translation is missing is its own business.
 - A lens may declare **configuration** with defaults; it receives one resolved
@@ -611,8 +616,8 @@ The orchestrator holds the active embodiment and the session around it:
   contract depends on it.
 - **One active lens at a time.** The orchestrator mounts and unmounts lenses —
   it calls a lens's mount function and, later, the unmount it returned — passing
-  the UI HL, the active embodiment, the lens's configuration and the `raise`
-  callback **only at mount**.
+  the UI HL, the active embodiment, the lens's configuration, the translations
+  root and the `raise` callback **only at mount**.
 - **A one-way event listener.** Lenses raise embodiments, through the `raise`
   callback they were handed at mount; the orchestrator listens and **always
   adopts** what is raised. It never sends events into a lens. There is no echo
@@ -660,10 +665,10 @@ The orchestrator holds the active embodiment and the session around it:
 - **Fetching translations for a load** is the orchestrator's: it reads the
   indexes and packs from the translations root — Legesher's API by default, or
   wherever the host points it — and hands a pack to `build`. Fetching is not its
-  alone: a lens that builds may fetch a pack itself. When the root cannot be
-  reached, the session falls back to English and says so in the lifecycle
-  display; a snippet whose `hl` is not English then builds with a stage cause at
-  canonicalizing.
+  alone: a lens that builds may fetch a pack itself, from the same root, which
+  it is told at mount. When the root cannot be reached, the session falls back
+  to English and says so in the lifecycle display; a snippet whose `hl` is not
+  English then builds with a stage cause at canonicalizing.
 - **The untranslated posture** — `error`, the default, `warn` or `pass-through`
   — is the learner's to choose in a control of the orchestrator's own, and is an
   input of `build`, so a change of it is a load.
@@ -718,7 +723,8 @@ assumes no React host; a React wrapper of the door serves a React site.
 - **The translations root is replaceable.** A host that must work offline, or
   wants its translations pinned, may serve a snapshot of the indexes and packs
   it needs and pass that URL. A snapshot is also what pins a course to one
-  version of the translations.
+  version of the translations. Every fetch of a pack or an index in the session
+  goes to that one root, a lens's own included: each lens is told it at mount.
 - **Nothing comes out.** The door has no output to its host but the unmount
   function it returns.
 - **Props are checked against what is supported**
@@ -813,8 +819,9 @@ each member does; an entry here says what the word means.
 - **covered** — said of a program in an HL when every feature it uses that its
   language's lexicon names is translated there. A program an HL only partly
   covers is still offered in it, with its share.
-- **translations root** — where the orchestrator fetches indexes and packs:
-  Legesher's API, or a URL the host passes.
+- **translations root** — where a session's indexes and packs are fetched from,
+  by the orchestrator and by a lens that fetches a pack itself: Legesher's API,
+  or a URL the host passes. One for a session, told to every lens at mount.
 - **applicability** — the gating predicate a lens and an evaluator each declare:
   a pure, synchronous function answering "does this apply to this input?". Its
   internals are its owner's own business — no consumer knows or cares how it

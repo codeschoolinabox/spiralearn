@@ -15,10 +15,10 @@ does. Everything the orchestrator does between those moments is the
 orchestrator's own machine and belongs to its twin, beside its README: how the
 selector row narrows, when translations are fetched and what an unreachable root
 does, when the chosen level is judged and what a block holds back, what history
-stores and how a step moves through it. A lens never sees a level, a verdict, a
-fetch or a history step — it sees a mount — so none of them is modelled here.
-What each member is, is the [README](./README.md)'s; what shape the data takes
-on its way through is [DOCS.md](./DOCS.md)'s.
+stores and how a step moves through it. A lens never sees a level, a verdict,
+the orchestrator's fetch or a history step — it sees a mount — so none of them
+is modelled here. What each member is, is the [README](./README.md)'s; what
+shape the data takes on its way through is [DOCS.md](./DOCS.md)'s.
 
 ## The machine at a glance
 
@@ -62,8 +62,9 @@ stateDiagram-v2
 ```
 
 - **Mounted.** A lens is mounted with the UI HL, the active embodiment, its
-  resolved configuration and the `raise` callback, and receives nothing
-  afterwards: whatever it needs to know later, it learns by being mounted again.
+  resolved configuration, the session's translations root and the `raise`
+  callback, and receives nothing afterwards: whatever it needs to know later, it
+  learns by being mounted again.
 - **A raise.** The lens calls `raise` with an embodiment it built. The
   orchestrator always adopts it as the active one, and does not remount the lens
   that raised.
@@ -83,6 +84,8 @@ stateDiagram-v2
 - It never declines a raise, and never answers one: there is no echo.
 - It never mounts two lenses at once, and never holds two active embodiments.
 - It never remounts a lens because of something the lens was not told at mount.
+- It never tells two mounts of one session different translations roots: the
+  root is settled when the door opens, and is never a reason for a remount.
 - It never reads a prop twice, never reports to its host, and never throws at
   it.
 - It never enters an error state: what went wrong is shown inside the door, over

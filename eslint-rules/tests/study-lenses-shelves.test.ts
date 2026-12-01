@@ -472,4 +472,22 @@ describe("the package's tree", () => {
 			).toEqual([]);
 		},
 	);
+
+	// A directory no list names is in none of the pair zones: a notation made
+	// without its entry would import any other notation unrefused.
+	it.each(['pl', 'notations'])(
+		'lists every directory of the axis %s/ as a region',
+		(axis) => {
+			expect(
+				[
+					...new Set(
+						files
+							.filter((file) => file.startsWith(`${axis}/`))
+							.map((file) => file.split('/').slice(0, 2).join('/'))
+							.filter((member) => member.split('/')[1] !== 'README.md'),
+					),
+				].filter((member) => !STUDY_LENSES_REGIONS.includes(member)),
+			).toEqual([]);
+		},
+	);
 });

@@ -6,7 +6,7 @@ says what neither can: what makes two embodiments the same, who holds one, how
 long it lives, which of its members are ground and which are derived, and what
 must stay true between an embodiment and the things beside it. It models the
 shapes this kind hands on — the build input and the embodiment — and nothing of
-any language's own facts, which are that language's to model.
+any module's own facts, which are that module's to model.
 
 ## Ground and derived
 

@@ -26,9 +26,11 @@ that machine directly instead of inferring it from output.
 **Language levels are configurable.** A level is a curated slice of a
 programming language, small enough that a learner can hold the whole of it; a
 **notional machine** (NM) is a machine a learner can twin: build a faithful
-working copy of it in their own head. A learner holds themselves to one level at
-a time, or to none; **JEJ (Just Enough JavaScript)** is JavaScript's first. With
-no level held, the environment is simply a study bench for the language.
+working copy of it in their own head. It is the one machine that reads a program
+and then runs it, watched at a chosen level of abstraction: a model of how the
+program runs, not the physical computer. A learner holds themselves to one level
+at a time, or to none; **JEJ (Just Enough JavaScript)** is JavaScript's first.
+With no level held, the environment is simply a study bench for the language.
 
 ```mermaid
 flowchart LR
@@ -75,11 +77,28 @@ are what learners take with them.
 
 ## Two kinds of language
 
-- A **programming language** (PL) — `txt`, `md`, `py`, `js`, `scm` — is what a
-  program is written in. "Language" alone means a PL in this package. A PL is
-  named by its file extension; each PL maps that id to the name and version
-  Legesher — the project whose translation data this package fetches — has for
-  it, in one place.
+- A **programming language** (PL) — plain text, Markdown, Python, JavaScript,
+  Scheme — is a **semantics**: what its programs mean. It is written in
+  notations, extended by surface languages, modelled by notional machines and
+  made causal by a runtime — here, an evaluator. "Language" alone means a PL in
+  this package. Notation, surface language and language are three tiers:
+  constructs of its own tell a surface language from a notation, and a semantics
+  of its own — what its programs do when they run — tells a language from both:
+  - a **notation** is a way of writing a language's programs — the marks and
+    their grammar, never the editor that makes them — with no construct the
+    language lacks: Python as `py` text, or that text with its keywords in
+    another human language. What stays the same from one notation to another is
+    the program's **abstract syntax** — to a learner, the same program;
+  - a **surface language** has constructs of its own and no semantics of its
+    own: its programs are rewritten into a core language's and mean what those
+    mean — Hy, over Python;
+  - a **language** has a semantics of its own: Scheme's is not Python's.
+
+  A PL is named in full, and a file extension names a notation of it. The id a
+  snippet's `pl` carries is a file extension; each PL maps that id to the name
+  and version Legesher — the project whose translation data this package fetches
+  — has for it, in one place.
+
 - A **human language** (HL) — `en`, `fr`, `ar`, a Bantu language — is what
   people read and write. Two human languages are in play at once, and they are
   kept apart:
@@ -309,7 +328,7 @@ are what the package's own members are held to.
 A snippet is a program as written. Every language's snippet has **`source`, `pl`
 and `hl`** — the code HL — and an optional **`title`**, the name it goes by in a
 list of snippets. Each language adds the fields it defines — JavaScript adds
-`goal` (`script | module`); a language that needs nothing adds nothing. A
+`sourceType` (`script | module`); a language that needs nothing adds nothing. A
 version selects the translation data for a program; whether that version is the
 language's or one of its embodiment modules' is open. The base type knows only
 `source`, `pl`, `hl` and `title`; a language's extra fields are its own type, in
@@ -331,10 +350,26 @@ belong to evaluators, not to languages: a language may run under several NMs
 vocabulary: JavaScript's step machine by a lighter evaluator and by a heavy-duty
 one.
 
+There is one machine: it reads a program, then runs it. A notional machine is
+that machine watched at a chosen level of abstraction — a model of how the
+program runs, not the physical computer — and a learner meets it as "the
+machine" before they meet the term. Two choices set how closely a run is
+watched: the **model** — which NM the program is watched under — and the
+**grain** — which of that NM's events are shown, which the event-filtering
+configuration sets. The events one run emits, in order, are its **trace**.
+
 In this package "notional machine" means only this — an evaluator's event
 vocabulary and the state it folds into; a language has none, and a level has
-none. A document of a module's internals is another thing, a **machine twin**
-([The shape of the package](#the-shape-of-the-package) places both).
+none. That is a deliberate divergence from the field, where a notional machine
+is a pedagogic device — "a pedagogical tool, and it must explain" (Dagstuhl
+Seminar 19281, _Notional Machines and Programming Language Semantics in
+Education_) — and an execution model is often left implicit in the tools that
+visualize a run (Krishnamurthi & Fisler, "Programming Paradigms and Beyond").
+Here the name is kept for the vocabulary and its fold, which helps formalize the
+idea of a notional machine while leaving how one is presented flexible. In this
+package's terms, the field's notional machine is this one as a lens presents it,
+at a grain. A document of a module's internals is another thing, a **machine
+twin** ([The shape of the package](#the-shape-of-the-package) places both).
 
 An NM's events **carry all the data its fold needs**: an event that changes the
 machine's state carries a reversible diff — what was there before and what is
@@ -356,17 +391,18 @@ stored with it.
 
 ### Evaluator
 
-An evaluator **emits** one NM's events for a program — or none, where it only
-settles with a result; several evaluators may emit the same NM. **What it
-receives** is the canonical source and its PL's own configuration — JavaScript's
-`goal`, say — as one program value, of the program type its PL declares, and
-beside it an **event-filtering configuration** that says which events to emit
-and which to omit: its NM types that configuration, and the lens that runs the
-evaluation supplies it. An evaluator has an applicability function over the
-program value — cheap, synchronous, never running the program — and is offered
-on an embodiment only when it supports that program (the substitution model
-refuses `set!`). Evaluators are level-blind, run on canonical source, and import
-neither embodiment modules nor lenses. An evaluator may wrap another of its PL,
+An evaluator is this package's runtime: it runs a program, and **emits** one
+NM's events for it — or none, where it only settles with a result; several
+evaluators may emit the same NM. **What it receives** is the canonical source
+and its PL's own configuration — JavaScript's `sourceType`, say — as one program
+value, of the program type its PL declares, and beside it an **event-filtering
+configuration** that says which events to emit and which to omit: its NM types
+that configuration, and the lens that runs the evaluation supplies it. An
+evaluator has an applicability function over the program value — cheap,
+synchronous, never running the program — and is offered on an embodiment only
+when it supports that program (the substitution model refuses `set!`).
+Evaluators are level-blind, run on canonical source, and import neither
+embodiment modules nor lenses. An evaluator may wrap another of its PL,
 importing it and consuming its events — JavaScript's syntax tracer over its
 semantics tracer.
 
@@ -506,24 +542,26 @@ An embodiment carries:
 A level defines a sub-language: a filter on the source a learner wrote, checked
 on canonical source before any expansion, per language; the spans in its report
 project onto what the learner wrote through the text map. It carries no events
-and no machine. Levels and evaluators are independent axes, many to many. A
-level is its PL's pure judgement over **a whole embodiment** — the features
-list, the canonical source, its own PL's facts through the guard — so it can
-check more than which features appear (a function defined below the top level,
-say); **the orchestrator runs it**, over the embodiment `build` returned, never
-`build` itself, and its verdict is not on the embodiment. A verdict is never a
-lifecycle stage, never a build input, never the barring of a phase — a program
-that breaks the learner's level is still built whole: it reads, and its
-evaluators are offered. A language may present its levels as a progression (as
-SICP's do), and a learner may hold themselves to one of them at a time, or to
-none. The orchestrator runs the one level the learner holds — over each
-embodiment as it becomes the active one, and again when another level is chosen
-— and no other: no verdict is kept for a level not held, and with no level held
-no judgement runs. Nothing guarantees a language's levels nest, so the verdict
-speaks for the level held and for no other, never as a "lowest admitting level".
-Lens and evaluator applicabilities never see a verdict or the chosen level —
-they gate on features and facts — and the orchestrator warns or blocks on a
-verdict by configuration: a brake over the `[hl | pl | lens]` choice.
+and no machine. Levels and evaluators are independent axes, many to many: a host
+or a curriculum may pair a level with the evaluator whose applicability covers
+it, and the package ties neither to the other. A level is its PL's pure
+judgement over **a whole embodiment** — the features list, the canonical source,
+its own PL's facts through the guard — so it can check more than which features
+appear (a function defined below the top level, say); **the orchestrator runs
+it**, over the embodiment `build` returned, never `build` itself, and its
+verdict is not on the embodiment. A verdict is never a lifecycle stage, never a
+build input, never the barring of a phase — a program that breaks the learner's
+level is still built whole: it reads, and its evaluators are offered. A language
+may present its levels as a progression (as SICP's do), and a learner may hold
+themselves to one of them at a time, or to none. The orchestrator runs the one
+level the learner holds — over each embodiment as it becomes the active one, and
+again when another level is chosen — and no other: no verdict is kept for a
+level not held, and with no level held no judgement runs. Nothing guarantees a
+language's levels nest, so the verdict speaks for the level held and for no
+other, never as a "lowest admitting level". Lens and evaluator applicabilities
+never see a verdict or the chosen level — they gate on features and facts — and
+the orchestrator warns or blocks on a verdict by configuration: a brake over the
+`[hl | pl | lens]` choice.
 
 A judgement returns **a verdict with a report**, and the report may be empty; on
 a "no" the orchestrator warns by default. The verdict is one of three answers —
@@ -534,22 +572,23 @@ embodiment module it sits with — in the code HL.
 
 ### Programming language
 
-A language directory, `pl/<language>/`, named in full — `pl/python/`,
-`pl/scheme/` — holds what knows that language: its snippet type, its mapping to
-Legesher's name and version, its catalogs, its program type — what its
-evaluators receive — its evaluators and their NMs, each NM with the evaluator
-that emits it or, where several share one, in a `notional-machines/` directory
-of the language, how its source is split into tokens for translation, its
-lexicon — the English word of each feature a pack may translate — and its
-private helpers. Its embodiment modules live beside it, each a directory of
-`notations/` named by the module's id — the first file extension it reads — and
-holding the module's facts, the catalog of what it alone words and the levels
-that judge what it builds. A language holds **no lenses** and no packs. A
-language never imports another language, never imports a notation and never
-imports a lens; an embodiment module imports the language it produces, and
-another module only along an edge `eslint.config.mjs` declares. The human
-languages it supports are the packs Legesher has for it; a language with nothing
-to translate (`txt`, `md`) is listed for every human language.
+A programming language is a semantics, and its directory, `pl/<language>/`,
+named in full — `pl/python/`, `pl/scheme/` — holds what knows that language: its
+snippet type, its mapping to Legesher's name and version, its catalogs, its
+program type — what its evaluators receive — its evaluators and their NMs, each
+NM with the evaluator that emits it or, where several share one, in a
+`notional-machines/` directory of the language, how its source is split into
+tokens for translation, its lexicon — the English word of each feature a pack
+may translate — and its private helpers. Its embodiment modules live beside it,
+each a directory of `notations/` named by the module's id — the first file
+extension it reads, or a test-only module's own name — and holding the module's
+facts, the catalog of what it alone words and the levels that judge what it
+builds. A language holds **no lenses** and no packs. A language never imports
+another language, never imports a notation and never imports a lens; an
+embodiment module imports the language it produces, and another module only
+along an edge `eslint.config.mjs` declares. The human languages it supports are
+the packs Legesher has for it; a language with nothing to translate (plain text,
+Markdown) is listed for every human language.
 
 ### Lens
 
@@ -743,11 +782,28 @@ These terms are the naming contract for the whole package: functions, types,
 documents, and UI copy use them consistently. [The model](#the-model) says what
 each member does; an entry here says what the word means.
 
-- **programming language (PL)** — what a snippet is written in, named by the id
-  string on its `pl` field, which is its file extension (`txt`, `md`, `scm`,
-  `js`, `py`). "Language" alone means a PL.
+- **programming language (PL)** — a semantics: what its programs mean. It is
+  written in notations, extended by surface languages, modelled by notional
+  machines and made causal by a runtime, and it is named in full — plain text,
+  Markdown, Scheme, JavaScript, Python. The id string on a snippet's `pl` field
+  is a file extension (`txt`, `md`, `scm`, `js`, `py`), which names a notation
+  of its PL. "Language" alone means a PL.
+- **semantics** — a programming language's defined meaning. What its programs do
+  when they run is what makes two languages two: a notation has no semantics of
+  its own, and a surface language borrows another's, whatever checks it adds
+  before a run. A learner meets the term itself, in context.
+- **notation** — a way of writing a programming language's programs: the marks
+  and their grammar, never the editor that makes them. A file extension names
+  one, an embodiment module reads one, and a keyword translation of one is a
+  notation of the same language. A learner meets the term itself, in context.
+- **surface language** — a language with constructs of its own and no semantics
+  of its own: its programs are rewritten into a core language's and mean what
+  those mean — Hy, over Python. A learner meets the term itself, in context.
+- **abstract syntax** — what stays the same when a program is written in another
+  notation. A learner meets it first as "the same program", and later by name.
 - **human language (HL)** — what people read and write, named by an id on a
-  snippet's `hl` field or on the session. Data only: it has no behaviour.
+  snippet's `hl` field or on the session. Data only: it has no behaviour. A
+  learner meets it first as "my language", and later by name.
 - **code HL** — the snippet's `hl`: the human language a program's keywords and
   builtins are written in, and the language of everything shown about the
   program. A property of the program.
@@ -755,6 +811,12 @@ each member does; an entry here says what the word means.
   guides and frame. A property of the session.
 - **snippet** — a program as written: `source`, `pl`, `hl`, an optional `title`,
   and the fields its language adds.
+- **intent** — the prose a learner gives an LLM that writes a program for them:
+  what they mean, not how it is written. It sits above the notations, with the
+  learner's computational thinking, and is not one of them. Elsewhere, "intent"
+  or "learner intent" for a click or a keystroke — as in a sketch's Interact
+  phase — is the plain word, not this term. A learner meets the term itself, in
+  context.
 - **stored form** — a snippet's `source`: the code as its author wrote it, in
   their language, never pre-translated.
 - **canonical source** — the program in English, the form every stage after
@@ -782,11 +844,11 @@ each member does; an entry here says what the word means.
   receives it under.
 - **embody** — the retired name of the embodiment machinery: wherever a document
   still carries it as a name, it means the embodiment module or its contract.
-- **embodiment module** — what builds embodiments for one language, in its own
-  directory under `notations/` (`notations/<module id>/`): an id, its phases, a
-  `build` that never throws and always settles, and the guard that recognises
-  its own facts. A language may have several; the default one carries the
-  language id.
+- **embodiment module** — what reads a notation of one language and builds
+  embodiments from it, in its own directory under `notations/`
+  (`notations/<module id>/`): an id, its phases, a `build` that never throws and
+  always settles, and the guard that recognises its own facts. A language may
+  have several; the default one carries the language id.
 - **`build`** — an embodiment module's pure function from a snippet, its pack
   and the untranslated posture to an embodiment; the only thing that creates
   one.
@@ -855,11 +917,26 @@ each member does; an entry here says what the word means.
 - **program type** — the type a PL declares for what its evaluators receive: the
   source and that PL's own configuration. A **program value** is one of them.
 - **event-filtering configuration** — what an evaluator receives beside the
-  program value: which events to emit and which to omit.
+  program value: which events to emit and which to omit. It is what sets a run's
+  grain.
 - **notional machine (NM)** — an evaluator's event vocabulary and the state
   those events fold into: the bounded conceptual machine a learner can hold in
   their head. It is the evaluators', never a language's and never a level's; one
-  NM may be emitted by several evaluators.
+  NM may be emitted by several evaluators. It is the one machine that reads and
+  runs a program, watched at a chosen level of abstraction: a model of how the
+  program runs, not the physical computer. A learner meets it first as "the
+  machine", and later by name. The field uses the name for a pedagogic device;
+  [§ Notional machine (NM)](#notional-machine-nm) states the divergence.
+- **model** (of a run) — which notional machine a program is watched under: the
+  substitution model or the environment model of one language, say.
+- **grain** — which of one notional machine's events a run shows; the
+  event-filtering configuration sets it.
+- **trace** — the events one run emits, in step order. Not a tracer:
+  JavaScript's syntax tracer and semantics tracer are evaluators.
+- **pairing** — a notation with a notional machine of the same language. The
+  package's developers make pairings; a learner switches among the ones made
+  available and assembles none. A host or a curriculum that pairs a level with
+  an evaluator ([§ Level (LL)](#level-ll)) makes no pairing in this sense.
 - **fold** — applying a run's diffs, in order, to the state the run starts from,
   with the NM's own apply; its revert goes back.
 - **machine twin** — a document of a module's internals, in a file named
@@ -882,8 +959,9 @@ each member does; an entry here says what the word means.
   build's, about a code element its pack leaves untranslated.
 - **JEJ (Just Enough JavaScript)** — JavaScript's first language level: just
   enough JavaScript to write imperative, text-and-number interactive programs.
-- **goal** — JavaScript's own snippet field, `script | module`: whether the
-  program is read as a script or a module.
+- **sourceType** — JavaScript's own snippet field, `script | module`: whether
+  the program is read as a script or a module. It is part of the program — which
+  grammar its text is read by — and no notional machine of its own.
 - **orchestrator** — what holds the active embodiment and the session around it:
   the selectors, the lifecycle display, the chosen level, the UI HL, history,
   fetching, and the one mounted lens.
@@ -1043,13 +1121,13 @@ study-lenses/
   ux/            the package's user twin — personas and user journeys
   contracts/     what each kind is — language-agnostic by rule
   hl/            what this package adds for a human language: its models
-  notations/     one folder per embodiment module, named by the module's id — the first file extension it reads
+  notations/     one folder per embodiment module, named by the module's id — the first file extension it reads, or a test-only module's own name
   pl/            one folder per programming language, named in full
   lenses/        every lens, each a mount function
   orchestrate/   the orchestrator, behind the package's one public door
   lib/           what knows no language: the translator, fetching, the execution handle, utilities
   components/    the package's shared-component shelf: first, the adapter from a React component to a mount function
-  languages/     (deprecated) the languages that predate pl/; new code imports pl/, never this
+  languages/     (deprecated) the languages that predate pl/ and notations/; new code imports those, never this
   evaluators-deprecated/   (deprecated) read-only; no code imports it
 ```
 

@@ -1192,7 +1192,20 @@ off: audit-2026-11-16 #1 "Keep no bound (Recommended)". Yours:
   framework — and knows the axis `pl/` and `hl/`, because a contract that names
   no language is only kept so by a check, and a language's directory is linted
   from its first file where its region is listed before it is made: SL-R66 and
-  SL-R76, each a plan approval.
+  SL-R76, each a plan approval. It knows a second axis, `notations/`, because a
+  program's data flows from its text to its embodiment to the rest, so what
+  reads a text sits apart from what the program means: SL-R133 "two axes. where
+  does the embodiment live? notations i'd hunch.". A notation imports the
+  language it produces and another notation only along a listed edge — SL-R136
+  "Along a declared edge" — and a language imports no notation, a level living
+  with its notation: SL-R137 "With its notation (Recommended)". The axis holds
+  no shelf, unbuilt notations are listed ahead and a lens imports the notations
+  it reads and the languages whose machines it draws: SL-R143 "Yes to all three
+  (Recommended)". A language's directory is its full name — SL-R127 "Rename now
+  (Recommended)", spelled as SL-R140 "As listed (Recommended)" — and a
+  notation's is its module's id: SL-R141 "One directory per module
+  (Recommended)". Yours: a new notation's languages and edges are an entry you
+  can read in `eslint.config.mjs`.
 - [AGENTS.md § Non-Negotiable Invariants](./AGENTS.md#non-negotiable-invariants),
   invariant 6: a plan owes a data-flow diagram only for a code change crossing
   modules or layers — a hook's included — or a config change crossing them, such

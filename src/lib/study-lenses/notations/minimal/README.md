@@ -1,8 +1,9 @@
-# minimal — the default embodiment module
+# minimal — the embodiment module that reads the numbers
 
-The module that builds a `minimal` program's embodiment: it reads the program's
-numbers, adds them up, and says where reading stopped if it did. It is the
-language's default module, so its id is the language's.
+A module that builds a `minimal` program's embodiment: it reads the program's
+numbers, adds them up, and says where reading stopped if it did. It declares the
+one extension `minimal`, which the [`bare`](../bare/README.md) module declares
+too: which of the two builds a snippet is named by whoever loads it.
 
 No DOCS.md: no data crosses this module's files.
 
@@ -68,6 +69,6 @@ and rejects everything else, the `bare` module's facts among it.
 ## Navigation
 
 - Parent: [`../README.md`](../README.md) — the notations.
-- The language it reads: [`../../pl/minimal/`](../../pl/minimal/README.md).
+- The language it produces: [`../../pl/minimal/`](../../pl/minimal/README.md).
 - The contract:
   [`../../contracts/embodiments/`](../../contracts/embodiments/README.md).

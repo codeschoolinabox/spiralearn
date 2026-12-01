@@ -86,9 +86,10 @@ human language happens after this kind, between the evaluator and the lens.
   are minted there; enrichment adds fields, never renumbers.
 - **Canonical in, canonical out.** An evaluator runs on canonical source and
   emits canonical events; it translates nothing.
-- **Level-blind, module-blind.** No design argument at this layer rests on what
-  any language level admits, and no evaluator imports an embodiment module or a
-  lens.
+- **Level-blind, module-blind.** No level and no verdict reaches an evaluator,
+  and none imports an embodiment module or a lens. An evaluator may bound its
+  own applicability to what a level admits, stated over the program and never by
+  reading a level.
 - **Instrumentation is assumed sound.** No contract surface reports an
   instrumentation defect; when the premise is violated, the failure presents as
   the learner's own — the cost is stated, not hidden.

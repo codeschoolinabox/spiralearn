@@ -14,6 +14,9 @@ build can stop, so that a barred phase and its cause can be shown before any
 real language is in place. `minimal` is small enough that every one of its
 members can be read whole. No learner route reaches it.
 
+This directory carries a `README.md` and no `DOCS.md`: it holds the language's
+members and no machinery of its own.
+
 ## The language
 
 - A **number** is an optional `-` followed by one or more digits. `7`, `-7` and
@@ -32,7 +35,7 @@ every human language.
 | -------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | its types            | [`types/`](./types/)                                                                            | its program type; it adds no field to the snippet                                          |
 | its catalogs         | [`catalogs/`](./catalogs/)                                                                      | the labels of the `text` phase, which both of its modules declare, in English              |
-| the default module   | [`../../notations/minimal/`](../../notations/minimal/README.md)                                 | three phases, a reading stage that can fail, each number an entity, one evaluation offered |
+| a module             | [`../../notations/minimal/`](../../notations/minimal/README.md)                                 | three phases, a reading stage that can fail, each number an entity, one evaluation offered |
 | a second module      | [`../../notations/bare/`](../../notations/bare/README.md)                                       | one phase, nothing that can fail, no entity, no evaluation offered                         |
 | one evaluator        | [`evaluators/total/`](./evaluators/total/README.md)                                             | accepts every program and refuses to run any; emits the `running-total` machine            |
 | one notional machine | [`evaluators/total/running-total/`](./evaluators/total/notional-machine.md)                     | a running sum: one event per number, each with a diff                                      |
@@ -52,12 +55,13 @@ and `negative`, which a program with a number below zero uses.
   with a pack proves them.
 - **A run.** Its one evaluator only refuses. An evaluator that runs is proven by
   its own tests against a fixture program, in the first language that has one —
-  and so is the claim that the ids a running evaluator names resolve in its
-  default module's embodiment. Here a number's id, `number:<index>`, is spelled
-  alike by the default module and by the `running-total` machine's document, and
-  no run puts the two together.
-- **A lens of its own.** A language holds no lens; the test-only lens that
-  supports it is [`../../lenses/minimal/`](../../lenses/minimal/README.md).
+  and so is the claim that the ids a running evaluator names resolve in the
+  embodiment of a module that offers it. Here a number's id, `number:<index>`,
+  is spelled alike by the `minimal` module and by the `running-total` machine's
+  document, and no run puts the two together.
+- **A lens of its own.** A language holds no lens; the test-only lens that reads
+  its `minimal` module is
+  [`../../lenses/minimal/`](../../lenses/minimal/README.md).
 
 ## Navigation
 

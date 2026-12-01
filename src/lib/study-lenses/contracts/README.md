@@ -42,12 +42,12 @@ contracts/
 The kinds build on one another in that order; none imports a kind listed below
 it.
 
-- [`snippet/`](./snippet/README.md) — a program as written: `source`, `pl`,
-  `hl`, an optional `title`, and the fields a language adds in its own
-  directory.
+- [`snippet/`](./snippet/README.md) — a program as written: `source`,
+  `extension`, `hl`, an optional `title`, and the fields a language adds in its
+  own directory.
 - [`features/`](./features/README.md) — the envelope by which a program's
-  features are listed: ids a language mints, read as opaque strings by everyone
-  else.
+  features are listed: ids an embodiment module mints, read as opaque strings by
+  everyone else.
 - [`map/`](./map/README.md) — the span, in UTF-16 code units; the text map
   between the source as written and the canonical source; and the static entity,
   with the two indexes that reach one.
@@ -63,10 +63,11 @@ it.
   and the kind's machine twin
   ([`machine-twin.md`](./evaluators/machine-twin.md)).
 - [`embodiments/`](./embodiments/README.md) — the embodiment kind: what every
-  module publishes (an id, its language, phase specs, a builder that never
-  throws and never rejects, a guard) and what every consumer may rely on — the
-  build input, the embodiment, and the join contract every language is held to;
-  its data twin ([`data-model.md`](./embodiments/data-model.md)).
+  module publishes (an id, its language, the extensions it reads, phase specs, a
+  builder that never throws and never rejects, a guard) and what every consumer
+  may rely on — the build input, the embodiment, and the join contract every
+  language is held to; its data twin
+  ([`data-model.md`](./embodiments/data-model.md)).
 - [`levels/`](./levels/README.md) — the level contract: a curated slice of a
   language packaged as data and a pure judgement, consulted and never in charge;
   the three answers and the unworded report.
@@ -109,16 +110,16 @@ indexes, by id and by canonical offset, through which a consumer that knows no
 language reaches one without walking a tree. The word is defined here so every
 contract and every language uses the one word for it.
 
-A language that reads a program ties what it built back to the characters it
-read — each entity's span, which the shared header carries — and each stage's
-data to the others': a token to the node it belongs to, a node to its tokens, a
-scope to the node that opens it. Every language is encouraged to tie as deeply
-as its data allows. The ties among its entities are the language's own:
-references among its own frozen objects, kept in its facts in whatever shape it
-gives them, with no type here. What is shared is the header each entity carries,
-and the `entwinement` member of an [embodiment](./embodiments/README.md), which
-holds the two indexes over the same objects — both empty for a module with
-nothing to tie.
+A module that reads a program ties what it built back to the characters it read
+— each entity's span, which the shared header carries — and each stage's data to
+the others': a token to the node it belongs to, a node to its tokens, a scope to
+the node that opens it. Every language is encouraged to tie as deeply as its
+data allows. The ties among its entities are the language's own: references
+among its own frozen objects, kept in its facts in whatever shape it gives them,
+with no type here. What is shared is the header each entity carries, and the
+`entwinement` member of an [embodiment](./embodiments/README.md), which holds
+the two indexes over the same objects — both empty for a module with nothing to
+tie.
 
 The binding runs one way. An [event](./nm/README.md) names the static entities
 its moment belongs to, by id; nothing static names a run, an event or a step.

@@ -4,10 +4,11 @@ import build from './build.js';
 import isMinimalFacts from './is-minimal-facts.js';
 import type MinimalFacts from './types/minimal-facts.js';
 
-/** The default embodiment module of `minimal`: three phases, a reading stage that can fail. */
+/** The `minimal` embodiment module: three phases, a reading stage that can fail. */
 const minimal: EmbodimentModule<MinimalFacts> = {
 	id: 'minimal',
-	pl: 'minimal',
+	language: 'minimal',
+	extensions: ['minimal'],
 	phases: [
 		{
 			name: 'text',

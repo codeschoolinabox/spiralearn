@@ -12,10 +12,11 @@ No DOCS.md: no data crosses this module's files.
 
 `createReactMount(Component)` returns a mount function. Called with an element
 and a lens's parameters — the UI's human language, the embodiment, the resolved
-configuration, the translations root and `raise` — that function renders
-`Component` into the element with those parameters as its props, and returns an
-unmount. Calling the unmount removes what was rendered, runs the component's own
-cleanup, and leaves the element empty; calling it again does nothing.
+configuration, the packs fetched for the modules it translates into, the
+translations root and `raise` — that function renders `Component` into the
+element with those parameters as its props, and returns an unmount. Calling the
+unmount removes what was rendered, runs the component's own cleanup, and leaves
+the element empty; calling it again does nothing.
 
 The props are handed once. A mounted lens is sent nothing afterwards, so the
 adapter never renders a second time with new props: a lens learns something new

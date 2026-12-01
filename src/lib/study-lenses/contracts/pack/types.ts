@@ -11,10 +11,7 @@
  */
 
 import type { FeatureId, Features } from '../features/types.js';
-import type {
-	HumanLanguageId,
-	ProgrammingLanguageId,
-} from '../snippet/types.js';
+import type { HumanLanguageId, LanguageId } from '../snippet/types.js';
 
 /**
  * Translation data for one programming language, one version of it and one
@@ -26,10 +23,11 @@ import type {
  * on a fetched pack, since no type holds it. English has no pack — it is
  * canonical, by identity — and neither has a language with nothing to
  * translate. Only the seam reads `words`, and by own key only; everything
- * else hands a pack on whole.
+ * else hands a pack on whole. Which pack an embodiment module's builds take
+ * is that module's to say.
  */
 export type Pack = {
-	readonly pl: ProgrammingLanguageId;
+	readonly pl: LanguageId;
 	readonly version: string;
 	readonly hl: HumanLanguageId;
 	readonly words: Readonly<Record<FeatureId, string>>;
@@ -40,7 +38,7 @@ export type Pack = {
  * answer, never a bare yes.
  *
  * @remarks
- * `used` is the program's features its language's lexicon names, and
+ * `used` is the program's features its module's lexicon names, and
  * `missing` those of them the translation lacks, in the same order. A program
  * is covered exactly when `missing` is empty. A share to show beside a human
  * language is counted off the two lists; with nothing in `used` the share is

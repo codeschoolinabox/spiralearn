@@ -4,7 +4,7 @@ import type { Embodiment } from '../../embodiments/types.js';
 import type { Level } from '../types.js';
 
 /**
- * What a level's own tests hand the suite: embodiments its language builds.
+ * What a level's own tests hand the suite: embodiments its module builds.
  *
  * @remarks
  * `inside` are embodiments the level answers `yes` to, `outside` ones it

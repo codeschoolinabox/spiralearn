@@ -78,9 +78,9 @@ holds it read-only and none can spoil another's copy.
   nothing.
 
 The members an embodiment carries **by reference** are shared with whoever else
-holds them: the pack is the one the orchestrator fetched, and a module's freeze
-exceptions are objects the module holds but does not own. Neither is copied, and
-neither may be written through the embodiment.
+holds them: the pack is the one whoever called `build` fetched or was handed,
+and a module's freeze exceptions are objects the module holds but does not own.
+Neither is copied, and neither may be written through the embodiment.
 
 ## Lifetime
 
@@ -131,14 +131,19 @@ obligation.
   — the walk stopping at the module's freeze exceptions — is an evaluation, an
   initial state or a function, and nothing in them names a step. (Checked, but
   for the step: a step is a number like any other.)
-- **The pack is the snippet's.** A pack that is not `null` is for the snippet's
-  `pl` and `hl`. An embodiment built with a pack for another language is a
+- **The pack is the build's.** A pack that is not `null` is the one the building
+  module's builds take, in the snippet's `hl`. An embodiment built with a pack
+  its module's builds do not take is a defect of whoever called `build`, which
+  the module is not asked to detect.
+- **The extension is the module's.** `snippet.extension` is one of the
+  extensions the module named by `module` declares; a build handed another is a
   defect of whoever called `build`, which the module is not asked to detect.
 - **The facts are the module's.** The module named by `module` is the one whose
   guard accepts `facts`. (Checked.)
-- **The features are the program's.** Every id in `features` is one the language
-  mints, and the list agrees with the facts it was read from; a level and a
-  coverage check trust it without re-reading the source.
+- **The features are the program's.** Every id in `features` is one the module
+  mints, or its language mints for the modules that share it, and the list
+  agrees with the facts it was read from; a level and a coverage check trust it
+  without re-reading the source.
 - **The evaluations are this program's.** Each is closed over the program value
   the module made from this snippet's canonical source, and each `initialState`
   is the state a run of that program starts from. (Checked, for the accepted

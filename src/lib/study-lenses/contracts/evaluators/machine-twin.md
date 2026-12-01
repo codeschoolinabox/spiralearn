@@ -28,10 +28,10 @@ An evaluator is a **running machine**: it takes a program value — the canonica
 source and its language's own configuration — and runs the learner's program to
 answer with data. Ahead of the machine sits a pure gate: `applicability`, an
 offering answer with no cause, which runs nothing. It is not a total pre-check —
-a true answer followed by a refusal at `main` is a legal pairing. `main` itself
-answers exactly two ways: an **inert handle**, or a **structured refusal** —
-data, never a throw at the learner (a typed boundary throw stays kind-legal, for
-an evaluator that says so). One handle is one run's whole life: created inert,
+a true answer followed by a refusal at `main` is legal. `main` itself answers
+exactly two ways: an **inert handle**, or a **structured refusal** — data, never
+a throw at the learner (a typed boundary throw stays kind-legal, for an
+evaluator that says so). One handle is one run's whole life: created inert,
 touched into running, settled exactly once.
 
 ## States and transitions
@@ -155,8 +155,8 @@ cancelling under an iterate ignition) is the one exception.
 A holder of this model should be able to answer, before running:
 
 - Whether a true `applicability` answer guarantees a handle (no — a refusal at
-  `main` is a legal pairing; environments and budgets change between the answer
-  and the drive).
+  `main` is legal; environments and budgets change between the answer and the
+  drive).
 - Whether `try/catch` is needed around `await handle` (no — a program that
   throws, times out, or is cancelled still fulfills the result, with the outcome
   saying which).

@@ -87,7 +87,7 @@ flowchart TD
   re-narrows.
 - **Phases are the module's, accessibility the embodiment's.** The phase list is
   static per module — the same for every snippet — so no phase appears or
-  vanishes between builds in one language; accessibility is one barring edge per
+  vanishes between builds by one module; accessibility is one barring edge per
   build, or none.
 - **Phase names are the module's and scoped.** Names are unique within a module;
   an edge names a declared phase; the contract reserves no name.
@@ -169,10 +169,12 @@ constraint above.
   language with a worker- or WASM-hosted reader joins without reopening the
   contract; the price — a pending state, a standing for a build in flight and
   the stale-build drop — is the orchestrator's.
-- **C6 — A module names its language.** A snippet's `pl` is required and nothing
-  downstream guesses a language, so which module builds a snippet is read off
-  the snippet and the module's `pl` and `id`; a predicate over the snippet would
-  be a second thing to keep in step with them.
+- **C6 — A module declares the extensions it reads.** A snippet's `extension` is
+  required and nothing downstream guesses one, so which modules may build a
+  snippet is read off that extension and each module's declared list; a
+  predicate over the snippet would be a second thing to keep in step with the
+  list, and none is added until a case needs one. No module is a default: one
+  match builds, several are chosen among outside the kind, none is not offered.
 - **C7 — Copy travels with the embodiment.** An author outside the orchestrator
   owns the words a learner reads for that author's phases and failures — the
   same rule a lens's label follows — and the machine-vocabulary obligation
@@ -198,7 +200,8 @@ constraint above.
 
 ## Out of scope
 
-- **Which module a load names, and the default** — the orchestrator's policy.
+- **Which module builds, where several declare one extension** — the
+  orchestrator's policy: the host names one or the learner chooses.
 - **The ties among a language's entities, and how deep they go** — the module's
   own types, behind its guard; the kind types the header and the indexes.
 - **From an entity to the moments that touched it** — a consumer's, derived from

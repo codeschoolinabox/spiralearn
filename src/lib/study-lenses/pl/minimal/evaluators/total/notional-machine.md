@@ -20,7 +20,7 @@ A run over a program of _n_ numbers has _n_ + 1 moments, in order:
 
 Steps count from zero over every moment, so the `done` of a program of three
 numbers is step 3 whatever was filtered out. A number's id is `number:<index>`,
-the index its place among the program's words, from zero — the id the default
+the index its place among the program's words, from zero — the id the `minimal`
 embodiment module gives the same number, so the `add` of the third number is
 `at: ['number:2']` and resolves to that number in the embodiment's entwinement.
 

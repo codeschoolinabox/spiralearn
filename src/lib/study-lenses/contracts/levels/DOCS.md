@@ -19,10 +19,10 @@ nothing.
 ## Execution phases
 
 1. **Open** (sync, pure) — the level opens the embodiment's facts through the
-   guard of its own language's module, and reads the barring edge. An embodiment
+   guard of the module it sits with, and reads the barring edge. An embodiment
    the guard rejects, or one whose barring edge bars what the judgement needs,
    ends here with the answer that it cannot judge. Input: the embodiment.
-   Output: the language's facts, or that answer.
+   Output: the module's facts, or that answer.
 
 2. **Judge** (sync, pure) — the features list, the canonical source and the
    facts in, a verdict and its report out; no parsing, no state, no side
@@ -38,7 +38,7 @@ projecting a report happen outside the kind.
 ```mermaid
 flowchart TD
     EMB["frozen embodiment<br/>(features list · canonical source ·<br/>barring edge · sealed facts)"]
-    OPN["the language's facts, opened"]
+    OPN["the module's facts, opened"]
     JDG["judgement<br/>(yes · no · cannot judge —<br/>with unworded report entries)"]
     SHW["the report a learner reads<br/>(outside the kind)"]
     EMB -->|"open through the module's guard, pure"| OPN
@@ -56,9 +56,9 @@ flowchart TD
 - **Total.** `judge` returns a judgement for every embodiment it is handed and
   never throws: an embodiment it cannot read is answered, not refused.
 - **One truth about the program.** `judge` reads the embodiment — its features,
-  its canonical source, its own language's facts through the guard — and never
-  parses, never reads the source as written and never derives what the build
-  already derived.
+  its canonical source, its module's facts through the guard — and never parses,
+  never reads the source as written and never derives what the build already
+  derived.
 - **Outside the build.** No build runs a level; a verdict is never on an
   embodiment, never a lifecycle stage and never the barring of a phase.
 - **Single home for level facts.** Everything a level knows lives in its own
@@ -100,8 +100,8 @@ flowchart TD
 - **Wording and projecting a report** — the orchestrator's, through the level's
   catalogs and the embodiment's map.
 - **How registered levels are enumerated** — the orchestrator's registry.
-- **What a language attaches to its levels beyond the contract** —
-  documentation, editor data, models: that language's own.
+- **What a module attaches to its levels beyond the contract** — documentation,
+  editor data: that module's own.
 - **Shared judging machinery** — a leaf a level's `judge` may use internally;
   the contract sees only the function.
 - **Each level's content** — its curation and its judgement live in its own

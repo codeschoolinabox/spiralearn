@@ -9,14 +9,14 @@
  * (../../README.md) owns the shared vocabulary.
  */
 
-import type { Embodiment } from '../embodiments/types.js';
+import type { Embodiment, ModuleId } from '../embodiments/types.js';
 import type { Span } from '../map/types.js';
 import type { Catalog, Message } from '../message/types.js';
-import type { ProgrammingLanguageId } from '../snippet/types.js';
 
 /**
- * The id of a language level, unique within its programming language. Two
- * languages may each have a level of one id; they are two levels.
+ * The id of a language level, unique within its notation — the embodiment
+ * module it sits with. Two modules may each have a level of one id; they are
+ * two levels.
  */
 export type LevelId = string;
 
@@ -60,10 +60,13 @@ export type Judgement = {
  * embodiment produces the same judgement, and callers own all memoization.
  *
  * @remarks
- * `id` is unique within the language `pl` names. `label` is the level's
+ * `notation` is the id of the embodiment module the level sits with, whose
+ * embodiments it judges; `id` is unique within it. A level only subsets: it
+ * is a filter on what that notation lets a learner write, and changes nothing
+ * of what a program means. `label` is the level's
  * display name, a message worded by `catalogs`. `judge` reads a whole
- * embodiment — its features list, its canonical source, and its own
- * language's facts through the guard of the module that built it — and is
+ * embodiment — its features list, its canonical source, and its module's
+ * facts through that module's guard — and is
  * total: it returns a judgement for every embodiment and never throws. It is
  * run by the orchestrator over a finished embodiment, never inside a build.
  * `catalogs` are the catalogs of the embodiment module the level sits with,
@@ -73,7 +76,7 @@ export type Judgement = {
  */
 export type Level = {
 	readonly id: LevelId;
-	readonly pl: ProgrammingLanguageId;
+	readonly notation: ModuleId;
 	readonly label: Message;
 	readonly judge: (embodiment: Embodiment) => Judgement;
 	readonly catalogs: ReadonlyArray<Catalog>;

@@ -2,7 +2,7 @@
 
 The embodiment kind. Every member that renders or consults the program works
 from one question — _what is true about this program?_ — and the answer is built
-per language, by an **embodiment module** that lives in its own directory under
+per notation, by an **embodiment module** that lives in its own directory under
 the notation axis, `notations/<module id>/`. This directory holds nothing that
 runs in a learner's session: it states what every module publishes and what
 every consumer may rely on — the module contract, what a build takes, the
@@ -20,12 +20,13 @@ language: the kind is language-blind by construction.
 The orchestrator is a courier, not a reader. On a load it makes four moves, and
 the kind's shapes are exactly what those moves need:
 
-1. **Fetch.** The pack for the snippet's `pl` and `hl` is fetched before the
-   build, never inside it; English, and a language with nothing to translate,
-   have none. Which pack that is belongs to the module that will build; where
-   the choice of module is recorded, so that the fetch can follow it, is open.
-2. **Build.** The module the load names — or the language's default, the one
-   whose id is the language's — builds the **active embodiment** from the
+1. **Fetch.** The pack the building module's builds take, in the snippet's `hl`,
+   is fetched before the build, never inside it; English, and a module with
+   nothing to translate, have none. Which pack that is belongs to the module
+   that will build; where the choice of module is recorded, so that the fetch
+   can follow it, is open.
+2. **Build.** A module that declares the snippet's `extension` — the one the
+   load names, where several do — builds the **active embodiment** from the
    snippet, the pack and the untranslated posture, directly or behind a promise;
    the build never throws and never rejects, and a load overtaken by a later one
    before its build completes never becomes active.
@@ -40,13 +41,13 @@ the kind's shapes are exactly what those moves need:
 The orchestrator never reads `facts`. It carries them, sealed, from the module
 that built them to the consumers that know how to open them. What a lens builds
 and raises is the lens kind's ([`../lenses/`](../lenses/README.md)). The four
-moves are the orchestrator's on a load, and fetching is not its alone: a lens
-that builds may fetch a pack itself, for a language the embodiment it holds
-carries none for.
+moves are the orchestrator's on a load, and fetching is not its alone: it also
+fetches the packs it hands a lens at mount, for the modules that lens translates
+into, and a lens that builds may still fetch a pack itself.
 
 ```mermaid
 flowchart LR
-    snip["snippet<br/>(source · pl · hl · title · the language's fields)"]
+    snip["snippet<br/>(source · extension · hl · title · the language's fields)"]
     inp["build input<br/>(snippet · pack or none · untranslated posture)"]
     act["one embodiment<br/>(self-describing · barring edge · sealed facts · lazy evaluations)"]
     cons["consumers<br/>(a lens · the level held · the lifecycle display)"]
@@ -58,14 +59,14 @@ flowchart LR
 
 ## The boundary
 
-**In** — a build input: the snippet, the pack for its `pl` and `hl` where one is
-needed, and the untranslated posture. The kind receives nothing of its own — it
-has no runtime.
+**In** — a build input: the snippet, the pack its module's builds take in its
+`hl` where one is needed, and the untranslated posture. The kind receives
+nothing of its own — it has no runtime.
 
 **Out** — the contract: the types every module implements and every consumer
 imports, and the conformance suite every module's own tests register.
 
-**Not owned** — which module a load names, and the default where it names none;
+**Not owned** — which module builds where several declare a snippet's extension;
 fetching; rendering, and the copy the orchestrator authors for its own frame;
 level judgement (a level's, over the finished embodiment, behind the module's
 guard); any language's facts, its freeze set, its readers and parsers — those
@@ -88,26 +89,31 @@ What reads a **notation** — one way a language's programs are written — and
 builds the embodiment. One per directory under `notations/`, exported as a
 passive object — data and pure functions, never an actor:
 
-| member   | what it is                                                                                                                                             |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `id`     | the module's identity, unique within its language; a language's default module carries the language's own id                                           |
-| `pl`     | the id of the programming language whose snippets it builds                                                                                            |
-| `phases` | the phase specs, in order — static: the same for every snippet                                                                                         |
-| `build`  | the builder: a build input in, frozen embodiment out — directly or behind a promise; never throws, never rejects — a failure is data on the embodiment |
-| `guard`  | the type guard that recognises the module's own `facts`; the one way a consumer narrows the opaque member                                              |
+| member       | what it is                                                                                                                                             |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`         | the module's identity, unique among the package's modules: its directory's name — the first extension it reads, or a test-only module's own name       |
+| `language`   | the id of the language whose programs it produces, named in full                                                                                       |
+| `extensions` | the file extensions it reads, at least one; a snippet is built only by a module that declares its extension                                            |
+| `phases`     | the phase specs, in order — static: the same for every snippet                                                                                         |
+| `build`      | the builder: a build input in, frozen embodiment out — directly or behind a promise; never throws, never rejects — a failure is data on the embodiment |
+| `guard`      | the type guard that recognises the module's own `facts`; the one way a consumer narrows the opaque member                                              |
 
 A language may have several modules — two interpreters of one language, say —
-and each embodiment names the one that built it. What must be known before a
-build — the phase list, which pack is fetched — is a module's; a setting of the
-program's own that only a build reads is a field its language adds to the
-snippet. A module's public surface is this object and the module's own types; a
-file beside them is an implementer, and importing one is outside the contract.
+and each embodiment names the one that built it. **There is no default module.**
+Where one module declares a snippet's extension, it builds the snippet; where
+several do, the host names one or the learner chooses; where none does, the
+snippet is not offered. A module may declare several extensions, and an empty
+list is a module defect. What must be known before a build — the phase list,
+which pack is fetched — is a module's; a setting of the program's own that only
+a build reads is a field its language adds to the snippet. A module's public
+surface is this object and the module's own types; a file beside them is an
+implementer, and importing one is outside the contract.
 
 The phase list is the module's declaration, not the embodiment's: the lifecycle
-never changes shape while a learner types in one language, and a phase that
-appears and vanishes per keystroke cannot exist. A **phase spec** is a name in
-the module's own vocabulary and the copy a learner reads for it — a label and an
-authored short label, never a truncation — each a
+never changes shape while one module builds what a learner types, and a phase
+that appears and vanishes per keystroke cannot exist. A **phase spec** is a name
+in the module's own vocabulary and the copy a learner reads for it — a label and
+an authored short label, never a truncation — each a
 [message](../message/README.md) of the module's own, or of its language's where
 several modules declare that phase. A module declares its whole lifecycle, the
 phase that shows the text as written included: plain text has two phases, a
@@ -121,9 +127,9 @@ name. A module declares at least one phase; an empty list is a module defect.
 - **the snippet** — typed as the [base snippet](../snippet/README.md), so a
   caller that does not know the language can hand one over; the module reads its
   language's own fields off it, a missing one at its default;
-- **the pack** for the snippet's `pl` and `hl`, or `null`: English has none, a
-  language with nothing to translate has none, and none is handed when the
-  translations root cannot be reached;
+- **the pack** the module's builds take in the snippet's `hl`, or `null`:
+  English has none, a module with nothing to translate has none, and none is
+  handed when the translations root cannot be reached;
 - **the untranslated posture** — what the build does with a code element the
   pack leaves untranslated: `error`, the default; `warn`; or `pass-through`.
 
@@ -138,8 +144,8 @@ keeps the [text map](../map/README.md) between the two texts; every later stage
 runs on the canonical source. With `hl` English, or nothing to translate, both
 texts are the same and the map is the identity. What can stop it:
 
-- under every posture — no pack handed where `hl` is not English and the
-  language has something to translate; a learner's own name that collides with a
+- under every posture — no pack handed where `hl` is not English and the module
+  has something to translate; a learner's own name that collides with a
   translated word; a word the pack cannot place;
 - under `error` only — a code element the pack leaves untranslated. Under `warn`
   and `pass-through` that element stays in English, canonicalizing goes on, and
@@ -198,9 +204,10 @@ nothing else:
 - **the features** — the [features list](../features/README.md) of the program:
   what a coverage check reads, and part of what a level's judgement reads;
 - **the pack and the posture it was built with, and what it left untranslated**
-  — so that a lens rebuilding in the same `pl` and `hl` needs nothing more than
-  what it was mounted with. The pack an embodiment carries is one source of a
-  pack, not the only one: a lens may fetch one itself.
+  — so that a lens rebuilding through the same module, in the same `hl`, needs
+  nothing more than what it was mounted with. The pack an embodiment carries is
+  one source of a pack, not the only one: a lens is handed packs at mount for
+  the modules it translates into, and may fetch one itself.
 
 An embodiment carries **no level verdict** and no chosen level: `build` runs no
 level, and a program that breaks the learner's level is still built whole.
@@ -255,8 +262,9 @@ machine id to its types.
 
 What every language's module is held to, in the present tense:
 
-1. **Identity, a language, phases, a builder and a guard.** A module exports its
-   `id`, its `pl`, its `phases`, a `build` and a `guard`.
+1. **Identity, a language, extensions, phases, a builder and a guard.** A module
+   exports its `id`, its `language`, its `extensions` — at least one — its
+   `phases`, a `build` and a `guard`.
 2. **A module recognises its own output.** `guard` accepts the `facts` its
    `build` produced, and `guard` rejects every other module's facts — the
    property every consumer's narrowing rests on.
@@ -348,13 +356,13 @@ build alike. It has a case for a module that offers no evaluator.
 What the suite cannot check is said so here: the phase order's monotonicity;
 that published copy carries no machine vocabulary; that nothing in the facts or
 the entwinement names a step, a step being a number like any other; and, against
-a language with nothing to translate, the clauses on the posture and on a pack —
-those are proven by the first language that has a pack. That the ids a running
-evaluator names resolve in its default module's embodiment, for every stage that
-ran to its end, is proven the same way, by the first language whose evaluator
-runs. Every other clause is a case of the factory. The kind's own suite,
-`tests/type-contracts.test.ts`, pins the contract's type-level claims — what the
-compiler can be made to refuse, and the limits it cannot.
+a module with nothing to translate, the clauses on the posture and on a pack —
+those are proven by the first module that has a pack. That the ids a running
+evaluator names resolve in the embodiment of a module that offers it, for every
+stage that ran to its end, is proven the same way, by the first language whose
+evaluator runs. Every other clause is a case of the factory. The kind's own
+suite, `tests/type-contracts.test.ts`, pins the contract's type-level claims —
+what the compiler can be made to refuse, and the limits it cannot.
 
 ## What lives here
 
@@ -374,10 +382,11 @@ The package glossary owns the shared meanings; these entries add the mechanics
 the kind owns.
 
 - **embodiment module** — the passive object a directory of `notations/`
-  exports: `id`, `pl`, `phases`, `build`, `guard`. It has no main operation of
-  its own beyond the build: it produces what every consumer reads.
-- **module id** — a module's identity within its language; the default module's
-  is the language's id.
+  exports: `id`, `language`, `extensions`, `phases`, `build`, `guard`. It has no
+  main operation of its own beyond the build: it produces what every consumer
+  reads.
+- **module id** — a module's identity among the package's modules: the name of
+  its directory under `notations/`.
 - **build input** — what `build` takes: the snippet, the pack or `null`, and the
   untranslated posture.
 - **builder** — the module's `build`: a build input in, frozen embodiment out,

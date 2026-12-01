@@ -30,10 +30,23 @@ machinery of its own. Each module documents itself.
   that extends another's reading does. A language imports no notation, and no
   notation imports a lens
   ([DEV.md § Module Boundaries](../../../../DEV.md#module-boundaries)).
-- **A module may read more than one file extension, and two modules that read
-  one extension are two directories.** A language may so have several modules —
-  each builds the same kind of thing from a snippet, by its own reading of the
-  language.
+- **A module declares the file extensions it reads, and there is no default
+  module.** A snippet carries its extension, and a module that declares it may
+  build the snippet: where one does it is used, where several do the host names
+  one or the learner chooses, and where none does the snippet is not offered. A
+  module may read more than one extension, and two modules that read one
+  extension are two directories. A language may so have several modules — each
+  builds the same kind of thing from a snippet, by its own reading of the
+  notation.
+- **Tokenizing, the lexicon, the features list and the pack are the module's.**
+  How the source it reads is split into tokens, the English word of each feature
+  a pack may translate, which features a program uses and which pack its builds
+  take are each module's own, not its language's: two notations of one language
+  may spell its keywords differently.
+- **A notation's grammar is not typed.** The module's parser or reader states
+  it, and its tests prove it. What a module publishes is typed, by the
+  [embodiment contract](../contracts/embodiments/README.md): the embodiment, its
+  own facts behind its guard, the features list.
 - **The axis itself holds no shelf.** A module may keep a `lib/` of its own
   helpers; `notations/` has none, because nothing may sit where two modules
   could both reach it but here it would be neither's.
@@ -46,7 +59,7 @@ notations/<module id>/
   index.ts          the embodiment module (default export)
   types/            its own types — its facts
   catalogs/         its message catalogs — the labels of the phases it alone declares, its stage causes' framings, its levels' reports — optional
-  levels/           the language levels that judge what it builds — optional
+  levels/           the language levels that judge what it builds, each a subset of this notation — optional
   lib/              its private helpers — optional
 ```
 
@@ -55,12 +68,13 @@ notations/<module id>/
 Both are modules of the contracts' test-only language,
 [`minimal`](../pl/minimal/README.md), which has two so that the embodiment
 contract's conformance suite is proven against both of the shapes a module can
-take: one that offers an evaluation, and one that offers none.
+take: one that offers an evaluation, and one that offers none. Both declare the
+one extension `minimal`, so a `minimal` snippet is one two modules may build,
+and whoever loads it names which.
 
-- [`minimal/`](./minimal/README.md) — the default module, which carries the
-  language's id: three phases, a reading stage that fails on a word that is not
-  a number, the features list, and the `total` evaluation. Its level,
-  [`naturals`](./minimal/levels/naturals/README.md), sits with it.
+- [`minimal/`](./minimal/README.md) — three phases, a reading stage that fails
+  on a word that is not a number, the features list, and the `total` evaluation.
+  Its level, [`naturals`](./minimal/levels/naturals/README.md), sits with it.
 - [`bare/`](./bare/README.md) — the smallest module the contract admits: one
   phase, no stage that can fail, no feature, no evaluation.
 

@@ -25,7 +25,7 @@ documents itself.
   never imports a lens.** What two languages both need is generic and lives in
   [`../lib/`](../lib/README.md), or is a contract. An embodiment module imports
   the language it produces, never the other way round. A language holds no
-  lenses — every lens lives at the package root, whatever it supports — and no
+  lenses — every lens lives at the package root, whatever it reads — and no
   packs: translation data is fetched.
 - **The axis itself holds no shelf.** A language may keep a `lib/` of its own
   helpers, and so may a module inside it; `pl/` has none, because nothing may

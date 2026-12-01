@@ -1,7 +1,8 @@
 /**
- * The embodiment kind's contract: the module every language exports, what its
- * build takes, the embodiment a build returns, and the evaluation an
- * embodiment carries. README.md carries the domain model, the join contract
+ * The embodiment kind's contract: the module every directory under
+ * `notations/` exports, what its build takes, the embodiment a build
+ * returns, and the evaluation an embodiment carries. README.md carries the
+ * domain model, the join contract
  * and the glossary; data-model.md carries who holds an embodiment and for how
  * long; DOCS.md carries the architectural sketch this file locks.
  *
@@ -17,15 +18,16 @@ import type { Entwinement, Span, TextMap } from '../map/types.js';
 import type { Message, ResolvedMessage } from '../message/types.js';
 import type { NotionalMachineId } from '../nm/types.js';
 import type { Pack } from '../pack/types.js';
-import type { ProgrammingLanguageId, Snippet } from '../snippet/types.js';
+import type { FileExtension, LanguageId, Snippet } from '../snippet/types.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Names
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * The id of an embodiment module, unique within its programming language. A
- * language's default module carries the language's own id.
+ * The id of an embodiment module, unique among the package's modules: the
+ * name of its directory under `notations/` — the first file extension it
+ * reads, or a test-only module's own name.
  */
 export type ModuleId = string;
 
@@ -57,17 +59,18 @@ export type StageName = string;
 export type UntranslatedPosture = 'error' | 'warn' | 'pass-through';
 
 /**
- * What `build` takes: the snippet, the pack for its `pl` and `hl`, and the
- * untranslated posture.
+ * What `build` takes: the snippet, the pack the module's builds take in the
+ * snippet's `hl`, and the untranslated posture.
  *
  * @remarks
- * `pack` is `null` for English, for a language with nothing to translate, and
+ * `pack` is `null` for English, for a module with nothing to translate, and
  * where none could be fetched; it is fetched before the build, never inside
  * it, so the build stays pure. An absent `posture` is `error`. `snippet` is
  * typed as the base snippet, so whatever calls a build without knowing the
  * language can: the module reads its language's own fields off it, a missing
  * one at its default, and the embodiment carries the snippet with those
- * fields resolved.
+ * fields resolved. A build is handed only a snippet whose `extension` the
+ * module declares.
  */
 export type BuildInput = {
 	readonly snippet: Snippet;
@@ -250,9 +253,16 @@ export type Embodiment<Facts = unknown, TSnippet extends Snippet = Snippet> = {
  * beside them is outside the contract.
  *
  * @remarks
- * `id` is unique within the language `pl` names. `phases` is the module's
+ * `id` is unique among the package's modules. `language` names the language
+ * whose programs the module produces. `extensions` are the file extensions
+ * the module reads, at least one: a snippet may be built by a module that
+ * declares its extension, and by no other. There is no default module — where
+ * one module declares a snippet's extension it builds it, where several do
+ * the choice among them is made outside the module, and where none does the
+ * snippet is not offered. `phases` is the module's
  * static declaration of its whole lifecycle, the same for every snippet, so
- * the lifecycle never changes shape while a learner types in one language.
+ * the lifecycle never changes shape while one module builds what a learner
+ * types.
  * `build` returns the embodiment directly or behind a promise — any thenable,
  * which is what `PromiseLike` admits; it never throws, never rejects and
  * always settles — a failure is a stage cause on the embodiment; it may be
@@ -271,7 +281,8 @@ export type EmbodimentModule<
 	TSnippet extends Snippet = Snippet,
 > = {
 	readonly id: ModuleId;
-	readonly pl: ProgrammingLanguageId;
+	readonly language: LanguageId;
+	readonly extensions: ReadonlyArray<FileExtension>;
 	readonly phases: ReadonlyArray<PhaseSpec>;
 	readonly build: (
 		input: BuildInput,

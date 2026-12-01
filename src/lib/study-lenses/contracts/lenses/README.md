@@ -4,7 +4,7 @@ The lens kind. A lens renders one pedagogical view of the embodiment — an
 exercise, an annotation surface, a visualization, a way to run the program and
 interrogate what happened. This directory owns the lens kind's contract. The
 lenses themselves live on one shelf at the package root,
-[`../../lenses/`](../../lenses/README.md), whatever languages they support — and
+[`../../lenses/`](../../lenses/README.md), whatever notations they read — and
 every one satisfies this contract.
 
 The package [README](../../README.md) owns what lens, applicability, raises and
@@ -22,7 +22,7 @@ lenses/
 ```
 
 The editor is a lens like any other: it shows and edits the source as written,
-raises what the learner types, and is the lens every language opens in where no
+raises what the learner types, and is the lens every snippet opens in where no
 other is named.
 
 ## The kind contract
@@ -39,9 +39,13 @@ mount function.
   this package's glossary understand it?
 - **catalogs** — the wording of the label and of the lens's own text, one
   catalog per human language, the English one complete. A lens owns its text.
-- **supports** — the programming languages whose programs it can show.
-- **translates** — the programming languages it can turn a program into; empty
-  for most. Supporting and translating are separate capabilities.
+- **reads** — the notations it reads: the ids of the embodiment modules whose
+  embodiments it can show.
+- **draws** — the notional machines it draws, by id; empty for a lens that draws
+  none.
+- **translates** — the embodiment modules it builds a program through beside
+  those it reads: what it can turn a program into. Empty for most. Reading and
+  translating are separate capabilities.
 - **raises** — whether it ever hands the orchestrator a new embodiment. A
   capability declared statically.
 - **applicability** — pure and synchronous: the UI's human language and a whole
@@ -50,8 +54,9 @@ mount function.
   configuration cascade, it returns the lens's complete configuration, defaults
   included. A lens without a factory gets the cascade's result as it stands.
 - **mount** — the mount function, `mount(element, parameters) → unmount`. It
-  receives the element to render into and exactly five things: the UI's human
+  receives the element to render into and exactly six things: the UI's human
   language, the frozen embodiment, the lens's own resolved configuration, the
+  packs the orchestrator fetched for the modules it translates into, the
   session's translations root, and the `raise` callback. Everything the lens is
   told is among those inputs; what it fetches or runs for itself afterwards — a
   pack, from that root, among it — it pulls, and is never sent.
@@ -64,8 +69,9 @@ type Lens = {
 	id: LensId;
 	label: Message;
 	catalogs: ReadonlyArray<Catalog>;
-	supports: ReadonlyArray<ProgrammingLanguageId>;
-	translates: ReadonlyArray<ProgrammingLanguageId>;
+	reads: ReadonlyArray<ModuleId>;
+	draws: ReadonlyArray<NotionalMachineId>;
+	translates: ReadonlyArray<ModuleId>;
 	raises: boolean;
 	applicability: (ui: HumanLanguageId, embodiment: Embodiment) => boolean;
 	config?: (overrides?: Partial<LensConfig>) => LensConfig;
@@ -75,6 +81,7 @@ type LensParameters = {
 	ui: HumanLanguageId;
 	embodiment: Embodiment;
 	config: LensConfig;
+	packs: ReadonlyArray<Pack>;
 	translationsRoot: TranslationsRoot;
 	raise: (embodiment: Embodiment) => void;
 };
@@ -106,9 +113,8 @@ stands.
 
 - **The embodiment, whole.** Its snippet, phases, barring edge, features and
   evaluations as the envelope types them; its `facts` only through the guard of
-  a module of a language it supports, one guard per module. Phases and the
-  barring edge are clues for a lens, never a placement: no lens sits under a
-  lifecycle phase.
+  a module it reads, one guard per module. Phases and the barring edge are clues
+  for a lens, never a placement: no lens sits under a lifecycle phase.
 - **No level.** A lens reads no verdict and no chosen level, at its gate or
   after it: a lens gates on features and facts, never on levels.
 - **Evaluations from the embodiment, never by import.** A lens that runs the
@@ -127,21 +133,19 @@ stands.
 - **Raise.** A lens that declares `raises` may call `raise` with an embodiment
   it built. The orchestrator always adopts it, and the lens stays mounted. A
   lens that does not declare it never calls it.
-- **Build.** A lens builds through the embodiment modules of the languages it
-  supports or translates into — to raise, and to work on variants of the program
-  — with the pack and the posture the embodiment it was given carries. That pack
-  is one source of a pack, not the only one: a lens may fetch a pack itself, as
-  one that translates a program into another language does where that language
-  has a pack, the embodiment it holds carrying none for it. It fetches that pack
-  from the translations root it was told at mount and from nowhere else, handing
-  the root whole to the package's fetching members, on its `lib/`
+- **Build.** A lens builds through the embodiment modules it reads or translates
+  into — to raise, and to work on variants of the program — with the pack and
+  the posture the embodiment it was given carries, or, through a module it
+  translates into, the pack it was handed at mount for that module. Those are
+  not the only sources of a pack: a lens may still fetch one itself. It fetches
+  that pack from the translations root it was told at mount and from nowhere
+  else, handing the root whole to the package's fetching members, on its `lib/`
   ([the pack kind](../pack/README.md)'s seam), so that a host's pinned or
   offline root holds for a lens as it does for the orchestrator; where the root
   gives it no pack, its build is a build with no pack, as the pack kind states
   it. The embodiments it builds and does not raise are a world inside the lens
-  that it orchestrates itself. A lens that translates a program builds in the
-  language it translates into, and supporting the language it raises is its own
-  business.
+  that it orchestrates itself. A lens that translates a program builds through
+  the module it translates into, and reading what it raises is its own business.
 - **Translate its own text, and nothing else.** A lens handles an embodiment in
   whatever human language it is given, and by default follows the code's human
   language for its own text; what it does where a translation is missing is its
@@ -175,10 +179,10 @@ lenses/<id>/
 ```
 
 **Purity rule:** a lens imports nothing of the orchestrator, and no evaluator.
-It imports the embodiment modules of the languages it supports or translates
-into — to build, and for their guards — and the notional machines it draws, for
-their types and functions; shared leaves, shared components and external
-dependencies are ordinary imports.
+It imports the embodiment modules it reads or translates into — to build, and
+for their guards — and the notional machines it draws, for their types and
+functions; shared leaves, shared components and external dependencies are
+ordinary imports.
 
 ## Totality — the gate is the refusal
 
@@ -213,7 +217,7 @@ over what it was mounted with.
 
 What no type holds is checked by the lens conformance suite, a registering
 factory under `tests/` that every lens's own tests call with the lens and
-embodiments of the languages it supports: applicability is synchronous, answers
+embodiments the modules it reads built: applicability is synchronous, answers
 the same twice and leaves its inputs untouched; `mount` returns a function and
 renders only inside the element it was given; unmounting leaves that element
 empty and may be called twice; the lens's label and every id its catalogs word
@@ -232,9 +236,9 @@ this kind owns.
 
 - **lens id** — a lens's identity within the kind; what the orchestrator's
   registry keys it by.
-- **mount parameters** — the five things a lens is told at mount: the UI's human
-  language, the embodiment, its resolved configuration, the translations root,
-  and `raise`.
+- **mount parameters** — the six things a lens is told at mount: the UI's human
+  language, the embodiment, its resolved configuration, the packs fetched for
+  the modules it translates into, the translations root, and `raise`.
 - **unmount** — the function `mount` returns; calling it is the whole of a
   lens's teardown.
 - **lens core** — the pure functions behind a lens's view, taking the embodiment

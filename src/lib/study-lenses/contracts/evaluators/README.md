@@ -115,9 +115,9 @@ Edge cases every evaluator answers the same way:
   promises each mode alone.
 - **A second iteration of a settled streaming handle is unsupported** — the
   one-shot rule; the result's `events` array is the record.
-- **applicability true, then a refusal at main, is a legal pairing** — the
-  answer is an offering answer, not a total pre-check; an environment or a
-  budget can make a program unservable after it.
+- **applicability true, then a refusal at main, is legal** — the answer is an
+  offering answer, not a total pre-check; an environment or a budget can make a
+  program unservable after it.
 
 ## The handles
 
@@ -190,10 +190,10 @@ result stays safe.
 
 - **Refusal-as-data at main.** A program an evaluator cannot serve gets a
   structured refusal, never a throw at the learner.
-- **Level-blind.** The kind, the shared signature and every evaluator are
-  designed against the whole of their language; a language level is the
-  orchestrator's judgement over an embodiment, and a design argument resting on
-  what a level admits is out of order at this layer.
+- **Level-blind.** No level and no verdict reaches an evaluator: a language
+  level is the orchestrator's judgement over an embodiment. An evaluator may
+  bound its own applicability to what a level admits; it says so in its own
+  documents, and states the bound over the program, never by reading a level.
 - **Language-bound, module-blind.** An evaluator belongs to one programming
   language and imports neither that language's embodiment modules nor any lens.
   It may wrap another evaluator of its language, importing it and consuming its

@@ -1,10 +1,10 @@
 # levels
 
 Language levels as passive, consultable libraries. A level is a curated slice of
-a programming language packaged as data and one pure function: a judgement over
-a whole embodiment, and the catalogs that word what it reports. A level
-**answers when consulted — it is never a plugin and never an actor** — and
-levels never ship lenses.
+a notation packaged as data and one pure function: a judgement over a whole
+embodiment, and the catalogs that word what it reports. A level **answers when
+consulted — it is never a plugin and never an actor** — and levels never ship
+lenses.
 
 The package [README](../../README.md) owns what a language level, a verdict, the
 chosen level and warn/block mean; this document owns the level contract's
@@ -22,21 +22,23 @@ contracts/levels/
 ```
 
 The levels themselves live with the embodiment module whose embodiments they
-judge, under `notations/<module id>/levels/`. A level defines a sub-language,
-not a different language: a filter on the code a learner wrote, for the
-orchestrator to warn or block on. It carries no events and no machine; levels
-and evaluators are independent axes, many to many. A host or a curriculum may
-pair a level with the evaluator whose applicability covers it; the choice is
-theirs, and no member of either contract states it.
+judge, under `notations/<module id>/levels/`. A level is a subset of its
+notation: it defines a sub-language, not a different language — a filter on the
+code a learner wrote, for the orchestrator to warn or block on. It only subsets,
+and changes nothing of what a program means. It carries no events and no
+machine; levels and evaluators are independent axes, many to many. A host or a
+curriculum may pair a level with the evaluator whose applicability covers it;
+the choice is theirs, and no member of either contract states it.
 
 ## The level contract
 
 Every level exports one object satisfying the contract:
 
-- **id** — the level's identity, unique within its programming language. A
-  level's id is per language: two languages may each have a level of the same
-  id, and they are two levels.
-- **pl** — the id of the programming language it judges.
+- **id** — the level's identity, unique within its notation. A level's id is per
+  embodiment module: two modules may each have a level of the same id, and they
+  are two levels.
+- **notation** — the id of the embodiment module it sits with, whose embodiments
+  it judges.
 - **label** — the level's display name, as a [message](../message/README.md) of
   the module it sits with, worded by the level's catalogs.
 - **judge** — pure, synchronous and total: a whole embodiment in, a
@@ -52,8 +54,8 @@ The shape, compactly (the full contract with its doc-comments is
 
 ```ts
 type Level = {
-	id: LevelId; // per programming language
-	pl: ProgrammingLanguageId;
+	id: LevelId; // per embodiment module
+	notation: ModuleId;
 	label: Message;
 	judge: (embodiment: Embodiment) => Judgement;
 	catalogs: ReadonlyArray<Catalog>;
@@ -66,8 +68,8 @@ type ReportEntry = Message & { span: Span };
 ## The judgement
 
 A level's `judge` reads **a whole embodiment**: its features list, its canonical
-source, and its own language's facts, opened through the guard of the module
-that built it. So a level can check more than which features appear — a function
+source, and its module's facts, opened through the guard of the module that
+built it. So a level can check more than which features appear — a function
 defined below the top level, say.
 
 It answers with a **verdict** and a **report**:
@@ -78,8 +80,8 @@ It answers with a **verdict** and a **report**:
 - **`cannot-judge`** — the level cannot tell. That is its answer for an
   embodiment whose barring edge bars what the judgement needs — a program that
   cannot be read has no reading to judge — and for an embodiment whose facts no
-  guard the level reads opens — another language's, or a module of its own
-  language it does not read. A typo never reads as a level violation.
+  guard the level reads opens — another module's, one that reads the same
+  notation included. A typo never reads as a level violation.
 
 The three answers are the level's own to return: nothing upstream decides
 "cannot judge" for it, and `judge` is total — it returns one of the three for
@@ -108,7 +110,7 @@ learner's level is still built whole, it reads, and its evaluators are offered.
 Lens and evaluator applicabilities never see a verdict or the chosen level. And
 a level is a slice, never a rung: nothing here ranks levels or moves a learner
 between them; progression belongs to the curriculum around the package. Nothing
-guarantees that a language's levels nest — a verdict speaks for the level judged
+guarantees that a notation's levels nest — a verdict speaks for the level judged
 and for no other.
 
 ## What a level ships — and never ships
@@ -116,17 +118,17 @@ and for no other.
 A level ships its judgement and its catalogs. **Levels never ship lenses**: a
 lens gates on what a program is — its features, its facts — never on a level. No
 level gets anything special from the architecture; each is simply one of its
-language's.
+notation's.
 
-What a language attaches to its own levels beyond this contract — reference
-documentation, data for an editor, models of the machine the slice runs on — is
-that language's, typed in its own directory, and no contract member names it.
+What a module attaches to its levels beyond this contract — reference
+documentation, data for an editor — is that module's, typed in its own
+directory, and no contract member names it.
 
 ## Conformance
 
 What no type holds is checked by the level conformance suite, a registering
 factory under `tests/` that every level's own tests call with the level and
-embodiments its language builds: `judge` returns one of the three answers and
+embodiments its module builds: `judge` returns one of the three answers and
 never throws; it leaves the embodiment untouched and answers the same twice;
 every entry's id is in the level's English catalog and every slot its template
 names is on the entry; every entry's span lies inside the embodiment's canonical
@@ -154,7 +156,7 @@ is listed in the orchestrator's registry by the orchestrator; a host adds none.
 The package glossary owns the shared meanings; these entries add the mechanics
 this kind owns.
 
-- **level id** — a level's identity within its programming language.
+- **level id** — a level's identity within its notation.
 - **judge** — a level's one function: a whole embodiment in, a judgement out;
   pure, synchronous, total.
 - **judgement** — what `judge` returns: a verdict and its report.

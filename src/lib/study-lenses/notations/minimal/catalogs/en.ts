@@ -1,7 +1,7 @@
 import type { Catalog } from '../../../contracts/message/types.js';
 
 /**
- * The English catalog of the default `minimal` module: the labels of the
+ * The English catalog of the `minimal` module: the labels of the
  * phases it alone declares, its reading stage's framing and its level's label
  * and report. The `text` phase's labels, which the `bare` module uses too, are
  * in the language's catalog.

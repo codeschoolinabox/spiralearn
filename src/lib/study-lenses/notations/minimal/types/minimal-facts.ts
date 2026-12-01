@@ -1,7 +1,7 @@
 import type { Span, StaticEntity } from '../../../contracts/map/types.js';
 
 /**
- * What the default module's stages know of a `minimal` program: each number
+ * What the `minimal` module's stages know of a `minimal` program: each number
  * it read, with its place in the canonical source, and their sum.
  *
  * @remarks

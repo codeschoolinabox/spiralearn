@@ -11,13 +11,11 @@
  * a DOM mount function.
  */
 
-import type { Embodiment } from '../embodiments/types.js';
+import type { Embodiment, ModuleId } from '../embodiments/types.js';
 import type { Catalog, Message } from '../message/types.js';
-import type { TranslationsRoot } from '../pack/types.js';
-import type {
-	HumanLanguageId,
-	ProgrammingLanguageId,
-} from '../snippet/types.js';
+import type { NotionalMachineId } from '../nm/types.js';
+import type { Pack, TranslationsRoot } from '../pack/types.js';
+import type { HumanLanguageId } from '../snippet/types.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Names
@@ -59,27 +57,32 @@ export type LensConfig = Readonly<Record<string, SerializableValue>>;
 export type Raise = (embodiment: Embodiment) => void;
 
 /**
- * What a lens is told at mount — exactly five things, and nothing afterwards.
+ * What a lens is told at mount — exactly six things, and nothing afterwards.
  *
  * @remarks
  * `ui` is the human language of the orchestrator's own frame, which a lens
  * may follow or not for its own text. `embodiment` and `config` arrive
  * frozen; a lens never mutates either. `config` here is the RESOLVED record —
  * the output of the lens's `config` factory (same word, two roles: the lens
- * object's member is the factory, this parameter is its result).
+ * object's member is the factory, this parameter is its result). `packs` are
+ * the packs the orchestrator fetched for the lens: one for each module the
+ * lens declares in `translates` that has a pack in the code's human language,
+ * and none for English, for a module with nothing to translate or where the
+ * root gave none; empty for a lens that translates into nothing.
  * `translationsRoot` is the session's root, the same at every mount of a
- * session: a lens that fetches a pack fetches it from there and from nowhere
- * else, handing the root whole to the package's fetching members, on its
- * `lib/`. `raise` is handed to every lens, and only a lens that declares
- * `raises` calls it. The
+ * session: a lens may still fetch a pack itself, and one that does fetches it
+ * from there and from nowhere else, handing the root whole to the package's
+ * fetching members, on its `lib/`. `raise` is handed to every lens, and only
+ * a lens that declares `raises` calls it. The
  * `facts` of the embodiment are opaque; a lens opens them only through the
- * guard of a module of a language it supports, re-narrowing wherever they
+ * guard of a module it reads, re-narrowing wherever they
  * cross a function boundary.
  */
 export type LensParameters = {
 	readonly ui: HumanLanguageId;
 	readonly embodiment: Embodiment;
 	readonly config: LensConfig;
+	readonly packs: ReadonlyArray<Pack>;
 	readonly translationsRoot: TranslationsRoot;
 	readonly raise: Raise;
 };
@@ -139,13 +142,23 @@ export type Lens = {
 	 * human language, the English one complete.
 	 */
 	readonly catalogs: ReadonlyArray<Catalog>;
-	/** The programming languages whose programs this lens can show. */
-	readonly supports: ReadonlyArray<ProgrammingLanguageId>;
 	/**
-	 * The programming languages this lens can turn a program into. A separate
-	 * capability from `supports`; empty for a lens that translates nothing.
+	 * The notations this lens reads: the ids of the embodiment modules whose
+	 * embodiments it can show.
 	 */
-	readonly translates: ReadonlyArray<ProgrammingLanguageId>;
+	readonly reads: ReadonlyArray<ModuleId>;
+	/**
+	 * The notional machines this lens draws, by id; empty for a lens that
+	 * draws none. A lens that reads modules of two languages names each
+	 * machine it draws once.
+	 */
+	readonly draws: ReadonlyArray<NotionalMachineId>;
+	/**
+	 * The embodiment modules this lens builds a program through beside those
+	 * it reads — what it can turn a program into. A separate capability from
+	 * `reads`; empty for a lens that translates nothing.
+	 */
+	readonly translates: ReadonlyArray<ModuleId>;
 	/** Whether this lens ever raises an embodiment. Declared statically. */
 	readonly raises: boolean;
 	/**

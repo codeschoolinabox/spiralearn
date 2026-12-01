@@ -7,8 +7,8 @@ No DOCS.md: no data crosses this module's files.
 
 ## Its judgement
 
-`judge` reads an embodiment the default `minimal` module built — its facts,
-opened through that module's guard — and answers one of three ways:
+`judge` reads an embodiment the `minimal` module built — its facts, opened
+through that module's guard — and answers one of three ways:
 
 - **`yes`**, with an empty report — every number the program holds is zero or
   above. The empty program is inside the level.
@@ -17,16 +17,16 @@ opened through that module's guard — and answers one of three ways:
   stand, each quoting the number and carrying its span.
 - **`cannot-judge`**, with an empty report — reading stopped before any number
   below zero was read, so one may stand past the point where it stopped; or the
-  embodiment's facts are not the default module's — the `bare` module's, or
-  another language's.
+  embodiment's facts are not the `minimal` module's — the `bare` module's, or
+  any other module's.
 
 It never throws, keeps nothing between calls, and answers the same embodiment
 the same way twice.
 
 ## Its words
 
-The level's label and its one report message are in the default module's English
-catalog, [`../../catalogs/en.ts`](../../catalogs/en.ts), which the level
+The level's label and its one report message are in the `minimal` module's
+English catalog, [`../../catalogs/en.ts`](../../catalogs/en.ts), which the level
 carries.
 
 ## Navigation

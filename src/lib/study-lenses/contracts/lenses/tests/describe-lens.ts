@@ -4,8 +4,8 @@ import type { Embodiment } from '../../embodiments/types.js';
 import type { Lens } from '../types.js';
 
 /**
- * What a lens's own tests hand the suite: embodiments of the languages the
- * lens supports, and what only the member can reach.
+ * What a lens's own tests hand the suite: embodiments the modules it reads
+ * built, and what only the member can reach.
  *
  * @remarks
  * `applicable` are embodiments the lens's applicability accepts and

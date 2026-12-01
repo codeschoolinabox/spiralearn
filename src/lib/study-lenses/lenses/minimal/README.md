@@ -13,16 +13,17 @@ No DOCS.md: no data crosses this module's files.
 | declaration  | value                                                             |
 | ------------ | ----------------------------------------------------------------- |
 | `id`         | `minimal`                                                         |
-| `supports`   | `minimal`, and no other language                                  |
+| `reads`      | the `minimal` module, and no other                                |
+| `draws`      | no machine                                                        |
 | `translates` | nothing                                                           |
 | `raises`     | yes                                                               |
 | `config`     | none — it has no setting, and takes the cascade's result as it is |
 
 ## Its applicability
 
-It applies to an embodiment the default `minimal` module built — one whose facts
-that module's guard accepts — whatever the UI's human language, and whether or
-not the build was barred. It does not apply to an embodiment the `bare` module
+It applies to an embodiment the `minimal` module built — one whose facts that
+module's guard accepts — whatever the UI's human language, and whether or not
+the build was barred. It does not apply to an embodiment the `bare` module
 built, or to another language's.
 
 ## What it shows, and what it raises
@@ -34,21 +35,22 @@ Mounted, it renders into the element it was given:
 - one button, labelled from the lens's own catalog: **negate every number**.
 
 Pressing the button builds a new program — the same numbers with each sign
-flipped, separated by single spaces — through the default `minimal` module, with
-the pack and the posture the mounted embodiment carries, and raises the result.
-The lens is told nothing back, and what it shows does not change: it goes on
-showing the embodiment it was mounted with until it is mounted again. It fetches
+flipped, separated by single spaces — through the `minimal` module, with the
+pack and the posture the mounted embodiment carries, and raises the result. The
+lens is told nothing back, and what it shows does not change: it goes on showing
+the embodiment it was mounted with until it is mounted again. It fetches
 nothing, so it never reads the translations root it is told.
 
 Unmounting removes everything it rendered and leaves the element empty.
 
 ## What it imports
 
-The lens contract's types; the default `minimal` module, to build through and
-for its guard; and nothing of the orchestrator, of a level or of an evaluator.
+The lens contract's types; the `minimal` module, to build through and for its
+guard; and nothing of the orchestrator, of a level or of an evaluator.
 
 ## Navigation
 
 - Parent: [`../README.md`](../README.md) — the lenses.
 - The contract: [`../../contracts/lenses/`](../../contracts/lenses/README.md).
-- The language it supports: [`../../pl/minimal/`](../../pl/minimal/README.md).
+- The module it reads:
+  [`../../notations/minimal/`](../../notations/minimal/README.md).

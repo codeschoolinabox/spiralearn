@@ -8,10 +8,11 @@ const minimal: Lens = {
 	id: 'minimal',
 	label: { id: 'minimal-lens.label', slots: {} },
 	catalogs: [en],
-	supports: ['minimal'],
+	reads: ['minimal'],
+	draws: [],
 	translates: [],
 	raises: true,
-	/** Applies to an embodiment the default `minimal` module built. */
+	/** Applies to an embodiment the `minimal` module built. */
 	applicability(_ui, _embodiment) {
 		throw new Error('minimal.applicability: not implemented');
 	},

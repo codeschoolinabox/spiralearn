@@ -899,9 +899,11 @@ hooks, the merge gate, and the copies, none kept in step — is in
   [AGENTS.md § Execution mechanics](./AGENTS.md#execution-mechanics).
 - **Honest quality gates in a shared tree.** Capture the repo's foreign-debt
   baselines (typecheck error count and locations; failing test files) before
-  starting, and — under fan-out — bake the numbers into every worker brief. The
-  bar, for a function the one-shot cluster implements: the function's own files,
-  not the worker's directory
+  starting — a session started from a handoff adopting its predecessor's where
+  [the `handoff` skill § Cold-start handoffs](./.claude/skills/handoff/SKILL.md#cold-start-handoffs)
+  gives, the human's rule — and — under fan-out — bake the numbers into every
+  worker brief. The bar, for a function the one-shot cluster implements: the
+  function's own files, not the worker's directory
   ([the `one-shot` skill § The quality bar](./.claude/skills/one-shot/SKILL.md#the-quality-bar)).
   For other work: your own directory's test run fully green (show the three
   vitest summary lines), and zero NEW failures outside the named baseline paths.

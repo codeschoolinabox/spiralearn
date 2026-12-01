@@ -183,11 +183,14 @@ A resumption point and launch prompt, before the human gets them.
 
 - The orientation check of
   [the `handoff` skill § 3](../handoff/SKILL.md#3-validate-context-free-mandatory):
-  with only the resumption point and the launch prompt, could a fresh agent
-  orient and execute the next step, and where would it stumble, guess or block.
+  with only the resumption point, the launch prompt and what they cite —
+  anything else it had to open is a stumble — could a fresh agent orient and
+  execute the next step, and where would it stumble, guess or block.
 - Every number in it was measured for it
-  ([§ 2](../handoff/SKILL.md#2-measured-never-remembered)), and it carries what
-  the human's last mile
+  ([§ 2](../handoff/SKILL.md#2-measured-never-remembered)) — but for a baseline
+  adopted with its record, the human's rule
+  ([§ Cold-start handoffs](../handoff/SKILL.md#cold-start-handoffs)) — and it
+  carries what the human's last mile
   ([§ 4](../handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off))
   needs — the next model, with a downgrade's cost, and what must finish before
   this session closes; the author checks the message itself against § 4 after

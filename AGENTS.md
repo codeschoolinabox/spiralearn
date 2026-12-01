@@ -103,13 +103,16 @@ encouragement. They cannot be overridden by momentum.
    review node — with the checklists it adds outside Phase 0 — and the full
    review, sandbox checkpoints, commit steps, and quality checks. "Follow
    AGENTS.md" is not a plan step — an assumed-in-context rule is not a
-   substitute for an explicit step written where the work happens. Plans must
-   also include at least one **Mermaid data-flow diagram** (or sequence/state
-   diagram) for any code change crossing modules or layers — a hook's included —
-   or a config change crossing them, such as a CI job that runs the repository's
-   scripts, making the before/after data path visually obvious; a plan whose
-   changes are prose only — documentation or governance text — has no data path
-   to show and owes none, the human's rule.
+   substitute for an explicit step written where the work happens. A successor's
+   short plan cites the approved plan's steps rather than listing them again —
+   the human's rule
+   ([the `handoff` skill § Cold-start handoffs](./.claude/skills/handoff/SKILL.md#cold-start-handoffs)).
+   Plans must also include at least one **Mermaid data-flow diagram** (or
+   sequence/state diagram) for any code change crossing modules or layers — a
+   hook's included — or a config change crossing them, such as a CI job that
+   runs the repository's scripts, making the before/after data path visually
+   obvious; a plan whose changes are prose only — documentation or governance
+   text — has no data path to show and owes none, the human's rule.
 7. **Stop at the emergency brake** — the conditions in
    [§ Emergency Brake](#emergency-brake-and-redirects) stop work immediately and
    surface to the human.
@@ -125,7 +128,10 @@ encouragement. They cannot be overridden by momentum.
     adversarially validate the approach. Never skip it because the design feels
     templated; the independent pass catches honesty, scope, and architecture
     gaps the implementing agent rationalizes away. Only the human can waive it,
-    and has for a fan-out wave after a gated Phase 0 (invariant 3).
+    and has for a fan-out wave after a gated Phase 0 (invariant 3) and for a
+    successor's short plan that words no step of its own, which the human
+    approves, no parent standing in
+    ([the `handoff` skill § Cold-start handoffs](./.claude/skills/handoff/SKILL.md#cold-start-handoffs)).
 11. **Invoke the machinery by name** — adversarial reviews run on the registered
     `reviewer`, at the review nodes and the full review
     ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
@@ -259,7 +265,7 @@ checks it runs and the review it gets:
 | fan workers out                              | [the `fanout` skill](./.claude/skills/fanout/SKILL.md), with [§ Orchestrated delegation](#orchestrated-delegation) below                                                                                                                                                                                                                                                                               |
 | commit                                       | [the `commit` skill](./.claude/skills/commit/SKILL.md) — the pathspec form, the message and body, the settings line and its dials                                                                                                                                                                                                                                                                      |
 | spawn, run or resolve a review               | [the `adversarial-review` skill](./.claude/skills/adversarial-review/SKILL.md) — [§ Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes), [checklists.md](./.claude/skills/adversarial-review/checklists.md), [§ The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review), [§ Security review](./.claude/skills/adversarial-review/SKILL.md#security-review) |
-| hand off, or run a long session              | [the `handoff` skill](./.claude/skills/handoff/SKILL.md) — context discipline, cold-start handoffs, handoff agency                                                                                                                                                                                                                                                                                     |
+| hand off, or start from one; a long session  | [the `handoff` skill](./.claude/skills/handoff/SKILL.md) — context discipline, cold-start handoffs, handoff agency                                                                                                                                                                                                                                                                                     |
 | work with Aran instrumentation               | [the `aran-weaving` skill](./.claude/skills/aran-weaving/SKILL.md)                                                                                                                                                                                                                                                                                                                                     |
 | lint or format, or run a per-file checkpoint | [DEV.md § Linting Conventions](./DEV.md#linting-conventions)                                                                                                                                                                                                                                                                                                                                           |
 | Fake It                                      | [DEV.md § Testing Strategy](./DEV.md#testing-strategy)                                                                                                                                                                                                                                                                                                                                                 |

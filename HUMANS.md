@@ -38,7 +38,7 @@ checks run before anything that spends tokens.
 
 ```mermaid
 flowchart TD
-    S["SESSION START · repo-facts baselines · plan mode + Plan agent + alignment check<br/>your dials: ddd · tests · review · security · batch · batch-review · worker · plan"] --> K{kind of work?}
+    S["SESSION START · repo-facts baselines · plan mode + Plan agent + alignment check · a successor: a short plan, its predecessor's baselines at an unmoved tip<br/>your dials: ddd · tests · review · security · batch · batch-review · worker · plan"] --> K{kind of work?}
     K -->|"A · new code"| DA{ddd?}
     K -->|"B · change to existing code"| DB{ddd?}
     K -->|"C · docs / governance / prose"| C1
@@ -513,22 +513,29 @@ source; in the browser, you saw what the agent said you would.
 
 ## Session sizing rules
 
-- **One Phase 0 per session** — on trial, the session that wrote it goes on,
-  after your gate, to run its slices and workers, its RESUMPTION POINT current
-  at the gate; a new Phase 0 surfacing mid-build goes to a fresh session;
-  pushing through is your call.
+- **One plan's Phase 0 work per session** — on trial, the session that wrote it
+  goes on, after your gate, to run its slices and workers, its RESUMPTION POINT
+  current at the gate; a new Phase 0 the approved plan did not list, surfacing
+  mid-build, goes to a fresh session, while a delta the plan lists stays in the
+  session; pushing through is your call.
 - **No size bound** — no context size is a reason to hand off: a session runs on
   through compaction, its RESUMPTION POINT kept current, and resumes after a
   summary without stopping to check with you; only the handoff tests (design
   ahead, absorbed reconciliations, a repeated lesson) and a context the agent
-  judges unhelpfully cluttered call one
+  judges unhelpfully cluttered, the slip that shows it named, call one
   ([the `handoff` skill § Handoff agency](./.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call)).
   The context gauge (a UserPromptSubmit hook,
   [scripts/README.md § Context gauge](./scripts/README.md#context-gauge)) still
   reports a size from its bound; it asks nothing. Trust the statusline over the
   agent's self-report.
-- **A handoff is the plan's RESUMPTION POINT**, checked by a context-free
-  reader; plan file plus git history is enough for routine increments.
+- **A handoff is the plan's RESUMPTION POINT** — a short pointer, about 100
+  lines, the rest in the plan's own sections — checked by a context-free reader;
+  plan file plus git history is enough for routine increments.
+- **A successor continues** — it writes a short plan citing the steps you
+  approved, with no second Plan-agent pass, for you to approve, and adopts its
+  predecessor's baseline at an unmoved tip
+  ([the `handoff` skill § Cold-start handoffs](./.claude/skills/handoff/SKILL.md#cold-start-handoffs));
+  a step it words itself takes a full plan.
 - **After a governance change**, start a fresh session before the next spawn —
   or, for an `AGENTS.md` change only, run `/compact`: a spawn holds the
   `CLAUDE.md` and `AGENTS.md` text its session launched or last compacted with.
@@ -1112,16 +1119,41 @@ never a restatement of it, and the successor may be started with the app's
 model, in its worktree, started from its card or on your words; the context-free
 check is one round, its MINORs recorded and nothing re-validated
 ([the `handoff` skill § 4](./.claude/skills/handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off)):
-SCM-R29 "both options?" — yes to both. Yours: the swap — `/clear` or a fresh
-session, the model, or starting the successor's card; answering those asks. The
-rest stands as written — the rule read as reaching only what a block carries
-forward; a closed item named by its ruling id, SHA or own label; a new plan file
-started when what it keeps of closed work outweighs what is still open; the old
-file still read by the checks that read the plans' ledgers and SHA lists; the
-handoff check reading the swap message too: S4b-R517 "Rule all as written
-(Recommended)". A done block leaves the plan, git and the ledger keeping what it
-did, and a session keeps no note of compaction slips, the no-size-bound rule
-being standing: GR-R16 "ok to 1-10" (its reading 4).
+SCM-R29 "both options?" — yes to both. A session continues through the work its
+approved plan covers and hands off before its end only on a test or a named
+slip, its RESUMPTION POINT is a short pointer, and its successor cites the
+approved steps in a short plan with no second Plan-agent pass and adopts its
+baseline at an unmoved tip, because a new author session re-reads, re-plans and
+re-measures before any design work, while what holds drift back — fresh
+reviewers per commit, your gates, asks settled first, the ledger — needs no new
+author
+([§ Handoff agency](./.claude/skills/handoff/SKILL.md#handoff-agency--the-agent-owns-the-call),
+[§ 1](./.claude/skills/handoff/SKILL.md#1-update-the-plan-files-resumption-point),
+[§ Cold-start handoffs](./.claude/skills/handoff/SKILL.md#cold-start-handoffs)):
+HO-R2 "ok to all: memory now, skills change, successors write short plans, no
+rebaseline" (its readings 1 to 4). The design-ahead test reaches only Phase-0
+work the approved plan did not list: HO-R3 "Narrow it (Recommended)"; the
+context-free reader opens only what the block cites, anything else a stumble:
+HO-R4 "Pointer + bounded validator (Recommended)"; you approve a successor's
+short plan, no parent standing in: HO-R5 "You approve (Recommended)"; a baseline
+is adopted only at its recorded SHA, on a clean tree, with a whole record whose
+node version and lockfile hash still match, ignored build output and flaky tests
+your accepted risk: HO-R6 "SHA + clean + record (Recommended)". The record also
+carries the empty status output of its run, the adoptable runs are made at the
+tip the handoff leaves — so a handoff after a commit owes fresh runs there — the
+block names where the plan's approval is recorded, and your approval of a short
+plan is your own answer in that session, so that a successor finds a record it
+can adopt and an approval it can cite: HO-R7 "Yes, apply them". Yours: the swap
+— `/clear` or a fresh session, the model, or starting the successor's card;
+answering those asks; approving a successor's short plan. The rest stands as
+written — the rule read as reaching only what a block carries forward; a closed
+item named by its ruling id, SHA or own label; a new plan file started when what
+it keeps of closed work outweighs what is still open; the old file still read by
+the checks that read the plans' ledgers and SHA lists; the handoff check reading
+the swap message too: S4b-R517 "Rule all as written (Recommended)". A done block
+leaves the plan, git and the ledger keeping what it did, and a session keeps no
+note of compaction slips, the no-size-bound rule being standing: GR-R16 "ok to
+1-10" (its reading 4).
 
 ### governance-audit
 
@@ -1401,9 +1433,10 @@ recurs three sessions running. Audit at ~400 lines.
   [§ Override grammar](#override-grammar)' batched ask;
   [§ Verification rituals](#verification-rituals)' "After a Phase 0", the one
   you run at the gate; [§ Session sizing rules](#session-sizing-rules)' one
-  Phase 0 per session; and [§ Model selection rules](#model-selection-rules)'
-  design bullet. A step that keeps its number and changes its meaning is the
-  dangerous case — nothing fails loudly.
+  plan's Phase 0 work per session; and
+  [§ Model selection rules](#model-selection-rules)' design bullet. A step that
+  keeps its number and changes its meaning is the dangerous case — nothing fails
+  loudly.
 - **A closed value set gains or loses a value** — every heading and link
   survives and `npm run check:governance` stays clean, because no check reads a
   value set; only the prose that lists the set goes wrong. Grep for its values.

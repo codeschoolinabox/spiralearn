@@ -5,6 +5,11 @@ theory, package-wide. Lenses, question engines, evaluators, and any future
 recommender ground their designs here; each kind's own docs carry only that
 kind's interpretation and application of it.
 
+- [Notations, machines and what they afford](#notations-machines-and-what-they-afford)
+  — [the hypothesis](#the-hypothesis) · [prediction](#prediction-is-the-ground)
+  · [an LLM writing the notation](#when-an-llm-writes-the-notation) ·
+  [small languages](#small-concept-specific-languages) ·
+  [a home language](#a-home-language)
 - [The BLOCK model of program comprehension](#the-block-model-of-program-comprehension)
   — [the model](#the-model-schulte-2008) ·
   [three vocabularies, two axes](#three-vocabularies-two-axes) ·
@@ -25,6 +30,123 @@ kind's interpretation and application of it.
   [static and dynamic](#static-and-dynamic) ·
   [PBSI](#pbsi--flexible-vocabulary-not-a-sequence) ·
   [computational axes](#computational-vocabulary-axes)
+
+## Notations, machines and what they afford
+
+The package keeps how a program is written apart from the machine it is studied
+under. This section says why. It is a hypothesis about learning, and the package
+is the means to explore it with partner courses: nothing in it has yet been
+observed with learners.
+
+### The hypothesis
+
+- Computational thinking does not live in an abstract, generic space: it is
+  grounded in models of computation a person can run in their head.
+- Different models afford different computational thoughts. Being predictively
+  fluent in several, and choosing among them case by case, is what flexible
+  problem solving draws on — the reason more than one algorithm, or more than
+  one data structure, is worth learning.
+- A notation matters for precision of thought, and for communicating,
+  collaborating and developing; different notations afford different thinking
+  too.
+- A notation and a machine can be paired in more than one way, for different
+  learners and purposes. The pairing is the developers': a learner switches
+  among the pairings made available and assembles none.
+- Keeping the linguistic representation apart from the model of computation
+  supports learning design that adapts and progresses.
+
+What a learner takes from a second notation is two things. One is sameness: the
+same program, written another way, running the same. The other is a difference
+in work: the same information, easier or harder to see and to use depending on
+the notation and the task — same information, different work.
+
+The layering the package's terms follow is notation, then abstract syntax, then
+semantics, and then two things side by side: the runtime that makes the
+semantics causal, and the notional machines that model it
+([the package README § Two kinds of language](./README.md#two-kinds-of-language)).
+How close a notation sits to a machine is a degree, the field's **closeness of
+mapping** — "closeness of representation to domain" (Green & Blackwell 1998,
+_Cognitive Dimensions of Information Artefacts: a tutorial_), the domain here
+being the machine. Its extreme is what this package calls a **collapsing**: a
+language whose notation is so nearly its machine that reading the one is reading
+the other — the lambda calculus, Forth, Iota. A collapsing is no exception to
+the divide. It is the case where the two were designed for each other, and a
+learner has fewer separate parts to connect.
+
+Programming is taught here as a tool for thinking: intellectual first, with the
+technical in its service. And precise vocabulary is learner vocabulary, once it
+is put in context and experienced: a learner meets the plain word first where
+there is one — "the same program", "the machine", "my language" — and the
+field's term after the experience it names; the others they meet as themselves,
+in context. Which journey introduces which term is written in
+[the user journeys](./ux/user-journeys.md#which-journey-introduces-which-term).
+
+What the package does not do is compare, sequence or explain. Its choices let a
+learner separate and contrast; generalising from the contrast, and putting into
+words the model a notation carries, are the work of the curriculum built around
+it.
+
+### Prediction is the ground
+
+A notional machine is defined as events and the state they fold into so that
+each step can be predicted before it is taken, and so that what a machine does
+is decoupled from any one way of drawing it: evaluators emit, lenses present. An
+evaluator hands back a run that its consumer steps, so a lens can hold the next
+event back until the learner has committed to a prediction. Predicting, then
+observing, is the practice; explaining what was observed is the curriculum's.
+
+### When an LLM writes the notation
+
+Code is the panel through which a programmer works the machine, and writing it
+is one way to work that panel. Giving an LLM one's **intent** — what one means,
+not how it is written — is another. Intent sits above the notations, with the
+learner's computational thinking; the LLM is the tool that turns it into a
+program in some notation, and what corrects an intent is the machine, through
+the program that comes back. So the machine is still what is being learned, and
+a lens over it still shows what a program does, whoever wrote it.
+
+The package's architecture is that same separation, built: what reads a notation
+and what runs a program are separate members, joined only by the program between
+them. A lens can therefore hold the separation whole — taking a program however
+its notation came to be written, by the learner or by a model, and showing the
+machine it runs on.
+
+Delegating the notation follows mastery of it. Describing what a machine should
+do, and judging what it did, is a capacity built in large part by mastering a
+notation for those thoughts. Once it is built, abstraction lets the notation
+behind a boundary be delegated — a boundary being where a unit's Behavior is
+read and its Strategy and Implementation are left unread
+([§ PBSI](#pbsi--flexible-vocabulary-not-a-sequence)). When a learner starts to
+delegate is the curriculum's to sequence. The package imposes no order: a lens
+that asks a model for a program is offered like any other.
+
+### Small concept-specific languages
+
+A further hypothesis, not a claim: small languages built for one concept, chosen
+for their closeness of mapping to one machine, can build computational thinking
+before or beside a general-purpose language, which is still reached. Its design
+rule: either a sub-language that shares the target's syntax and semantics, or a
+clearly different notation with explicit bridging to the target — never similar
+syntax with different semantics. The evidence favours the sub-language shape, as
+in Hedy and the teaching languages of _How to Design Programs_. Teaspoon
+languages are the nearest precedent for the form — tiny, learnable in minutes —
+and not for the content, which there is another discipline's. A language level
+in this package is something else and stays so: a guardrail over a notation
+([the package README § Guardrails, not cages](./README.md#guardrails-not-cages)).
+
+The hypothesis is dropped for a concept if, at equal study time, learners who
+met the concept in a separate concept language predict its steps in the
+general-purpose language no better than learners who met it in a level of that
+language.
+
+### A home language
+
+A learner's own human language is lasting, not a stage to grow out of, and
+nothing here treats it as a scaffold to remove. The package has a limit here: a
+snippet has one code language, so a program that mixes two human languages is
+not represented as such — English alone can stay in, through the untranslated
+posture
+([the package README § Two kinds of language](./README.md#two-kinds-of-language)).
 
 ## The BLOCK model of program comprehension
 
@@ -213,6 +335,11 @@ material): Source Code vs Runtime; Tracing Code; Variables and Pointers;
 Functions (definition vs execution; are objects AND executable procedures; scope
 vs context); OOP; Asynchronous Execution.
 
+Source Code vs Runtime is the boundary the lifecycle display shows. That a
+program is read before it runs, and where each of those stops, is content a
+learner learns; the shape of the tree in between and the workings of the engine
+are not.
+
 ### Misconceptions
 
 A misconception is a wrong model of the machine that works often enough to be
@@ -224,11 +351,11 @@ belief failed. That is what makes a misconception different from a gap: a gap is
 filled by the next lesson, and a misconception bends the next lesson to fit.
 
 Most of them are beliefs about the machine: in this package's terms a notional
-machine, or, for beliefs about how a program is read, the lifecycle its language
-declares. Du Boulay (1986) named the notional machine as one of the things a
-novice must learn, and Pea (1986) the "superbug" underneath many separate
-errors: the belief that the machine reads intent. Sorva (2013), a review,
-concludes that the notional machine is a major challenge in introductory
+machine, or, for beliefs about how a program is read, the lifecycle its
+embodiment module declares. Du Boulay (1986) named the notional machine as one
+of the things a novice must learn, and Pea (1986) the "superbug" underneath many
+separate errors: the belief that the machine reads intent. Sorva (2013), a
+review, concludes that the notional machine is a major challenge in introductory
 programming education and that teachers should treat it as an explicit learning
 objective; Qian & Lehman (2017) review misconceptions alongside the difficulties
 that are not misconceptions at all. The threshold concepts above are where they
@@ -244,18 +371,22 @@ take hold.** Each member has a share of that work:
   block, holding the study back — so a wrong belief has fewer places to hide. A
   lens narrows on its own, whether a level is held or not: one perspective on
   one program at a time.
-- **Diagnose.** A misconception shows as a prediction that fails. A lens that
-  asks for a prediction before it shows the answer, over a notional machine
-  whose events say what happened at that machine's grain, turns a vague "it
-  didn't work" into the first step where the learner's machine and the notional
-  machine parted. The lifecycle does the same for the beliefs about reading:
-  where the machine stopped, and why, is shown, never inferred.
-- **Correct.** The correction is the machine itself, made visible at the grain
-  of the belief — the event, the state it folds into, the phase — in the human
-  language the code is written in (the learner's own, where they write in
-  theirs), and repeatable on a program of their own choosing. A misconception
-  corrected on one curated example can come back on the next program; one
-  corrected on whatever code the learner brings has less room to.
+- **Diagnose.** A misconception shows as a prediction that fails. One failed
+  prediction may be a slip — attention, load — and no wrong model at all; a
+  misconception shows as predictions that fail the same way across programs. A
+  lens that asks for a prediction before it shows the answer, over a notional
+  machine whose events say what happened, turns a vague "it didn't work" into
+  the first step where the learner's machine and the notional machine parted.
+  The lifecycle does the same for the beliefs about reading: where the machine
+  stopped, and why, is shown, never inferred.
+- **Correct.** Correction here works on one belief at a time, reorganising what
+  the learner already holds; it does not replace a whole model at once. The
+  correction is the machine itself, made visible at the scale of the belief —
+  the event, the state it folds into, the phase — in the human language the code
+  is written in (the learner's own, where they write in theirs), and repeatable
+  on a program of their own choosing. A misconception corrected on one curated
+  example can come back on the next program; one corrected on whatever code the
+  learner brings has less room to.
 
 Two consequences for whoever builds a member. A notional machine's event
 vocabulary is a claim about which beliefs can be told apart: two misconceptions
@@ -268,6 +399,21 @@ opening a lens they no longer need
 reversal;
 [the package README § Pedagogical grounding](./README.md#pedagogical-grounding),
 the fade is pull).
+
+A notional machine is its designer's model of how programs run. A learner's own
+model is built from what a lens shows of it, and the lens is the package's only
+channel between the two. So a lens that presents a machine misleadingly is
+itself a source of misconceptions, which is why a lens draws a machine's events
+through the machine's own types and shows its state only through the machine's
+own functions, never deriving state for itself. The half-truth every such model
+tells is chosen at three places: the machine's event vocabulary, the grain a run
+is shown at, and the lens that presents it.
+
+That is also where this package departs from the field's use of the name. In the
+field a notional machine is a pedagogic device; here the name is kept for the
+event vocabulary and its fold, and the field's notional machine is this one as a
+lens presents it, at a grain
+([the package README § Notional machine (NM)](./README.md#notional-machine-nm)).
 
 ## Meeting the learner: the Explorotron framework
 
@@ -312,14 +458,21 @@ From base to top:
 
 Three of the paper's principles are load-bearing:
 
-- **Skill transfer** (Chiaburu & Marinova 2005) — learn skills in environments
-  close to where they'll be used. Lenses live in the same editor learners use
-  for real work.
-- **Expertise reversal** (Sweller et al. 2003) — scaffolding helps beginners but
-  hurts experts. Lenses peel away support by context.
+- **Skill transfer** — learn skills in environments close to where they'll be
+  used. Lenses live in the same editor learners use for real work. The principle
+  is the Explorotron paper's; the source it cites for it, Chiaburu & Marinova
+  (2005), has not been checked against the claim.
+- **Expertise reversal** (Kalyuga, Ayres, Chandler & Sweller 2003, which Malaise
+  & Signer list as Sweller et al.) — scaffolding helps beginners but hurts
+  experts. Lenses peel away support by context.
 - **Lifelong-learning autonomy** — Quadrant I (uncurated/unguided) isn't a
   fallback; it's the central pedagogical bet. The Frogrammer's magnifying-glass
   kit is the embodied form.
+
+The learner decides, and guidance advises. A host's starting choices, a
+next-lens recommendation and a curriculum's sequencing are advice a learner may
+set aside — an advisory model on purpose: advice is offered, and it is never
+imposed.
 
 ### Structuring learning, both ways
 
@@ -400,21 +553,30 @@ The package's canonical letter-order is **PBSI**, matching its typed source of
 truth (the open question engine's `PBSILevel`:
 `purpose | behavior | strategy | implementation`). The curriculum's pedagogy
 file declares the other ordering (PBIS) canonical in bold; the package order
-knowingly overrides that declaration (maintainer ruling, 2026-08-12).
+knowingly overrides that declaration, so that its documents and its typed source
+of truth say one thing.
 
 - **Purpose** — context-encompassing. Why this exists, for whom, in what world.
   Not "first in a sequence" but "the field everything else operates within."
 - **Behavior** — what's observable; user-side effect AND mechanism-side effect;
-  same observable, two readings.
+  same observable, two readings. It is the view from outside of whatever unit is
+  in view — its inputs and outputs, with its Strategy and Implementation left
+  unread: for a whole program the user-side effect, for a function inside it
+  what goes in and what comes out.
 - **Strategy** — patterns and abstractions the implementation instances. Can
   manifest at different levels (UI strategy, algorithmic strategy, architectural
-  strategy, user-research strategy).
+  strategy, user-research strategy). The algorithm is a strategy, and it is
+  shaped by the machine one is working with.
 - **Implementation** — the literal made-thing. Code, structure, configuration,
-  hardware choices.
+  hardware choices. In this package's terms it is one program; a program's
+  abstract syntax is its implementation with the notation taken away, so two
+  notations of one program are one implementation written twice. A change of
+  data structure is a change of strategy; a change of notation is not.
 
 **No canonical ordering.** P doesn't precede B doesn't precede S doesn't precede
 I. Different kinds of analysis foreground different vocabulary subsets. PBSI is
-a _vocabulary strand_, not a _sequence_.
+a _vocabulary strand_, not a _sequence_. Where one is called higher than
+another, higher means more abstract — realisable in more ways — never earlier.
 
 **No canonical "trading zone."** Any of P/B/S/I can be a meeting point depending
 on the moment.
@@ -454,14 +616,20 @@ how I organize my program (paradigm)? about what I'm computing about (domain)?
 about what computation fundamentally is (model)? about what kinds of operations
 I'm using (idiom)?
 
-**JS as multi-paradigmatic over one step machine.** JS is multi-paradigm
-syntactically. But the step machine JavaScript's evaluators emit is ONE machine
-whatever the style: procedural + prototypes. When you write "OOP-style" JS, the
-machine underneath is still producing the same events. Languages designed _for_
-a paradigm (Haskell, Smalltalk, Java) are studied under genuinely different NMs,
-with different event vocabularies. An NM is its evaluators', never its
-language's, so one language may be studied under more than one NM, as Scheme is
-under the substitution and the environment models.
+**JavaScript as multi-paradigmatic over one step machine.** JavaScript is
+multi-paradigm syntactically. But the step machine JavaScript's evaluators emit
+is ONE machine whatever the style: procedural + prototypes. When you write
+"OOP-style" JavaScript, the machine underneath is still producing the same
+events. A paradigm may be carried by a language's own semantics — Haskell's,
+Smalltalk's, Java's — and is then studied under machines of its own, with other
+event vocabularies; or by a surface language over a core's machine, where a
+machine drawn in the surface language's own terms makes it visible. A machine
+can be drawn at a library's abstraction as at a surface language's. A machine
+drawn in a surface language's own terms may deliberately hide the core
+underneath — a chosen half-truth — and a program that steps outside it meets the
+model's limit and is told so. An NM is its evaluators', never its language's, so
+one language may be studied under more than one NM, as Scheme is under the
+substitution and the environment models.
 
 **Paradigm choices are partly about which event vocabulary you want to think
 in.** And one NM is the ground under the 3D space's third axis: a single

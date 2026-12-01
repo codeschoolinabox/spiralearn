@@ -268,20 +268,48 @@ applied rendering:
   configuration.
 - **The fade is pull, not push.** Nothing is imposed, so support withdraws by
   not being opened: as mastery grows, learners stop reaching for the early
-  lenses. Level scaffolding follows the same grain — in warn posture nothing is
-  ever blocked; a block is a visible, learner-liftable guardrail.
+  lenses. Level scaffolding works the same way — in warn posture nothing is ever
+  blocked; a block is a visible, learner-liftable guardrail. The learner
+  decides, and guidance advises: a host's starting choices and a next-lens
+  recommendation are advice a learner may set aside.
 
 How the bullets relate to the paper's concepts
 ([PEDAGOGY.md § Three load-bearing principles](./PEDAGOGY.md#three-load-bearing-principles)
 and
 [§ Structuring learning, both ways](./PEDAGOGY.md#structuring-learning-both-ways)):
 
-| Paper concept                                               | The package's applied form                                                                                                      |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Skill transfer (Chiaburu & Marinova 2005)                   | kept by name — learn where you'll work                                                                                          |
-| Lifelong-learning autonomy                                  | rendered structurally as the second bullet: nothing curated can confine what a learner may reach                                |
-| Expertise reversal (Sweller et al. 2003)                    | scaffolding that helps beginners hurts experts — ANSWERED by the third bullet's pull-fade, a design response, not a restatement |
-| The Begel & Ko both-yes (§ Structuring learning, both ways) | folded into the second bullet's closing sentence: educators and learners structure through the same public door                 |
+| Paper concept                                                                                      | The package's applied form                                                                                                      |
+| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Skill transfer (the paper cites Chiaburu & Marinova 2005, unchecked here)                          | kept by name — learn where you'll work                                                                                          |
+| Lifelong-learning autonomy                                                                         | rendered structurally as the second bullet: nothing curated can confine what a learner may reach                                |
+| Expertise reversal (Kalyuga, Ayres, Chandler & Sweller 2003; the paper lists it as Sweller et al.) | scaffolding that helps beginners hurts experts — ANSWERED by the third bullet's pull-fade, a design response, not a restatement |
+| The Begel & Ko both-yes (§ Structuring learning, both ways)                                        | folded into the second bullet's closing sentence: educators and learners structure through the same public door                 |
+
+## Why the theory comes first
+
+What programming produces is not the program text but the programmer's theory of
+the program — "a theory, of the matters at hand" (Naur 1985, "Programming as
+Theory Building"). The text and its documents are secondary; the theory is what
+lets someone explain a program, justify it and change it well. This package
+takes that as its ground, twice over.
+
+For a learner, the thing to learn is the machine. A lens makes the machine
+visible and prediction builds the learner's own mental model of it; having the
+notation written for them does not build it. That last step extends Naur, who
+wrote of handovers between teams and never of tools. It is argued for AI coding
+tools in
+["AI slows down open source developers. Peter Naur can teach us why."](https://johnwhiles.com/posts/mental-models-vs-ai-tools)
+
+For the package itself, it is why contracts, twins, sketches and a pedagogy are
+written beside the code and not after it. An architecture is the mental model
+behind the software made concrete, so a division in the vocabulary is a division
+in the directories: notations stand apart from evaluators, which is what lets a
+lens show a program's machine whoever wrote its notation
+([PEDAGOGY.md § When an LLM writes the notation](./PEDAGOGY.md#when-an-llm-writes-the-notation)).
+Naur's own limit stands: a theory cannot be expressed in a document, and
+rebuilding one from documents alone is, in his words, "strictly impossible".
+These documents are written so that whoever works here next rebuilds the theory
+faster, not so that they skip building it.
 
 ## What this package does not own
 

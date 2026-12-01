@@ -30,6 +30,10 @@ add, and Journey 12 follows one learner from a first program to the language's
 own depth. Journeys 5 and 6 — the keyboard and the screen reader — exist because
 those readers meet what no one else does.
 
+After the twelve come eight **learning journeys**, lettered A to H so that the
+numbers stay as they are: paths a learner takes across sittings, most of them
+changing one thing and watching what stays.
+
 ## Journey 1 — the program that never leaves the editor
 
 A learner pasted a program they found. They have no intention of opening
@@ -285,7 +289,7 @@ blocked state are both spoken; that a phase the machine did not reach gives its
 reason where it is named; and that the instrument offers some structure to
 traverse other than its own beginning.
 
-## Journey 7 — asking the machine for a program
+## Journey 7 — asking a language model for a program
 
 A learner who chooses the lens that asks a model for a program. A local model
 sits behind it, and that is what sets the pacing.
@@ -294,8 +298,8 @@ sits behind it, and that is what sets the pacing.
 it. Their program is there as a read-only seed — the ask is a remix of what they
 already wrote, not a blank page.
 
-**0:05 — they write a prompt and ask.** A warning already told them this takes a
-while and that leaving ends it.
+**0:05 — they write their intent and ask.** A warning already told them this
+takes a while and that leaving ends it.
 
 **0:08 — the wait begins, and it is a different kind of wait.** The first ask
 may spend a long time not generating anything: probing what the device can run,
@@ -542,9 +546,171 @@ of a beginner beyond their code; that every step toward more depth, and every
 step back, is the learner's own and costs one move; and that no step is drawn as
 a rank.
 
+## The learning journeys
+
+Eight paths a learner takes across sittings, lettered so that the twelve keep
+their numbers. They are what
+[PEDAGOGY.md § Notations, machines and what they afford](../PEDAGOGY.md#notations-machines-and-what-they-afford)
+asks the instrument to support: in most, the learner changes one thing and sees
+what stays. They walk the model's terms, not a clock, and each names the terms
+it introduces — the plain word first, the field's term after the experience it
+names. Where a journey needs a notation, a surface language or a machine the
+package does not have, it says so. Comparing and sequencing them is a
+curriculum's work; the instrument only makes each step possible.
+
+### Journey A — the same program, another notation
+
+A learner writes with blocks, then opens the text beside the blocks, then writes
+text alone. (The package has no blocks notation.) The run they watch does not
+change when the notation does, and that is the anchor: the same program, written
+another way. What does change is the work — some things are quicker to say in
+text and easier to see in blocks.
+
+> ⚠ **doubt.** Whether two notations side by side split a beginner's attention,
+> and whether a beginner tells a notation from a language at all, has been
+> watched by nobody.
+
+**Introduces:** "the same program"; then **notation**; much later, **abstract
+syntax**.
+
+**What this journey asks of an arrangement:** that changing how a program is
+written reads as a different act from changing its language (Journey G).
+
+### Journey B — my language first
+
+Journey 10's learner, over months: French keywords first, and later English code
+found elsewhere. To them this is the same kind of help as Journey A — a more
+familiar notation — and independent of it. Their language is not a stage they
+are moved out of; the day they read English code, the French is still there to
+write in.
+
+> ⚠ **doubt.** The instrument can show one program in both languages. Whether
+> that is bridge enough for a learner meeting English code for the first time is
+> unobserved.
+
+**Introduces:** "my language"; then **human language**; and that a program's
+keywords in another human language are another notation of the same program.
+
+**What this journey asks of an arrangement:** that the code's human language
+changes in one move and back, like a notation, and that nothing draws English as
+where a learner ends up.
+
+### Journey C — the same code, a deeper machine
+
+The learner runs a program; then steps a run, predicting each step before it is
+shown; then asks to see more of the steps; then takes another machine for the
+same language — Scheme under the substitution model, then under the environment
+model. Two different choices are made on this path: which machine the program is
+watched under, and how many of that machine's events are shown.
+
+> ⚠ **doubt.** Whether a learner makes these as two choices or hears both as
+> "deeper" is unobserved. So is whether "the machine" that stepped their program
+> is, to them, the same machine that stopped at their typo in Journey 1.
+
+**Introduces:** "the machine"; then **notional machine**, **model**, **grain**
+and **trace**.
+
+**What this journey asks of an arrangement:** that which machine a run is
+watched under and how many of its events are shown are two separate choices,
+each the learner's where the lens offers it, and neither drawn as a rank.
+
+### Journey D — a script against a module
+
+The same JavaScript text, read as a script and then as a module. The learner
+predicts the difference before seeing it. What changed is the program — which
+grammar its text is read by, and with it strict mode, which is always on in a
+module — and not the machine.
+
+**Introduces:** **sourceType**.
+
+**What this journey asks of an arrangement:** that whether the text is read as a
+script or a module is visible beside the program. No control of the frame
+changes it: a lens that raises, or a curriculum's two snippets, does.
+
+### Journey E — strict against non-strict
+
+The same script, with and without the directive that switches strict mode on. A
+learner will also meet the non-strict mode called sloppy mode. The language is
+the same language; one of its modes refuses some of what the other lets through,
+and runs some of the rest differently.
+
+**Introduces:** **semantics**, as what has modes.
+
+**What this journey asks of an arrangement:** that what strict mode refuses
+names the mode, so it reads as the language's rule and not the instrument's.
+
+### Journey F — applicative against normal order
+
+The same Scheme expression, evaluated arguments-first and then only-when-needed.
+For most programs the result is the same; for some it is not, and the learner
+predicts which. Here the rules of evaluation themselves differ. (The package's
+Scheme evaluators are applicative order only: it has no normal-order one.)
+
+**Introduces:** **semantics**, as what a run's rules are.
+
+**What this journey asks of an arrangement:** that the order a run follows is
+named beside the run, where a language has more than one.
+
+### Journey G — one step at a time toward another language
+
+Python, then Hy, then Scheme. Python to Hy changes the family of notation and
+keeps what programs mean: Hy is a surface language, and its programs run as
+Python. Hy to Scheme keeps the family of notation and changes the language. (The
+package has no Hy module.)
+
+> ⚠ **doubt.** That Hy eases the way to Scheme is the argument for its place,
+> and nobody has watched it do so. Journey 11's doubt applies in full: a change
+> of language replaces the program, the lifecycle, the kit and the lens at once.
+
+**Introduces:** **surface language**; and "another language" as an act of its
+own, where the program is loaded again.
+
+**What this journey asks of an arrangement:** that moving to Hy reads as staying
+in Python, and moving to Scheme as the one step of the three that loads the
+program again.
+
+### Journey H — an educator sets a start
+
+Journey 8's author, with these terms in hand: "this exercise — blocks, in
+French, run only." (The package has no blocks notation, as in Journey A.) A
+notation, a human language, a lens with its settings — the model and the grain
+among them, where it offers them — and where it helps a level: nameable choices,
+each a default the learner may change. The educator is the one reader who needs
+the terms before the experience, to write the start and the words around it.
+
+**Introduces:** no term of its own: the educator needs the terms of Journeys A
+to G before the learner meets them.
+
+### Which journey introduces which term
+
+The glossary of
+[the package README](../README.md#glossary--the-ubiquitous-language) gives each
+term, and the learner's first word for it where one is settled. This is where
+each is first needed. A first program — Journey 1, and the first sitting of
+Journey 12 — needs none of them by name.
+
+| Term             | The learner's first word | First needed in       |
+| ---------------- | ------------------------ | --------------------- |
+| language level   | none settled             | Journey 4             |
+| intent           | the term itself          | Journey 7             |
+| notation         | the term itself          | Journey A             |
+| abstract syntax  | "the same program"       | Journey A             |
+| human language   | "my language"            | Journey B, Journey 10 |
+| notional machine | "the machine"            | Journey C             |
+| model, grain     | none settled             | Journeys 12 and C     |
+| trace            | none settled             | Journey C             |
+| sourceType       | none settled             | Journey D             |
+| semantics        | the term itself          | Journeys E and F      |
+| surface language | the term itself          | Journey G             |
+
+Where no first word is settled, the word on a screen is chosen by whoever owns
+that screen's text — the orchestrator for its frame, a lens for its own — with
+the curriculum around it.
+
 ## One thing every journey above assumes
 
-(Journeys 1 to 7 and 10 to 12 — Journeys 8 and 9 walk the model, not the band.)
+(Journeys 1 to 7 and 10 to 12 — Journeys 8 and 9 walk the model, not the band,
+and so do Journeys A to H.)
 
 Each journey treats what the band shows as a faithful report of what the machine
 did. The lifecycle display draws what the embodiment says and adds nothing, so
@@ -581,7 +747,11 @@ by the contract's conformance suite.
 7. **Journeys 10, 11 and 12 are written from the model, not from a learner.**
    What a change of language feels like, and whether a beginner's screen stays a
    beginner's, has been watched by nobody.
-8. **No journey here is its writer's own.** Every one is written by someone
+8. **Journeys A to H are a hypothesis, walked on paper.** Four of them need what
+   the package does not have — a blocks notation (A and H), a normal-order
+   evaluator (F), the surface language Hy (G) — and none has been watched. Which
+   to put in front of a learner first, and with which course, is open.
+9. **No journey here is its writer's own.** Every one is written by someone
    holding the whole design in their head, which is the one reader who can never
    have these experiences.
 

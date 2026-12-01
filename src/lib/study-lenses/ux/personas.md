@@ -122,8 +122,8 @@ anywhere**: a low floor, a high ceiling, and wide walls between them.
   lenses that exercise what they are learning, and start reading the lifecycle
   instead of passing it. They need each step outward to be theirs to take and
   theirs to undo: no step is a graduation, and none locks behind them.
-- **The ceiling — the language itself.** They want the machine at the grain its
-  specification describes: every phase, every event an evaluator emits, a
+- **The ceiling — the language itself.** They want the machine as the language's
+  specification describes it: every phase, every event an evaluator emits, a
   heavier evaluator where a lighter one hides a step, the state a notional
   machine folds its events into. They need nothing held back and nothing
   simplified on their behalf; how high the ceiling is, is set by the evaluators
@@ -147,8 +147,9 @@ anywhere**: a low floor, a high ceiling, and wide walls between them.
   having it shown. The beginner's screen and the expert's are the same screen
   with different things open.
 - **Depth that is real when reached.** A learner who goes looking for how their
-  language evaluates an expression finds an evaluator's account of it at the
-  grain they asked for, where the language has one, not a second simplification.
+  language evaluates an expression finds an evaluator's account of it, under the
+  model and at the grain they asked for, where the language has one, not a
+  second simplification.
 
 **What they can afford:** the beginner, almost nothing unexplained; the expert,
 almost any density. One arrangement cannot be tuned for both, which is why the

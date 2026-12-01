@@ -84,8 +84,9 @@ directory; the kind itself is imported by everyone and imports no member.
 
 ## An embodiment module
 
-One per directory under `notations/`, exported as a passive object — data and
-pure functions, never an actor:
+What reads a **notation** — one way a language's programs are written — and
+builds the embodiment. One per directory under `notations/`, exported as a
+passive object — data and pure functions, never an actor:
 
 | member   | what it is                                                                                                                                             |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -209,15 +210,16 @@ vocabulary. A stage is not a phase: a phase is where a stage is studied, and a
 module may derive something no phase shows — the binding between a syntax tree
 and the characters it read is such a stage. A **stage cause** is what a failed
 stage publishes: the `stage` that failed; the `framing` a learner reads — a
-resolved message of the module's own, in the snippet's `hl`, the machine's own
-words riding inside it as a value slot; and the `span` of canonical source the
-failure belongs to, where the machine reports one. The framing is required and
-is the module's: the stage name is machine vocabulary that no surface may draw,
-and the orchestrator has no words of its own for a stage it does not know.
-Display copy travels with the embodiment for the same reason a lens carries its
-own label — an author outside the orchestrator owns the words. The obligation
-travels with the ownership: published copy is learner copy — a label, a short
-label or a framing carries no machine vocabulary.
+resolved message of the module's own, or of its language's where several modules
+share one, in the snippet's `hl`, the machine's own words riding inside it as a
+value slot; and the `span` of canonical source the failure belongs to, where the
+machine reports one. The framing is required and is the module's: the stage name
+is machine vocabulary that no surface may draw, and the orchestrator has no
+words of its own for a stage it does not know. Display copy travels with the
+embodiment for the same reason a lens carries its own label — an author outside
+the orchestrator owns the words. The obligation travels with the ownership:
+published copy is learner copy — a label, a short label or a framing carries no
+machine vocabulary.
 
 ## Evaluations
 

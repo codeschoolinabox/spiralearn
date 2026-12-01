@@ -2,9 +2,15 @@
 
 The notation axis of the study-lenses package: one directory per embodiment
 module, named by the module's id — the first file extension it reads, or a
-test-only module's own name. An embodiment module reads one way of writing a
-program and builds the embodiment every consumer works from; the language whose
-programs it produces lives beside this axis, under [`../pl/`](../pl/README.md).
+test-only module's own name. A **notation** is one way of writing a language's
+programs: the marks and their grammar, never the editor that makes them. An
+embodiment module reads a notation and builds the embodiment every consumer
+works from; the language whose programs it produces lives beside this axis,
+under [`../pl/`](../pl/README.md). A keyword translation of a notation is a
+notation of the same language too, and has no directory here: a module reads it
+at build, through a pack. A directory here is one module, not one notation — two
+modules may read one notation — and where the boundary rule names a notation, it
+means such a directory.
 
 This directory carries a `README.md` and no `DOCS.md`: it holds modules and no
 machinery of its own. Each module documents itself.
@@ -13,9 +19,9 @@ machinery of its own. Each module documents itself.
 
 - **A program's data flows text, then embodiment, then the rest.** What reads a
   text sits here; what a program means — its program type, its evaluators and
-  the notional machines they emit — sits with its language. So two ways of
-  writing one language are two directories here and one there.
-- **A notation is a directory, never a registry entry.** A module joins the
+  the notional machines they emit — sits with its language. So two modules of
+  one language are two directories here and one there.
+- **A module is a directory, never a registry entry.** A module joins the
   package by adding its directory here, and
   [`eslint.config.mjs`](../../../../eslint.config.mjs) lists it with the
   languages it produces.

@@ -37,10 +37,10 @@ export type HumanLanguageId = string;
  * the session, never to the program.
  *
  * A language that defines fields of its own declares its snippet type as an
- * intersection — `Snippet & { readonly goal: 'script' | 'module' }` — in its
- * own directory; a language that needs none uses this type as it is. Either
- * way a language's snippet is assignable here, so whatever handles a snippet
- * without knowing its language takes this type.
+ * intersection — `Snippet & { readonly sourceType: 'script' | 'module' }` —
+ * in its own directory; a language that needs none uses this type as it is.
+ * Either way a language's snippet is assignable here, so whatever handles a
+ * snippet without knowing its language takes this type.
  */
 export type Snippet = {
 	readonly source: string;

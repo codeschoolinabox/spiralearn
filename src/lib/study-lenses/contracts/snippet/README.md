@@ -25,13 +25,13 @@ embodiment module builds a snippet, which pack translates it and which lenses
 support it are all read off these two fields.
 
 **A language adds its own fields in its own directory.** JavaScript's snippet
-adds `goal` (`script | module`); plain text adds nothing. A language declares
-its snippet type as an intersection with the base type, so its snippet is still
-a snippet wherever the language is not known — in the orchestrator's history, in
-a list of snippets, at the public door. What a language's extra field means, and
-its default, are that language's to state. Whatever hands a snippet on without
-knowing its language passes the base type; the language reads its own fields off
-it, a missing one at its default.
+adds `sourceType` (`script | module`); plain text adds nothing. A language
+declares its snippet type as an intersection with the base type, so its snippet
+is still a snippet wherever the language is not known — in the orchestrator's
+history, in a list of snippets, at the public door. What a language's extra
+field means, and its default, are that language's to state. Whatever hands a
+snippet on without knowing its language passes the base type; the language reads
+its own fields off it, a missing one at its default.
 
 **What a snippet never carries.** A level: the level a learner holds a program
 to is the session's. A translation: `source` is never pre-translated, and the

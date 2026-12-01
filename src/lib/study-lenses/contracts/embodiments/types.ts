@@ -82,8 +82,9 @@ export type BuildInput = {
 /**
  * One phase as a module declares it — static, the same for every snippet:
  * its name, the label a learner reads, and an authored short label (never a
- * truncation). Both labels are messages of the language's own, and carry no
- * machine vocabulary.
+ * truncation). Both labels are messages of the module's own, or of its
+ * language's where several modules share one, and carry no machine
+ * vocabulary.
  */
 export type PhaseSpec = {
 	readonly name: PhaseName;
@@ -109,8 +110,9 @@ export type Phase = {
  * reports one.
  *
  * @remarks
- * `framing` is a message of the language's own, resolved in the snippet's
- * human language; the machine's own words ride inside it as a `value` slot.
+ * `framing` is a message of the module's own, or of its language's where
+ * several modules share one, resolved in the snippet's human language; the
+ * machine's own words ride inside it as a `value` slot.
  * `span` indexes the canonical source, in UTF-16 code units.
  */
 export type StageCause = {

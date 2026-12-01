@@ -36,7 +36,7 @@ Every event of every NM has the same envelope ([`types.ts`](./types.ts)):
 **Order is the run's.** Step numbers are minted where the run happens and are
 never renumbered on the way to a lens. Steps are counted over every moment of
 the run, produced or filtered out; a diff names only steps a state-tracking
-configuration keeps.
+configuration keeps. The events one run emits, in that order, are its **trace**.
 
 **Events refer to the static program; the static program never refers to
 events.** An event points at the program two ways: by its `span`, a stretch of
@@ -102,10 +102,11 @@ after.
 ## Filtering
 
 An evaluator is handed an **event-filtering configuration**: which events to
-emit and which to leave out. **The NM types it**, so every evaluator of one NM
-takes the same configuration and a lens need not know which evaluator it drives.
-The lens that runs an evaluation supplies it. Every such configuration obeys the
-same laws:
+emit and which to leave out. It is what sets the **grain** of a run: which of
+the machine's events the run shows. **The NM types it**, so every evaluator of
+one NM takes the same configuration and a lens need not know which evaluator it
+drives. The lens that runs an evaluation supplies it. Every such configuration
+obeys the same laws:
 
 - every gate is on by default: an absent configuration emits everything;
 - an unknown key is refused, never ignored;
@@ -152,6 +153,7 @@ moment carries its diff.
 - **shown event** — an event with its label resolved in the code's human
   language and its span projected, its ids kept; what a lens receives.
 - **step** — an event's number in its run, from zero.
+- **trace** — the events one run emits, in step order.
 - **state** — what the machine holds at one step; the NM's own type.
 - **diff** — the reversible change one event makes to the state; absent where an
   event makes none.
@@ -160,7 +162,8 @@ moment carries its diff.
 - **initial state** — the state a run starts from, offered beside its
   evaluation.
 - **event-filtering configuration** — which events an evaluator emits; typed by
-  the NM, supplied by the lens that runs the evaluation.
+  the NM, supplied by the lens that runs the evaluation. It sets a run's grain.
+- **grain** — which of a machine's events a run shows.
 - **tracks state** — said of a configuration under which every diff is still
   emitted.
 

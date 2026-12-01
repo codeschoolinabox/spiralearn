@@ -25,7 +25,9 @@ The levels themselves live with the embodiment module whose embodiments they
 judge, under `notations/<module id>/levels/`. A level defines a sub-language,
 not a different language: a filter on the code a learner wrote, for the
 orchestrator to warn or block on. It carries no events and no machine; levels
-and evaluators are independent axes, many to many.
+and evaluators are independent axes, many to many. A host or a curriculum may
+pair a level with the evaluator whose applicability covers it; the choice is
+theirs, and no member of either contract states it.
 
 ## The level contract
 
@@ -143,8 +145,9 @@ notations/<module id>/levels/<level id>/
 ```
 
 A level imports the embodiment module it sits with, for its guard and types, and
-nothing of another module, another language, a lens or the orchestrator. It is
-listed in the orchestrator's registry by the orchestrator; a host adds none.
+nothing of another language, a lens or the orchestrator — and of another module
+only what its own module reaches along an edge `eslint.config.mjs` declares. It
+is listed in the orchestrator's registry by the orchestrator; a host adds none.
 
 ## Glossary — the kind's terms
 

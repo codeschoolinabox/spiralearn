@@ -2,10 +2,11 @@
 
 The language axis of the study-lenses package: one directory per programming
 language, named in full — `python`, `scheme` — or by a test-only language's own
-name. A language directory holds what a program of that language means — its
-program type, its evaluators and the notional machines they emit — and nothing
-here knows two. What reads a program's text, an embodiment module, lives beside
-this axis, under [`../notations/`](../notations/README.md).
+name. A programming language is a semantics: what its programs mean. A language
+directory holds what a program of that language means — its program type, its
+evaluators and the notional machines they emit — and nothing here knows two.
+What reads a program's text, an embodiment module, lives beside this axis, under
+[`../notations/`](../notations/README.md).
 
 This directory carries a `README.md` and no `DOCS.md`: it holds languages and no
 machinery of its own. Each language directory, and each module inside it,

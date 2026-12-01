@@ -154,7 +154,7 @@ constraint above.
   forbids.
 - **C2 — Phases on the module, not the instance.** A per-instance phase list
   would let a phase appear and vanish per keystroke; a static declaration keeps
-  the lifecycle's shape a property of the language. The embodiment carries the
+  the lifecycle's shape a property of the module. The embodiment carries the
   same phases with their copy resolved, because the words depend on the
   snippet's human language and the names do not.
 - **C3 — The barring edge over a per-phase record.** A derivation yields one

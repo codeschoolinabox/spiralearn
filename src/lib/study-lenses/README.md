@@ -79,11 +79,12 @@ are what learners take with them.
 
 - A **programming language** (PL) — plain text, Markdown, Python, JavaScript,
   Scheme — is a **semantics**: what its programs mean. It is written in
-  notations, extended by surface languages, modelled by notional machines and
-  made causal by a runtime — here, an evaluator. "Language" alone means a PL in
-  this package. Notation, surface language and language are three tiers:
-  constructs of its own tell a surface language from a notation, and a semantics
-  of its own — what its programs do when they run — tells a language from both:
+  notations, extended by surface languages, modelled by notional machines and,
+  where its programs run, made causal by a runtime — here, an evaluator.
+  "Language" alone means a PL in this package. Notation, surface language and
+  language are three tiers: constructs of its own tell a surface language from a
+  notation, and a semantics of its own — what its programs do when they run —
+  tells a language from both:
   - a **notation** is a way of writing a language's programs — the marks and
     their grammar, never the editor that makes them — with no construct the
     language lacks: Python as `py` text, or that text with its keywords in

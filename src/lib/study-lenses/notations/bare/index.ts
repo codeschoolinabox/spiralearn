@@ -1,8 +1,8 @@
-import type { EmbodimentModule } from '../../../../contracts/embodiments/types.js';
-import type BareFacts from '../../types/bare-facts.js';
+import type { EmbodimentModule } from '../../contracts/embodiments/types.js';
 
 import build from './build.js';
 import isBareFacts from './is-bare-facts.js';
+import type BareFacts from './types/bare-facts.js';
 
 /** The smallest embodiment module: one phase, no stage that can fail, no evaluation. */
 const bare: EmbodimentModule<BareFacts> = {

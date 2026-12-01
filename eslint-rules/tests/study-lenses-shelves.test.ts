@@ -18,8 +18,8 @@ import {
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const PACKAGE = 'src/lib/study-lenses/';
-// Not a region and outside every zone until the human's deletion lands
-// (ledger rows 87, 132); its imports are not the package's own.
+// Not a region and outside every zone: the deprecated tree is the human's to
+// delete, and its imports are not the package's own.
 const DEPRECATED = `${PACKAGE}evaluators-deprecated/`;
 const CODE = /\.(ts|tsx|js|jsx|mjs|cjs)$/;
 const EXCEPTIONS = {
@@ -462,11 +462,14 @@ describe("the package's tree", () => {
 		).toEqual([]);
 	});
 
-	it.each(['languages', 'pl'])('holds no shelf on the axis %s/', (axis) => {
-		expect(
-			files.filter((file) =>
-				new RegExp(`^${axis}/(lib|components)/`).test(file),
-			),
-		).toEqual([]);
-	});
+	it.each(['languages', 'pl', 'notations'])(
+		'holds no shelf on the axis %s/',
+		(axis) => {
+			expect(
+				files.filter((file) =>
+					new RegExp(`^${axis}/(lib|components)/`).test(file),
+				),
+			).toEqual([]);
+		},
+	);
 });

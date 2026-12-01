@@ -51,8 +51,8 @@ Paths are under `src/lib/study-lenses/` unless they start elsewhere.
 | `orchestrate/rail/`                                                                | not started |                                                                                                                                                    |
 | `orchestrate/tests/`                                                               | not started |                                                                                                                                                    |
 | `orchestrate/ux/`                                                                  | not started | the wireframes, moved here unchanged; open line 8                                                                                                  |
-| `languages/js/`                                                                    | not started | moves to `pl/js/` whole, at its migration                                                                                                          |
-| `languages/scm/`                                                                   | not started | moves to `pl/scm/` whole, at its migration                                                                                                         |
+| `languages/js/`                                                                    | not started | moves to `pl/javascript/` and `notations/js/`, at its migration                                                                                    |
+| `languages/scm/`                                                                   | not started | moves to `pl/scheme/` and `notations/scm/`, at its migration                                                                                       |
 | `languages/py/`                                                                    | not started | a README only                                                                                                                                      |
 | `languages/README.md`                                                              | the human's | left as it is until `languages/` is empty; `pl/README.md` is written new                                                                           |
 | `evaluators-deprecated/`                                                           | parked      | out of scope; it imports JavaScript and is parked with it                                                                                          |
@@ -61,9 +61,12 @@ Paths are under `src/lib/study-lenses/` unless they start elsewhere.
 | `src/pages/slot-fill-preview.tsx`                                                  | not started | imports Scheme's lens and embodiment module                                                                                                        |
 | `src/theme/MDXComponents.js` and `spiralearn/sandbox/*/index.mdx`                  | not started | the site's wiring to the orchestrator; linted, though no type-check, unit test or lint rule follows its imports; the build reads them; in the gate |
 | `lib/embodiment-brand/`                                                            | underway    | the function that freezes and brands an embodiment, and its guard; in the gate                                                                     |
-| `pl/minimal/`                                                                      | underway    | the contracts' test-only language; in the gate                                                                                                     |
+| `pl/minimal/`                                                                      | underway    | the contracts' test-only language: its program type, its evaluator and the machine it emits; in the gate                                           |
 | `lenses/minimal/`                                                                  | underway    | the contracts' test-only lens; in the gate                                                                                                         |
 | `lib/showing/`                                                                     | underway    | resolving a message, projecting a span, reading the text map the other way, wrapping a run's events; in the gate                                   |
+| `notations/` — its own file (`README.md`)                                          | underway    | each embodiment module adds its own row when its directory is made                                                                                 |
+| `notations/minimal/`                                                               | underway    | the test-only language's default embodiment module, with its level; in the gate                                                                    |
+| `notations/bare/`                                                                  | underway    | the test-only language's second embodiment module; in the gate                                                                                     |
 
 ## Open lines
 
@@ -102,7 +105,8 @@ it by the directory it sits in: the session that refactors that directory.
    when its directory is migrated or emptied.
 7. **JavaScript's five phases** — the section `### The five phases`, with its
    diagram and its table — left the package README, being one language's
-   lifecycle. JavaScript's migration re-homes it under `pl/js/`, from
+   lifecycle. JavaScript's migration re-homes it under `notations/js/`, the
+   module that declares those phases, from
    `git show 960eb7c5:src/lib/study-lenses/README.md`.
 8. **Links the wireframes' move left dead.** Inside
    `orchestrate/ux/wireframes.md`: nine relative links — to `./personas.md`,
@@ -156,14 +160,16 @@ it by the directory it sits in: the session that refactors that directory.
     vocabulary, the posed source and its positions, the machinery-defect kinds,
     enrichment's accessors and the engine's vocabulary correspondence left the
     contract, being one language's. JavaScript's migration re-homes each under
-    `pl/js/`, from
+    `pl/javascript/`, from
     `git show 280e5653:src/lib/study-lenses/contracts/evaluators/` — its
     `README.md`, `DOCS.md`, `machine-twin.md` and `types.ts`.
 16. **What the level kind held of JavaScript.** `validate` over the parse facts,
     with `ParseFacts`, `UnresolvedReference`, `Violation` and `SourceRange`; the
     snippet types a level admits; a level's reference and machine documentation,
     its editor-support data and its model builders left the contract, being one
-    language's. JavaScript's migration re-homes each under `pl/js/`, from
+    language's. JavaScript's migration re-homes each under `notations/js/` or
+    `pl/javascript/`, as R137 and R138 place it — a level and the facts it reads
+    with the notation, the snippet types with the language — from
     `git show 280e5653:src/lib/study-lenses/contracts/levels/` — its
     `README.md`, `DOCS.md` and `types.ts`.
 17. **What the lens kind held of today's lenses.** The form over the JavaScript
@@ -176,14 +182,15 @@ it by the directory it sits in: the session that refactors that directory.
     `README.md`, `DOCS.md` and `types.ts`.
 18. **What the embodiment kind held of JavaScript, and of the orchestrator.**
     The goal axis — `Goal`, a module's `goals`, goal resolution and the resolved
-    snippet — is JavaScript's, re-homed under `pl/js/` at its migration. Which
-    module builds where several could, what a fence may name, a session's choice
-    among modules and the intake's development-mode reports were the
-    orchestrator's, stated there for it, and so were the language table, the
-    editor's grammar, the count lines and the `has-machine-vocabulary` test the
-    conformance suite applied to a module's copy — the embodiment kind now names
-    that check among what its suite cannot make; the orchestrator's Phase 0
-    states its own. Both from
+    snippet — is JavaScript's, re-homed at its migration under `notations/js/`
+    or `pl/javascript/`, as the two-axis layout places each. Which module builds
+    where several could, what a fence may name, a session's choice among modules
+    and the intake's development-mode reports were the orchestrator's, stated
+    there for it, and so were the language table, the editor's grammar, the
+    count lines and the `has-machine-vocabulary` test the conformance suite
+    applied to a module's copy — the embodiment kind now names that check among
+    what its suite cannot make; the orchestrator's Phase 0 states its own. Both
+    from
     `git show 280e5653:src/lib/study-lenses/contracts/embodiments/README.md` and
     the `DOCS.md` beside it.
 19. **`lenses/README.md` speaks the lens kind as it stood** — a text lens and a

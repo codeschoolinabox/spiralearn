@@ -17,7 +17,7 @@ has a barring edge.
 ## What it builds
 
 - **facts** — the length of the text, in UTF-16 code units
-  ([`BareFacts`](../../types/bare-facts.ts)).
+  ([`BareFacts`](./types/bare-facts.ts)).
 - **entwinement** — empty, both indexes: it derives no entity, so it has nothing
   to tie. An id the language's machine names — `number:0` — finds no entity in
   an embodiment this module built, which is no defect.
@@ -40,7 +40,9 @@ facts among it.
 
 ## Navigation
 
-- Parent: [`../README.md`](../README.md) — the language's embodiment modules.
+- Parent: [`../README.md`](../README.md) — the notations.
+- The language it reads: [`../../pl/minimal/`](../../pl/minimal/README.md),
+  whose catalog words its one phase.
 - The contract:
-  [`../../../../contracts/embodiments/`](../../../../contracts/embodiments/README.md)
-  — § Evaluations says why a module with none conforms.
+  [`../../contracts/embodiments/`](../../contracts/embodiments/README.md) — §
+  Evaluations says why a module with none conforms.

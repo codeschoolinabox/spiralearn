@@ -1,21 +1,15 @@
 import type { Catalog } from '../../../contracts/message/types.js';
 
 /**
- * The English catalog of `minimal`: its phase labels, its reading stage's
- * framing and its level's label and report.
+ * The English catalog of `minimal`: the labels of the `text` phase, which both
+ * of its embodiment modules declare. What one module alone words is in that
+ * module's own catalog.
  */
 const en: Catalog = {
 	hl: 'en',
 	messages: {
 		'minimal.phase.text': 'Text · as written',
 		'minimal.phase.text.short': 'Text',
-		'minimal.phase.numbers': 'Numbers · read one by one',
-		'minimal.phase.numbers.short': 'Numbers',
-		'minimal.phase.total': 'Total · added up',
-		'minimal.phase.total.short': 'Total',
-		'minimal.cause.not-a-number': '{word} is not an integer',
-		'minimal.level.naturals': 'No numbers below zero',
-		'minimal.level.naturals.below-zero': '{number} is below zero',
 	},
 };
 

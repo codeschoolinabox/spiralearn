@@ -28,15 +28,19 @@ every human language.
 
 ## What it has
 
-| member               | where                                                                       | what it is                                                                                 |
-| -------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| its types            | [`types/`](./types/)                                                        | its facts and its program type; it adds no field to the snippet                            |
-| its catalogs         | [`catalogs/`](./catalogs/)                                                  | its phase labels, its stage cause's framing and its level's report, in English             |
-| the default module   | [`embodiments/minimal/`](./embodiments/minimal/README.md)                   | three phases, a reading stage that can fail, each number an entity, one evaluation offered |
-| a second module      | [`embodiments/bare/`](./embodiments/bare/README.md)                         | one phase, nothing that can fail, no entity, no evaluation offered                         |
-| one evaluator        | [`evaluators/total/`](./evaluators/total/README.md)                         | accepts every program and refuses to run any; emits the `running-total` machine            |
-| one notional machine | [`evaluators/total/running-total/`](./evaluators/total/notional-machine.md) | a running sum: one event per number, each with a diff                                      |
-| one level            | [`levels/naturals/`](./levels/naturals/README.md)                           | admits programs with no number below zero                                                  |
+| member               | where                                                                                           | what it is                                                                                 |
+| -------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| its types            | [`types/`](./types/)                                                                            | its program type; it adds no field to the snippet                                          |
+| its catalogs         | [`catalogs/`](./catalogs/)                                                                      | the labels of the `text` phase, which both of its modules declare, in English              |
+| the default module   | [`../../notations/minimal/`](../../notations/minimal/README.md)                                 | three phases, a reading stage that can fail, each number an entity, one evaluation offered |
+| a second module      | [`../../notations/bare/`](../../notations/bare/README.md)                                       | one phase, nothing that can fail, no entity, no evaluation offered                         |
+| one evaluator        | [`evaluators/total/`](./evaluators/total/README.md)                                             | accepts every program and refuses to run any; emits the `running-total` machine            |
+| one notional machine | [`evaluators/total/running-total/`](./evaluators/total/notional-machine.md)                     | a running sum: one event per number, each with a diff                                      |
+| one level            | [`../../notations/minimal/levels/naturals/`](../../notations/minimal/levels/naturals/README.md) | admits programs with no number below zero                                                  |
+
+Its two modules and its level are directories of
+[`../../notations/`](../../notations/README.md), each module with its own facts
+and, where it words something alone, its own catalog.
 
 Its **features** are two ids: `number`, which a program with any number uses,
 and `negative`, which a program with a number below zero uses.
@@ -58,5 +62,6 @@ and `negative`, which a program with a number below zero uses.
 ## Navigation
 
 - Parent: [`../README.md`](../README.md) — the language axis.
+- Its embodiment modules: [`../../notations/`](../../notations/README.md).
 - The contracts its members are held to:
   [`../../contracts/`](../../contracts/README.md).

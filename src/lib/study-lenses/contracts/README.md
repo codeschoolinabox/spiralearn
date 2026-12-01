@@ -15,11 +15,12 @@ twin, the model of the handle every evaluator answers with, and the embodiment
 kind's data twin, the model of who holds an embodiment and for how long.
 
 Every contract sits here rather than in a contract-only directory of its own
-beside its members, so that the package's top level is `lenses/`, `pl/`, `hl/`,
-`orchestrate/`, `contracts/`, `lib/` and `components/`; the directory is
-`contracts/`, not `types/`. The members live under [`../pl/`](../pl/README.md)
-and [`../lenses/`](../lenses/README.md), and the contracts here, so that what a
-kind _is_ can be read in one place and what satisfies it in another.
+beside its members, so that the package's top level is `lenses/`, `notations/`,
+`pl/`, `hl/`, `orchestrate/`, `contracts/`, `lib/` and `components/`; the
+directory is `contracts/`, not `types/`. The members live under
+[`../notations/`](../notations/README.md), [`../pl/`](../pl/README.md) and
+[`../lenses/`](../lenses/README.md), and the contracts here, so that what a kind
+_is_ can be read in one place and what satisfies it in another.
 
 ## What lives here
 
@@ -75,10 +76,11 @@ it.
 
 ## The rule between contracts and languages
 
-A contract states what a kind is; a language directory holds what satisfies it.
-The rule is the human's: all contracts are language-agnostic. Its encodable half
-is one-directional: anything under `contracts/` imports only from `contracts/`,
-and a language's modules import their contracts, never the other way round —
+A contract states what a kind is; a notation or a language directory holds what
+satisfies it. The rule is the human's: all contracts are language-agnostic. Its
+encodable half is one-directional: anything under `contracts/` imports only from
+`contracts/`, and the modules of a notation or a language import their
+contracts, never the other way round —
 [DEV.md § Module Boundaries](../../../../DEV.md#module-boundaries) states that
 tier. Its prose half is that a contract names no language: an example in a
 contract's prose may mention one in passing, and no contract's types, rules or
@@ -132,7 +134,8 @@ publishing the same ids — and that nothing static reaches a run
 
 - Parent: [`../README.md`](../README.md) — the package: the story, the model,
   the glossary every word here is spelled by.
-- Siblings: [`../pl/`](../pl/README.md) (the members, per language),
-  [`../lenses/`](../lenses/README.md) (the lenses),
+- Siblings: [`../notations/`](../notations/README.md) (the embodiment modules,
+  with their levels), [`../pl/`](../pl/README.md) (the languages, with their
+  evaluators), [`../lenses/`](../lenses/README.md) (the lenses),
   [`../orchestrate/`](../orchestrate/README.md) (the orchestrator, behind the
   public door), [`../lib/`](../lib/README.md) (the generic leaves).

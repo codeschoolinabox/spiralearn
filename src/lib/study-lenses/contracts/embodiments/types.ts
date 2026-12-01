@@ -6,9 +6,9 @@
  * long; DOCS.md carries the architectural sketch this file locks.
  *
  * This file imports its sibling kinds, type-only, and nothing else: no
- * parser, no component library, no editor type crosses it. A language's own
- * shapes live in that language's directory, and reach a consumer only through
- * its module's guard.
+ * parser, no component library, no editor type crosses it. A module's own
+ * shapes live in that module's directory, under `notations/`, and reach a
+ * consumer only through its guard.
  */
 
 import type { EvaluatorRefusal, ExecutionBase } from '../evaluators/types.js';
@@ -242,7 +242,7 @@ export type Embodiment<Facts = unknown, TSnippet extends Snippet = Snippet> = {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * What every directory under a language's `embodiments/` exports: a passive
+ * What every directory under `notations/` exports: a passive
  * object — data and pure functions, never an actor. The module's public
  * surface is this object and the module's own types; importing an implementer
  * beside them is outside the contract.

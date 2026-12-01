@@ -153,22 +153,41 @@ const keepsBugCatchers = (plugin, prefix, recommended) =>
 // package's components/ are shelves themselves: their leaves are public by
 // definition to the regions that may import them, and only a member's own
 // nested shelf is private. components/ is a region, the human's rule. Each
-// language is a region of its own: one per directory under the axis pl/, and
-// one per directory left under languages/, the axis pl/ replaces. hl/ is a
-// region and holds data.
+// language is a region of its own: one per directory under the axis pl/,
+// named in full, and one per directory left under languages/, the axis pl/
+// replaces. Each notation — an embodiment module's directory under the axis
+// notations/, named by the module's id — is a region too. hl/ is a region and
+// holds data.
+//
+// The notations, each with the languages under pl/ whose programs it
+// produces and the notations it has a declared edge to: a notation imports
+// those and no other language or notation.
+const STUDY_LENSES_NOTATIONS = [
+	{ id: 'txt', languages: ['text'], notations: [] },
+	{ id: 'md', languages: ['markdown'], notations: [] },
+	{ id: 'iota', languages: ['iota'], notations: [] },
+	{ id: 'lc', languages: ['lambda-calculus'], notations: [] },
+	{ id: 'scm', languages: ['scheme'], notations: [] },
+	{ id: 'py', languages: ['python'], notations: [] },
+	{ id: 'hy', languages: ['python'], notations: ['py'] },
+	{ id: 'js', languages: ['javascript'], notations: [] },
+	{ id: 'minimal', languages: ['minimal'], notations: [] },
+	{ id: 'bare', languages: ['minimal'], notations: [] },
+];
 const STUDY_LENSES_REGIONS = [
 	'contracts',
 	'lenses',
 	'languages/js',
 	'languages/scm',
-	'pl/txt',
-	'pl/md',
+	'pl/text',
+	'pl/markdown',
 	'pl/iota',
-	'pl/lc',
-	'pl/scm',
-	'pl/js',
-	'pl/py',
+	'pl/lambda-calculus',
+	'pl/scheme',
+	'pl/javascript',
+	'pl/python',
 	'pl/minimal',
+	...STUDY_LENSES_NOTATIONS.map((notation) => `notations/${notation.id}`),
 	'hl',
 	'orchestrate',
 	'lib',
@@ -181,6 +200,7 @@ const STUDY_LENSES_OUTSIDE_CONTRACTS = [
 	'lenses',
 	'languages',
 	'pl',
+	'notations',
 	'hl',
 	'orchestrate',
 	'lib',
@@ -197,6 +217,7 @@ const STUDY_LENSES_COMPONENTS_REFUSES = [
 	'lenses',
 	'languages',
 	'pl',
+	'notations',
 	'hl',
 	'orchestrate',
 ];
@@ -205,13 +226,13 @@ const STUDY_LENSES_COMPONENTS_REFUSES = [
 const STUDY_LENSES_LANGUAGES = [
 	'languages/js',
 	'languages/scm',
-	'pl/txt',
-	'pl/md',
+	'pl/text',
+	'pl/markdown',
 	'pl/iota',
-	'pl/lc',
-	'pl/scm',
-	'pl/js',
-	'pl/py',
+	'pl/lambda-calculus',
+	'pl/scheme',
+	'pl/javascript',
+	'pl/python',
 	'pl/minimal',
 ];
 // Leaves of a language's lib/ that a region outside the language still
@@ -243,6 +264,11 @@ const STUDY_LENSES_SHELF_EDGE_EXCEPTIONS = [
 const STUDY_LENSES_BASE = path.dirname(fileURLToPath(import.meta.url));
 const isStudyLensesLanguage = (region) =>
 	STUDY_LENSES_LANGUAGES.includes(region);
+// The languages of the axis pl/, by directory name: what a notation is held
+// to. A language left under languages/ joins no notation zone.
+const STUDY_LENSES_PL_LANGUAGES = STUDY_LENSES_LANGUAGES.filter((region) =>
+	region.startsWith('pl/'),
+).map((region) => region.slice('pl/'.length));
 // Every shelf inside a region, at any depth; inside a region that is itself a
 // shelf, only its members' own shelves.
 const studyLensesShelfGlobs = (region) =>
@@ -255,6 +281,7 @@ const studyLensesShelfGlobs = (region) =>
 // same region list and exceptions the zones below are generated from.
 export {
 	STUDY_LENSES_LIB_EXCEPTIONS,
+	STUDY_LENSES_NOTATIONS,
 	STUDY_LENSES_REGIONS,
 	STUDY_LENSES_SHELF_EDGE_EXCEPTIONS,
 };
@@ -656,7 +683,12 @@ export default tseslint.config(
 	// only contracts/ — one zone refusing it every other top-level directory —
 	// and no framework, which the block after this one refuses by package name.
 	// Two more edges: hl/ is data and imports only contracts/; a language under
-	// pl/ never imports a lens. The cross product also yields zones for a shelf a region
+	// pl/ never imports a lens. The notation edges: a notation imports no other
+	// notation but along a declared edge, no language under pl/ but the ones it
+	// produces, and no lens; a language under pl/ imports no notation. Tier 1
+	// holds between a notation and its language as between any two regions: the
+	// notation reaches the language's files and never a shelf inside it.
+	// The cross product also yields zones for a shelf a region
 	// does not hold today (contracts/ has none): forward protection at no cost,
 	// and a zone count is not a count of zones that can fire. No glob spans the
 	// whole package, so evaluators-deprecated/, which is not a region, stays
@@ -744,8 +776,38 @@ export default tseslint.config(
 							target: './src/lib/study-lenses/pl/**/*',
 							from: './src/lib/study-lenses/lenses/**/*',
 							message:
-								'A language never imports a lens — every lens lives at the package root and imports the languages it supports.',
+								'A language never imports a lens — every lens lives at the package root and imports the notations it reads and the languages whose machines it draws.',
 						},
+						{
+							target: './src/lib/study-lenses/notations/**/*',
+							from: './src/lib/study-lenses/lenses/**/*',
+							message:
+								'A notation never imports a lens — every lens lives at the package root and imports the notations it reads and the languages whose machines it draws.',
+						},
+						{
+							target: './src/lib/study-lenses/pl/**/*',
+							from: './src/lib/study-lenses/notations/**/*',
+							message:
+								'A language never imports a notation — a notation imports the language it produces, never the other way round.',
+						},
+						...STUDY_LENSES_NOTATIONS.flatMap((notation) => [
+							...STUDY_LENSES_NOTATIONS.filter(
+								(other) =>
+									other.id !== notation.id &&
+									!notation.notations.includes(other.id),
+							).map((other) => ({
+								target: `./src/lib/study-lenses/notations/${notation.id}/**/*`,
+								from: `./src/lib/study-lenses/notations/${other.id}/**/*`,
+								message: `notations/${notation.id}/ never imports notations/${other.id}/ — a notation imports another only along an edge STUDY_LENSES_NOTATIONS declares.`,
+							})),
+							...STUDY_LENSES_PL_LANGUAGES.filter(
+								(language) => !notation.languages.includes(language),
+							).map((language) => ({
+								target: `./src/lib/study-lenses/notations/${notation.id}/**/*`,
+								from: `./src/lib/study-lenses/pl/${language}/**/*`,
+								message: `notations/${notation.id}/ never imports pl/${language}/ — a notation imports only the languages STUDY_LENSES_NOTATIONS says it produces.`,
+							})),
+						]),
 					],
 				},
 			],

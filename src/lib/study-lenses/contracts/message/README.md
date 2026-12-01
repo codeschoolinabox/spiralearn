@@ -29,11 +29,12 @@ a message whose id frames it: the framing is translated, the machine's words are
 quoted.
 
 A **catalog** maps message ids to template text in one human language. Whoever
-owns the ids owns the catalogs: a programming language its phase labels,
-stage-cause framings and level reports; a notional machine its event labels; a
-lens its own text; the orchestrator its interface and guides. An owner's
-catalogs are enumerable by human language, so that what a session can be shown
-in is a question the catalogs answer.
+owns the ids owns the catalogs: an embodiment module the labels of the phases it
+alone declares, its stage-cause framings and its levels' reports, and a
+programming language what several of its modules word alike; a notional machine
+its event labels; a lens its own text; the orchestrator its interface and
+guides. An owner's catalogs are enumerable by human language, so that what a
+session can be shown in is a question the catalogs answer.
 
 A template marks a slot as `{name}`, `name` a key of the message's `slots`; a
 slot a template names and its message lacks, or the reverse, is a breach its

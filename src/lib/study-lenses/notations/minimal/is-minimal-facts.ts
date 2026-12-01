@@ -1,4 +1,4 @@
-import type MinimalFacts from '../../types/minimal-facts.js';
+import type MinimalFacts from './types/minimal-facts.js';
 
 /** Says whether a facts value is one the default `minimal` module built: numbers that are static entities, and a total. */
 export default function isMinimalFacts(

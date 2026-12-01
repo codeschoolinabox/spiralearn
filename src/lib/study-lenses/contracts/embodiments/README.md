@@ -3,10 +3,10 @@
 The embodiment kind. Every member that renders or consults the program works
 from one question — _what is true about this program?_ — and the answer is built
 per language, by an **embodiment module** that lives in its own directory under
-the language axis, `pl/<id>/embodiments/<module id>/`. This directory holds
-nothing that runs in a learner's session: it states what every module publishes
-and what every consumer may rely on — the module contract, what a build takes,
-the embodiment, and the join contract every language is held to. The package
+the notation axis, `notations/<module id>/`. This directory holds nothing that
+runs in a learner's session: it states what every module publishes and what
+every consumer may rely on — the module contract, what a build takes, the
+embodiment, and the join contract every language is held to. The package
 [README](../../README.md) owns what the shared words mean; this document owns
 the contract they name.
 
@@ -84,8 +84,8 @@ directory; the kind itself is imported by everyone and imports no member.
 
 ## An embodiment module
 
-One per directory under a language's `embodiments/`, exported as a passive
-object — data and pure functions, never an actor:
+One per directory under `notations/`, exported as a passive object — data and
+pure functions, never an actor:
 
 | member   | what it is                                                                                                                                             |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -209,7 +209,7 @@ vocabulary. A stage is not a phase: a phase is where a stage is studied, and a
 module may derive something no phase shows — the binding between a syntax tree
 and the characters it read is such a stage. A **stage cause** is what a failed
 stage publishes: the `stage` that failed; the `framing` a learner reads — a
-resolved message of the language's own, in the snippet's `hl`, the machine's own
+resolved message of the module's own, in the snippet's `hl`, the machine's own
 words riding inside it as a value slot; and the `span` of canonical source the
 failure belongs to, where the machine reports one. The framing is required and
 is the module's: the stage name is machine vocabulary that no surface may draw,
@@ -281,9 +281,9 @@ What every language's module is held to, in the present tense:
    frozen and holds no `Map` or `Set`, stopping only at the freeze exceptions
    the module documents — objects it holds but does not own.
 8. **Published copy is learner copy.** A phase's label and short label and every
-   cause's framing are messages of the language's own, resolved in the snippet's
-   `hl` — in English where the language's catalog lacks one — and carry no
-   machine vocabulary.
+   cause's framing are messages of the module's own, or of its language's where
+   several modules share one, resolved in the snippet's `hl` — in English where
+   the catalog lacks one — and carry no machine vocabulary.
 9. **An embodiment describes its input.** Its snippet, pack and posture are the
    ones `build` was handed; its module id is the module's; its phases are the
    module's, in order.
@@ -364,16 +364,16 @@ compiler can be made to refuse, and the limits it cannot.
 | [`types.ts`](./types.ts)              | every consumer | the contract — the module, the build input, the embodiment, the evaluation       |
 | `tests/type-contracts.test.ts`        | implementers   | the type-level claims                                                            |
 | `tests/describe-embodiment-module.ts` | implementers   | the behavioural bar, registered by each module's own tests                       |
-| `pl/<id>/embodiments/<module id>/`    | contributors   | each language's modules, with their own documents, twins and tests               |
+| `notations/<module id>/`              | contributors   | each language's modules, with their own documents, twins and tests               |
 
 ## Glossary — the kind's terms
 
 The package glossary owns the shared meanings; these entries add the mechanics
 the kind owns.
 
-- **embodiment module** — the passive object under a language's `embodiments/`:
-  `id`, `pl`, `phases`, `build`, `guard`. It has no main operation of its own
-  beyond the build: it produces what every consumer reads.
+- **embodiment module** — the passive object a directory of `notations/`
+  exports: `id`, `pl`, `phases`, `build`, `guard`. It has no main operation of
+  its own beyond the build: it produces what every consumer reads.
 - **module id** — a module's identity within its language; the default module's
   is the language's id.
 - **build input** — what `build` takes: the snippet, the pack or `null`, and the

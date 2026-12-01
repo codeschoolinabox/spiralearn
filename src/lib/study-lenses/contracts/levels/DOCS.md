@@ -44,7 +44,7 @@ flowchart TD
     EMB -->|"open through the module's guard, pure"| OPN
     EMB -->|"guard rejects, or the barring edge bars what is needed — cannot judge"| JDG
     OPN -->|"judge, pure sync — never a second read of the source"| JDG
-    JDG -->|"resolved through the language's catalogs · spans projected through the map — the orchestrator's"| SHW
+    JDG -->|"resolved through the level's catalogs · spans projected through the map — the orchestrator's"| SHW
 ```
 
 ## Structural constraints
@@ -87,8 +87,8 @@ flowchart TD
   the warn/block posture is global — a per-entry severity would carry zero
   information and a false implication.
 - **Why the level carries its catalogs.** Whoever runs a level words its report,
-  and must be able to from the level alone; the ids stay the language's, so two
-  levels of one language may share a message.
+  and must be able to from the level alone; the ids stay the module's, so two
+  levels of one module may share a message.
 
 ## Out of scope
 

@@ -64,9 +64,11 @@ export type ResolvedMessage = Message & {
  * text, each slot marked as `{name}`.
  *
  * @remarks
- * Whoever owns the ids owns the catalogs: a programming language its phase
- * labels, stage-cause framings and level reports; a notional machine its
- * event labels; a lens and the orchestrator their own text. An owner's
+ * Whoever owns the ids owns the catalogs: an embodiment module the labels of
+ * the phases it alone declares, its stage-cause framings and its levels'
+ * reports, and a programming language what several of its modules word alike;
+ * a notional machine its event labels; a lens and the orchestrator their own
+ * text. An owner's
  * catalogs are enumerable by human language. The English catalog is complete;
  * a message another catalog lacks is shown from the English one.
  */

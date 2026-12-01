@@ -25,13 +25,13 @@ the same way twice.
 
 ## Its words
 
-The level's label and its one report message are in the language's English
+The level's label and its one report message are in the default module's English
 catalog, [`../../catalogs/en.ts`](../../catalogs/en.ts), which the level
 carries.
 
 ## Navigation
 
-- Parent: [`../README.md`](../README.md) — the language's levels.
+- Parent: [`../README.md`](../README.md) — the module's levels.
 - The contract:
   [`../../../../contracts/levels/`](../../../../contracts/levels/README.md) — §
   The judgement.

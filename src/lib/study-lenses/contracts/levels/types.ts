@@ -1,7 +1,8 @@
 /**
  * The level kind's contract: what every language level under
- * `pl/<id>/levels/<level id>/` exports. A level is a passive, consultable
- * library — data and one pure function; never a plugin, never an actor.
+ * `notations/<module id>/levels/<level id>/` exports. A level is a passive,
+ * consultable library — data and one pure function; never a plugin, never an
+ * actor.
  *
  * README.md carries the mechanics and the glossary; DOCS.md carries the
  * architectural sketch this file locks. The package glossary
@@ -65,8 +66,9 @@ export type Judgement = {
  * language's facts through the guard of the module that built it — and is
  * total: it returns a judgement for every embodiment and never throws. It is
  * run by the orchestrator over a finished embodiment, never inside a build.
- * `catalogs` are the language's catalogs for the label and for every message
- * a report can carry, one per human language, the English one complete.
+ * `catalogs` are the catalogs of the embodiment module the level sits with,
+ * for the label and for every message a report can carry, one per human
+ * language, the English one complete.
  * Levels never ship lenses.
  */
 export type Level = {

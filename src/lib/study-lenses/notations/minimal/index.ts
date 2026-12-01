@@ -1,8 +1,8 @@
-import type { EmbodimentModule } from '../../../../contracts/embodiments/types.js';
-import type MinimalFacts from '../../types/minimal-facts.js';
+import type { EmbodimentModule } from '../../contracts/embodiments/types.js';
 
 import build from './build.js';
 import isMinimalFacts from './is-minimal-facts.js';
+import type MinimalFacts from './types/minimal-facts.js';
 
 /** The default embodiment module of `minimal`: three phases, a reading stage that can fail. */
 const minimal: EmbodimentModule<MinimalFacts> = {

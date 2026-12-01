@@ -21,10 +21,11 @@ contracts/levels/
                   every level's own tests register
 ```
 
-The levels themselves live with their language, under `pl/<id>/levels/`. A level
-defines a sub-language, not a different language: a filter on the code a learner
-wrote, for the orchestrator to warn or block on. It carries no events and no
-machine; levels and evaluators are independent axes, many to many.
+The levels themselves live with the embodiment module whose embodiments they
+judge, under `notations/<module id>/levels/`. A level defines a sub-language,
+not a different language: a filter on the code a learner wrote, for the
+orchestrator to warn or block on. It carries no events and no machine; levels
+and evaluators are independent axes, many to many.
 
 ## The level contract
 
@@ -39,10 +40,10 @@ Every level exports one object satisfying the contract:
 - **judge** — pure, synchronous and total: a whole embodiment in, a
   **judgement** out. It never reads the source again and never derives what the
   build already derived — one truth about the program, the embodiment's.
-- **catalogs** — its language's catalogs for the level's label and for every
-  message its report can carry, one per human language, the English one
-  complete. The ids are the language's; the level carries the catalogs so that
-  whoever runs it can word what it returns.
+- **catalogs** — the catalogs of the embodiment module it sits with, for the
+  level's label and for every message its report can carry, one per human
+  language, the English one complete. The ids are that module's; the level
+  carries the catalogs so that whoever runs it can word what it returns.
 
 The shape, compactly (the full contract with its doc-comments is
 [`types.ts`](./types.ts)):
@@ -86,8 +87,8 @@ not a fourth answer: with no level held nothing is judged.
 A **report entry** is where the program meets the level's edge: a message id of
 its language's with typed slots, and the span of canonical source it is about.
 An entry is returned **unworded**. The orchestrator resolves it through the
-language's catalogs, in the code's human language, and projects its span onto
-what the learner wrote through the embodiment's text map. An entry carries no
+level's catalogs, in the code's human language, and projects its span onto what
+the learner wrote through the embodiment's text map. An entry carries no
 severity: it never blocks execution — what the orchestrator does on a "no" is
 global and its own, never a property of one entry.
 
@@ -135,15 +136,15 @@ source; an embodiment whose facts none of the level's guards opens is answered
 A level is one directory exporting one object:
 
 ```text
-pl/<id>/levels/<level id>/
+notations/<module id>/levels/<level id>/
   README.md      what this level curates, and for whom
   index.ts       the Level object (default export)
   …              its judgement, its catalogs, its types — the level's business
 ```
 
-A level imports its own language's embodiment modules for their guards and
-types, and nothing of another language, a lens or the orchestrator. It is listed
-in the orchestrator's registry by the orchestrator; a host adds none.
+A level imports the embodiment module it sits with, for its guard and types, and
+nothing of another module, another language, a lens or the orchestrator. It is
+listed in the orchestrator's registry by the orchestrator; a host adds none.
 
 ## Glossary — the kind's terms
 

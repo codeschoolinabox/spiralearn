@@ -62,9 +62,9 @@ stateDiagram-v2
 ```
 
 - **Mounted.** A lens is mounted with the UI HL, the active embodiment, its
-  resolved configuration, the session's translations root and the `raise`
-  callback, and receives nothing afterwards: whatever it needs to know later, it
-  learns by being mounted again.
+  resolved configuration, the packs fetched for the modules it translates into,
+  the session's translations root and the `raise` callback, and receives nothing
+  afterwards: whatever it needs to know later, it learns by being mounted again.
 - **A raise.** The lens calls `raise` with an embodiment it built. The
   orchestrator always adopts it as the active one, and does not remount the lens
   that raised.
@@ -107,9 +107,8 @@ stateDiagram-v2
   even where it would no longer be offered for the new program.
 - **A host changes a prop after mount.** Nothing happens. A host that wants a
   fresh start unmounts and mounts again.
-- **A host opens the door on a lens that does not support the snippet's
-  language.** The door opens on that language's editor and says which choice it
-  replaced.
+- **A host opens the door on a lens that does not read the snippet's notation.**
+  The door opens on the editor and says which choice it replaced.
 
 ## Navigation
 

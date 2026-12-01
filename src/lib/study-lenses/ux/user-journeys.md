@@ -339,9 +339,9 @@ through that model. They walk the model's terms rather than keep a clock.
 ### Journey 8 — an author curates a snippet
 
 An educator embeds a program on their site. They hand the study environment: the
-snippet — its source in the human language they wrote it in, its `pl`, its `hl`,
-a title; a lens to open on, one that runs (run first); per-lens configuration; a
-level to start with, at the default **warn** posture.
+snippet — its source in the human language they wrote it in, its `extension`,
+its `hl`, a title; a lens to open on, one that runs (run first); per-lens
+configuration; a level to start with, at the default **warn** posture.
 
 ```mermaid
 sequenceDiagram
@@ -361,11 +361,11 @@ What happens, in the model's terms:
 1. **At mount**, the door reads the author's choices once and checks each
    against what is supported. The configuration cascade resolves per lens: the
    host's layers over the lens's own defaults.
-2. **The opening lens is honored, not obeyed.** It is mounted only when it
-   supports the snippet's language and applies to the program as built. If the
-   curated program stopped at a stage the lens needs, the session opens on the
-   language's editor instead and the lifecycle display says why — a starting
-   lens is never a bypass.
+2. **The opening lens is honored, not obeyed.** It is mounted only when it reads
+   the snippet's notation and applies to the program as built. If the curated
+   program stopped at a stage the lens needs, the session opens on the editor
+   instead and the lifecycle display says why — a starting lens is never a
+   bypass.
 3. **Every curated choice of the frame is a default, not a lock.** Language,
    level, lens: all learner-overridable for the session, and so is the posture;
    a lens's configuration, wherever that lens offers the setting. There is no

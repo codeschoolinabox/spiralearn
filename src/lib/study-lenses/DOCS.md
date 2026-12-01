@@ -16,24 +16,27 @@ orchestrator's. This document constrains only the package-level shape.
 ## Execution phases
 
 1. **Open** (sync, never throws) — the public door reads the host's starting
-   choices once. Each the package can judge by itself — the lens, the PL, the
-   embodiment module, the level — is checked against what is supported, and one
-   that is not is replaced by the nearest that is, the replacement reported in
-   the lifecycle display. Whether the opening lens applies to the program can be
-   known only once Build has made the embodiment, a human language only once
-   Fetch has read the indexes, and a program's coverage only once Build has
-   listed its features; which phase replaces or reports any of these is the
-   orchestrator's to state. Input: the host's props. Output: a session's
-   starting state — a snippet, a UI HL, a chosen level or none, a lens, an
-   embodiment module, the host's configuration layers, a translations root.
+   choices once. Each the package can judge by itself — the lens, the snippet's
+   extension, the embodiment module, the level — is checked against what is
+   supported, and one that is not is replaced by the nearest that is, the
+   replacement reported in the lifecycle display. Whether the opening lens
+   applies to the program can be known only once Build has made the embodiment,
+   a human language only once Fetch has read the indexes, and a program's
+   coverage only once Build has listed its features; which phase replaces or
+   reports any of these is the orchestrator's to state. Input: the host's props.
+   Output: a session's starting state — a snippet, a UI HL, a chosen level or
+   none, a lens, an embodiment module, the host's configuration layers, a
+   translations root.
 
 2. **Fetch** (async, graceful) — the orchestrator reads the indexes that fill
-   the selector row, and, before each build it runs, the pack for the snippet's
-   PL and HL. English, and a PL with nothing to translate, need none. An
-   unreachable root is no failure of the session: it falls back to English and
-   says so, and a snippet in another human language then builds with a stage
-   cause at canonicalizing. Input: the translations root + the snippet's PL and
-   HL. Output: indexes and a pack.
+   the selector row, and, before each build it runs, the pack the building
+   module's builds take in the snippet's HL; before each mount, the packs for
+   the modules the lens translates into. English, and a module with nothing to
+   translate, need none. An unreachable root is no failure of the session: it
+   falls back to English and says so, and a snippet in another human language
+   then builds with a stage cause at canonicalizing. Input: the translations
+   root + the snippet's extension and HL + the lens's declarations. Output:
+   indexes and packs.
 
 3. **Build** (pure, always settles) — the snippet's embodiment module turns the
    snippet and its pack into an embodiment, under the untranslated posture the
@@ -55,15 +58,16 @@ orchestrator's. This document constrains only the package-level shape.
 
 5. **Mount** (mechanical) — the selector lists are filled: human languages each
    with the share of the program it covers, programming languages by the packs
-   that exist or by having nothing to translate, lenses by the PLs they support
-   and by their applicability to the active embodiment. The lifecycle display is
-   drawn from the embodiment and the verdict, in the code HL, inside a frame in
-   the UI HL. The lens is mounted with the UI HL, the embodiment, its resolved
-   configuration, the translations root and the callback it raises through.
-   Where the session is configured to block on a level's "no" and the verdict is
-   one, the study is held back until the code conforms or the learner lifts the
-   block. Input: the embodiment + the verdict + the session's choices + the
-   resolved configuration + the translations root. Output: the rendered session.
+   that exist or by having nothing to translate, lenses by the notations they
+   read and by their applicability to the active embodiment. The lifecycle
+   display is drawn from the embodiment and the verdict, in the code HL, inside
+   a frame in the UI HL. The lens is mounted with the UI HL, the embodiment, its
+   resolved configuration, the packs fetched for it, the translations root and
+   the callback it raises through. Where the session is configured to block on a
+   level's "no" and the verdict is one, the study is held back until the code
+   conforms or the learner lifts the block. Input: the embodiment + the
+   verdict + the session's choices + the resolved configuration + the packs
+   fetched for the lens + the translations root. Output: the rendered session.
 
 6. **Interact** (async at the edges) — the learner and the mounted lens move the
    session, each re-entering its own phase. A raise is adopted and re-enters
@@ -71,20 +75,21 @@ orchestrator's. This document constrains only the package-level shape.
    `pl` change, a change of the untranslated posture, a history step and a
    selected snippet make a snippet or a build input and re-enter Fetch and Build
    through the one load path, and the lens is mounted afresh. A change of lens
-   or of the UI HL re-enters Mount and rebuilds nothing; a change of level
-   re-enters Judge and the display, rebuilds nothing and remounts nothing. A
-   lens runs an evaluator from the embodiment it was given: the run is lazy, its
-   events are translated into the code HL between the evaluator and the lens,
-   and unmounting the lens cancels it. Input: the rendered session + intent.
-   Output: a new active embodiment, or a redraw.
+   or of the UI HL re-enters Mount, after Fetch has the packs that lens
+   translates into, and rebuilds nothing; a change of level re-enters Judge and
+   the display, rebuilds nothing and remounts nothing. A lens runs an evaluator
+   from the embodiment it was given: the run is lazy, its events are translated
+   into the code HL between the evaluator and the lens, and unmounting the lens
+   cancels it. Input: the rendered session + intent. Output: a new active
+   embodiment, or a redraw.
 
 ## Data flow
 
 ```mermaid
 flowchart TD
     HST["host's starting choices<br/>(read once)"]
-    TRN["translation data<br/>(indexes + a pack, JSON)"]
-    SNP["snippet<br/>(source as written, pl, hl, title, the language's fields)"]
+    TRN["translation data<br/>(indexes + packs, JSON)"]
+    SNP["snippet<br/>(source as written, extension, hl, title, the language's fields)"]
     EMB["frozen embodiment<br/>(snippet + module id · canonical source + text map · entwinement · phases + barring edge ·<br/>facts · lazy evaluations · features · learner copy in the code HL · the pack and posture)"]
     VER["the held level's verdict<br/>(with its report)"]
     SES["session state<br/>(chosen level · lens · UI HL · the host's configuration layers · the translations root · history)"]
@@ -99,6 +104,7 @@ flowchart TD
     EMB -->|"mount — the lifecycle display and the lens"| SUR
     VER -->|"warn, or block by configuration"| SUR
     SES -->|"lens · UI HL · resolved configuration · the translations root"| SUR
+    TRN -->|"hand a lens the packs for the modules it translates into, at mount"| SUR
     TRN -->|"filter the selector lists"| SUR
     SUR -->|"a lens raises an embodiment — adopted, the lens left mounted"| EMB
     SUR -->|"hl or pl change · history step · a selected snippet — a new snippet, through the load path"| SNP
@@ -115,16 +121,17 @@ flowchart TD
   loud development-mode report.
 - **Pure build, fetching outside it.** A build reads nothing but the snippet,
   the pack and the posture it is handed, and always settles; the pack is fetched
-  before it — by the orchestrator for a load, or by a lens for a build of its
-  own where the embodiment it holds carries no pack for that language. Because
-  the build is pure, evaluation is lazy: an embodiment carries evaluations
-  closed over the program, run on demand.
+  before it — by the orchestrator, for a load or for the modules a lens
+  translates into, handed to that lens at mount, or by a lens itself for a build
+  of its own, from the session's root. Because the build is pure, evaluation is
+  lazy: an embodiment carries evaluations closed over the program, run on
+  demand.
 - **All translation is finished before a lens sees anything.** Learner copy is
   resolved into the code HL in the build; an evaluation's events are translated
   between the evaluator and the lens. No lens translates a program between human
   languages, and none is trusted to.
 - **One parse truth for judgement.** A level reads the embodiment — its
-  features, its canonical source, its own PL's facts through the guard — and
+  features, its canonical source, its module's facts through the guard — and
   never reads the source again.
 - **Warn or block.** A verdict never edits what was built: the phases, the
   barring edge and the evaluators offered are the same with any level held or
@@ -180,8 +187,8 @@ flowchart TD
 
 - **Learner identity, progress, grading, sequencing** — the embedding LMS's
   layers, above and below this package's middle slice.
-- **Running a program its language cannot read** — a failed stage bars the
-  phases after it; what is studied then is what the earlier stages produced.
+- **Running a program its embodiment module cannot read** — a failed stage bars
+  the phases after it; what is studied then is what the earlier stages produced.
 - **Translation data** — Legesher's, fetched as JSON from the translations root.
   This package stores none of it and runs none of Legesher's code.
 - **Any contract as a host's surface** — a host adds no lens, no level and no

@@ -238,13 +238,13 @@ their interface is the prop set, and their instrument is the mount.
 **What they need made cheap:**
 
 - **Writing in their own language.** A snippet is stored in the human language
-  its author wrote it in; they name that language and the programming language,
-  and never translate anything themselves.
+  its author wrote it in; they name that language and the file extension the
+  program is written in, and never translate anything themselves.
 - **Seeing at their own desk what a learner will see.** A starting choice that
-  is not supported — a lens that does not support the snippet's language, a
-  human language with no translation for it — is replaced by the nearest that
-  is, and the lifecycle display says which. The failure they must never get is a
-  silent substitution discovered by a learner.
+  is not supported — a lens that does not read the snippet's notation, a human
+  language with no translation for it — is replaced by the nearest that is, and
+  the lifecycle display says which. The failure they must never get is a silent
+  substitution discovered by a learner.
 - **Trusting that a default is a default.** Every choice they seed — language,
   level, lens — is overridable by the learner, as is a lens's configuration
   wherever that lens offers the setting. They need that to stay true, because it

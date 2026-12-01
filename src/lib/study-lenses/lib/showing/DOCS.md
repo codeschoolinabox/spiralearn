@@ -57,6 +57,10 @@ flowchart TD
   own span, and nothing inside its diff.
 - **Text out is plain text.** A resolved message's text carries a learner's
   names, a machine's words and a fetched pack's words, and is never markup.
+- **Resolve reads inside the pack.** Wording a builtin or keyword slot reads the
+  pack's words, so this leaf is a member of the seam the
+  [pack](../../contracts/pack/README.md) kind reserves that to: the pack's final
+  shape changes Resolve, and no other phase.
 - **Which spans are written.** A shown event's own span, and the own span of
   each event of a shown result, is in the source as written; every other span —
   a resolved message's span slots among them — stays canonical, and a consumer
@@ -71,9 +75,9 @@ flowchart TD
 - **Why one leaf for wording and projecting.** A span slot is worded as the
   written text it projects onto, and a shown event needs both at once: the two
   are one crossing, from canonical data to the learner's side.
-- **Why the context is handed in.** The catalogs and the lexicon are a
-  language's or a machine's, the pack and the map a build's: this leaf knows
-  none of them, so it sits where every language reaches it.
+- **Why the context is handed in.** The catalogs are a module's, its language's
+  or a machine's, the lexicon a module's, the pack and the map a build's: this
+  leaf knows none of them, so it sits where every language reaches it.
 - **Why a result's events are shown too.** A settled handle does not replay, so
   the result's events are the record a lens reads afterwards; a record in
   another span currency than the stream would make one event mean two places.

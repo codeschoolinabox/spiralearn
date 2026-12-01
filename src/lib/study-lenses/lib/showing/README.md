@@ -9,8 +9,8 @@ the other way, and doing the first two to every event of a run — so that every
 embodiment module and every lens crosses in one way.
 
 It knows no language, no lens and nothing of the orchestrator: whoever owns the
-messages — a language, a machine — hands it the catalogs, the language its
-lexicon, and a build the pack and the text map.
+messages — an embodiment module, its language, a machine — hands it the
+catalogs, the module its lexicon, and a build the pack and the text map.
 
 ## What it does
 
@@ -55,12 +55,13 @@ level's report.
 What wording and projecting need beside the thing shown, as one value
 ([`types/showing-context.ts`](./types/showing-context.ts)): the code's human
 language; the catalogs of whoever owns the messages; the pack, or none; the
-language's lexicon — the English word of each feature a pack may translate; the
-text map; and the source as written. No contract yet carries a lexicon to the
-orchestrator or a lens; where a caller's lexicon comes from is still to be
-settled, so the context's lexicon member is provisional. A build makes one for
-its language's own messages and one for each notional machine whose events it
-shows, since each owner has its own catalogs.
+module's lexicon — the English word of each feature a pack may translate; the
+text map; and the source as written. No contract yet types a lexicon or carries
+one to the orchestrator or a lens; how a caller other than the module's own
+build reaches that lexicon is still to be settled, so the context's lexicon
+member is provisional. A build makes one for its module's own messages, one for
+its language's where it words any of them, and one for each notional machine
+whose events it shows, since each owner has its own catalogs.
 
 ## What a wrapped run's result holds
 
@@ -82,14 +83,15 @@ span or nothing.
 
 **Imports** — the message, map, notional-machine, evaluator, pack, features and
 snippet kinds' types, type-only. Wording a builtin or keyword slot reads inside
-the pack, which the [pack](../../contracts/pack/README.md) kind reserves to its
-seam. No function here throws at its caller: a message its owner's English
-catalog lacks, a slot a template names and the message lacks, and an offset
-outside the text each have a stated answer in the function's own rules. A span
-that crosses pairs projects to the written span from its start's pair to its
-end's; an offset at the very end of the source as written is outside the text; a
-slot's text is never read as a template; the lexicon, like a catalog's messages
-and a message's slots, is read by own key only; and a resolved message's text is
+the pack, so this leaf is a member of the seam the
+[pack](../../contracts/pack/README.md) kind reserves that to. No function here
+throws at its caller: a message its owner's English catalog lacks, a slot a
+template names and the message lacks, and an offset outside the text each have a
+stated answer in the function's own rules. A span that crosses pairs projects to
+the written span from its start's pair to its end's; an offset at the very end
+of the source as written is outside the text; a slot's text is never read as a
+template; the lexicon and the pack's words, like a catalog's messages and a
+message's slots, are read by own key only; and a resolved message's text is
 neither markup nor escaped.
 
 ## Glossary
@@ -104,10 +106,11 @@ neither markup nor escaped.
 - **shown result** — a run's result with its `events`, where it has them, shown.
 
 The shared words — message, slot, catalog, resolved message, span, text map,
-projecting, shown event — are their kinds':
+projecting, shown event, pack, lexicon and the seam — are their kinds':
 [message](../../contracts/message/README.md),
 [map](../../contracts/map/README.md),
-[notional machine](../../contracts/nm/README.md).
+[notional machine](../../contracts/nm/README.md),
+[pack](../../contracts/pack/README.md).
 
 ## Navigation
 

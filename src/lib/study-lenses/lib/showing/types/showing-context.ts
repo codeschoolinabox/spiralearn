@@ -12,9 +12,9 @@ import type { HumanLanguageId } from '../../../contracts/snippet/types.js';
  * `hl` is the code's human language. `catalogs` are the message owner's, one
  * per human language, the English one complete. `pack` is the build's, or
  * `null`. `lexicon` is the English word of each feature a pack may translate,
- * supplied by the program's language — a provisional shape, since no contract
- * types a lexicon yet. `map` is the text map and `source` the
- * source as written, which a span slot is worded from.
+ * supplied by the embodiment module that read the program — a provisional
+ * shape, since no contract types a lexicon yet. `map` is the text map and
+ * `source` the source as written, which a span slot is worded from.
  */
 type ShowingContext = {
 	readonly hl: HumanLanguageId;

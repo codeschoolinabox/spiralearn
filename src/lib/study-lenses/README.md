@@ -785,10 +785,10 @@ each member does; an entry here says what the word means.
 
 - **programming language (PL)** — a semantics: what its programs mean. It is
   written in notations, extended by surface languages, modelled by notional
-  machines and made causal by a runtime, and it is named in full — plain text,
-  Markdown, Scheme, JavaScript, Python. The id string on a snippet's `pl` field
-  is a file extension (`txt`, `md`, `scm`, `js`, `py`), which names a notation
-  of its PL. "Language" alone means a PL.
+  machines and, where its programs run, made causal by a runtime, and it is
+  named in full — plain text, Markdown, Scheme, JavaScript, Python. The id
+  string on a snippet's `pl` field is a file extension (`txt`, `md`, `scm`,
+  `js`, `py`), which names a notation of its PL. "Language" alone means a PL.
 - **semantics** — a programming language's defined meaning. What its programs do
   when they run is what makes two languages two: a notation has no semantics of
   its own, and a surface language borrows another's, whatever checks it adds

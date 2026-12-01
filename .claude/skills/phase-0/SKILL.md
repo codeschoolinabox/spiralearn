@@ -530,8 +530,9 @@ Every check passes to the next one or fails into a choice:
    [the `one-shot` skill](../one-shot/SKILL.md) — on trial, the human's rule —
    its RESUMPTION POINT brought current at the gate
    ([the `handoff` skill § 1](../handoff/SKILL.md#1-update-the-plan-files-resumption-point)).
-   It hands off only where a handoff test fires, a new Phase 0 surfacing
-   mid-build among them, or where its context has become unhelpfully cluttered
+   It hands off only where a handoff test fires, a new Phase 0 its plan did not
+   list surfacing mid-build among them, or where its context has become
+   unhelpfully cluttered, the slip that shows it named
    ([the `handoff` skill § Handoff agency](../handoff/SKILL.md#handoff-agency--the-agent-owns-the-call)).
 
 ### Path B — a delta Phase 0

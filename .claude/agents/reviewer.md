@@ -165,10 +165,13 @@ Also check:
 ### Checklist 5: Handoff
 
 Only the resumption point and the launch prompt
-([the `handoff` skill § 3](../skills/handoff/SKILL.md)) — no session context,
-and none of the Review node inputs below but item 1, the checklist. One round:
-your report is not re-validated, so flag each point BLOCKER, IMPORTANT or MINOR
-as below — the first two are the must-fix points.
+([the `handoff` skill § 3](../skills/handoff/SKILL.md)), and the plan headings
+and files they cite, opened as the successor would — anything else you had to
+open to orient is a stumble to report; the checklist's grep over the plan file
+is not one — no session context, and none of the Review node inputs below but
+item 1, the checklist. One round: your report is not re-validated, so flag each
+point BLOCKER, IMPORTANT or MINOR as below — the first two are the must-fix
+points.
 
 ### Checklist 6: Docs and governance
 

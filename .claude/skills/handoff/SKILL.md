@@ -3,8 +3,9 @@ name: handoff
 description:
   Build a resumption point from measured state and validate it context-free
   before any session handoff — and, while working, context discipline (persist
-  at checkpoints, never wrap up early on your own estimate) and when to hand
-  off; read it at every wave or increment-cluster close.
+  at checkpoints, never wrap up early on your own estimate), when to hand off
+  and how a successor starts from one; read it at every wave or
+  increment-cluster close, and when starting from a handoff.
 ---
 
 # handoff
@@ -15,31 +16,36 @@ implementation and its review).
 
 ## 1. Update the plan file's RESUMPTION POINT
 
-Top of the campaign plan in `~/.claude/plans/`. It carries findings, not just
-status: state at pause, the commit ledger (full SHAs + one-line summaries), user
-decisions that won't be obvious from the diff, prose drafts not yet in canonical
-files, review status and carry-forward notes, explicit deferrals, the open
+Top of the campaign plan in `~/.claude/plans/`. It is a short pointer — about
+100 lines, a guide — the human's rule: state at pause, the next step, the open
 reading-asks (those the human left unanswered and those the swap message puts,
 [§ 4](#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off) item 4),
-untracked scratch files, and **tagged evidence for every repo-state claim it
-asserts** ([DEV.md § Sourced claims](../../../DEV.md#sourced-claims)) — a
-handoff is where a stale number travels furthest, because the next agent has no
-way to tell measurement from memory. Never persist running diffs, file contents
-or tool transcripts — those are recoverable.
+the explicit deferrals and carry-forward notes still open, what exists only
+outside git — untracked scratch files, prose drafts not yet in canonical files —
+and, for each open step, the plan headings it needs, with **tagged evidence for
+every repo-state claim it asserts**
+([DEV.md § Sourced claims](../../../DEV.md#sourced-claims)) — a handoff is where
+a stale number travels furthest, because the next agent has no way to tell
+measurement from memory. The findings stay in the plan's own sections, each
+under its own heading, and a successor reads one only where the RESUMPTION POINT
+cites it: the commit ledger (full SHAs + one-line summaries), user decisions
+that won't be obvious from the diff, the standing rulings and review status.
+Never persist running diffs, file contents or tool transcripts — those are
+recoverable.
 
 **It holds state, not history, moves forward and stays lean**, the human's rule
 ([DEV.md § What goes in docs vs. plans vs. handoffs](../../../DEV.md#what-goes-in-docs-vs-plans-vs-handoffs)):
 of what a block carries forward — carry-forward notes, deferrals, review points
 — a handoff carries only what is still open; a closed one is dropped and named
 by its ruling id, SHA or own label, never transported whole into the next block.
-The rest of the list above — the ledger, the decisions, the standing rulings —
-stays. A done block — a block of the RESUMPTION POINT whose items have all
-closed — leaves the plan: git and the ledger keep what it did. The plan file
-moves forward too: when what it keeps of closed work — the ledger, the
-decisions, the standing rulings — outweighs what is still open, the next handoff
-starts a new campaign plan file holding only the RESUMPTION POINT and the open
-items, and the old file, given a forward pointer at its top, is read only where
-the new file cites it or where a check reads its ledgers and SHA lists.
+The plan's own sections — the ledger, the decisions, the standing rulings —
+stay. A done block — a block of the RESUMPTION POINT whose items have all closed
+— leaves the plan: git and the ledger keep what it did. The plan file moves
+forward too: when what it keeps of closed work — the ledger, the decisions, the
+standing rulings — outweighs what is still open, the next handoff starts a new
+campaign plan file holding only the RESUMPTION POINT and the open items, and the
+old file, given a forward pointer at its top, is read only where the new file
+cites it or where a check reads its ledgers and SHA lists.
 
 **A ruling is written into the sentences it changes**, the human's rule: where a
 ruling changes the plan, or a design document the plan names, each sentence it
@@ -57,23 +63,29 @@ Every number in the handoff is re-measured NOW — `git log`/`git status` run
 fresh, test counts from a fresh run, lint counts recounted. If the
 measured-facts oracle exists, run `node scripts/repo-facts.mjs` and paste its
 OUTPUT verbatim; never retype a number from memory or inherit one from an
-earlier handoff. A remembered number is a claim; the handoff carries
-measurements.
+earlier handoff, but for a baseline adopted with its record as
+[§ Cold-start handoffs](#cold-start-handoffs) gives. A remembered number is a
+claim; the handoff carries measurements. Each baseline run made in the session's
+own worktree — the unit project, `tsc`, `check:governance` — is recorded in the
+plan whole, so a successor can adopt it: its command, its pasted output, the SHA
+and the worktree it ran at, and what `node --version` and
+`shasum node_modules/.package-lock.json` printed there.
 
 ## 3. Validate context-free (mandatory)
 
 Per the governance rule "Validate every handoff with a context-free agent"
 (AGENTS.md's Non-Negotiable Invariants — cite it by that heading and name, never
 by number): spawn a fresh agent with NO session context, hand it ONLY the
-RESUMPTION POINT plus the launch prompt, and have it report whether it could
-orient and execute the next step and exactly where it would stumble, guess, or
-block. The check is one round, the human's rule: its must-fix findings are
-applied before the handoff is final, its MINORs are recorded in the plan file,
-and nothing is re-validated. The author holds all the context the next agent
-lacks and is structurally blind to their own gaps — this step is the one that
-catches them, and it is the one most often skipped because writing the handoff
-feels like finishing. Only the human waives it. The check is the handoff's
-review node
+RESUMPTION POINT plus the launch prompt — it opens only the plan headings and
+the files they cite, as the successor would, and reports anything else it had to
+open as a stumble — and have it report whether it could orient and execute the
+next step and exactly where it would stumble, guess, or block. The check is one
+round, the human's rule: its must-fix findings are applied before the handoff is
+final, its MINORs are recorded in the plan file, and nothing is re-validated.
+The author holds all the context the next agent lacks and is structurally blind
+to their own gaps — this step is the one that catches them, and it is the one
+most often skipped because writing the handoff feels like finishing. Only the
+human waives it. The check is the handoff's review node
 ([the `adversarial-review` skill's checklist 5](../adversarial-review/checklists.md#5-handoff)):
 a context-free agent, as above, on the `review` dial's model.
 
@@ -151,8 +163,9 @@ The harness summarizes the conversation automatically when context fills and
 work continues across the boundary — do not wrap up early on an estimate of your
 own (only the tests in
 [§ Handoff agency](#handoff-agency--the-agent-owns-the-call) and a context you
-judge unhelpfully cluttered call one), and do not announce context estimates of
-your own. Durability comes from artifacts, not the transcript.
+judge unhelpfully cluttered, the slip that shows it named, call one), and do not
+announce context estimates of your own. Durability comes from artifacts, not the
+transcript.
 
 **Persist proactively at natural checkpoints.** The plan file's **RESUMPTION
 POINT** block (top of `~/.claude/plans/<plan>.md`) is the durable handoff.
@@ -168,13 +181,16 @@ README/DOCS/types, the committed code, the plan's RESUMPTION POINT) — you choo
 what survives, and the next agent reads ground truth instead of a lossy summary.
 The discipline that makes this possible:
 
-- **Boundary, not frequency** — cold-start between increment clusters, not every
-  commit; re-orientation isn't free.
+- **Boundary, not frequency** — cold-start where
+  [§ Handoff agency](#handoff-agency--the-agent-owns-the-call) calls one, not
+  per delta, increment or commit; re-orientation isn't free.
 - **Commit to a clean boundary first** — never hand off between a red test and
   its green implementation, or between an implementation and its review.
-- **The RESUMPTION POINT carries findings, not just status** — audit
-  conclusions, cross-increment decisions with rationale, the current
-  code-vs-contract gap. Status lives in the plan, never in end-state docs.
+- **The plan carries findings, not just status** — audit conclusions,
+  cross-increment decisions with rationale, the current code-vs-contract gap —
+  in its own sections, cited from the RESUMPTION POINT
+  ([§ 1](#1-update-the-plan-files-resumption-point)). Status lives in the plan,
+  never in end-state docs.
 - **Validate the handoff with a context-free agent — mandatory at each
   cluster/phase boundary before a cold-start**
   ([§ 3](#3-validate-context-free-mandatory)).
@@ -183,19 +199,56 @@ After a mid-task summarization: read the plan file's RESUMPTION POINT, re-read
 the relevant module docs, and resume — no check with the human
 ([§ Handoff agency](#handoff-agency--the-agent-owns-the-call), "No size bound").
 
+**A successor continues; it does not start over** — the human's rules, for a
+session started from a handoff.
+
+Its plan, in plan mode, is short where the steps ahead are ones a plan the human
+already approved lists: it cites each step by that plan's file, heading and
+step, names where that plan's approval is recorded, and adds no step text of its
+own. Such a plan owes no Plan-agent pass, the approved plan having had its own;
+the human approves it, no parent standing in. A step it words itself — a new
+one, or an approved one changed — takes a full plan, with its Plan-agent pass
+([AGENTS.md § Non-Negotiable Invariants](../../../AGENTS.md#non-negotiable-invariants)).
+
+It adopts its predecessor's baseline, and does not run it again, for a run made
+in the worktree `<wt>` it inherits — the unit project, `tsc`, `check:governance`
+— where all three hold: `git -C '<wt>' rev-parse HEAD` prints the SHA recorded
+beside the run;
+`git -C '<wt>' --no-optional-locks status --porcelain --untracked-files=all`
+prints nothing; and the plan's record of the run
+([§ 2](#2-measured-never-remembered)) is whole, `node --version` and
+`shasum node_modules/.package-lock.json`, run in `<wt>`, printing now what it
+recorded. Where any fails — a tip a commit or a base merge moved, a dirty tree,
+a record missing a part, a changed install — the run is made. An adopted number
+is tagged `[relayed:]`, naming the plan heading and the SHA
+([DEV.md § Sourced claims](../../../DEV.md#sourced-claims)), and its record
+stays adoptable while the three hold. What this does not see — ignored build
+output, a flaky or date-dependent test — is the human's accepted risk. The
+measured-facts oracle still runs at session start, and every check, review and
+gate a commit owes runs as its rule gives.
+
 ## Handoff agency — the agent owns the call
 
 A cold-start handoff is not something the human must remember to request: **the
 agent watches for the boundary and calls it.** You are always allowed to prepare
 a handoff and request a fresh session when your context has become unhelpfully
-cluttered. Prepare the handoff, validate it context-free
-([§ 3](#3-validate-context-free-mandatory)), then say plainly: "it's time to
-hand off — `/clear` (or a fresh session) and launch with this file." An agent
-cannot clear its own session; making the swap two keystrokes for the human is
-the agent's job
+cluttered, the slip that shows it named. Prepare the handoff, validate it
+context-free ([§ 3](#3-validate-context-free-mandatory)), then say plainly:
+"it's time to hand off — `/clear` (or a fresh session) and launch with this
+file." An agent cannot clear its own session; making the swap two keystrokes for
+the human is the agent's job
 ([§ 4](#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off)). The
 fan-out already gives every worker a fresh context — this rule governs the
 orchestrator's own lifetime.
+
+**Continue through the work the approved plan covers** — the human's rule. A
+session carries that work through its deltas, slices and increments: none of
+those boundaries calls a handoff, and neither does the end of the work by
+itself. Before the work ends, a session hands off only where a test below fires,
+or where it observes a slip — a lesson repeated, a ruling dropped, a step
+skipped — and names it in its swap message
+([§ 4](#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off)); never
+on a token count ("No size bound", below).
 
 **Reassess at each of these moments:**
 
@@ -211,10 +264,12 @@ orchestrator's own lifetime.
 
 **The tests — hand off when any fires:**
 
-- **Design ahead → always fresh.** A Phase-0/DDD unit surfacing mid-execution
-  goes to a fresh session unconditionally: the author of the current shape is
-  structurally anchored to it, and design wants the widest, cleanest attention —
-  the same bias-correction the reviews apply to code.
+- **Design ahead → always fresh.** A Phase-0/DDD unit the approved plan does not
+  list, surfacing mid-execution, goes to a fresh session unconditionally: the
+  author of the current shape is structurally anchored to it, and design wants
+  the widest, cleanest attention — the same bias-correction the reviews apply to
+  code. A delta or increment the approved plan lists is not this test's — the
+  human's rule.
 - **Two-to-three absorbed reconciliations → hand off at the next gate.** Held
   rulings accumulate linearly; reliability does not.
 - **A learned lesson repeats as an error → hand off at the next clean
@@ -222,10 +277,10 @@ orchestrator's own lifetime.
 
 **No size bound: run on through compaction.** The human's rule: no context size,
 and no budget or boundary a plan sets, is by itself a reason to hand off — only
-the tests above and a context you judge unhelpfully cluttered are. A session
-runs on through compaction, keeps its RESUMPTION POINT current at every
-checkpoint so a summary loses nothing, and after a summarization resumes as
-[§ Cold-start handoffs](#cold-start-handoffs) gives; every other rule still
+the tests above and a context you judge unhelpfully cluttered, its slip named,
+are. A session runs on through compaction, keeps its RESUMPTION POINT current at
+every checkpoint so a summary loses nothing, and after a summarization resumes
+as [§ Cold-start handoffs](#cold-start-handoffs) gives; every other rule still
 binds — [§ 3](#3-validate-context-free-mandatory)'s check at any handoff, every
 review node and gate. Where the context gauge is registered
 ([scripts/README.md § Context gauge](../../../scripts/README.md#context-gauge)),

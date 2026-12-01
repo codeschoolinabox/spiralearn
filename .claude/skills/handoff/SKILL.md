@@ -17,8 +17,10 @@ implementation and its review).
 ## 1. Update the plan file's RESUMPTION POINT
 
 Top of the campaign plan in `~/.claude/plans/`. It is a short pointer — about
-100 lines, a guide — the human's rule: state at pause, the next step, the open
-reading-asks (those the human left unanswered and those the swap message puts,
+100 lines, a guide — the human's rule: state at pause, the next step, where the
+plan's approval is recorded — the human's, which the session notes in the plan
+when it is given, or its parent's logged one — the open reading-asks (those the
+human left unanswered and those the swap message puts,
 [§ 4](#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off) item 4),
 the explicit deferrals and carry-forward notes still open, what exists only
 outside git — untracked scratch files, prose drafts not yet in canonical files —
@@ -67,9 +69,13 @@ earlier handoff, but for a baseline adopted with its record as
 [§ Cold-start handoffs](#cold-start-handoffs) gives. A remembered number is a
 claim; the handoff carries measurements. Each baseline run made in the session's
 own worktree — the unit project, `tsc`, `check:governance` — is recorded in the
-plan whole, so a successor can adopt it: its command, its pasted output, the SHA
-and the worktree it ran at, and what `node --version` and
-`shasum node_modules/.package-lock.json` printed there.
+plan whole, so a successor can adopt the runs made at the tip the handoff
+leaves, after its last commit: its command, its pasted output, the SHA and the
+worktree it ran at, what
+`git -C '<wt>' --no-optional-locks status --porcelain --untracked-files=all`
+printed when it ran — nothing, for a run a successor may adopt — and what
+`node --version` and `shasum node_modules/.package-lock.json` printed there. A
+handoff written after a commit makes those runs again at its tip.
 
 ## 3. Validate context-free (mandatory)
 
@@ -206,8 +212,9 @@ Its plan, in plan mode, is short where the steps ahead are ones a plan the human
 already approved lists: it cites each step by that plan's file, heading and
 step, names where that plan's approval is recorded, and adds no step text of its
 own. Such a plan owes no Plan-agent pass, the approved plan having had its own;
-the human approves it, no parent standing in. A step it words itself — a new
-one, or an approved one changed — takes a full plan, with its Plan-agent pass
+the human approves it, by the human's own answer in that session, no parent
+standing in. A step it words itself — a new one, or an approved one changed —
+takes a full plan, with its Plan-agent pass
 ([AGENTS.md § Non-Negotiable Invariants](../../../AGENTS.md#non-negotiable-invariants)).
 
 It adopts its predecessor's baseline, and does not run it again, for a run made

@@ -513,9 +513,9 @@ source; in the browser, you saw what the agent said you would.
 
 ## Session sizing rules
 
-- **One Phase 0 per session** — on trial, the session that wrote it goes on,
-  after your gate, to run its slices and workers, its RESUMPTION POINT current
-  at the gate; a new Phase 0 the approved plan did not list, surfacing
+- **One plan's Phase 0 work per session** — on trial, the session that wrote it
+  goes on, after your gate, to run its slices and workers, its RESUMPTION POINT
+  current at the gate; a new Phase 0 the approved plan did not list, surfacing
   mid-build, goes to a fresh session, while a delta the plan lists stays in the
   session; pushing through is your call.
 - **No size bound** — no context size is a reason to hand off: a session runs on
@@ -1138,7 +1138,12 @@ HO-R4 "Pointer + bounded validator (Recommended)"; you approve a successor's
 short plan, no parent standing in: HO-R5 "You approve (Recommended)"; a baseline
 is adopted only at its recorded SHA, on a clean tree, with a whole record whose
 node version and lockfile hash still match, ignored build output and flaky tests
-your accepted risk: HO-R6 "SHA + clean + record (Recommended)". Yours: the swap
+your accepted risk: HO-R6 "SHA + clean + record (Recommended)". The record also
+carries the empty status output of its run, the adoptable runs are made at the
+tip the handoff leaves — so a handoff after a commit owes fresh runs there — the
+block names where the plan's approval is recorded, and your approval of a short
+plan is your own answer in that session, so that a successor finds a record it
+can adopt and an approval it can cite: HO-R7 "Yes, apply them". Yours: the swap
 — `/clear` or a fresh session, the model, or starting the successor's card;
 answering those asks; approving a successor's short plan. The rest stands as
 written — the rule read as reaching only what a block carries forward; a closed
@@ -1406,9 +1411,10 @@ recurs three sessions running. Audit at ~400 lines.
   [§ Override grammar](#override-grammar)' batched ask;
   [§ Verification rituals](#verification-rituals)' "After a Phase 0", the one
   you run at the gate; [§ Session sizing rules](#session-sizing-rules)' one
-  Phase 0 per session; and [§ Model selection rules](#model-selection-rules)'
-  design bullet. A step that keeps its number and changes its meaning is the
-  dangerous case — nothing fails loudly.
+  plan's Phase 0 work per session; and
+  [§ Model selection rules](#model-selection-rules)' design bullet. A step that
+  keeps its number and changes its meaning is the dangerous case — nothing fails
+  loudly.
 - **A closed value set gains or loses a value** — every heading and link
   survives and `npm run check:governance` stays clean, because no check reads a
   value set; only the prose that lists the set goes wrong. Grep for its values.

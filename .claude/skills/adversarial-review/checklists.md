@@ -188,7 +188,7 @@ A resumption point and launch prompt, before the human gets them.
   execute the next step, and where would it stumble, guess or block.
 - Every number in it was measured for it
   ([§ 2](../handoff/SKILL.md#2-measured-never-remembered)) — but for a baseline
-  adopted with its record
+  adopted with its record, the human's rule
   ([§ Cold-start handoffs](../handoff/SKILL.md#cold-start-handoffs)) — and it
   carries what the human's last mile
   ([§ 4](../handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off))

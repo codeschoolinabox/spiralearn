@@ -15,10 +15,8 @@ kind's interpretation and application of it.
   [three vocabularies, two axes](#three-vocabularies-two-axes) ·
   [the linearization](#the-five-level-linearization) ·
   [the 3D space](#the-3d-block-model-space-recommender-extension)
-- [Progression: layers, depth, thresholds](#progression-layers-depth-thresholds)
-  — [the 5 layers](#the-5-layers) ·
-  [SOLO within each layer](#solo-applies-within-each-layer) ·
-  [L4 as questioning](#l4-as-questioning-not-theory-mastery) ·
+- [Depth, thresholds, misconceptions](#depth-thresholds-misconceptions) —
+  [SOLO depth](#solo-depth) ·
   [threshold concepts](#threshold-concepts-and-liminality) ·
   [misconceptions](#misconceptions)
 - [Meeting the learner: the Explorotron framework](#meeting-the-learner-the-explorotron-framework)
@@ -208,8 +206,10 @@ vocabularies is a mapping, never a rename.
 
 One more sense of "level" lives outside this table: unqualified "level"
 elsewhere in the package usually means a **language level** — a curated slice of
-a programming language, each one its own language's. The questioning region's
-README § Leveling resolves the full homonym where the vocabularies meet.
+a programming language, as a subset of one of its notations, each one its
+notation's own. The questioning region's README
+(`languages/js/lib/questioning/README.md`, in the deprecated axis) § Leveling
+resolves the full homonym where the vocabularies meet.
 
 ### The five-level linearization
 
@@ -254,67 +254,15 @@ questioning region's `BlockCell` by mapping, never by rename. No type for the 3D
 space exists in the package; the space is carried documentation truth for the
 future recommender layer.
 
-## Progression: layers, depth, thresholds
+## Depth, thresholds, misconceptions
 
-### The 5 layers
-
-The curriculum's layers are _engagement depths_ a reader can stay at or descend
-through; every chapter of the curriculum runs all five. **A learner who stays at
-L1 graduates well; a learner who revisits at L3 finds more; a learner who
-re-encounters at L4 finds more again.** Each layer is a complete exit point.
-
-> **Meta learning objective unifying all 5 layers**: _intellectual agency_. Each
-> layer is intellectual agency at a different scale.
-
-| Layer  | Frame                | Meta-objective (intellectual agency over…) | Primary objective                                                                                                                                            | Learned through                                                                                               |
-| ------ | -------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| **L0** | Embody / Mastery     | …the notional machine                      | Predictive mastery of an event-based NM                                                                                                                      | embody + predictive lenses                                                                                    |
-| **L1** | Apply / Rhetoric     | …communicative production                  | Context-aware comprehension, discussion, production across three audiences                                                                                   | embody + static and analytical lenses, reflection questions, program comparison, case studies, process guides |
-| **L2** | Switch / Methodology | …methodology choice                        | Switch comfortably between V and F hats; comfort with design + computational thinking                                                                        | process guides, case studies, open-ended exercises, discussion questions, external resources                  |
-| **L3** | Explore / Snippetry  | …the medium itself                         | Programming automaticity; exploring concepts/domains _through_ programming; self-directed exploration                                                        | snippetry, remixing, esoteric prompts (quines, wuzzles, cross-medium translations)                            |
-| **L4** | Wonder / Philosophy  | …the questions themselves                  | Inhabit the frontier where confirmable science gives way to philosophical questioning; ask the big questions with methodological rigour — not theory-mastery | easter eggs in main text; side/footnotes; references; open questions and methods for asking them              |
-
-Each of the curriculum's five strands pairs its operational work with a
-philosophy reading that opens at L4 — active inference for twinning, authorship
-and free will for decisions, phenomenology for perspective stacking, systems
-thinking for the whole rhetorical situation, ecological psychology for
-affordances. The named traditions are entry-points into questioning, not a
-syllabus to master; the pairing table lives with the curriculum.
-
-### SOLO applies within each layer
+### SOLO depth
 
 SOLO taxonomy (Pre-Structural / Uni-Structural / Multi-Structural / Relational /
-Extended-Abstract — levels of conceptual integration, prestructural through to
-network-of-connected-concepts) applies _within_ each layer, not across them. A
-learner at L0 can be Pre-Structural through Extended-Abstract on the NM; same
-span at L1, L2, L3, L4. The layers are _kinds_ of work; SOLO is _depth_ within
-each kind. The cross-product is a 5×5 reading: layer × SOLO-depth — useful for
-diagnosis and for designing exercises that meet a learner where they are at a
-given layer.
-
-### L4 as questioning, not theory-mastery
-
-L4 is the layer where the curriculum reaches the edge of confirmable science and
-crosses into frontierland between philosophy and evidence. The teaching contract
-changes accordingly:
-
-- **LOs are questionings, not facts.** A well-formed L4 learning objective opens
-  an inquiry the learner stays with — _"Notice X," "Encounter the question Y,"
-  "What would Z mean for W?"_ — not a thesis to recite.
-- **The goal is not theory-currency.** L4 does not aim to bring learners up to
-  date with the latest names in active inference, embodied cognition, or
-  phenomenology. The named traditions (see [§ The 5 layers](#the-5-layers)) are
-  entry-points into the strand's philosophical questioning, not destinations.
-- **Methodological rigour applies even at the frontier.** Questions on the
-  science-philosophy edge can be asked well or badly. Part of L4's contract is
-  teaching learners _how_ to ask big questions: distinguishing the empirically
-  testable from the genuinely open, treating named traditions as positions to
-  interrogate rather than authorities to defer to, holding multiple framings
-  simultaneously without collapsing to one prematurely.
-- **Easter-egg form serves the stance.** L4's marginal placement (footnotes,
-  side notes, references) is a pedagogical signal: this is optional,
-  attuned-reader territory; engagement is invitation, not obligation. The form
-  itself models that the questions belong to the reader, not to the curriculum.
+Extended-Abstract) names levels of conceptual integration, prestructural through
+to network-of-connected-concepts. It is the _depth_ of a learner's response, not
+a property of the task — useful for diagnosis and for designing exercises that
+meet a learner where they are.
 
 ### Threshold concepts and liminality
 
@@ -464,10 +412,11 @@ Three of the paper's principles are load-bearing:
   (2005), has not been checked against the claim.
 - **Expertise reversal** (Kalyuga, Ayres, Chandler & Sweller 2003, which Malaise
   & Signer list as Sweller et al.) — scaffolding helps beginners but hurts
-  experts. Lenses peel away support by context.
+  experts. Support is pulled, never pushed: a learner stops opening a lens they
+  no longer need.
 - **Lifelong-learning autonomy** — Quadrant I (uncurated/unguided) isn't a
-  fallback; it's the central pedagogical bet. The Frogrammer's magnifying-glass
-  kit is the embodied form.
+  fallback; it's the central pedagogical bet. The learner's magnifying-glass
+  kit, carried to any program, is the embodied form.
 
 The learner decides, and guidance advises. A host's starting choices, a
 next-lens recommendation and a curriculum's sequencing are advice a learner may
@@ -507,24 +456,6 @@ notional machine.
 | **Notional machine**       | **NM-speak** — operational vocabulary: events, scopes, evaluation steps, predict-trace-verify language; what F emits when twinning an NM | 🔬 F (F's twin-position)                       |
 | **CS / theory**            | **CS-speak** — formal proofs, complexity classes, type theory, lambda calculus, formal verification                                      | F's reach-point; deepens beyond the curriculum |
 
-**Bridging practices traverse tier-subsets.** The curriculum's two bridging
-practices are not tiers themselves — they are cross-cutting movements that
-**traverse** subsets of tiers, emitting vocabulary at multiple tiers as they
-range across them. They overlap at artifact-speak, the trading zone where V and
-F structurally meet.
-
-- **Design thinking** traverses _context-speak ↔ user-speak ↔ artifact-speak_.
-  Its working vocabularies include sketches, personas, user stories, wireframes,
-  storyboards, design-system specs, user-research notation — emitted at
-  different tiers along its range (wireframes and storyboards near
-  artifact-speak; personas and user-research notation near user-speak and
-  context-speak).
-- **Computational thinking** traverses _artifact-speak ↔ NM-speak ↔ CS-speak_.
-  Its working vocabularies include algorithmic reasoning, operational tracing,
-  big-O arguments, correctness vocabulary — emitted at different tiers along its
-  range (operational tracing near NM-speak; big-O and formal correctness near
-  CS-speak).
-
 **Artifact-speak's static and dynamic faces.** Artifact-speak contains two
 register-modes within a single tier: a **static face** (code-as-text — what's
 read on the page) and a **dynamic face** (machine internals / NM events — what's
@@ -539,10 +470,6 @@ A foundational conceptual distinction:
   without running the program.
 - **Dynamic**: program evaluation (runtime). Logs are observed here. The NM does
   its work here.
-
-Setting up the dev-twin: the developer who reads code sees the static text, not
-the runtime. Understanding this distinction is prerequisite to understanding why
-comments and logs serve different purposes.
 
 ### PBSI — flexible vocabulary, not a sequence
 
@@ -581,25 +508,6 @@ another, higher means more abstract — realisable in more ways — never earlie
 **No canonical "trading zone."** Any of P/B/S/I can be a meeting point depending
 on the moment.
 
-**PBSI as concentric scopes.** Reading code well means holding all four scopes
-simultaneously — the curriculum's perspective-stacking practice operationalized,
-here through its performance metaphor:
-
-```text
-┌─── PURPOSE ─────────────────────────────────────┐
-│ (why the piece exists; who it's for)            │
-│  ┌── BEHAVIOR ──────────────────────────────┐   │
-│  │ (what the audience hears and feels)       │   │
-│  │  ┌── STRATEGY ────────────────────────┐   │   │
-│  │  │ (the compositional approach)        │   │   │
-│  │  │  ┌── IMPLEMENTATION ──────────┐    │   │   │
-│  │  │  │ (specific notes / score)    │    │   │   │
-│  │  │  └──────────────────────────────┘    │   │   │
-│  │  └────────────────────────────────────┘   │   │
-│  └──────────────────────────────────────────┘   │
-└──────────────────────────────────────────────────┘
-```
-
 ### Computational vocabulary axes
 
 Four orthogonal axes — distinct ways of carving the programming space:
@@ -610,11 +518,6 @@ Four orthogonal axes — distinct ways of carving the programming space:
 | **Computational domain** | What you are computing _about_ — medicine, finance, games, etc. Domain expertise is a separate axis from programming skill. |
 | **Computational idiom**  | Types of operators/operations available within a language (logic, strings, numbers, regex, bits, dates)                     |
 | **Model of computation** | A formal mathematical framework defining what computation _is_ (Turing machines, lambda calculus)                           |
-
-**Orthogonality test**: when you encounter a new concept, ask — is this about
-how I organize my program (paradigm)? about what I'm computing about (domain)?
-about what computation fundamentally is (model)? about what kinds of operations
-I'm using (idiom)?
 
 **JavaScript as multi-paradigmatic over one step machine.** JavaScript is
 multi-paradigm syntactically. But the step machine JavaScript's evaluators emit

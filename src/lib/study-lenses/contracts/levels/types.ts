@@ -32,8 +32,8 @@ export type LevelId = string;
 export type Verdict = 'yes' | 'no' | 'cannot-judge';
 
 /**
- * One place a program meets a level's edge: a message of the level's
- * language with typed slots, and the span of canonical source it is about.
+ * One place a program meets a level's edge: a message of the module the
+ * level sits with, with typed slots, and the span of canonical source it is about.
  *
  * @remarks
  * Unworded: whoever runs the level resolves it through the level's catalogs,

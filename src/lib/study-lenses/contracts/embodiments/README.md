@@ -107,11 +107,11 @@ never changes shape while a learner types in one language, and a phase that
 appears and vanishes per keystroke cannot exist. A **phase spec** is a name in
 the module's own vocabulary and the copy a learner reads for it — a label and an
 authored short label, never a truncation — each a
-[message](../message/README.md) of the language's own. A module declares its
-whole lifecycle, the phase that shows the text as written included: plain text
-has two phases, a language that is parsed and run has more, and the contract
-reserves no phase name. A module declares at least one phase; an empty list is a
-module defect.
+[message](../message/README.md) of the module's own, or of its language's where
+several modules declare that phase. A module declares its whole lifecycle, the
+phase that shows the text as written included: plain text has two phases, a
+language that is parsed and run has more, and the contract reserves no phase
+name. A module declares at least one phase; an empty list is a module defect.
 
 ## What a build takes
 
@@ -172,8 +172,8 @@ nothing else:
   Required, and empty for a module with nothing to tie. Their entries are the
   same frozen objects the facts hold, each carrying the shared header; a
   language-bound consumer that goes from an event's id to its typed entity reads
-  it from its language's facts, behind the guard — through an index there, where
-  the language publishes one — so the guard stays the one narrowing;
+  it from its module's facts, behind the guard — through an index there, where
+  the module publishes one — so the guard stays the one narrowing;
 - **the phases** — the module's phase specs with their copy resolved in the
   snippet's `hl`;
 - **the barring edge** (`barringEdge`) — accessibility, as one value or none:

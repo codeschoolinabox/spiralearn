@@ -36,7 +36,7 @@ Every level exports one object satisfying the contract:
   id, and they are two levels.
 - **pl** — the id of the programming language it judges.
 - **label** — the level's display name, as a [message](../message/README.md) of
-  its language's, worded by the level's catalogs.
+  the module it sits with, worded by the level's catalogs.
 - **judge** — pure, synchronous and total: a whole embodiment in, a
   **judgement** out. It never reads the source again and never derives what the
   build already derived — one truth about the program, the embodiment's.
@@ -85,12 +85,12 @@ every embodiment it is handed, and never throws. No level held is an absence,
 not a fourth answer: with no level held nothing is judged.
 
 A **report entry** is where the program meets the level's edge: a message id of
-its language's with typed slots, and the span of canonical source it is about.
-An entry is returned **unworded**. The orchestrator resolves it through the
-level's catalogs, in the code's human language, and projects its span onto what
-the learner wrote through the embodiment's text map. An entry carries no
-severity: it never blocks execution — what the orchestrator does on a "no" is
-global and its own, never a property of one entry.
+the module it sits with, with typed slots, and the span of canonical source it
+is about. An entry is returned **unworded**. The orchestrator resolves it
+through the level's catalogs, in the code's human language, and projects its
+span onto what the learner wrote through the embodiment's text map. An entry
+carries no severity: it never blocks execution — what the orchestrator does on a
+"no" is global and its own, never a property of one entry.
 
 ## Consulted, never in charge
 
@@ -163,8 +163,8 @@ this kind owns.
 - **report** — the entries a judgement carries; it may be empty under any
   verdict.
 - **report entry** — one place the program meets the level's edge: a message of
-  its language's with typed slots, and a canonical span. Unworded, and without
-  severity.
+  the module it sits with, with typed slots, and a canonical span. Unworded, and
+  without severity.
 
 ## Navigation
 

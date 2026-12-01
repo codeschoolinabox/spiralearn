@@ -199,9 +199,8 @@ constraint above.
 ## Out of scope
 
 - **Which module a load names, and the default** — the orchestrator's policy.
-- **The ties among a language's entities, and how deep they go** — the
-  language's own types, behind its guard; the kind types the header and the
-  indexes.
+- **The ties among a language's entities, and how deep they go** — the module's
+  own types, behind its guard; the kind types the header and the indexes.
 - **From an entity to the moments that touched it** — a consumer's, derived from
   a run's events.
 - **The pending state, the standing for a build in flight, and the stale-build

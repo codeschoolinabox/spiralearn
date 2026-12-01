@@ -529,7 +529,8 @@ A judgement returns **a verdict with a report**, and the report may be empty; on
 a "no" the orchestrator warns by default. The verdict is one of three answers —
 yes, no, or cannot judge — and the level itself returns it. A report's entry is
 a message id with typed slots and a span of canonical source, returned unworded:
-the orchestrator resolves it through the language's catalogs, in the code HL.
+the orchestrator resolves it through the level's catalogs — those of the
+embodiment module it sits with — in the code HL.
 
 ### Programming language
 
@@ -964,8 +965,9 @@ each member does; an entry here says what the word means.
 
 - **A human language** (a translator): its packs are added at Legesher, and it
   is then listed here with no change to this package. This package's own texts —
-  the orchestrator's UI and guides, each PL's catalogs, each NM's event labels,
-  each lens's text — are translated here, in any order.
+  the orchestrator's UI and guides, each embodiment module's and each PL's
+  catalogs, each NM's event labels, each lens's text — are translated here, in
+  any order.
 - **A snippet** (a content author): write `source` in the HL you wrote it in,
   name its `pl` and `hl`, optionally a `title`; pick the lens it opens in and
   that lens's configuration. A level is not a field of the snippet; the level a

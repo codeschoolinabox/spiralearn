@@ -39,7 +39,7 @@ notations/<module id>/
   README.md         the module: its lifecycle, what it builds, its guard
   index.ts          the embodiment module (default export)
   types/            its own types — its facts
-  catalogs/         its message catalogs — the labels of the phases it declares, its stage causes' framings, its levels' reports — optional
+  catalogs/         its message catalogs — the labels of the phases it alone declares, its stage causes' framings, its levels' reports — optional
   levels/           the language levels that judge what it builds — optional
   lib/              its private helpers — optional
 ```

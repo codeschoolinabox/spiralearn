@@ -33,7 +33,7 @@ language and one human language ([`types.ts`](./types.ts)). It maps
 [feature ids](../features/README.md) to the words a learner writes in that human
 language, and it is reversible: no two features share a word, so a program can
 be translated to English and back and come out the same. English has no pack; it
-is canonical, by identity. A language with nothing to translate has none either,
+is canonical, by identity. A module with nothing to translate has none either,
 and is available in every human language.
 
 `words` is read by own key only (`Object.hasOwn`): its keys are strings a module
@@ -48,7 +48,7 @@ answer: the features the program uses that its module's lexicon names, and those
 among them the translation lacks. A program is **covered** when none is missing.
 The share a selector shows beside a human language — how many of this program's
 features that language translates — is counted off the same answer. For English,
-and for a language with nothing to translate, coverage is whole: nothing is
+and for a module with nothing to translate, coverage is whole: nothing is
 missing, and the share is all.
 
 What a build does with a code element its pack leaves untranslated is the

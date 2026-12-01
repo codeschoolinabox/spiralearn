@@ -169,8 +169,8 @@ flowchart TD
   at mount, as a lens receives its parameters once at mount; a host that wants a
   fresh start unmounts and mounts again.
 - **One composition root.** The orchestrator holds the registries of lenses,
-  levels and languages and resolves the configuration cascade; a host adds to
-  none of them.
+  levels, embodiment modules and languages and resolves the configuration
+  cascade; a host adds to none of them.
 - **One translations root per session.** The door settles it once, at Open — the
   host's, or the default — and it never changes while the session lasts. The
   orchestrator fetches from it and tells it to every lens at mount, so a lens's

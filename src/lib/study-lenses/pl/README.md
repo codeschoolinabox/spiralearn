@@ -17,10 +17,11 @@ documents itself.
 - **A language is a directory, never a registry entry.** A language joins the
   package by adding its directory here. The id is a plain string, and no
   contract lists the languages.
-- **Every language follows one pattern.** Plain text, a markup language and a
-  language that is parsed and run all export the same kinds of member, each held
-  to its [contract](../contracts/README.md); none gets anything special from the
-  architecture. What differs is how many members a language has.
+- **Everything a snippet is written in follows one pattern.** Plain text, a
+  markup language and a programming language all export the same kinds of
+  member, each held to its [contract](../contracts/README.md); none gets
+  anything special from the architecture. What differs is how many members each
+  has.
 - **A language never imports another language, never imports a notation and
   never imports a lens.** What two languages both need is generic and lives in
   [`../lib/`](../lib/README.md), or is a contract. An embodiment module imports

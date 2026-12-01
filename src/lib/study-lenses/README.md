@@ -97,7 +97,7 @@ are what learners take with them.
 
   A PL is named in full, and a file extension names a notation of it. A snippet
   carries its extension, and its language is the one the embodiment module that
-  reads it produces. Each embodiment module maps itself to the name and version
+  builds it produces. Each embodiment module maps itself to the name and version
   Legesher — the project whose translation data this package fetches — has for
   what it translates, in one place.
 
@@ -337,14 +337,14 @@ are what the package's own members are held to.
 A snippet is a program as written. Every snippet has **`source`, `extension` and
 `hl`** — the file extension that names its notation, and the code HL — and an
 optional **`title`**, the name it goes by in a list of snippets. It names no
-language: its language is the one the embodiment module that reads its extension
-produces. Each language adds the fields it defines — JavaScript adds
-`sourceType` (`script | module`); a language that needs nothing adds nothing. A
-version selects the translation data for a program, and it is the embodiment
-module's: each module says which pack its builds take. The base type knows only
-`source`, `extension`, `hl` and `title`; a language's extra fields are its own
-type, in its own module. `source` is the **stored form**: the code as its author
-wrote it, in their language, never pre-translated. A level is not a field of a
+language: its language is the one the embodiment module that builds it produces.
+Each language adds the fields it defines — JavaScript adds `sourceType`
+(`script | module`); a language that needs nothing adds nothing. A version
+selects the translation data for a program, and it is the embodiment module's:
+each module says which pack its builds take. The base type knows only `source`,
+`extension`, `hl` and `title`; a language's extra fields are its own type, in
+its own module. `source` is the **stored form**: the code as its author wrote
+it, in their language, never pre-translated. A level is not a field of a
 snippet: the level a learner holds a program to is the orchestrator's.
 
 ### Notional machine (NM)
@@ -812,7 +812,7 @@ each member does; an entry here says what the word means.
   machines and made causal by a runtime, and it is named in full — Scheme,
   JavaScript, Python. A snippet names none: it carries a file extension (`scm`,
   `js`, `py`), which names a notation, and its PL is the one the embodiment
-  module that reads it produces. "Language" alone means a PL.
+  module that builds it produces. "Language" alone means a PL.
 - **semantics** — a programming language's defined meaning. What its programs do
   when they run is what makes two languages two: a notation has no semantics of
   its own, and a surface language borrows another's, whatever checks it adds

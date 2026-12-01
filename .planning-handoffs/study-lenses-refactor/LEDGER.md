@@ -65,7 +65,7 @@ Paths are under `src/lib/study-lenses/` unless they start elsewhere.
 | `lenses/minimal/`                                                                  | underway    | the contracts' test-only lens; in the gate                                                                                                         |
 | `lib/showing/`                                                                     | underway    | resolving a message, projecting a span, reading the text map the other way, wrapping a run's events; in the gate                                   |
 | `notations/` — its own file (`README.md`)                                          | underway    | each embodiment module adds its own row when its directory is made                                                                                 |
-| `notations/minimal/`                                                               | underway    | the test-only language's default embodiment module, with its level; in the gate                                                                    |
+| `notations/minimal/`                                                               | underway    | the test-only language's `minimal` embodiment module, with its level; in the gate                                                                  |
 | `notations/bare/`                                                                  | underway    | the test-only language's second embodiment module; in the gate                                                                                     |
 
 ## Open lines

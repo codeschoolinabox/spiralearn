@@ -21,7 +21,7 @@ import type { HumanLanguageId, LanguageId } from '../snippet/types.js';
  * @remarks
  * Reversible: no two features of a pack share a word — a fact the seam checks
  * on a fetched pack, since no type holds it. English has no pack — it is
- * canonical, by identity — and neither has a language with nothing to
+ * canonical, by identity — and neither has a module with nothing to
  * translate. Only the seam reads `words`, and by own key only; everything
  * else hands a pack on whole. Which pack an embodiment module's builds take
  * is that module's to say.

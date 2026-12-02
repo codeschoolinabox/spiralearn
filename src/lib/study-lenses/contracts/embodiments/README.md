@@ -264,8 +264,8 @@ things:
   empty where it has none. It is `null` where the evaluation names no machine.
 
 Which of its language's evaluators a module offers is the module's own — all of
-them, some or none. A module calls the applicability of each evaluator it offers
-once per build, over the program value its language declares, and carries an
+them, or none. A module calls the applicability of each evaluator it offers once
+per build, over the program value its language declares, and carries an
 evaluation for only those that accepted. An evaluator whose applicability throws
 is not offered, and the build still settles. A module that offers no evaluator
 conforms — its language has none, or it offers none of its language's: it then

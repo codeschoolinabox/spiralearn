@@ -21,9 +21,10 @@ accepts, rejects, and throws. No learner route reaches it.
   - `false` where a word is not a number and no word is `!throw`;
   - **it throws** where any word is `!throw`, whatever the other words are. That
     is deliberate, and is the only reason the word means anything: an embodiment
-    module must not offer an evaluator whose applicability throws, and its build
-    must still settle, and the embodiment conformance suite needs a member to
-    prove that on. No real evaluator's applicability should throw.
+    module that offers this evaluator carries no evaluation of it where its
+    applicability throws, and its build must still settle, and the embodiment
+    conformance suite needs a member to prove that on. No real evaluator's
+    applicability should throw.
 - **`main`** — a handle, or a refusal as data, never a throw:
   - handed a configuration the `running-total` machine's `configure` refuses, a
     refusal with that refusal's reason — first, whatever the program;
@@ -47,6 +48,10 @@ where every number was added; `cancel` where its consumer cancelled; `fail`,
 with the reason, where its consumer called `fail`. The result's `events` are the
 ones emitted before the run ended, and its `total` the sum so far. The result
 names no place but on its events.
+
+With `tally`, `minimal` is the first language whose evaluator runs: its tests
+prove that the ids `tally`'s events name resolve in the embodiments the
+`minimal` and `commas` modules build.
 
 ## The handle
 

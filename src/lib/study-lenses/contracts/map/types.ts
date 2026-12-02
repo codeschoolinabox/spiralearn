@@ -64,8 +64,9 @@ export type SpanPair = {
  * Neighbouring stretches that are the same text in both are one pair, so a
  * program with nothing translated or lowered has the identity map: a single
  * pair whose two spans are equal and cover the whole source. An embodiment
- * carries the map; projecting a canonical span onto what the learner wrote is a lookup in
- * it, made where a place is published, and so is going from a written offset
+ * carries the map; projecting a canonical span onto what the learner wrote
+ * is a lookup in it, made where a place is published, and so is going from a
+ * written offset
  * to the canonical text.
  */
 export type TextMap = ReadonlyArray<SpanPair>;

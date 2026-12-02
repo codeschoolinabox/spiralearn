@@ -132,7 +132,7 @@ stands.
   in the canonical source, and `written`, the same place in what the learner
   wrote ([map](../map/README.md)). A lens draws `written` and converts no span;
   a span a module keeps in its own facts beyond the entity header is that
-  module's to document. Going the other way — from a learner's cursor to the
+  module's to convert. Going the other way — from a learner's cursor to the
   entity under it — it reads the text map through the package's `lib/`, then the
   embodiment's `byOffset`.
 

@@ -2,8 +2,8 @@ import type { Catalog } from '../../../contracts/message/types.js';
 
 /**
  * The English catalog of the `commas` module: the labels of its `numbers` and
- * `total` phases, worded by this module, and its reading stage's framing. The `text` phase's labels
- * are in the language's catalog.
+ * `total` phases, worded by this module, and its reading stage's framing. The
+ * `text` phase's labels are in the language's catalog.
  */
 const en: Catalog = {
 	hl: 'en',

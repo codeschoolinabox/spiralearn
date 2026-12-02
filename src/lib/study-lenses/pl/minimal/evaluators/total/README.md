@@ -12,7 +12,8 @@ contract allows, and it is the whole of what this evaluator is for: the
 language's modules have an evaluation to offer for every program, and a lens
 that runs it meets a refusal as data rather than a throw. The evaluator that
 runs is [`tally`](../tally/README.md). Because this one never runs, it emits no
-event and so names no entity.
+event and so names no entity. The `running-total` machine's own tests build the
+events its document tabulates.
 
 ## What it answers
 

@@ -542,8 +542,8 @@ they make — each stage's data to the other stages' and to the text, as deeply 
 the language allows — and the module publishes the entities they derive indexed
 by id and by canonical offset, so that a published entity is reached in one
 step, without walking a tree: the **entwinement** every language is encouraged
-to, how deep being the language's own. The module then runs every evaluator's
-applicability — and no level: `build` runs none, a level being the
+to, how deep being the language's own. The module then runs the applicability of
+each evaluator it offers — and no level: `build` runs none, a level being the
 orchestrator's to run over the finished embodiment — and passes the result
 through the one function that deep-freezes and brands it. Because the builder
 freezes what it built, source and facts are bound at creation; whoever holds an

@@ -173,6 +173,7 @@ const STUDY_LENSES_NOTATIONS = [
 	{ id: 'js', languages: ['javascript'], notations: [] },
 	{ id: 'minimal', languages: ['minimal'], notations: [] },
 	{ id: 'bare', languages: ['minimal'], notations: [] },
+	{ id: 'commas', languages: ['minimal'], notations: [] },
 ];
 const STUDY_LENSES_REGIONS = [
 	'contracts',

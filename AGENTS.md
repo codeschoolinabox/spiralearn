@@ -122,7 +122,10 @@ encouragement. They cannot be overridden by momentum.
    files, read each file end-to-end yourself; if a file is too long for one
    pass, paginate deliberately and cover every line. Instruct subagents to do
    the same — never assign one agent lines 1–100 and another lines 100–200.
-   Summaries compress away exactly the anomalies an audit is looking for.
+   Summaries compress away exactly the anomalies an audit is looking for. A
+   review split among reviewers is followed by a whole read, and a Phase-0 human
+   gate over several nodes' documents is preceded by one
+   ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
 10. **Always run a Plan-agent design pass in plan mode** — after exploration and
     before exiting to request approval, spawn a Plan subagent to design and
     adversarially validate the approach. Never skip it because the design feels

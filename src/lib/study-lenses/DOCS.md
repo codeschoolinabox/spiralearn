@@ -111,7 +111,7 @@ flowchart TD
     SUR -->|"hl or pl change · history step · a selected snippet — a new snippet; an untranslated posture change — the snippet held, built again; each through the load path"| SNP
     SUR -->|"level · lens · UI HL · untranslated posture changes"| SES
     SUR -->|"a lens runs an evaluator from the embodiment — lazy, async, refusal-as-data"| EVT
-    EVT -->|"translated: labels through the catalog, slots through the pack, spans through the text map"| SUR
+    EVT -->|"translated: labels through the catalog, slots through the pack; each span given its place in the source as written, through the text map"| SUR
 ```
 
 ## Structural constraints

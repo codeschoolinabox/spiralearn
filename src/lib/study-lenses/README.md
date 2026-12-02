@@ -136,14 +136,15 @@ are what learners take with them.
 
 English is canonical inside the machinery and always supported, by identity; for
 a module with nothing to translate, the canonical source is the source as
-written, and that module is listed for every human language. **What is not
-supported is not offered** — a PL is listed for an HL only where a pack exists
-or it has nothing to translate — while a human language that only partly covers
-a program is offered, with the share of the program's features its translation
-covers shown beside it. What a build does with a code element its pack leaves
-untranslated is the **untranslated posture** the learner chooses: `error`, the
-default, under which the build stops there; `warn`; or `pass-through` — under
-either of those the element stays in English and the lifecycle display says so.
+written — or, where its notation is lowered into another, the lowered text — and
+that module is listed for every human language. **What is not supported is not
+offered** — a PL is listed for an HL only where a pack exists or it has nothing
+to translate — while a human language that only partly covers a program is
+offered, with the share of the program's features its translation covers shown
+beside it. What a build does with a code element its pack leaves untranslated is
+the **untranslated posture** the learner chooses: `error`, the default, under
+which the build stops there; `warn`; or `pass-through` — under either of those
+the element stays in English and the lifecycle display says so.
 
 ## How a program is studied
 
@@ -531,16 +532,17 @@ the pack that module's builds take in the snippet's HL, and the untranslated
 posture; the pack is fetched before `build` is called, never inside it, so
 `build` stays pure. Its first stage is **canonicalizing**: when the snippet's
 `hl` is not English, the module translates the source to English through the
-pack, keeping a **text map** between the source as written and the canonical
-source; a word the pack cannot place, a collision, a missing pack and — under
-the `error` posture — an element the pack leaves untranslated are each a stage
-cause like any other, barring what follows. Every later stage — reading,
-evaluators — runs on canonical source. Its reading stages may tie what they make
-— each stage's data to the other stages' and to the text, as deeply as the
-language allows — and the module publishes the entities they derive indexed by
-id and by canonical offset, so that a published entity is reached in one step,
-without walking a tree: the **entwinement** every language is encouraged to, how
-deep being the language's own. The module then runs every evaluator's
+pack — and a module whose notation is lowered into another of its language
+rewrites it into that one — keeping a **text map** between the source as written
+and the canonical source; a word the pack cannot place, a collision, a missing
+pack and — under the `error` posture — an element the pack leaves untranslated
+are each a stage cause like any other, barring what follows. Every later stage —
+reading, evaluators — runs on canonical source. Its reading stages may tie what
+they make — each stage's data to the other stages' and to the text, as deeply as
+the language allows — and the module publishes the entities they derive indexed
+by id and by canonical offset, so that a published entity is reached in one
+step, without walking a tree: the **entwinement** every language is encouraged
+to, how deep being the language's own. The module then runs every evaluator's
 applicability — and no level: `build` runs none, a level being the
 orchestrator's to run over the finished embodiment — and passes the result
 through the one function that deep-freezes and brands it. Because the builder
@@ -554,8 +556,10 @@ embodiment names the one that built it.
 **All translation is finished before a lens sees anything.** An embodiment
 trusts no lens, and nobody else, to translate: its learner copy is resolved into
 the code HL in `build`, and the events of a lazy evaluation are translated —
-labels through the catalog, keyword and builtin slots through the pack, spans
-through the text map — between the evaluator and the lens.
+labels through the catalog, keyword and builtin slots through the pack — between
+the evaluator and the lens. **And every place is converted before a lens sees
+it**: the embodiment's purpose is to hand lenses accurate, frozen data to draw,
+so whatever has a place carries it in both texts, and a lens converts no span.
 
 An embodiment carries:
 
@@ -563,13 +567,17 @@ An embodiment carries:
   `title` and the language's own fields, resolved — and **the id of the module
   that built it**. An embodiment is self-describing.
 - **The canonical source and the text map** between it and the source as
-  written. Every span in facts, static entities, causes and untranslated
-  elements, and in the events an evaluator emits, is an offset in the canonical
-  source, in UTF-16 code units; the map projects it onto what the learner wrote.
-  The events a lens receives carry their own spans already projected; the span
-  of an entity a lens reaches, by an event's id or through the facts, is
-  canonical, and the lens projects it through the map before drawing it. With
-  `hl` English, both are the same text and the map is the identity.
+  written. A `span`, wherever it stands — in a module's facts, a static entity,
+  a cause, an untranslated element, a resolved message's span slot, an event —
+  is a stretch of the canonical source, in UTF-16 code units. Beside it, on
+  every place an embodiment or a run hands a lens, stands `written`: the same
+  stretch in what the learner wrote, the span projected through the map by
+  whoever published the place — the build, or, for a run's events, the module's
+  wrap of its evaluator's handle; an evaluator, which holds no map, emits `span`
+  alone. A lens draws `written` and reads `span` where it needs the canonical
+  text; it projects nothing. With `hl` English and a notation that is not
+  lowered, both are the same text, the map is the identity and the two spans are
+  equal.
 - **The entwinement** — two indexes over the program's static entities, by id
   and by offset in the canonical source: the way into the module's static data
   for a consumer that knows no language, and where an event's ids are resolved.
@@ -587,8 +595,8 @@ An embodiment carries:
   part of what a level's judgement reads. An embodiment carries **no level
   verdicts**.
 - **Learner copy, in the code HL** — phase labels, stage-cause framings — each a
-  message id with typed slots, already resolved through the message catalog and
-  the pack.
+  message id with typed slots, already resolved through the message catalog, the
+  pack and the text map.
 
 ### Level (LL)
 
@@ -892,23 +900,26 @@ each member does; an entry here says what the word means.
   context.
 - **stored form** — a snippet's `source`: the code as its author wrote it, in
   their language, never pre-translated.
-- **canonical source** — the program in English, the form every stage after
-  canonicalizing runs on. With `hl` English, or a module with nothing to
-  translate, it is the source as written.
-- **canonicalizing** — `build`'s first stage: translating the source as written
-  into canonical source through the pack.
+- **canonical source** — the program in English, in the notation its module's
+  stages read: the form every stage after canonicalizing runs on. Where nothing
+  was translated or lowered, it is the source as written.
+- **canonicalizing** — `build`'s first stage: the source as written into
+  canonical source — translated through the pack, and, for a notation lowered
+  into another of its language, rewritten into that one.
 - **entwinement** — the binding of everything static about a program: every
   stage's data tied to the other stages' and to the text, and every event of a
   run tied back to that data, one way. Every language is encouraged to it. On an
   embodiment, the word also names the member that holds its two indexes.
 - **text map** — the map between the source as written and the canonical source,
   kept by the embodiment; it projects a span in the canonical source onto what
-  the learner wrote, and is read the other way from a learner's cursor. The
+  the learner wrote — done wherever a place is published, so that the place
+  carries both spans — and is read the other way from a learner's cursor. The
   first strand of entwinement.
 - **static entity** — one piece of what a language's stages derive from a
   program before any run — a token, a tree node, a scope — carrying an id, the
-  stage that derived it and, where it has one, its span in the canonical source;
-  what an event names, by id.
+  stage that derived it and, where it has one, its place: its span in the
+  canonical source and the same stretch in the source as written; what an event
+  names, by id.
 - **embodiment** — the frozen data an embodiment module builds from a snippet:
   the snippet and the id of the module that built it, the canonical source and
   the text map, the entwinement, the phases and the barring edge, the `facts`,
@@ -954,7 +965,8 @@ each member does; an entry here says what the word means.
   derive something no phase shows. A failed stage publishes a stage cause.
 - **stage cause** — why a stage of `build` failed: the stage, its framing — a
   message id with typed slots, resolved in the code HL — and where the machine
-  reports one a span, carried on the barring edge.
+  reports one its place — its span in the canonical source and the same stretch
+  in the source as written — carried on the barring edge.
 - **learner copy** — text a learner reads about a program — phase labels,
   stage-cause framings, level reports, event labels — always a message id with
   typed slots, never a sentence in code.

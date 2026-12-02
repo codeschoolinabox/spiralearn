@@ -1,7 +1,7 @@
 # study-lenses
 
-An interactive study environment for programs, in any language a module reads —
-a programming language, a markup language or plain text — and in the human
+An interactive study environment for programs, in anything a module reads — a
+programming language, a markup language or plain text — and in the human
 language their author reads and writes. One program at a time is embodied as
 structured study data and rendered through **pedagogical lenses**, one at a
 time, beside the program's own lifecycle. Learners read, predict, probe, and run

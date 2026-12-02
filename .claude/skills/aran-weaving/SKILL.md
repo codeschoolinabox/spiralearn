@@ -126,8 +126,11 @@ Greenfield home: an evaluator of JavaScript, in its own folder under
 JavaScript's stage — on the sandboxed-worker engine, today at
 `src/lib/study-lenses/languages/js/lib/engine/` (`evaluate(spec)`,
 `bootstrap(workerSetup)`), in the deprecated `languages/` axis that new code
-does not import: the execution-handle library an evaluator builds on is a member
-of the package's `lib/` (`src/lib/study-lenses/contracts/evaluators/README.md`).
+does not import: the execution-handle library an evaluator builds on is to move
+to the package's `lib/` (`src/lib/study-lenses/contracts/evaluators/README.md`);
+today it sits at
+`src/lib/study-lenses/languages/js/evaluators/lib/execution-handle/`, in that
+same axis.
 
 - Main thread: port the instrument pipeline (I-9b situ), build + freeze the
   acyclic ast record at instrument time.

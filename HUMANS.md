@@ -1248,13 +1248,13 @@ off: audit-2026-11-16 #1 "Keep no bound (Recommended)". Yours:
   lands it adds your id and label here; answer the readings' asks.
 - [DEV.md § Module Boundaries](./DEV.md#module-boundaries): the study-lenses
   rule has a third tier — `contracts/` imports only `contracts/`, and no
-  framework — and knows the axis `evaluators/`, and no `hl/` directory, there
-  being none: where a human language's models sit is decided when a lens first
-  needs one — SL-R276 "Yes: one unit, separate commits (Recommended)" (the Lykn
-  record's D4, moved with it) — because a contract that names no language is
-  only kept so by a check, and a language's directory is linted from its first
-  file where its region is listed before it is made: SL-R66 and SL-R76, each a
-  plan approval. It knows a second axis, `embodiments/`, because a program's
+  framework — and knows the axis `evaluators/`, because a contract that names no
+  language is only kept so by a check, and a language's directory is linted from
+  its first file where its region is listed before it is made: SL-R66 and
+  SL-R76, each a plan approval. It knows no `hl/` directory, there being none:
+  where a human language's models sit is decided when a lens first needs one —
+  the Lykn record's D4, landed alone by SL-R276 "Yes: one unit, separate commits
+  (Recommended)". It knows a second axis, `embodiments/`, because a program's
   data flows from its text to its embodiment to the rest, so what reads a text
   sits apart from what the program means: SL-R133 "two axes. where does the
   embodiment live? notations i'd hunch.". The two axes are named for what their

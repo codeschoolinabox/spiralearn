@@ -384,9 +384,10 @@ Each language adds the fields it defines — JavaScript adds `sourceType`
 selects the translation data for a program, and it is the embodiment module's:
 each module says which pack its builds take. The base type knows only `source`,
 `extension`, `hl` and `title`; a language's extra fields are its own type, in
-its own module. `source` is the **stored form**: the code as its author wrote
-it, in their language, never pre-translated. A level is not a field of a
-snippet: the level a learner holds a program to is the orchestrator's.
+its folder under `embodiments/`. `source` is the **stored form**: the code as
+its author wrote it, in their language, never pre-translated. A level is not a
+field of a snippet: the level a learner holds a program to is the
+orchestrator's.
 
 ### Notional machine (NM)
 
@@ -655,23 +656,23 @@ program type — what its evaluators receive — its evaluators and their NMs, e
 NM with the evaluator that emits it or, where several share one, in a
 `notional-machines/` directory of the language, and its private helpers. Its
 embodiment modules live beside it, in the language's folder under `embodiments/`
-— `embodiments/python/` — which holds its snippet type and the catalogs several
-of its modules share: each module a directory there named by the module's id —
-the first file extension it reads, or a test-only module's own name — and
-holding the module's facts, the catalog of what it alone words, the levels that
-judge what it builds, and what translating it needs: how the source it reads is
-split into tokens, its lexicon — the English word of each feature a pack may
-translate — and its mapping to Legesher's name and version. Each module declares
-the extensions it reads, and none is a default: a snippet is built by a module
-that declares its extension — the one, where there is one; the one the host
-names or the learner chooses, where there are several; where none does, the
-snippet is not offered. A language holds **no lenses** and no packs. A language
-never imports another language, never imports a notation and never imports a
-lens; an embodiment module imports the language it produces, and another module
-only along an edge `eslint.config.mjs` declares. The human languages a module's
-programs can be written in are the packs Legesher has for it; a module with
-nothing to translate — plain text's, Markdown's — is listed for every human
-language.
+— `embodiments/python/` — which holds its snippet type, where its language adds
+fields to a snippet, and the catalogs several of its modules share: each module
+a directory there named by the module's id — the first file extension it reads,
+or a test-only module's own name — and holding the module's facts, the catalog
+of what it alone words, the levels that judge what it builds, and what
+translating it needs: how the source it reads is split into tokens, its lexicon
+— the English word of each feature a pack may translate — and its mapping to
+Legesher's name and version. Each module declares the extensions it reads, and
+none is a default: a snippet is built by a module that declares its extension —
+the one, where there is one; the one the host names or the learner chooses,
+where there are several; where none does, the snippet is not offered. A language
+holds **no lenses** and no packs. A language never imports another language,
+never imports a notation and never imports a lens; an embodiment module imports
+the language it produces, and another module only along an edge
+`eslint.config.mjs` declares. The human languages a module's programs can be
+written in are the packs Legesher has for it; a module with nothing to translate
+— plain text's, Markdown's — is listed for every human language.
 
 ### Lens
 
@@ -1298,7 +1299,8 @@ study-lenses/
   programming language, named in full, each holding its program type, its
   evaluators and their NMs and its private `lib/`. A language never imports
   another: what two need is generic and lives in `lib/`, or is a contract. A
-  language imports no notation, and holds no lenses and no packs.
+  language imports nothing under `embodiments/` — no notation, and not the
+  catalogs its own modules share — and holds no lenses and no packs.
 - [`lenses/`](./lenses/README.md) holds every lens, whatever notations it reads,
   and, on its `lib/`, the lenses' helpers. Lenses may share components, stateful
   ones too, and the orchestrator may share them with the lenses; a shared
@@ -1339,15 +1341,16 @@ study-lenses/
   command and its scope.
 
 **Import rules**: `contracts/` imports only `contracts/`; a language never
-imports a lens, a notation or another language; a notation imports the language
-it produces, another notation only along a declared edge, and no lens;
-evaluators import neither embodiment modules nor lenses; a lens imports, of the
-two axes, only the embodiment modules it reads or translates into and the
-notional machines it draws, and no evaluator; only `build` creates an embodiment
-— these are each kind's rule, held by its contract. No embodiment module imports
-a level — `build` runs none — and the orchestrator does. An evaluator and its
-PL's embodiment module both import the PL's program type: the module hands a
-program value to the evaluators it offers, and no evaluator imports the module.
+imports a lens, another language or anything under `embodiments/`; a notation
+imports the language it produces, another notation only along a declared edge,
+and no lens; evaluators import neither embodiment modules nor lenses; a lens
+imports, of the two axes, only the embodiment modules it reads or translates
+into and the notional machines it draws, and no evaluator; only `build` creates
+an embodiment — these are each kind's rule, held by its contract. No embodiment
+module imports a level — `build` runs none — and the orchestrator does. An
+evaluator and its PL's embodiment module both import the PL's program type: the
+module hands a program value to the evaluators it offers, and no evaluator
+imports the module.
 
 **Where machine twins and NM documents live.** This README is the rule that
 places them, and it keeps two things apart.

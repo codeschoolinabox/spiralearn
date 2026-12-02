@@ -26,14 +26,15 @@ lenses read it all follow from these two fields and, where several modules read
 one extension, the module the host names or the learner chooses. A snippet names
 no language: its language is the one the module that builds it produces.
 
-**A language adds its own fields in its own directory.** JavaScript's snippet
-adds `sourceType` (`script | module`); a language that needs none adds nothing.
-A language declares its snippet type as an intersection with the base type, so
-its snippet is still a snippet wherever the language is not known — in the
-orchestrator's history, in a list of snippets, at the public door. What a
-language's extra field means, and its default, are that language's to state.
-Whatever hands a snippet on without knowing its language passes the base type;
-the language reads its own fields off it, a missing one at its default.
+**A language adds its own fields in its folder under `embodiments/`**
+(`embodiments/<language>/types/`). JavaScript's snippet adds `sourceType`
+(`script | module`); a language that needs none adds nothing. A language
+declares its snippet type as an intersection with the base type, so its snippet
+is still a snippet wherever the language is not known — in the orchestrator's
+history, in a list of snippets, at the public door. What a language's extra
+field means, and its default, are that language's to state. Whatever hands a
+snippet on without knowing its language passes the base type; the language reads
+its own fields off it, a missing one at its default.
 
 **What a snippet never carries.** A level: the level a learner holds a program
 to is the session's. A translation: `source` is never pre-translated, and the

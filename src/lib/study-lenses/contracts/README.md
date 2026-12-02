@@ -44,8 +44,8 @@ The kinds build on one another in that order; none imports a kind listed below
 it.
 
 - [`snippet/`](./snippet/README.md) — a program as written: `source`,
-  `extension`, `hl`, an optional `title`, and the fields a language adds in its
-  own directory.
+  `extension`, `hl`, an optional `title`, and the fields a language adds, in its
+  folder under `embodiments/`.
 - [`features/`](./features/README.md) — the envelope by which a program's
   features are listed: ids an embodiment module mints, read as opaque strings by
   everyone else.

@@ -14,6 +14,18 @@ Build a durable handoff at a clean boundary (an increment-cluster or phase edge
 — never between a red test and its green implementation, never between an
 implementation and its review).
 
+**A handoff waits for its session's reviews.**
+[§ 3](#3-validate-context-free-mandatory)'s check and
+[§ 4](#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off)'s message
+come after the session's full review, where its SHA list owes one
+([`adversarial-review` § The full review](../adversarial-review/SKILL.md#the-full-review)),
+and after any whole read owed
+([its § Review nodes](../adversarial-review/SKILL.md#review-nodes)) — their
+verdicts resolved, or a PAUSE put to the human — never before them;
+[§ 1](#1-update-the-plan-files-resumption-point)'s upkeep at checkpoints goes
+on. The RESUMPTION POINT cites the ledger's full-review line and any whole-read
+line.
+
 ## 1. Update the plan file's RESUMPTION POINT
 
 Top of the campaign plan in `~/.claude/plans/`. It is a short pointer — about

@@ -508,6 +508,12 @@ source; in the browser, you saw what the agent said you would.
   agent has invented one before.
 - Ask the agent to re-run every command its documents publish, in one turn:
   published numbers drift, and running them is what catches it.
+- Of any review of more than a file or two, and at your gate after a Phase 0
+  that covers several deltas' documents, ask: was it read whole, or split? A
+  split owes a `whole read` line in the ledger, and so does such a gate unless
+  one reviewer had already read all its documents together
+  ([`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
+  "each group was read whole" is not that.
 
 ---
 
@@ -834,12 +840,27 @@ PAUSE you patch, GC-R3 "To the human (Recommended)" and GC-R4 "Raising line +
 suffix (Recommended)" for a fix-only commit's line. An instruction counts as
 applied as written only inside the lines it quotes, a governance fix-only commit
 is still re-verified at `diff` or `trace`, and an unresumable security re-verify
-goes to you too: GC-R5, GC-R6 and GC-R7 "Keep as written (Recommended)". Yours:
-a PAUSE; the `review`, `security` and `batch-review` dials. The rest stands as
-written — the trigger's lists of paths, keys, sinks and sources, and the gaps it
-leaves; the fix-round and fix-only boundaries; the review line's and the
-`signal:` line's forms; the sweep's other items beyond the five ruled; a split
-review's merge order: S4b-R517 "Rule all as written (Recommended)".
+goes to you too: GC-R5, GC-R6 and GC-R7 "Keep as written (Recommended)". A
+review is split only where one reviewer could not read the node whole, and is
+then followed by one whole read before the commit, since each group's reviewer
+finishes before the other groups' fixes land and reads none of their files; your
+gate after a Phase 0 that covers several nodes' documents is preceded by one,
+unless one reviewer has read them all as they stand, since each node's review
+reads its own delta; the whole read runs checklist 6, a range-split full
+review's checklist 8; a fix that restores or removes a rule is searched for
+across the node; invariant 9 points here
+([§ Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes),
+[§ Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules)):
+WR-R1 "That should be in fkn governance. The number of times you shits do
+patchwork reviews after I remind you not to", WR-R3 "Also before multi-node
+gates", WR-R4 "Checklist 6 only (Recommended)", WR-R6 "All as written
+(Recommended)", and WR-R7, a plan approval, for the gate's wording. Yours: a
+PAUSE; the `review`, `security` and `batch-review` dials; asking whether a
+review was read whole or split. The rest stands as written — the trigger's lists
+of paths, keys, sinks and sources, and the gaps it leaves; the fix-round and
+fix-only boundaries; the review line's and the `signal:` line's forms; the
+sweep's other items beyond the five ruled; a split review's merge order:
+S4b-R517 "Rule all as written (Recommended)".
 
 ### reviewer
 
@@ -849,7 +870,10 @@ judgment-heavy review runs at the tier you pick, and writes only under the
 sandbox root its prompt names, because reviewers told only "read-only" still
 wrote. A checklist-4 review reads every twin the `twin-doc` value names, for
 twin-doc conformance, since a worker reads only the twin section its JSDoc
-cites: GR-R16 "ok to 1-10" (its reading 5). A matching review for a wave batch
+cites: GR-R16 "ok to 1-10" (its reading 5). A reviewer reads each touched module
+document, governance document and type file whole, since a ruling changes a
+model also stated in tables, diagrams and sentences the diff never touches:
+WR-R5 "Whole, every document (Recommended)". A matching review for a wave batch
 was wanted: S4b-R477 "(c) a matching pattern for reviewing batched one-shots is
 wanted", made a dial of its own by S4b-R478 "Two dials (Recommended)"; the
 wave-batch review stands as
@@ -1143,8 +1167,11 @@ carries the empty status output of its run, the adoptable runs are made at the
 tip the handoff leaves — so a handoff after a commit owes fresh runs there — the
 block names where the plan's approval is recorded, and your approval of a short
 plan is your own answer in that session, so that a successor finds a record it
-can adopt and an approval it can cite: HO-R7 "Yes, apply them". Yours: the swap
-— `/clear` or a fresh session, the model, or starting the successor's card;
+can adopt and an approval it can cite: HO-R7 "Yes, apply them". A handoff's
+check and message wait for the full review and any whole read, and its block
+cites their lines ([the `handoff` skill](./.claude/skills/handoff/SKILL.md)):
+WR-R2 "Something like that belongs in the handoff skill too, no?". Yours: the
+swap — `/clear` or a fresh session, the model, or starting the successor's card;
 answering those asks; approving a successor's short plan. The rest stands as
 written — the rule read as reaching only what a block carries forward; a closed
 item named by its ruling id, SHA or own label; a new plan file started when what

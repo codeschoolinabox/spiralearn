@@ -192,11 +192,11 @@ gives, not a score of the work.
   rest of the SHA list.
 - **A fix-only commit is re-verified where owed, not reviewed again** — the
   human's rule. A commit whose every change answers findings of a review already
-  recorded — the full review's, or a review whose verdict an earlier commit
-  carries — gets no review node of its own and none of the checklists
-  [§ Review nodes](#review-nodes) adds outside Phase 0: the reviewer instance
-  that raised the findings re-verifies it, as a fix round above, before it
-  lands, and its review line is that re-verify's,
+  recorded — the full review's, a whole read's before a gate, or a review whose
+  verdict an earlier commit carries — gets no review node of its own and none of
+  the checklists [§ Review nodes](#review-nodes) adds outside Phase 0: the
+  reviewer instance that raised the findings re-verifies it, as a fix round
+  above, before it lands, and its review line is that re-verify's,
   `re-verify of checklist <its checklist>, fresh: <verdict> <n>%`, the checklist
   the raising review ran — `re-verify of checklist 8, fresh: …` for the full
   review's. Where its every change is a proposed fix applied as written that
@@ -245,6 +245,14 @@ gives, not a score of the work.
   worth more than the context you'd rebuild later. Each verdict still gets one
   fix round, and rounds are bounded — except where the bullets above decline a
   point, log a MINOR one, or end the rounds.
+- **A fix that restores or removes a rule is searched for before it is staged.**
+  Its key terms are searched for across every file of the node — every group's,
+  where its review is split
+  (`git grep -n -F -e "$term" -- <the node's paths, each quoted>`) — each hit is
+  re-read, and the same rule is fixed wherever another file states it, or should
+  and does not. Each edit the search makes is resolved as the bullets above give
+  — a fix round's scope, an edit after a verdict, a change that grows — none of
+  them changed by this one.
 - Never skip a PAUSE verdict — it exists to protect the codebase
 - **Cite the ruling you are resolving against.** A resolution that appeals to
   what the human, a review, or a prior decision settled produces the record —
@@ -432,7 +440,8 @@ areas below.
 ### Pre-merge review
 
 Read by [checklist 6](./checklists.md#6-docs-and-governance), scoped to one
-commit, and by [checklist 8](./checklists.md#8-the-full-review), the full review
+commit — at a whole read, to its files — and by
+[checklist 8](./checklists.md#8-the-full-review), the full review
 ([§ The full review](#the-full-review)).
 
 Where no DOCS is owed
@@ -851,16 +860,17 @@ Phase 0 on path A, path B or the lite path
 and each of its slices ([§ Slices](../phase-0/SKILL.md#slices)); a function's
 implementation (step 9 of
 [the `one-shot` skill's cluster](../one-shot/SKILL.md#the-cluster)); a handoff;
-a commit of documentation, governance or prose; a move, split or rename; a
-commit no other node covers, a config-only one among them, whose review is
-[checklist 6](./checklists.md#6-docs-and-governance), fresh, so every commit has
-a review line in the plan's ledger; and [§ The full review](#the-full-review)
-below. A fix-only commit gets none of them: its review is its re-verify, or the
-raising review's line where none is owed
-([§ Resolution Rules](#resolution-rules)). Every node runs on the registered
-`reviewer`, and so does the full review. The security review stays beside them
-where the human sets a level, with its pass per commit, which the node's own
-reviewer reads. The coverage check before a push runs at every level
+a commit of documentation, governance or prose; a move, split or rename; a whole
+read — after a split, or before a Phase-0 human gate over several nodes'
+documents (below); a commit no other node covers, a config-only one among them,
+whose review is [checklist 6](./checklists.md#6-docs-and-governance), fresh, so
+every commit has a review line in the plan's ledger; and
+[§ The full review](#the-full-review) below. A fix-only commit gets none of
+them: its review is its re-verify, or the raising review's line where none is
+owed ([§ Resolution Rules](#resolution-rules)). Every node runs on the
+registered `reviewer`, and so does the full review. The security review stays
+beside them where the human sets a level, with its pass per commit, which the
+node's own reviewer reads. The coverage check before a push runs at every level
 ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 
 Outside Phase 0 a commit's own review also runs, in the same spawn, the
@@ -899,7 +909,8 @@ for the human's exemption
 [the `commit` skill](../commit/SKILL.md#messages-and-bodies) gives. The
 dispatcher's prompt lists the groups, each line names its group,
 `checklist 6, fresh (with checklist 7's items; AGENTS.md group): PROCEED 90%`,
-and the commit's verdict is the worst of the groups'.
+and the commit's verdict is the worst of the groups' and the whole read's
+(below).
 
 A review node runs on a context-free registered `reviewer`, never in its
 author's context, spawned with the `review` dial's model as its `model`
@@ -922,10 +933,11 @@ for a small path-B change's mechanical count, below. Where a node wrote several
 kinds of artifact — a Phase-0, delta, lite or slice node — one fresh reviewer
 runs the checklists of every kind it wrote or touched, of checklists 1 to 3,
 together, the reader across the artifacts; a large context is split by function
-group, one reviewer per group, never by checklist. Elsewhere one run for the
-node, but for the file-group split of a large move of a governance document
-above. In a fan-out the orchestrator spawns it, never the worker. At
-`batch-review: wave` — the human's dial
+group, one reviewer per group, never by checklist, each line naming its group,
+the whole read below following them. Elsewhere one run for the node, but for the
+file-group split of a large move of a governance document above. In a fan-out
+the orchestrator spawns it, never the worker. At `batch-review: wave` — the
+human's dial
 ([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line))
 — step 9's node runs once over the functions of a wave batch awaiting review
 when it spawns
@@ -980,14 +992,14 @@ for the pass alone
 and the merged review reads each pass's line.
 
 It runs after the node's deterministic checks pass and, at every node but the
-full review, the author's pre-review sweep and checklist
-([§ Before a review spawns](#before-a-review-spawns)), and before its commit,
-where it has one — a small path-B change's merged review excepted, its delta and
-slice commits landing first: no reviewer spawns while a check is red where it
-was green at the session's baseline, or while a `signal:` line is open — one
-whose failure did not occur at the baseline and still occurs on the current
-tree; in a wave batch, a function with one open stays out of the review until it
-closes. Its inputs are the artifacts' paths, the parent SHA, the node's
+full review and a whole read before a gate, the author's pre-review sweep and
+checklist ([§ Before a review spawns](#before-a-review-spawns)), and before its
+commit, where it has one — a small path-B change's merged review excepted, its
+delta and slice commits landing first: no reviewer spawns while a check is red
+where it was green at the session's baseline, or while a `signal:` line is open
+— one whose failure did not occur at the baseline and still occurs on the
+current tree; in a wave batch, a function with one open stays out of the review
+until it closes. Its inputs are the artifacts' paths, the parent SHA, the node's
 `signal:` lines and its evidence bundle, the spike's facts list where one ran
 ([the `phase-0` skill § Spike](../phase-0/SKILL.md#spike)), and whatever the
 checklist names. A `signal:` line names one machine-named failure — a rule id, a
@@ -1014,17 +1026,70 @@ proposed fix was applied, or else by one of the reviewers that raised it, and
 after that round a further re-verify goes only to a reviewer with an open
 IMPORTANT-or-above point.
 
+**A split review is followed by one whole read.** A split is one node's
+artifacts — one one-shot's, one move's, one session's SHA list — divided among
+reviewers: by group or by range, as this section and
+[§ The full review](#the-full-review) give, or by the commits they are staged
+as. A node is split only where one reviewer could not read its artifacts whole,
+never to shorten a review or to match its commits; its artifacts are staged
+whole before the first group's reviewer spawns, and each group's line names its
+group. After the groups' fix round, with the pre-review sweep run again over the
+result, and before the first of the node's commits, one fresh registered
+`reviewer` runs [checklist 6](./checklists.md#6-docs-and-governance) over the
+node's whole staged result: every document, type and stub the node wrote or
+touched, and the rest of each touched module's README, DOCS, twins and types,
+read whole and together against the rulings the node answers, reporting every
+sentence, table row and diagram left false or contradicting another, each with
+both places. Its prompt names every path, the rulings, the groups with their
+review lines and each rule a fix round restored or removed; its verdict is
+resolved as [§ Resolution Rules](#resolution-rules) gives; the node's verdict is
+the worst of the groups' and its own; and its line names the split and, once
+they land, its SHAs:
+`checklist 6, fresh (whole read after 3 groups; <SHAs>): PROCEED 90%`. A plan
+that names a split names its whole read as a step; no session leaves it to a
+later one; and a gate, a handoff or a report that cites the node's review says
+which it had — one reviewer, or a split and its whole read. Where the result is
+too large for one reviewer to read whole, the human says how it is read. A full
+review split by range gets its whole read after the ranges' fix round, and that
+one runs checklist 8 in checklist 6's place, over
+[its fourth input](../../agents/reviewer.md#checklist-8-the-full-review) — the
+Phase 0 spec of every modified module, whole and together at the tip — its
+findings the full review's:
+`checklist 8, fresh (whole read after <n> ranges): …`. Successive nodes are not
+a split — a feature or a delta and its slices, each function's step 9, a wave
+batch's functions, separate docs commits — each reads its own artifacts. But a
+Phase-0 human gate
+([the `phase-0` skill § Paths A, B and lite](../phase-0/SKILL.md#paths-a-b-and-lite)),
+whoever holds it, that puts to the human the documents or types of more than one
+node — deltas put together, a delta after an ungated one, whether or not two of
+them touched one file — is preceded by a whole read, unless one reviewer has
+already read them all, whole and together, as they stand; gates put together
+count as one. One fresh registered `reviewer` runs checklist 6 over every
+document, type and stub those nodes wrote or touched, and the rest of each
+touched module's README, DOCS, twins and types, whole and together at the tip,
+against those nodes' rulings, prepared as
+[§ Before a review spawns](#before-a-review-spawns) gives for a review over a
+SHA list; its line names the gate and the SHAs it read,
+`checklist 6, fresh (whole read before the gate; <SHAs>): PROCEED 90%`; its
+verdict is resolved as [§ Resolution Rules](#resolution-rules) gives for a
+review of commits already landed — a MINOR point logged, each other proposed fix
+applied or declined, a PAUSE put to the human — what it fixes landing in one
+fix-only commit before the gate is put; and the gate says which reviews its
+artifacts had. No other approval is such a gate — a plan's, a 🔍 checkpoint, a
+DOCS or type edit made true to its code, the merge gate, the push.
+
 ## Before a review spawns
 
 A review is prepared and resolved this way, beside what its own section gives.
 The pre-review sweep and the author's checklist come before every review node
-but the full review, and before a commit's security pass
+but the full review and a whole read before a gate, and before a commit's
+security pass
 ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 A review over a session's SHA list — the full review, the session's security
-review — starts instead from the deterministic checks its own section names,
-re-run on the tree it reads. For a function's code, the cluster's steps 3 to 8
-and the worker's own run of checklist 4 at step 9 are the sweep and the
-checklist
+review, a whole read before a gate — starts instead from the deterministic
+checks its own section names, re-run on the tree it reads. For a function's
+code, the cluster's steps 3 to 8 and the worker's own run of checklist 4 at step
+9 are the sweep and the checklist
 ([the `one-shot` skill § The cluster](../one-shot/SKILL.md#the-cluster)), and a
 point the worker declines is named in its DONE report. One round per verdict
 applies to every review, and the prompt to every review but a handoff's and
@@ -1172,8 +1237,9 @@ SHA list. It is one fresh registered `reviewer`, on the `review` dial's model �
 for the one a downgrade fires, at the dial's default, the pre-switch alias
 ([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch)); only where
 the SHA list is too large for one reviewer to read whole, one fresh reviewer per
-range of SHAs, the session's verdict the worst of theirs, one line per range
-naming its SHAs, and their points merged and re-verified as
+range of SHAs, the session's verdict the worst of theirs and of the whole read
+that follows them ([§ Review nodes](#review-nodes)), one line per range naming
+its SHAs, and their points merged and re-verified as
 [§ Review nodes](#review-nodes) gives. Each of its fixes passes the gates
 [§ Fixes and record](#fixes-and-record)'s first sentence names — for a fix-only
 commit, the re-verify alone, its review line

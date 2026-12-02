@@ -10,10 +10,17 @@ adds, recorded the same way, `checklist 6, fresh (with checklists 3 and 4): …`
 or, on a move, split or rename of a governance document, checklist 6 with
 checklist 7's items, `checklist 6, fresh (with checklist 7's items): …`, a move
 too large for one reader split by file group, each line naming its group; or, at
-a small path-B change's merged review, the checklists its delta, slice and
-step-9 nodes run, `checklist 1–4, fresh (merged, <n> source lines; <SHAs>): …`;
-or, at `batch-review: wave`, checklist 4 over each function of a wave batch
-awaiting review when its reviewer spawns, one line per function,
+a whole read ([the skill's § Review nodes](./SKILL.md#review-nodes)), checklist
+6 over a split node's whole result,
+`checklist 6, fresh (whole read after <n> groups; <SHAs>): …`, each group's own
+line naming its group, or over the documents a Phase-0 human gate puts to the
+human, `checklist 6, fresh (whole read before the gate; <SHAs>): …`, a
+range-split full review's whole read running checklist 8 instead,
+`checklist 8, fresh (whole read after <n> ranges): …`; or, at a small path-B
+change's merged review, the checklists its delta, slice and step-9 nodes run,
+`checklist 1–4, fresh (merged, <n> source lines; <SHAs>): …`; or, at
+`batch-review: wave`, checklist 4 over each function of a wave batch awaiting
+review when its reviewer spawns, one line per function,
 `checklist 4, fresh (wave batch <id>): …`; the reviewer reads each here whole,
 with the section it cites. Each checklist starts from what the node's
 deterministic checks printed — its `signal:` lines and its bundle — and spends
@@ -213,7 +220,12 @@ docs commits read by one fresh reviewer, each commit's diff with its own verdict
 and its own review line in the plan's ledger, each landing unchanged after its
 verdict but for a MINOR fix in its quoted sentences or a proposed fix applied as
 written; any other edit after it goes back to that reviewer
-([the skill's § Resolution Rules](./SKILL.md#resolution-rules)).
+([the skill's § Resolution Rules](./SKILL.md#resolution-rules)). And a whole
+read ([the skill's § Review nodes](./SKILL.md#review-nodes)), over a split
+node's whole staged result or over the documents a Phase-0 human gate puts to
+the human: there the first bullet's checks are the sweep's re-run, or the
+session's deterministic checks at the tip, and the second and fourth bullets are
+read across every file.
 
 - Start from the static gate and `npm run check:governance`, with
   `npm run test:hooks` and `npm run typecheck:scripts` where they apply.
@@ -274,10 +286,13 @@ The session's SHA list
   one the per-commit security trigger fires on at `diff` or `trace` its pass
   line — at `off` none is owed
   ([the skill's § A pass per commit and a coverage check before a push](./SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push));
-  a missing one is a finding. No other finding is raised on the ledger's or the
-  plan's own form — a line's or a tag's form, review prose — the human's rule; a
-  drop missing from the list of what was dropped, and a false or unsupported
-  claim a later reader acts on
+  a missing one is a finding. A node whose lines name groups has its whole-read
+  line, and so has a Phase-0 human gate that followed more than one node, where
+  [the skill's § Review nodes](./SKILL.md#review-nodes) owes one — a missing one
+  is a finding. No other finding is raised on the ledger's or the plan's own
+  form — a line's or a tag's form, review prose — the human's rule; a drop
+  missing from the list of what was dropped, and a false or unsupported claim a
+  later reader acts on
   ([the pre-merge review's focus areas](./SKILL.md#pre-merge-review)), stay
   findings.
 - A commit whose ledger review line is a re-verify line, or a raising review's

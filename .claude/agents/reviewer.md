@@ -190,6 +190,15 @@ points.
    the author's sweep runs on each commit as it is staged, and each lands
    unchanged after your verdict on it, or with a proposed fix of yours applied
    as written.
+5. At a whole read — a split node's, or one before a Phase-0 human gate
+   (`.claude/skills/adversarial-review/SKILL.md` § Review nodes): the paths of
+   every document, type and stub the node, or the gate's nodes, wrote or touched
+   and of the rest of each touched module's README, DOCS, twins and types, each
+   read whole before any diff; the rulings they answer; each earlier review line
+   over them; and, after a split, each rule a fix round restored or removed.
+   Before a gate, the nodes' SHAs (`git show -M <sha>` per commit) stand for
+   item 1's staged diff. Report every sentence, table row and diagram left false
+   or contradicting another, each with both places.
 
 ### Checklist 7: Transport
 
@@ -226,7 +235,10 @@ together?
    glossary), its types, its `DOCS.md` architectural sketch where one is owed,
    and **every twin document the recorded value names**. At `twin-doc: none`
    there is none, and Phase 0 step 0.2 is discharged by the recorded answer on
-   the commit body's settings line. **The README alone is not the spec.**
+   the commit body's settings line. **The README alone is not the spec.** At the
+   whole read that follows a full review split by range, this item is your input
+   — every modified module's, read whole and together at the tip — with each
+   range's review line.
 5. The session plan's lists of what was dropped, where a change was in
    `lossless-editing` § Scope, for the loss lens, and its ledger — each commit's
    review and pass lines and the work's rulings, which commit bodies do not
@@ -260,6 +272,13 @@ Run these two focus areas even when the prompt does not name them:
    pasted in your prompt. A `signal:` line still open means you stop and report
    it — in a wave batch, for its function, the others reviewed.
 3. The paths of the artifacts the node wrote or touched, and the parent SHA.
+   Each module document among them (a README, a DOCS, a twin), each governance
+   document and each type file (a `types.ts`, or a file in a types folder) is
+   read whole at its staged result — over a SHA list, at the tip; in a batch the
+   human named, once at the batch's result: the diff shows where the change is,
+   never where your reading stops. A file you could not read whole is named
+   under Not verified, never sampled. Where your prompt names one group of a
+   split, these are your group's files.
 4. Whatever else the checklist names, and its inputs above where it has a
    section there — for the full review, checklist 8's, with the session's SHA
    list as the changeset.

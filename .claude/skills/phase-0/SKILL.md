@@ -524,7 +524,9 @@ Every check passes to the next one or fails into a choice:
 5. Commit Phase 0 ([the `commit` skill](../commit/SKILL.md)).
 6. The human gate: the human reads the artifacts, the DAG of slices, the brief
    template and every reading the one-shot listed; changes asked send the work
-   back to step 2.
+   back to step 2; where
+   [`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)
+   owes a whole read before the gate, it runs first.
 7. Approved: the same session runs the slices ([§ Slices](#slices)), one fresh
    worker per function — or per wave batch at `batch: wave` — by
    [the `one-shot` skill](../one-shot/SKILL.md) — on trial, the human's rule —
@@ -623,15 +625,17 @@ and [checklist 3](../adversarial-review/checklists.md#3-skipped-test-files) over
 the skipped test files, its four checks and, where a stub opts out of Stryker,
 its boundaries and near-misses. At a feature that is checklists 1 and 2, at a
 slice 2 and 3, and at a delta the ones it touched. A large context is split by
-function group, one reviewer per group, never by checklist. On the lite path,
-which writes no README or DOCS, checklist 1 does not run and checklists 2 and 3
-cover the types, the stubs and the tests; where no DOCS is owed, checklist 2
-reads the types, the stubs and any README, and, at `ddd: on`, the README's
-no-DOCS line against § 0.3's trigger. Checklist 2 checks every opt-out reason
-where the node wrote tests — a slice or a lite node; checklist 4 checks, at
-`tests: full`, that the property tests have teeth, at the cluster. At `diff` or
-`trace`, where the per-commit trigger fires, the same reviewer also reads the
-commit's security pass
+function group, one reviewer per group, never by checklist, and a split is
+followed by its whole read
+([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).
+On the lite path, which writes no README or DOCS, checklist 1 does not run and
+checklists 2 and 3 cover the types, the stubs and the tests; where no DOCS is
+owed, checklist 2 reads the types, the stubs and any README, and, at `ddd: on`,
+the README's no-DOCS line against § 0.3's trigger. Checklist 2 checks every
+opt-out reason where the node wrote tests — a slice or a lite node; checklist 4
+checks, at `tests: full`, that the property tests have teeth, at the cluster. At
+`diff` or `trace`, where the per-commit trigger fires, the same reviewer also
+reads the commit's security pass
 ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 
 The review comes after the deterministic checks and before the commit — but for

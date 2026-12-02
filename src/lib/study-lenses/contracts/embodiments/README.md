@@ -3,10 +3,10 @@
 The embodiment kind. Every member that renders or consults the program works
 from one question — _what is true about this program?_ — and the answer is built
 per notation, by an **embodiment module** that lives in its own directory under
-the notation axis, `notations/<module id>/`. This directory holds nothing that
-runs in a learner's session: it states what every module publishes and what
-every consumer may rely on — the module contract, what a build takes, the
-embodiment, and the join contract every language is held to. The package
+the notation axis, `embodiments/<language>/<module id>/`. This directory holds
+nothing that runs in a learner's session: it states what every module publishes
+and what every consumer may rely on — the module contract, what a build takes,
+the embodiment, and the join contract every language is held to. The package
 [README](../../README.md) owns what the shared words mean; this document owns
 the contract they name.
 
@@ -86,8 +86,9 @@ directory; the kind itself is imported by everyone and imports no member.
 ## An embodiment module
 
 What reads a **notation** — one way a language's programs are written — and
-builds the embodiment. One per directory under `notations/`, exported as a
-passive object — data and pure functions, never an actor:
+builds the embodiment. One per directory in a language's folder under
+`embodiments/`, exported as a passive object — data and pure functions, never an
+actor:
 
 | member       | what it is                                                                                                                                             |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -434,19 +435,19 @@ what the compiler can be made to refuse, and the limits it cannot.
 | [`types.ts`](./types.ts)              | every consumer | the contract — the module, the build input, the embodiment, the evaluation, the evaluator fault |
 | `tests/type-contracts.test.ts`        | implementers   | the type-level claims                                                                           |
 | `tests/describe-embodiment-module.ts` | implementers   | the behavioural bar, registered by each module's own tests                                      |
-| `notations/<module id>/`              | contributors   | each language's modules, with their own documents, twins and tests                              |
+| `embodiments/<language>/<module id>/` | contributors   | each language's modules, with their own documents, twins and tests                              |
 
 ## Glossary — the kind's terms
 
 The package glossary owns the shared meanings; these entries add the mechanics
 the kind owns.
 
-- **embodiment module** — the passive object a directory of `notations/`
-  exports: `id`, `language`, `extensions`, `phases`, `build`, `guard`. It has no
-  main operation of its own beyond the build: it produces what every consumer
-  reads.
+- **embodiment module** — the passive object a module's directory under
+  `embodiments/` exports: `id`, `language`, `extensions`, `phases`, `build`,
+  `guard`. It has no main operation of its own beyond the build: it produces
+  what every consumer reads.
 - **module id** — a module's identity among the package's modules: the name of
-  its directory under `notations/`.
+  its directory, in its language's folder under `embodiments/`.
 - **build input** — what `build` takes: the snippet, the pack or `null`, and the
   untranslated posture.
 - **builder** — the module's `build`: a build input in, frozen embodiment out,

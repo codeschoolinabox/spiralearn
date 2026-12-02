@@ -1,8 +1,8 @@
 /**
  * The level kind's contract: what every language level under
- * `notations/<module id>/levels/<level id>/` exports. A level is a passive,
- * consultable library — data and one pure function; never a plugin, never an
- * actor.
+ * `embodiments/<language>/<module id>/levels/<level id>/` exports. A level is
+ * a passive, consultable library — data and one pure function; never a plugin,
+ * never an actor.
  *
  * README.md carries the mechanics and the glossary; DOCS.md carries the
  * architectural sketch this file locks. The package glossary

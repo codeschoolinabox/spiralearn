@@ -1,0 +1,109 @@
+# embodiments
+
+The notation axis of the study-lenses package: one directory per language, named
+in full, holding that language's embodiment modules — one directory per module,
+named by the module's id: the first file extension it reads, or a test-only
+module's own name. A **notation** is one way of writing a language's programs:
+the marks and their grammar, never the editor that makes them. An embodiment
+module reads a notation and builds the embodiment every consumer works from;
+what the language whose programs it produces means lives beside this axis, under
+[`../evaluators/`](../evaluators/README.md). A keyword translation of a notation
+is a notation of the same language too, and has no directory here: a module
+reads it at build, through a pack. A module's directory is one module, not one
+notation — two modules may read one notation — and where the boundary rule names
+a notation, it means such a directory.
+
+This directory carries a `README.md` and no `DOCS.md`: it holds language
+folders, each holding modules, and no machinery of its own. Each module
+documents itself.
+
+## What shaped it
+
+- **A program's data flows text, then embodiment, then the rest.** What reads a
+  text sits here; what a program means — its program type, its evaluators and
+  the notional machines they emit — sits with its language, under
+  [`../evaluators/`](../evaluators/README.md). So two modules of one language
+  are two directories in its folder here and one folder there.
+- **A module is a directory, never a registry entry.** A module joins the
+  package by adding its directory to its language's folder here, and
+  [`eslint.config.mjs`](../../../../eslint.config.mjs) lists it with its path
+  and the languages it produces.
+- **A module imports the language it produces and what its language's folder
+  here shares, and nothing else of the two axes** — but another notation along
+  an edge that list declares, as a module that extends another's reading does. A
+  language imports no notation, and no notation imports a lens
+  ([DEV.md § Module Boundaries](../../../../DEV.md#module-boundaries)).
+- **A module declares the file extensions it reads, and there is no default
+  module.** A snippet carries its extension, and a module that declares it may
+  build the snippet: where one does it is used, where several do the host names
+  one or the learner chooses, and where none does the snippet is not offered. A
+  module may read more than one extension, and two modules that read one
+  extension are two directories. A language may so have several modules — each
+  builds the same kind of thing from a snippet, by its own reading of the
+  notation.
+- **Tokenizing, the lexicon, the features list and the pack are the module's.**
+  How the source it reads is split into tokens, the English word of each feature
+  a pack may translate, which features a program uses and which pack its builds
+  take are each module's own, not its language's: two notations of one language
+  may spell its keywords differently.
+- **A notation's grammar is not typed.** The module's parser or reader states
+  it, and its tests prove it. What a module publishes is typed, by the
+  [embodiment contract](../contracts/embodiments/README.md): the embodiment, its
+  own facts behind its guard, the features list.
+- **The axis itself holds no shelf.** A module may keep a `lib/` of its own
+  helpers; `embodiments/` has none, because nothing may sit where two languages'
+  modules could both reach it but here it would be neither's.
+
+## The shape of a language folder and a notation directory
+
+```text
+embodiments/<language>/
+  README.md         the language's folder on this axis: its modules and what they share
+  types/            the language's snippet type — the fields it adds to a snippet — optional
+  catalogs/         its message catalogs — what several of its embodiment modules word alike — optional
+  <module id>/
+    README.md       the module: its lifecycle, what it builds, its guard
+    index.ts        the embodiment module (default export)
+    types/          its own types — its facts
+    catalogs/       its message catalogs — the labels of the phases it alone declares, its stage causes' framings, its levels' reports — optional
+    levels/         the language levels that judge what it builds, each a subset of this notation — optional
+    lib/            its private helpers — optional
+```
+
+## Members
+
+One language folder, [`minimal/`](./minimal/README.md). All three of its modules
+are modules of the contracts' test-only language,
+[`minimal`](../evaluators/minimal/README.md), which has several so that the
+embodiment contract's conformance suite is proven against the shapes a module
+can take: one that offers some of its language's evaluators, one that offers
+none, and one that reads a second notation of the language, lowers it to the
+first and offers them all. Two declare the one extension `minimal`, so a
+`minimal` snippet is one two modules may build, and whoever loads it names
+which; the third declares `commas`, and a `commas` snippet is built by it alone.
+
+- [`minimal/minimal/`](./minimal/minimal/README.md) — three phases, a reading
+  stage that fails on a word that is not a number, the features list, and the
+  evaluations of two of the language's three evaluators. Its level,
+  [`naturals`](./minimal/minimal/levels/naturals/README.md), sits with it.
+- [`minimal/bare/`](./minimal/bare/README.md) — the smallest module the contract
+  admits: one phase, no stage that can fail, no feature, no evaluation.
+- [`minimal/commas/`](./minimal/commas/README.md) — a second notation of the
+  language, numbers separated by commas, lowered to the first before it is read:
+  the one module here whose canonical source is not its source as written, and
+  the one that offers all three of the language's evaluators.
+
+Each module's facts are its own, and each module's guard rejects the others': a
+consumer that reads `minimal`'s facts reads nothing of an embodiment `bare` or
+`commas` built.
+
+## Navigation
+
+- Parent: [`../README.md`](../README.md) — the package; its § The model says
+  what an embodiment module is here.
+- Siblings: [`../evaluators/`](../evaluators/README.md) (the languages),
+  [`../contracts/`](../contracts/README.md) (what each kind is),
+  [`../lenses/`](../lenses/README.md) (every lens),
+  [`../orchestrate/`](../orchestrate/README.md), [`../lib/`](../lib/README.md).
+- The contract every member is held to:
+  [`../contracts/embodiments/`](../contracts/embodiments/README.md).

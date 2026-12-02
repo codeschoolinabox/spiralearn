@@ -52,17 +52,17 @@ flowchart LR
     study -->|"inside"| env
 ```
 
-| Layer                 | What it is                                                                                                   | More                                                  |
-| --------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
-| snippet               | the program as written — its source, the extension naming its notation, its human language                   | [The model](#the-model)                               |
-| notations             | the ways a language's programs are written; each embodiment module, under `notations/`, reads one or several | [Two kinds of language](#two-kinds-of-language)       |
-| embodiment            | the frozen study data an embodiment module builds from a snippet                                             | [The model](#the-model)                               |
-| lifecycle             | the phases the program's embodiment module declares, shown to the learner                                    | [How a program is studied](#how-a-program-is-studied) |
-| programming languages | semantics, under `pl/`: each with its evaluators, the runtimes that run its programs                         | [Two kinds of language](#two-kinds-of-language)       |
-| notional machines     | the event vocabularies evaluators emit and the state they fold into — the machine a lens shows               | [Notional machine (NM)](#notional-machine-nm)         |
-| study lenses          | pedagogical views, offered where they apply                                                                  | [Why lenses?](#why-lenses)                            |
-| language levels       | curated slices of a programming language, each a subset of one of its notations; a brake or a warning        | [Guardrails, not cages](#guardrails-not-cages)        |
-| the orchestrator      | the session around the active program, behind the package's one public door                                  | [The shape of the package](#the-shape-of-the-package) |
+| Layer                 | What it is                                                                                                     | More                                                  |
+| --------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| snippet               | the program as written — its source, the extension naming its notation, its human language                     | [The model](#the-model)                               |
+| notations             | the ways a language's programs are written; each embodiment module, under `embodiments/`, reads one or several | [Two kinds of language](#two-kinds-of-language)       |
+| embodiment            | the frozen study data an embodiment module builds from a snippet                                               | [The model](#the-model)                               |
+| lifecycle             | the phases the program's embodiment module declares, shown to the learner                                      | [How a program is studied](#how-a-program-is-studied) |
+| programming languages | semantics, under `evaluators/`: each with its evaluators, the runtimes that run its programs                   | [Two kinds of language](#two-kinds-of-language)       |
+| notional machines     | the event vocabularies evaluators emit and the state they fold into — the machine a lens shows                 | [Notional machine (NM)](#notional-machine-nm)         |
+| study lenses          | pedagogical views, offered where they apply                                                                    | [Why lenses?](#why-lenses)                            |
+| language levels       | curated slices of a programming language, each a subset of one of its notations; a brake or a warning          | [Guardrails, not cages](#guardrails-not-cages)        |
+| the orchestrator      | the session around the active program, behind the package's one public door                                    | [The shape of the package](#the-shape-of-the-package) |
 
 Nothing a snippet is written in gets anything special from the architecture:
 plain text, a markup language such as Markdown and a programming language such
@@ -647,27 +647,30 @@ embodiment module it sits with — in the code HL.
 
 ### Programming language
 
-A programming language is a semantics, and its directory, `pl/<language>/`,
-named in full — `pl/python/`, `pl/scheme/` — holds what knows that language: its
-snippet type, its catalogs, its program type — what its evaluators receive — its
-evaluators and their NMs, each NM with the evaluator that emits it or, where
-several share one, in a `notional-machines/` directory of the language, and its
-private helpers. Its embodiment modules live beside it, each a directory of
-`notations/` named by the module's id — the first file extension it reads, or a
-test-only module's own name — and holding the module's facts, the catalog of
-what it alone words, the levels that judge what it builds, and what translating
-it needs: how the source it reads is split into tokens, its lexicon — the
-English word of each feature a pack may translate — and its mapping to
-Legesher's name and version. Each module declares the extensions it reads, and
-none is a default: a snippet is built by a module that declares its extension —
-the one, where there is one; the one the host names or the learner chooses,
-where there are several; where none does, the snippet is not offered. A language
-holds **no lenses** and no packs. A language never imports another language,
-never imports a notation and never imports a lens; an embodiment module imports
-the language it produces, and another module only along an edge
-`eslint.config.mjs` declares. The human languages a module's programs can be
-written in are the packs Legesher has for it; a module with nothing to translate
-— plain text's, Markdown's — is listed for every human language.
+A programming language is a semantics, and its directory,
+`evaluators/<language>/`, named in full — `evaluators/python/`,
+`evaluators/scheme/` — holds what knows what that language's programs mean: its
+program type — what its evaluators receive — its evaluators and their NMs, each
+NM with the evaluator that emits it or, where several share one, in a
+`notional-machines/` directory of the language, and its private helpers. Its
+embodiment modules live beside it, in the language's folder under `embodiments/`
+— `embodiments/python/` — which holds its snippet type and the catalogs several
+of its modules share: each module a directory there named by the module's id —
+the first file extension it reads, or a test-only module's own name — and
+holding the module's facts, the catalog of what it alone words, the levels that
+judge what it builds, and what translating it needs: how the source it reads is
+split into tokens, its lexicon — the English word of each feature a pack may
+translate — and its mapping to Legesher's name and version. Each module declares
+the extensions it reads, and none is a default: a snippet is built by a module
+that declares its extension — the one, where there is one; the one the host
+names or the learner chooses, where there are several; where none does, the
+snippet is not offered. A language holds **no lenses** and no packs. A language
+never imports another language, never imports a notation and never imports a
+lens; an embodiment module imports the language it produces, and another module
+only along an edge `eslint.config.mjs` declares. The human languages a module's
+programs can be written in are the packs Legesher has for it; a module with
+nothing to translate — plain text's, Markdown's — is listed for every human
+language.
 
 ### Lens
 
@@ -942,12 +945,12 @@ each member does; an entry here says what the word means.
 - **embody** — the retired name of the embodiment machinery: wherever a document
   still carries it as a name, it means the embodiment module or its contract.
 - **embodiment module** — what reads a notation of one language and builds
-  embodiments from it, in its own directory under `notations/`
-  (`notations/<module id>/`): an id, the language it produces, the file
-  extensions it reads, its phases, a `build` that never throws and always
-  settles, and the guard that recognises its own facts. A language may have
-  several, and none is a default: a snippet is built by a module that declares
-  its extension.
+  embodiments from it, in its own directory in its language's folder under
+  `embodiments/` (`embodiments/<language>/<module id>/`): an id, the language it
+  produces, the file extensions it reads, its phases, a `build` that never
+  throws and always settles, and the guard that recognises its own facts. A
+  language may have several, and none is a default: a snippet is built by a
+  module that declares its extension.
 - **`build`** — an embodiment module's pure function from a snippet, its pack
   and the untranslated posture to an embodiment; the only thing that creates
   one.
@@ -1133,9 +1136,9 @@ each member does; an entry here says what the word means.
   uses, each with its core logic in plain TypeScript tested apart from its view.
   Where a shelf may sit, and who may import it, is **up-or-across**.
 - **up-or-across** (shelf placement) — where a shelf's members may sit and who
-  may import them. Any directory may hold a shelf except an axis, `pl/` or
-  `notations/`. An importer takes from its own directory's shelves and every
-  enclosing directory's, or from its own module's files (up), or from a
+  may import them. Any directory may hold a shelf except an axis, `evaluators/`
+  or `embodiments/`. An importer takes from its own directory's shelves and
+  every enclosing directory's, or from its own module's files (up), or from a
   sibling's public surface — its `index.ts` or `types.ts` (across) — and never
   from a sibling's shelf (down); a shelf member taking another member of its
   shelf is going up, and a test file is an importer like any other. A shared
@@ -1154,12 +1157,13 @@ each member does; an entry here says what the word means.
   types, and a region's own shelf is that region's machinery. The boundaries are
   [DEV.md § Module Boundaries](../../../DEV.md#module-boundaries).
 - **container directory** — a directory that holds modules and no machinery of
-  its own (`contracts/`, `lenses/`, `notations/`, `pl/`, `pl/<language>/`, the
-  kind directories under a language — `evaluators/`, `notional-machines/` — a
-  module's `levels/`, and a shelf whose entries are module directories; a `lib/`
-  whose entries are files is its enclosing module's machinery, under that
-  module's DOCS, or, outside any module, documents its single-file leaves in its
-  README); it carries a README written for a cold start and no DOCS
+  its own (`contracts/`, `lenses/`, `embodiments/`, `evaluators/`, a language's
+  folder under either — `embodiments/<language>/`, `evaluators/<language>/` —
+  the kind directory under a language, `notional-machines/`, a module's
+  `levels/`, and a shelf whose entries are module directories; a `lib/` whose
+  entries are files is its enclosing module's machinery, under that module's
+  DOCS, or, outside any module, documents its single-file leaves in its README);
+  it carries a README written for a cold start and no DOCS
   ([DEV.md § Directory Documentation Convention](../../../DEV.md#directory-documentation-convention)).
   A directory holding a README ahead of any code is a module in Phase 0, not a
   container: it writes its DOCS at step 0.3 where
@@ -1183,20 +1187,22 @@ each member does; an entry here says what the word means.
   name its `extension` and `hl`, optionally a `title`; pick the lens it opens in
   and that lens's configuration. A level is not a field of the snippet; the
   level a session starts with is the public door's to take.
-- **A programming language**: a folder under `pl/`, named in full, with a
-  snippet type and, each optional, evaluators with their NMs and the program
-  type they receive; and, in a folder of its own under `notations/` named by the
-  module's id, an embodiment module that passes the contract's conformance suite
-  — declaring the extensions it reads, with its tokenizing, its lexicon and its
-  mapping to Legesher's name and version — its stages' data tied to one another
-  and to the text as deeply as the language allows — the entwinement every
-  language is encouraged to, which no suite measures — with its levels, each
-  optional. A markup language, or plain text, has its embodiment module under
-  `notations/` the same way, and no evaluator. The embodiment module comes
-  first, then the evaluators.
+- **A programming language**: a folder under `evaluators/`, named in full, with,
+  each optional, evaluators with their NMs and the program type they receive;
+  and a folder of the same name under `embodiments/`, with, where its language
+  adds fields to a snippet, a snippet type, and, in a folder of its own there
+  named by the module's id, an embodiment module that passes the contract's
+  conformance suite — declaring the extensions it reads, with its tokenizing,
+  its lexicon and its mapping to Legesher's name and version — its stages' data
+  tied to one another and to the text as deeply as the language allows — the
+  entwinement every language is encouraged to, which no suite measures — with
+  its levels, each optional. A markup language, or plain text, has its
+  embodiment module under `embodiments/` the same way, and no evaluator. The
+  embodiment module comes first, then the evaluators.
 - **A level**: under the embodiment module whose embodiments it judges
-  (`notations/<module id>/levels/`) — a pure judgement over a whole embodiment,
-  run by the orchestrator, returning a verdict with a report that may be empty.
+  (`embodiments/<language>/<module id>/levels/`) — a pure judgement over a whole
+  embodiment, run by the orchestrator, returning a verdict with a report that
+  may be empty.
 - **An evaluator**: under its PL, with the NM whose events it emits, where it
   emits one — a new one, or one another evaluator of that PL already emits — and
   that NM's `notional-machine.md`, which documents its events and the state they
@@ -1260,13 +1266,13 @@ study-lenses/
   ux/            the package's user twin — personas and user journeys
   contracts/     what each kind is — language-agnostic by rule
   hl/            what this package adds for a human language: its models
-  notations/     one folder per embodiment module, named by the module's id — the first file extension it reads, or a test-only module's own name
-  pl/            one folder per programming language, named in full
+  embodiments/   one folder per programming language, named in full, holding one folder per embodiment module, named by the module's id — the first file extension it reads, or a test-only module's own name
+  evaluators/    one folder per programming language, named in full
   lenses/        every lens, each a mount function
   orchestrate/   the orchestrator, behind the package's one public door
   lib/           what knows no language: the translator, fetching, the execution handle, utilities
   components/    the package's shared-component shelf: first, the adapter from a React component to a mount function
-  languages/     (deprecated) the languages that predate pl/ and notations/; new code imports those, never this
+  languages/     (deprecated) the languages that predate evaluators/ and embodiments/; new code imports those, never this
   evaluators-deprecated/   (deprecated) read-only; no code imports it
 ```
 
@@ -1281,16 +1287,18 @@ study-lenses/
   and no framework either — a lens and the public door are DOM mount functions.
 - `hl/` is data: one folder per human language this package adds something for,
   holding its small language models. It imports only `contracts/`.
-- [`notations/`](./notations/README.md) is one axis: one folder per **embodiment
-  module** (`notations/<module id>/` — a language may have more than one, and
-  none is a default), each holding its facts' types, the catalog of what it
+- [`embodiments/`](./embodiments/README.md) is one axis: one folder per
+  programming language, named in full, holding its snippet type, the catalogs
+  several of its modules share, and one folder per **embodiment module**
+  (`embodiments/<language>/<module id>/` — a language may have more than one,
+  and none is a default), each holding its facts' types, the catalog of what it
   alone words, its tokenizing, its lexicon and its mapping to Legesher's name
   and version, and the levels that judge what it builds. A module imports the
   language it produces, and another module only along an edge
   `eslint.config.mjs` declares.
-- [`pl/`](./pl/README.md) is the other: one folder per programming language,
-  named in full, each holding its snippet type, its program type, its evaluators
-  and their NMs, its catalogs and its private `lib/`. A language never imports
+- [`evaluators/`](./evaluators/README.md) is the other: one folder per
+  programming language, named in full, each holding its program type, its
+  evaluators and their NMs and its private `lib/`. A language never imports
   another: what two need is generic and lives in `lib/`, or is a contract. A
   language imports no notation, and holds no lenses and no packs.
 - [`lenses/`](./lenses/README.md) holds every lens, whatever notations it reads,
@@ -1322,14 +1330,15 @@ study-lenses/
   shelf in the package, this one included, answers to one rule,
   **up-or-across**: a member may sit on any shelf its importers reach without
   reaching down into a sibling's, so a leaf only JavaScript imports may sit on
-  `pl/javascript/lib/` or on this shelf, and which is the author's judgement —
-  the package's layout puts the JavaScript-only leaves under the language, and
-  they stay there. What does force a move is a second language: a language never
-  imports another, so what two languages import sits here. Prospective use —
-  whether a leaf could ever serve another language — is judgement, not a
-  placement ground. Whether the tree keeps never-down is the shelf test's to say
-  (`eslint-rules/tests/study-lenses-shelves.test.ts`, run with the unit tests);
-  `lib/README.md` carries the measurement, with the command and its scope.
+  `evaluators/javascript/lib/` or on this shelf, and which is the author's
+  judgement — the package's layout puts the JavaScript-only leaves under the
+  language, and they stay there. What does force a move is a second language: a
+  language never imports another, so what two languages import sits here.
+  Prospective use — whether a leaf could ever serve another language — is
+  judgement, not a placement ground. Whether the tree keeps never-down is the
+  shelf test's to say (`eslint-rules/tests/study-lenses-shelves.test.ts`, run
+  with the unit tests); `lib/README.md` carries the measurement, with the
+  command and its scope.
 
 **Import rules**: `contracts/` imports only `contracts/`; a language never
 imports a lens, a notation or another language; a notation imports the language
@@ -1365,18 +1374,19 @@ places them, and it keeps two things apart.
   that language. There is no canonical NM per language, and none for a level.
 
 Where does a thing live, then: a lens, under `lenses/`, whatever it reads; an
-embodiment module, under `notations/`, with its levels; an evaluator, under its
-language; a helper only JavaScript imports, on a JavaScript shelf its importers
-reach; a leaf two languages import, under `lib/`, since a language never imports
-another; a component two lenses share, under `lenses/components/`; what a human
-language adds, under `hl/<id>/`; a contract, under `contracts/` and nowhere
-else.
+embodiment module, in its language's folder under `embodiments/`, with its
+levels; an evaluator, under its language in `evaluators/`; a helper only
+JavaScript imports, on a JavaScript shelf its importers reach; a leaf two
+languages import, under `lib/`, since a language never imports another; a
+component two lenses share, under `lenses/components/`; what a human language
+adds, under `hl/<id>/`; a contract, under `contracts/` and nowhere else.
 
-Each container directory — `contracts/`, `lenses/`, `notations/`, `pl/`, a
-language directory, the kind directories under it, a module's `levels/` and
-every shelf whose entries are module directories — carries a README written for
-a cold start: which decisions shaped the directory and why each is the right
-choice; what its members are and why each is here; where a reader goes next
+Each container directory — `contracts/`, `lenses/`, `embodiments/`,
+`evaluators/`, a language's folder under either, the kind directory under it, a
+module's `levels/` and every shelf whose entries are module directories —
+carries a README written for a cold start: which decisions shaped the directory
+and why each is the right choice; what its members are and why each is here;
+where a reader goes next
 ([DEV.md § Directory Documentation Convention](../../../DEV.md#directory-documentation-convention)).
 Each module directory carries a README, and a DOCS where
 [the `phase-0` skill § 0.3](../../../.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)
@@ -1390,8 +1400,9 @@ owes one (the entry _container directory_ above).
 - [`machine-twin.md`](./machine-twin.md) — the mounting lifecycle a host and a
   lens can rely on: its states, its transitions, the predictions they allow.
 - [`PEDAGOGY.md`](./PEDAGOGY.md) — the pedagogy the package's members build on.
-- [`contracts/`](./contracts/README.md) · [`notations/`](./notations/README.md)
-  · [`pl/`](./pl/README.md) · [`lenses/`](./lenses/README.md) ·
+- [`contracts/`](./contracts/README.md) ·
+  [`embodiments/`](./embodiments/README.md) ·
+  [`evaluators/`](./evaluators/README.md) · [`lenses/`](./lenses/README.md) ·
   [`orchestrate/`](./orchestrate/README.md) · [`lib/`](./lib/README.md) — each
   with a README for a cold start; and [`languages/`](./languages/README.md), the
   deprecated axis.

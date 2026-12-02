@@ -1,10 +1,11 @@
 # minimal — the test-only lens
 
-A lens over the test-only language [`minimal`](../../pl/minimal/README.md): it
-lists a program's numbers and offers one action, which raises a new program. It
-exists so that the lens contract's conformance suite is proven against a lens
-small enough to read whole — one that mounts, unmounts, gates itself and raises.
-No learner route reaches it.
+A lens over the test-only language
+[`minimal`](../../evaluators/minimal/README.md): it lists a program's numbers
+and offers one action, which raises a new program. It exists so that the lens
+contract's conformance suite is proven against a lens small enough to read whole
+— one that mounts, unmounts, gates itself and raises. No learner route reaches
+it.
 
 No DOCS.md: no data crosses this module's files.
 
@@ -54,4 +55,4 @@ guard; and nothing of the orchestrator, of a level or of an evaluator.
 - Parent: [`../README.md`](../README.md) — the lenses.
 - The contract: [`../../contracts/lenses/`](../../contracts/lenses/README.md).
 - The module it reads:
-  [`../../notations/minimal/`](../../notations/minimal/README.md).
+  [`../../embodiments/minimal/minimal/`](../../embodiments/minimal/minimal/README.md).

@@ -22,12 +22,12 @@ contracts/levels/
 ```
 
 The levels themselves live with the embodiment module whose embodiments they
-judge, under `notations/<module id>/levels/`. A level is a subset of its
-notation: it defines a sub-language, not a different language — a filter on the
-code a learner wrote, for the orchestrator to warn or block on. It only subsets,
-and changes nothing of what a program means. It carries no events and no
-machine; levels and evaluators are independent axes, many to many. A host or a
-curriculum may pair a level with the evaluator whose applicability covers it;
+judge, under `embodiments/<language>/<module id>/levels/`. A level is a subset
+of its notation: it defines a sub-language, not a different language — a filter
+on the code a learner wrote, for the orchestrator to warn or block on. It only
+subsets, and changes nothing of what a program means. It carries no events and
+no machine; levels and evaluators are independent axes, many to many. A host or
+a curriculum may pair a level with the evaluator whose applicability covers it;
 the choice is theirs, and no member of either contract states it.
 
 ## The level contract
@@ -140,7 +140,7 @@ source; an embodiment whose facts none of the level's guards opens is answered
 A level is one directory exporting one object:
 
 ```text
-notations/<module id>/levels/<level id>/
+embodiments/<language>/<module id>/levels/<level id>/
   README.md      what this level curates, and for whom
   index.ts       the Level object (default export)
   …              its judgement, its catalogs, its types — the level's business

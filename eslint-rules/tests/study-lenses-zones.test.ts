@@ -7,6 +7,7 @@ import tseslint from 'typescript-eslint';
 import { describe, expect, it } from 'vitest';
 
 import config, {
+	STUDY_LENSES_LANGUAGE_FOLDER_SHARED,
 	STUDY_LENSES_NOTATIONS,
 	STUDY_LENSES_REGIONS,
 } from '../../eslint.config.mjs';
@@ -60,20 +61,28 @@ const FIRES = [
 	['components', 'lenses/minimal/index.ts'],
 	['components', 'languages/js/embodiments/js/index.ts'],
 	['components', 'orchestrate/derive-study.ts'],
-	['components', 'pl/minimal/evaluators/total/index.ts'],
-	['components', 'notations/minimal/index.ts'],
+	['components', 'evaluators/minimal/total/index.ts'],
+	['components', 'embodiments/minimal/minimal/index.ts'],
 	['contracts', 'lib/utils/deep-freeze.ts'],
 	['contracts', 'lenses/minimal/index.ts'],
-	['contracts', 'pl/minimal/evaluators/total/index.ts'],
-	['contracts', 'notations/minimal/index.ts'],
+	['contracts', 'evaluators/minimal/total/index.ts'],
+	['contracts', 'embodiments/minimal/minimal/index.ts'],
 	['contracts', 'orchestrate/derive-study.ts'],
-	['pl/minimal', 'lenses/minimal/index.ts'],
-	['pl/minimal', 'languages/js/embodiments/js/index.ts'],
-	['languages/js', 'pl/minimal/evaluators/total/index.ts'],
-	['pl/minimal', 'notations/minimal/index.ts'],
-	['notations/minimal', 'lenses/minimal/index.ts'],
-	['notations/bare', 'notations/minimal/index.ts'],
-	['notations/minimal', 'notations/bare/index.ts'],
+	['evaluators/minimal', 'lenses/minimal/index.ts'],
+	['evaluators/minimal', 'languages/js/embodiments/js/index.ts'],
+	['languages/js', 'evaluators/minimal/total/index.ts'],
+	['languages/js', 'embodiments/minimal/catalogs/en.ts'],
+	['evaluators/minimal', 'embodiments/minimal/minimal/index.ts'],
+	['evaluators/minimal', 'embodiments/minimal/catalogs/en.ts'],
+	['embodiments/minimal/catalogs', 'languages/js/embodiments/js/index.ts'],
+	[
+		'embodiments/minimal/catalogs',
+		'languages/js/lib/scoping/derive-scope-usage.ts',
+	],
+	['embodiments/minimal/catalogs', 'embodiments/minimal/bare/index.ts'],
+	['embodiments/minimal/minimal', 'lenses/minimal/index.ts'],
+	['embodiments/minimal/bare', 'embodiments/minimal/minimal/index.ts'],
+	['embodiments/minimal/minimal', 'embodiments/minimal/bare/index.ts'],
 	['languages/scm', 'languages/js/embodiments/js/types.ts'],
 	['languages/scm', 'languages/js/lib/scoping/types.ts'],
 	['languages/js', 'languages/scm/lib/reading/is-atom.ts'],
@@ -99,14 +108,15 @@ const SILENT = [
 	['lenses', 'components/create-react-mount/index.ts'],
 	['orchestrate', 'components/create-react-mount/index.ts'],
 	['contracts/levels', 'contracts/embodiments/types.ts'],
-	['lenses', 'pl/minimal/evaluators/total/running-total/index.ts'],
-	['lenses', 'notations/minimal/index.ts'],
-	['notations/minimal', 'pl/minimal/evaluators/total/index.ts'],
-	['notations/bare', 'pl/minimal/catalogs/en.ts'],
-	['notations/minimal', 'contracts/embodiments/types.ts'],
-	['notations/minimal', 'lib/embodiment-brand/freeze-and-brand.ts'],
-	['pl/minimal', 'contracts/embodiments/types.ts'],
-	['pl/minimal', 'lib/embodiment-brand/freeze-and-brand.ts'],
+	['lenses', 'evaluators/minimal/total/running-total/index.ts'],
+	['lenses', 'embodiments/minimal/minimal/index.ts'],
+	['embodiments/minimal/minimal', 'evaluators/minimal/total/index.ts'],
+	['embodiments/minimal/bare', 'embodiments/minimal/catalogs/en.ts'],
+	['embodiments/minimal/catalogs', 'evaluators/minimal/total/index.ts'],
+	['embodiments/minimal/minimal', 'contracts/embodiments/types.ts'],
+	['embodiments/minimal/minimal', 'lib/embodiment-brand/freeze-and-brand.ts'],
+	['evaluators/minimal', 'contracts/embodiments/types.ts'],
+	['evaluators/minimal', 'lib/embodiment-brand/freeze-and-brand.ts'],
 	['languages/js/lenses', 'contracts/lenses/types.ts'],
 	['languages/js/lenses', 'languages/js/lib/scoping/types.ts'],
 	[
@@ -148,12 +158,16 @@ describe("Zone 2c — the package's components/", () => {
 		expect(hasZone(region, 'components/**/*')).toBe(true);
 	});
 
-	it.each(['lenses', 'languages', 'pl', 'notations', 'hl', 'orchestrate'])(
-		'refuses %s',
-		(region) => {
-			expect(hasZone('components', `${region}/**/*`)).toBe(true);
-		},
-	);
+	it.each([
+		'lenses',
+		'languages',
+		'evaluators',
+		'embodiments',
+		'hl',
+		'orchestrate',
+	])('refuses %s', (region) => {
+		expect(hasZone('components', `${region}/**/*`)).toBe(true);
+	});
 
 	it.each(['lib', 'contracts'])('may import %s', (region) => {
 		expect(hasZone('components', `${region}/**/*`)).toBe(false);
@@ -164,58 +178,102 @@ describe("Zone 2c — the package's components/", () => {
 	});
 });
 
-// Regions that hold no file are held by shape: a language under pl/ and a
-// notation before its directory is made, and hl/.
+// Regions that hold no file are held by shape: a language under evaluators/
+// and a notation before its directory is made, and hl/.
 describe('Zone 2c — regions held by shape', () => {
 	it.each([
-		'pl/text',
-		'pl/markdown',
-		'pl/iota',
-		'pl/lambda-calculus',
-		'pl/scheme',
-		'pl/javascript',
-		'pl/python',
+		'evaluators/text',
+		'evaluators/markdown',
+		'evaluators/iota',
+		'evaluators/lambda-calculus',
+		'evaluators/scheme',
+		'evaluators/javascript',
+		'evaluators/python',
 	])('%s is a region no other language imports', (region) => {
-		expect(hasZone('pl/minimal', `${region}/**/*`)).toBe(true);
+		expect(hasZone('evaluators/minimal', `${region}/**/*`)).toBe(true);
 	});
 
-	it.each(['txt', 'md', 'iota', 'lc', 'scm', 'py', 'hy', 'js'])(
-		'notations/%s is a region',
-		(id) => {
-			expect(STUDY_LENSES_REGIONS).toContain(`notations/${id}`);
-		},
-	);
+	it.each([
+		'text/txt',
+		'markdown/md',
+		'iota/iota',
+		'lambda-calculus/lc',
+		'scheme/scm',
+		'python/py',
+		'python/hy',
+		'javascript/js',
+	])('embodiments/%s is a region', (notationPath) => {
+		expect(STUDY_LENSES_REGIONS).toContain(`embodiments/${notationPath}`);
+	});
 
-	it('every notation names a language of the axis pl/', () => {
+	it('every notation names a language of the axis evaluators/', () => {
 		expect(
 			STUDY_LENSES_NOTATIONS.flatMap((notation) => notation.languages).filter(
-				(language) => !STUDY_LENSES_REGIONS.includes(`pl/${language}`),
+				(language) => !STUDY_LENSES_REGIONS.includes(`evaluators/${language}`),
+			),
+		).toEqual([]);
+	});
+
+	it("every notation's path ends in its id", () => {
+		expect(
+			STUDY_LENSES_NOTATIONS.filter(
+				(notation) => notation.path.split('/').at(-1) !== notation.id,
+			),
+		).toEqual([]);
+	});
+
+	it('every notation sits in the folder of a language it produces, under a name no shared folder takes', () => {
+		expect(
+			STUDY_LENSES_NOTATIONS.filter(
+				(notation) =>
+					!notation.languages.includes(notation.path.split('/')[0]) ||
+					STUDY_LENSES_LANGUAGE_FOLDER_SHARED.includes(notation.id),
 			),
 		).toEqual([]);
 	});
 
 	it('a notation refuses a notation it has no declared edge to', () => {
-		expect(hasZone('notations/py', 'notations/hy/**/*')).toBe(true);
+		expect(hasZone('embodiments/python/py', 'embodiments/python/hy/**/*')).toBe(
+			true,
+		);
 	});
 
 	it('a notation may import a notation along a declared edge', () => {
-		expect(hasZone('notations/hy', 'notations/py/**/*')).toBe(false);
+		expect(hasZone('embodiments/python/hy', 'embodiments/python/py/**/*')).toBe(
+			false,
+		);
 	});
 
 	it('a notation refuses a language it does not produce', () => {
-		expect(hasZone('notations/hy', 'pl/scheme/**/*')).toBe(true);
+		expect(hasZone('embodiments/python/hy', 'evaluators/scheme/**/*')).toBe(
+			true,
+		);
 	});
 
 	it('a notation may import the language it produces', () => {
-		expect(hasZone('notations/hy', 'pl/python/**/*')).toBe(false);
+		expect(hasZone('embodiments/python/hy', 'evaluators/python/**/*')).toBe(
+			false,
+		);
 	});
 
-	it('pl refuses notations', () => {
-		expect(hasZone('pl', 'notations/**/*')).toBe(true);
+	it("a notation refuses what another language's folder shares", () => {
+		expect(
+			hasZone('embodiments/python/py', 'embodiments/minimal/catalogs/**/*'),
+		).toBe(true);
 	});
 
-	it('notations refuses lenses', () => {
-		expect(hasZone('notations', 'lenses/**/*')).toBe(true);
+	it("a notation may import what its own language's folder shares", () => {
+		expect(
+			hasZone('embodiments/minimal/bare', 'embodiments/minimal/catalogs/**/*'),
+		).toBe(false);
+	});
+
+	it('evaluators refuses embodiments', () => {
+		expect(hasZone('evaluators', 'embodiments/**/*')).toBe(true);
+	});
+
+	it('embodiments refuses lenses', () => {
+		expect(hasZone('embodiments', 'lenses/**/*')).toBe(true);
 	});
 
 	it('hl is a region', () => {
@@ -225,8 +283,8 @@ describe('Zone 2c — regions held by shape', () => {
 	it.each([
 		'lenses',
 		'languages',
-		'pl',
-		'notations',
+		'evaluators',
+		'embodiments',
 		'orchestrate',
 		'lib',
 		'components',
@@ -238,8 +296,8 @@ describe('Zone 2c — regions held by shape', () => {
 		expect(hasZone('hl', 'contracts/**/*')).toBe(false);
 	});
 
-	it('pl refuses lenses', () => {
-		expect(hasZone('pl', 'lenses/**/*')).toBe(true);
+	it('evaluators refuses lenses', () => {
+		expect(hasZone('evaluators', 'lenses/**/*')).toBe(true);
 	});
 });
 
@@ -280,15 +338,18 @@ describe('Tier 3 — a contract imports no framework', () => {
 });
 
 describe('Zone 2c — its globs', () => {
-	it('each sit inside one region or an axis — languages/, pl/ or notations/ — so evaluators-deprecated/ is in none', () => {
+	it('each sit inside one region or an axis — languages/, evaluators/ or embodiments/ — so evaluators-deprecated/ is in none', () => {
 		expect(
 			zones
 				.flatMap((zone) => [zone.target, zone.from].flat())
 				.filter(
 					(glob) =>
-						![...STUDY_LENSES_REGIONS, 'languages', 'pl', 'notations'].some(
-							(region) => glob.startsWith(`./${PACKAGE}/${region}/`),
-						),
+						![
+							...STUDY_LENSES_REGIONS,
+							'languages',
+							'evaluators',
+							'embodiments',
+						].some((region) => glob.startsWith(`./${PACKAGE}/${region}/`)),
 				),
 		).toEqual([]);
 	});

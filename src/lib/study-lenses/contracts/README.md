@@ -15,10 +15,11 @@ twin, the model of the handle every evaluator answers with, and the embodiment
 kind's data twin, the model of who holds an embodiment and for how long.
 
 Every contract sits here rather than in a contract-only directory of its own
-beside its members, so that the package's top level is `lenses/`, `notations/`,
-`pl/`, `hl/`, `orchestrate/`, `contracts/`, `lib/` and `components/`; the
-directory is `contracts/`, not `types/`. The members live under
-[`../notations/`](../notations/README.md), [`../pl/`](../pl/README.md) and
+beside its members, so that the package's top level is `lenses/`,
+`embodiments/`, `evaluators/`, `hl/`, `orchestrate/`, `contracts/`, `lib/` and
+`components/`; the directory is `contracts/`, not `types/`. The members live
+under [`../embodiments/`](../embodiments/README.md),
+[`../evaluators/`](../evaluators/README.md) and
 [`../lenses/`](../lenses/README.md), and the contracts here, so that what a kind
 _is_ can be read in one place and what satisfies it in another.
 
@@ -135,8 +136,8 @@ publishing the same ids — and that nothing static reaches a run
 
 - Parent: [`../README.md`](../README.md) — the package: the story, the model,
   the glossary every word here is spelled by.
-- Siblings: [`../notations/`](../notations/README.md) (the embodiment modules,
-  with their levels), [`../pl/`](../pl/README.md) (the languages, with their
-  evaluators), [`../lenses/`](../lenses/README.md) (the lenses),
-  [`../orchestrate/`](../orchestrate/README.md) (the orchestrator, behind the
-  public door), [`../lib/`](../lib/README.md) (the generic leaves).
+- Siblings: [`../embodiments/`](../embodiments/README.md) (the embodiment
+  modules, with their levels), [`../evaluators/`](../evaluators/README.md) (the
+  languages, with their evaluators), [`../lenses/`](../lenses/README.md) (the
+  lenses), [`../orchestrate/`](../orchestrate/README.md) (the orchestrator,
+  behind the public door), [`../lib/`](../lib/README.md) (the generic leaves).

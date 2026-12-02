@@ -1,6 +1,6 @@
 /**
- * The embodiment kind's contract: the module every directory under
- * `notations/` exports, what its build takes, the embodiment a build
+ * The embodiment kind's contract: the module every module directory under
+ * `embodiments/` exports, what its build takes, the embodiment a build
  * returns, and the evaluation an embodiment carries. README.md carries the
  * domain model, the join contract
  * and the glossary; data-model.md carries who holds an embodiment and for how
@@ -8,7 +8,7 @@
  *
  * This file imports its sibling kinds, type-only, and nothing else: no
  * parser, no component library, no editor type crosses it. A module's own
- * shapes live in that module's directory, under `notations/`, and reach a
+ * shapes live in that module's directory, under `embodiments/`, and reach a
  * consumer only through its guard.
  */
 
@@ -26,8 +26,8 @@ import type { FileExtension, LanguageId, Snippet } from '../snippet/types.js';
 
 /**
  * The id of an embodiment module, unique among the package's modules: the
- * name of its directory under `notations/` — the first file extension it
- * reads, or a test-only module's own name.
+ * name of its directory, in its language's folder under `embodiments/` — the
+ * first file extension it reads, or a test-only module's own name.
  */
 export type ModuleId = string;
 
@@ -273,7 +273,7 @@ export type Embodiment<Facts = unknown, TSnippet extends Snippet = Snippet> = {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * What every directory under `notations/` exports: a passive
+ * What every module directory under `embodiments/` exports: a passive
  * object — data and pure functions, never an actor. The module's public
  * surface is this object and the module's own types; importing an implementer
  * beside them is outside the contract.

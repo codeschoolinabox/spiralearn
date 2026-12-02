@@ -139,7 +139,8 @@ directory. Each entry above states its own, in its own directory.
 - Parent: [`../README.md`](../README.md) — the package.
 - Siblings: [`../contracts/`](../contracts/README.md),
   [`../components/`](../components/README.md),
-  [`../lenses/`](../lenses/README.md), [`../pl/`](../pl/README.md),
+  [`../lenses/`](../lenses/README.md),
+  [`../evaluators/`](../evaluators/README.md),
   [`../languages/`](../languages/README.md),
   [`../orchestrate/`](../orchestrate/README.md).
 - The language-private shelves:

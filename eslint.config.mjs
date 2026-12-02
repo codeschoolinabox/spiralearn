@@ -153,42 +153,71 @@ const keepsBugCatchers = (plugin, prefix, recommended) =>
 // package's components/ are shelves themselves: their leaves are public by
 // definition to the regions that may import them, and only a member's own
 // nested shelf is private. components/ is a region, the human's rule. Each
-// language is a region of its own: one per directory under the axis pl/,
-// named in full, and one per directory left under languages/, the axis pl/
-// replaces. Each notation — an embodiment module's directory under the axis
-// notations/, named by the module's id — is a region too. hl/ is a region and
-// holds data.
+// language is a region of its own: one per directory under the axis
+// evaluators/, named in full, and one per directory left under languages/,
+// which the axes evaluators/ and embodiments/ replace. Each notation — an
+// embodiment module's directory, inside its language's folder under the axis
+// embodiments/ and named by the module's id — is a region too. hl/ is a region
+// and holds data.
 //
-// The notations, each with the languages under pl/ whose programs it
+// The notations, each with its path under embodiments/ — its language's
+// folder, then its id — the languages under evaluators/ whose programs it
 // produces and the notations it has a declared edge to: a notation imports
 // those and no other language or notation.
 const STUDY_LENSES_NOTATIONS = [
-	{ id: 'txt', languages: ['text'], notations: [] },
-	{ id: 'md', languages: ['markdown'], notations: [] },
-	{ id: 'iota', languages: ['iota'], notations: [] },
-	{ id: 'lc', languages: ['lambda-calculus'], notations: [] },
-	{ id: 'scm', languages: ['scheme'], notations: [] },
-	{ id: 'py', languages: ['python'], notations: [] },
-	{ id: 'hy', languages: ['python'], notations: ['py'] },
-	{ id: 'js', languages: ['javascript'], notations: [] },
-	{ id: 'minimal', languages: ['minimal'], notations: [] },
-	{ id: 'bare', languages: ['minimal'], notations: [] },
-	{ id: 'commas', languages: ['minimal'], notations: [] },
+	{ id: 'txt', path: 'text/txt', languages: ['text'], notations: [] },
+	{ id: 'md', path: 'markdown/md', languages: ['markdown'], notations: [] },
+	{ id: 'iota', path: 'iota/iota', languages: ['iota'], notations: [] },
+	{
+		id: 'lc',
+		path: 'lambda-calculus/lc',
+		languages: ['lambda-calculus'],
+		notations: [],
+	},
+	{ id: 'scm', path: 'scheme/scm', languages: ['scheme'], notations: [] },
+	{ id: 'py', path: 'python/py', languages: ['python'], notations: [] },
+	{ id: 'hy', path: 'python/hy', languages: ['python'], notations: ['py'] },
+	{ id: 'js', path: 'javascript/js', languages: ['javascript'], notations: [] },
+	{
+		id: 'minimal',
+		path: 'minimal/minimal',
+		languages: ['minimal'],
+		notations: [],
+	},
+	{ id: 'bare', path: 'minimal/bare', languages: ['minimal'], notations: [] },
+	{
+		id: 'commas',
+		path: 'minimal/commas',
+		languages: ['minimal'],
+		notations: [],
+	},
+];
+// What a language's folder under embodiments/ holds beside its modules, by
+// directory name: its snippet type and the catalogs several of its modules
+// share. They are that language's, so no other language's notation imports
+// them; a module's directory never takes one of these names.
+const STUDY_LENSES_LANGUAGE_FOLDER_SHARED = ['types', 'catalogs'];
+// The language folders of the axis embodiments/, read off the notations'
+// paths.
+const STUDY_LENSES_LANGUAGE_FOLDERS = [
+	...new Set(
+		STUDY_LENSES_NOTATIONS.map((notation) => notation.path.split('/')[0]),
+	),
 ];
 const STUDY_LENSES_REGIONS = [
 	'contracts',
 	'lenses',
 	'languages/js',
 	'languages/scm',
-	'pl/text',
-	'pl/markdown',
-	'pl/iota',
-	'pl/lambda-calculus',
-	'pl/scheme',
-	'pl/javascript',
-	'pl/python',
-	'pl/minimal',
-	...STUDY_LENSES_NOTATIONS.map((notation) => `notations/${notation.id}`),
+	'evaluators/text',
+	'evaluators/markdown',
+	'evaluators/iota',
+	'evaluators/lambda-calculus',
+	'evaluators/scheme',
+	'evaluators/javascript',
+	'evaluators/python',
+	'evaluators/minimal',
+	...STUDY_LENSES_NOTATIONS.map((notation) => `embodiments/${notation.path}`),
 	'hl',
 	'orchestrate',
 	'lib',
@@ -200,8 +229,8 @@ const STUDY_LENSES_REGIONS = [
 const STUDY_LENSES_OUTSIDE_CONTRACTS = [
 	'lenses',
 	'languages',
-	'pl',
-	'notations',
+	'evaluators',
+	'embodiments',
 	'hl',
 	'orchestrate',
 	'lib',
@@ -217,8 +246,8 @@ const STUDY_LENSES_COMPONENTS_REFUSED_TO = ['contracts', 'lib'];
 const STUDY_LENSES_COMPONENTS_REFUSES = [
 	'lenses',
 	'languages',
-	'pl',
-	'notations',
+	'evaluators',
+	'embodiments',
 	'hl',
 	'orchestrate',
 ];
@@ -227,14 +256,14 @@ const STUDY_LENSES_COMPONENTS_REFUSES = [
 const STUDY_LENSES_LANGUAGES = [
 	'languages/js',
 	'languages/scm',
-	'pl/text',
-	'pl/markdown',
-	'pl/iota',
-	'pl/lambda-calculus',
-	'pl/scheme',
-	'pl/javascript',
-	'pl/python',
-	'pl/minimal',
+	'evaluators/text',
+	'evaluators/markdown',
+	'evaluators/iota',
+	'evaluators/lambda-calculus',
+	'evaluators/scheme',
+	'evaluators/javascript',
+	'evaluators/python',
+	'evaluators/minimal',
 ];
 // Leaves of a language's lib/ that a region outside the language still
 // consumes — keyed by leaf, naming the regions permitted to consume it, each
@@ -265,11 +294,17 @@ const STUDY_LENSES_SHELF_EDGE_EXCEPTIONS = [
 const STUDY_LENSES_BASE = path.dirname(fileURLToPath(import.meta.url));
 const isStudyLensesLanguage = (region) =>
 	STUDY_LENSES_LANGUAGES.includes(region);
-// The languages of the axis pl/, by directory name: what a notation is held
-// to. A language left under languages/ joins no notation zone.
+// The languages of the axis evaluators/, by directory name: what a notation is
+// held to. A language left under languages/ joins no notation zone.
 const STUDY_LENSES_PL_LANGUAGES = STUDY_LENSES_LANGUAGES.filter((region) =>
-	region.startsWith('pl/'),
-).map((region) => region.slice('pl/'.length));
+	region.startsWith('evaluators/'),
+).map((region) => region.slice('evaluators/'.length));
+// What one language's folder under embodiments/ shares among its own modules.
+const studyLensesSharedGlobs = (folder) =>
+	STUDY_LENSES_LANGUAGE_FOLDER_SHARED.map(
+		(directory) =>
+			`./src/lib/study-lenses/embodiments/${folder}/${directory}/**/*`,
+	);
 // Every shelf inside a region, at any depth; inside a region that is itself a
 // shelf, only its members' own shelves.
 const studyLensesShelfGlobs = (region) =>
@@ -281,6 +316,7 @@ const studyLensesShelfGlobs = (region) =>
 // The shelf test (eslint-rules/tests/study-lenses-shelves.test.ts) reads the
 // same region list and exceptions the zones below are generated from.
 export {
+	STUDY_LENSES_LANGUAGE_FOLDER_SHARED,
 	STUDY_LENSES_LIB_EXCEPTIONS,
 	STUDY_LENSES_NOTATIONS,
 	STUDY_LENSES_REGIONS,
@@ -684,11 +720,16 @@ export default tseslint.config(
 	// only contracts/ — one zone refusing it every other top-level directory —
 	// and no framework, which the block after this one refuses by package name.
 	// Two more edges: hl/ is data and imports only contracts/; a language under
-	// pl/ never imports a lens. The notation edges: a notation imports no other
-	// notation but along a declared edge, no language under pl/ but the ones it
-	// produces, and no lens; a language under pl/ imports no notation. Tier 1
-	// holds between a notation and its language as between any two regions: the
-	// notation reaches the language's files and never a shelf inside it.
+	// evaluators/ never imports a lens. The notation edges: a notation imports no other notation but along a declared
+	// edge, no language under evaluators/ but the ones it produces, and no lens;
+	// a language under evaluators/ imports no notation, and nothing else under
+	// embodiments/. What a language's folder under embodiments/ shares among its
+	// modules is that language's: no other language's notation imports it, and
+	// no language left under languages/. It is held as its language's directory
+	// is: it imports no other language, no notation and no shelf inside another
+	// region. Tier 1 holds between a notation and its language as between any two
+	// regions: the notation reaches the language's files and never a shelf
+	// inside it.
 	// The cross product also yields zones for a shelf a region
 	// does not hold today (contracts/ has none): forward protection at no cost,
 	// and a zone count is not a count of zones that can fire. No glob spans the
@@ -774,22 +815,22 @@ export default tseslint.config(
 							message: 'hl/ is data and imports only contracts/.',
 						},
 						{
-							target: './src/lib/study-lenses/pl/**/*',
+							target: './src/lib/study-lenses/evaluators/**/*',
 							from: './src/lib/study-lenses/lenses/**/*',
 							message:
 								'A language never imports a lens — every lens lives at the package root and imports the notations it reads and the languages whose machines it draws.',
 						},
 						{
-							target: './src/lib/study-lenses/notations/**/*',
+							target: './src/lib/study-lenses/embodiments/**/*',
 							from: './src/lib/study-lenses/lenses/**/*',
 							message:
 								'A notation never imports a lens — every lens lives at the package root and imports the notations it reads and the languages whose machines it draws.',
 						},
 						{
-							target: './src/lib/study-lenses/pl/**/*',
-							from: './src/lib/study-lenses/notations/**/*',
+							target: './src/lib/study-lenses/evaluators/**/*',
+							from: './src/lib/study-lenses/embodiments/**/*',
 							message:
-								'A language never imports a notation — a notation imports the language it produces, never the other way round.',
+								'A language never imports anything under embodiments/ — a notation imports the language it produces, never the other way round.',
 						},
 						...STUDY_LENSES_NOTATIONS.flatMap((notation) => [
 							...STUDY_LENSES_NOTATIONS.filter(
@@ -797,18 +838,50 @@ export default tseslint.config(
 									other.id !== notation.id &&
 									!notation.notations.includes(other.id),
 							).map((other) => ({
-								target: `./src/lib/study-lenses/notations/${notation.id}/**/*`,
-								from: `./src/lib/study-lenses/notations/${other.id}/**/*`,
-								message: `notations/${notation.id}/ never imports notations/${other.id}/ — a notation imports another only along an edge STUDY_LENSES_NOTATIONS declares.`,
+								target: `./src/lib/study-lenses/embodiments/${notation.path}/**/*`,
+								from: `./src/lib/study-lenses/embodiments/${other.path}/**/*`,
+								message: `embodiments/${notation.path}/ never imports embodiments/${other.path}/ — a notation imports another only along an edge STUDY_LENSES_NOTATIONS declares.`,
 							})),
 							...STUDY_LENSES_PL_LANGUAGES.filter(
 								(language) => !notation.languages.includes(language),
 							).map((language) => ({
-								target: `./src/lib/study-lenses/notations/${notation.id}/**/*`,
-								from: `./src/lib/study-lenses/pl/${language}/**/*`,
-								message: `notations/${notation.id}/ never imports pl/${language}/ — a notation imports only the languages STUDY_LENSES_NOTATIONS says it produces.`,
+								target: `./src/lib/study-lenses/embodiments/${notation.path}/**/*`,
+								from: `./src/lib/study-lenses/evaluators/${language}/**/*`,
+								message: `embodiments/${notation.path}/ never imports evaluators/${language}/ — a notation imports only the languages STUDY_LENSES_NOTATIONS says it produces.`,
+							})),
+							...STUDY_LENSES_LANGUAGE_FOLDERS.filter(
+								(folder) => folder !== notation.path.split('/')[0],
+							).map((folder) => ({
+								target: `./src/lib/study-lenses/embodiments/${notation.path}/**/*`,
+								from: studyLensesSharedGlobs(folder),
+								message: `embodiments/${notation.path}/ never imports what embodiments/${folder}/ shares among its own modules — a language's snippet type and shared catalogs are that language's.`,
 							})),
 						]),
+						...STUDY_LENSES_LANGUAGES.filter((region) =>
+							region.startsWith('languages/'),
+						).map((region) => ({
+							target: `./src/lib/study-lenses/${region}/**/*`,
+							from: STUDY_LENSES_LANGUAGE_FOLDERS.flatMap(
+								studyLensesSharedGlobs,
+							),
+							message: `${region}/ never imports what a language's folder under embodiments/ shares among its modules — languages are isolated; what both need is generic (lib/) or a contract (contracts/).`,
+						})),
+						...STUDY_LENSES_LANGUAGE_FOLDERS.map((folder) => ({
+							target: studyLensesSharedGlobs(folder),
+							from: [
+								...STUDY_LENSES_LANGUAGES.filter(
+									(region) => region !== `evaluators/${folder}`,
+								).map((region) => `./src/lib/study-lenses/${region}/**/*`),
+								...STUDY_LENSES_NOTATIONS.map(
+									(notation) =>
+										`./src/lib/study-lenses/embodiments/${notation.path}/**/*`,
+								),
+								...STUDY_LENSES_REGIONS.filter(
+									(region) => region !== `evaluators/${folder}`,
+								).flatMap(studyLensesShelfGlobs),
+							],
+							message: `What embodiments/${folder}/ shares among its modules is that language's, held as its directory under evaluators/ is: it imports no other language, no notation and no shelf inside another region.`,
+						})),
 					],
 				},
 			],

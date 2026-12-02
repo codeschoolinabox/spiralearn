@@ -12,13 +12,13 @@
  *
  * - frontmatter: where line 1 is exactly `---`, every line through the next
  *   line that is exactly `---` (through the end where none is);
- * - a code fence: a line whose text, after leading spaces and any blockquote
- *   markers, opens with three or more backticks or tildes, every line after
- *   it, and the line that closes it (one whose text after leading spaces and
- *   any blockquote markers opens with at least as many of the same character);
- *   an unclosed fence runs to the end;
+ * - a code fence: a line whose text, after any spaces and blockquote markers,
+ *   opens with three or more backticks or tildes, every line after it, and the
+ *   line that closes it (one whose text after any spaces and blockquote markers
+ *   opens with at least as many of the same character); an unclosed fence runs
+ *   to the end;
  * - an HTML comment: a line whose text after leading spaces opens `<!--`,
- *   through the line holding `-->`;
+ *   through the line holding `-->` (through the end where none is);
  * - after any blockquote markers are dropped (below): a blank line; a heading
  *   (one to six `#`, then a space or the line's end); a table row (opening
  *   `|`); a line opening `:::`; a thematic break (three or more `-`, `*` or `_`, with
@@ -33,12 +33,13 @@
  *
  * **Code spans.** A run of n backticks opens a code span that the next run of
  * exactly n backticks in the passage closes; with no such run, the backticks
- * are plain text. Nothing below changes a code span's text.
+ * are plain text. Nothing below changes a code span's text but the whitespace
+ * rule, and a link's target, any code span in it included, is dropped whole.
  *
  * **Markers dropped**, outside code spans: an inline link `[text](target)` —
  * the target holding no space, a `"title"` after a space allowed — becomes
  * `text`; every `*`; every `_` that is not between two letters or digits.
- * Then every whitespace run becomes one space.
+ * Then every whitespace run, inside code spans too, becomes one space.
  *
  * **Sentence ends.** A sentence ends at `.`, `?` or `!`, with any of `)`,
  * `]`, `"`, `'`, `”`, `’` right after it kept in the sentence, where a space

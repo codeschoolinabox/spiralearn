@@ -43,11 +43,12 @@ orchestrator's. This document constrains only the package-level shape.
    learner chose, in stages: canonicalize — the source as written into canonical
    source, with the text map between them; read, by the module's own stages,
    which may tie what they make, the module publishing what they derive indexed;
-   list the features the program uses; run every evaluator's applicability;
-   resolve the learner copy into the code HL; freeze and brand. A stage that
-   fails is a stage cause that bars the phases after it, never a throw and never
-   a rejection. Level-blind throughout. Input: a snippet + its pack + the
-   untranslated posture. Output: the frozen embodiment.
+   list the features the program uses; run the applicability of each evaluator
+   the module offers, keeping one that throws as data; resolve the learner copy
+   into the code HL; freeze and brand. A stage that fails is a stage cause that
+   bars the phases after it, never a throw and never a rejection. Level-blind
+   throughout. Input: a snippet + its pack + the untranslated posture. Output:
+   the frozen embodiment.
 
 4. **Judge** (sync, pure) — the orchestrator runs the one level the learner
    holds over the embodiment, each time an embodiment becomes the active one and
@@ -90,7 +91,7 @@ flowchart TD
     HST["host's starting choices<br/>(read once)"]
     TRN["translation data<br/>(indexes + packs, JSON)"]
     SNP["snippet<br/>(source as written, extension, hl, title, the language's fields)"]
-    EMB["frozen embodiment<br/>(snippet + module id · canonical source + text map · entwinement · phases + barring edge ·<br/>facts · lazy evaluations · features · learner copy in the code HL · the pack and posture, and what it left untranslated)"]
+    EMB["frozen embodiment<br/>(snippet + module id · canonical source + text map · entwinement · phases + barring edge ·<br/>facts · lazy evaluations · evaluator faults · features · learner copy in the code HL · the pack and posture, and what it left untranslated)"]
     VER["the held level's verdict<br/>(with its report)"]
     SES["session state<br/>(chosen level · untranslated posture · lens · UI HL · the host's configuration layers · the translations root · history)"]
     SUR["rendered session<br/>(selector row · UI HL toggle · lifecycle display · level control · untranslated-posture control · the mounted lens)"]
@@ -98,7 +99,7 @@ flowchart TD
     HST -->|"open — checked against what is supported, never throws"| SNP
     HST -->|"open — the other starting choices"| SES
     TRN -->|"hand the pack in — fetched before, never inside, the build"| EMB
-    SNP -->|"build, pure — canonicalize, read, list features, run applicabilities, resolve copy, freeze; failures become stage causes"| EMB
+    SNP -->|"build, pure — canonicalize, read, list features, run the offered evaluators' applicabilities, resolve copy, freeze; failures become stage causes"| EMB
     SES -->|"the untranslated posture — a build input"| EMB
     EMB -->|"judge — the one level held, pure"| VER
     SES -->|"names the level held"| VER
@@ -131,32 +132,35 @@ flowchart TD
   resolved into the code HL in the build; an evaluation's events are translated
   between the evaluator and the lens. No lens translates a program between human
   languages, and none is trusted to. Every place a lens is handed carries its
-  span in both texts, so no lens converts one.
+  span in both texts, so no lens converts one — but for a span a module keeps in
+  its own facts beyond the entity header, which is promised no second span: a
+  lens that draws one projects it through the text map.
 - **One parse truth for judgement.** A level reads the embodiment — its
   features, its canonical source, its module's facts through the guard — and
   never reads the source again.
 - **Warn or block.** A verdict never edits what was built: the phases, the
-  barring edge and the evaluators offered are the same with any level held or
+  barring edge and the evaluations carried are the same with any level held or
   with none. A block holds the study back and removes nothing; while a level
   cannot judge, nothing is blocked. Whether the orchestrator's configuration may
   also narrow the lens list on a "no" is not fixed by this sketch.
 - **Honesty lives at the lens gate.** A lens that draws a notional machine gates
-  itself on what the program is — its features, its facts, the evaluators its
-  embodiment offers — so no lens lies about a program beyond the machine it
+  itself on what the program is — its features, its facts, the evaluations its
+  embodiment carries — so no lens lies about a program beyond the machine it
   draws. It never gates on a level.
 - **One immutability boundary.** Only an embodiment module's build creates an
   embodiment, and every one passes through the one function that deep-freezes
   and brands it, so whoever holds an embodiment can trust it.
 - **Loud versus graceful.** Loud: a member that breaks its contract, at its
-  conformance suite; an applicability that throws — reported in development, and
-  read as not-applicable either way; the session machine's own invariants — one
-  mounted lens, one active embodiment — unreachable by construction. Graceful: a
-  lens that does not apply is silently absent; a starting choice that is not
-  supported is replaced and the replacement reported; an unreachable
-  translations root falls back to English and says so; a stage's failure renders
-  as its cause on the barring edge; a member given input it cannot serve returns
-  a structured refusal — nothing in the session ever throws at the learner or at
-  the host.
+  conformance suite; an applicability that throws — a lens's, caught by the
+  orchestrator; an evaluator's, caught by the build and kept on the embodiment
+  as an evaluator fault — reported in development, and read as not-applicable
+  either way; the session machine's own invariants — one mounted lens, one
+  active embodiment — unreachable by construction. Graceful: a lens that does
+  not apply is silently absent; a starting choice that is not supported is
+  replaced and the replacement reported; an unreachable translations root falls
+  back to English and says so; a stage's failure renders as its cause on the
+  barring edge; a member given input it cannot serve returns a structured
+  refusal — nothing in the session ever throws at the learner or at the host.
 - **One way in, mount-bounded life.** The active program changes only by a load
   or by a raise, which the orchestrator always adopts; nothing is ever sent into
   a mounted lens, and a lens is remounted only on a change the orchestrator

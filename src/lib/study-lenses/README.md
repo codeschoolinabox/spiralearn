@@ -444,23 +444,25 @@ stored with it.
 ### Evaluator
 
 An evaluator is a PL's runtime in this package: it runs a program, and **emits**
-one NM's events for it — or none, where it only settles with a result; several
-evaluators may emit the same NM. **What it receives** is the canonical source
-and its PL's own configuration — JavaScript's `sourceType`, say — as one program
-value, of the program type its PL declares, and beside it an **event-filtering
-configuration** that says which events to emit and which to omit: its NM types
-that configuration, and the lens that runs the evaluation supplies it. An
-evaluator has an applicability function over the program value — cheap,
-synchronous, never running the program — and is offered on an embodiment only
-when it supports that program (the substitution model refuses `set!`).
+one NM's events for it, or none; several evaluators may emit the same NM. How
+those events arrive — stepped through live, listed on the run's result, or both
+— is each evaluator's own, stated in its own documents. **What it receives** is
+the canonical source and its PL's own configuration — JavaScript's `sourceType`,
+say — as one program value, of the program type its PL declares, and beside it
+an **event-filtering configuration** that says which events to emit and which to
+omit: its NM types that configuration, and the lens that runs the evaluation
+supplies it. An evaluator has an applicability function over the program value —
+cheap, synchronous, never running the program — which an embodiment module that
+offers the evaluator asks at build: an embodiment carries an evaluation of it
+only when it supports that program (the substitution model refuses `set!`).
 Evaluators are level-blind, run on canonical source, and import neither
 embodiment modules nor lenses. An evaluator may wrap another of its PL,
 importing it and consuming its events — JavaScript's syntax tracer over its
 semantics tracer.
 
 What an evaluator hands back is an **execution handle** — one wrapper that can
-be stepped through event by event, awaited for the result, or cancelled — shared
-by every language.
+be awaited for the result, cancelled and, where the evaluator streams, stepped
+through event by event — shared by every language.
 
 ### Pack and catalog
 
@@ -543,15 +545,17 @@ the language allows — and the module publishes the entities they derive indexe
 by id and by canonical offset, so that a published entity is reached in one
 step, without walking a tree: the **entwinement** every language is encouraged
 to, how deep being the language's own. The module then runs the applicability of
-each evaluator it offers — and no level: `build` runs none, a level being the
-orchestrator's to run over the finished embodiment — and passes the result
-through the one function that deep-freezes and brands it. Because the builder
-freezes what it built, source and facts are bound at creation; whoever holds an
-embodiment can trust it. `build` is pure and always settles, so evaluation is
-**lazy**: the embodiment carries evaluations closed over the program, run on
-demand, with the loop guard inside the run. A language may have several
-embodiment modules (Scheme's interpreters with and without macros); each
-embodiment names the one that built it.
+each evaluator it offers — all of its language's, some or none, its own choice
+and free to differ from one program to the next — keeping as data any that
+threw, and no level: `build` runs none, a level being the orchestrator's to run
+over the finished embodiment — and passes the result through the one function
+that deep-freezes and brands it. Because the builder freezes what it built,
+source and facts are bound at creation; whoever holds an embodiment can trust
+it. `build` is pure and always settles, so evaluation is **lazy**: the
+embodiment carries evaluations closed over the program, run on demand, with the
+loop guard inside the run. A language may have several embodiment modules
+(Scheme's interpreters with and without macros); each embodiment names the one
+that built it.
 
 **All translation is finished before a lens sees anything.** An embodiment
 trusts no lens, and nobody else, to translate: its learner copy is resolved into
@@ -559,7 +563,10 @@ the code HL in `build`, and the events of a lazy evaluation are translated —
 labels through the catalog, keyword and builtin slots through the pack — between
 the evaluator and the lens. **And every place is converted before a lens sees
 it**: the embodiment's purpose is to hand lenses accurate, frozen data to draw,
-so whatever has a place carries it in both texts, and a lens converts no span.
+so whatever has a place carries it in both texts, and a lens converts none of
+them. One span is outside that promise: a span a module keeps in its own facts
+beyond the entity header has no second span promised, and a lens that draws it
+projects it through the text map.
 
 An embodiment carries:
 
@@ -570,14 +577,16 @@ An embodiment carries:
   written. A `span`, wherever it stands — in a module's facts, a static entity,
   a cause, an untranslated element, a resolved message's span slot, an event —
   is a stretch of the canonical source, in UTF-16 code units. Beside it, on
-  every place an embodiment or a run hands a lens, stands `written`: the same
-  stretch in what the learner wrote, the span projected through the map by
-  whoever published the place — the build, or, for a run's events, the module's
-  wrap of its evaluator's handle; an evaluator, which holds no map, emits `span`
-  alone. A lens draws `written` and reads `span` where it needs the canonical
-  text; it projects nothing. With `hl` English and a notation that is not
-  lowered, both are the same text, the map is the identity and the two spans are
-  equal.
+  every place an embodiment or a run hands a lens — a static entity, a cause, an
+  untranslated element, a resolved message's span slot, an event — stands
+  `written`: the same stretch in what the learner wrote, the span projected
+  through the map by whoever published the place — the build, or, for a run's
+  events, the module's wrap of its evaluator's handle; an evaluator, which holds
+  no map, emits `span` alone. A lens draws `written` and reads `span` where it
+  needs the canonical text; it projects none of those places — only a span a
+  module keeps in its own facts beyond the entity header, which no `written` is
+  promised beside. With `hl` English and a notation that is not lowered, both
+  are the same text, the map is the identity and the two spans are equal.
 - **The entwinement** — two indexes over the program's static entities, by id
   and by offset in the canonical source: the way into the module's static data
   for a consumer that knows no language, and where an event's ids are resolved.
@@ -586,9 +595,12 @@ An embodiment carries:
   a failed stage bars.
 - **The facts** — the module's own truth about the program, opened only through
   the module's guard.
-- **The evaluations** — one for each evaluator whose applicability accepted the
-  program, lazy, each beside the state a run of its NM starts from, which the
-  language derives.
+- **The evaluations** — one for each evaluator its module offered whose
+  applicability accepted the program, lazy, each beside the state a run of its
+  NM starts from, which the language derives.
+- **The evaluator faults** — each offered evaluator whose applicability threw,
+  with the error's message: none for nearly every program, and there so that the
+  orchestrator can report the defect in development.
 - **The pack and the posture it was built with**, and what it left untranslated,
   so that a lens building again needs nothing more than it was mounted with.
 - **The features the program uses** — the list the coverage check reads, and
@@ -614,7 +626,7 @@ top level, say); **the orchestrator runs it**, over the embodiment `build`
 returned, never `build` itself, and its verdict is not on the embodiment. A
 verdict is never a lifecycle stage, never a build input, never the barring of a
 phase — a program that breaks the learner's level is still built whole: it
-reads, and its evaluators are offered. A notation may present its levels as a
+reads, and its evaluations are carried. A notation may present its levels as a
 progression (as SICP's do), and a learner may hold themselves to one of them at
 a time, or to none. The orchestrator runs the one level the learner holds — over
 each embodiment as it becomes the active one, and again when another level is
@@ -913,19 +925,20 @@ each member does; an entry here says what the word means.
 - **text map** — the map between the source as written and the canonical source,
   kept by the embodiment; it projects a span in the canonical source onto what
   the learner wrote — done wherever a place is published, so that the place
-  carries both spans — and is read the other way from a learner's cursor. The
-  first strand of entwinement.
+  carries both spans, and by a lens, for a span a module keeps in its own facts
+  beyond the entity header — and is read the other way from a learner's cursor.
+  The first strand of entwinement.
 - **static entity** — one piece of what a language's stages derive from a
-  program before any run — a token, a tree node, a scope — carrying an id, the
-  stage that derived it and, where it has one, its place: its span in the
-  canonical source and the same stretch in the source as written; what an event
-  names, by id.
+  program before any run — a token, a tree node, a scope — carrying its
+  **header** — an id, the stage that derived it and, where it has one, its
+  place: its span in the canonical source and the same stretch in the source as
+  written; what an event names, by id.
 - **embodiment** — the frozen data an embodiment module builds from a snippet:
   the snippet and the id of the module that built it, the canonical source and
   the text map, the entwinement, the phases and the barring edge, the `facts`,
-  the evaluations it offers, the features it uses, its learner copy in the code
-  HL, and the pack and posture it was built with, and what it left untranslated.
-  The canonical name every lens receives it under.
+  the evaluations it carries and the evaluator faults, the features it uses, its
+  learner copy in the code HL, and the pack and posture it was built with, and
+  what it left untranslated. The canonical name every lens receives it under.
 - **embody** — the retired name of the embodiment machinery: wherever a document
   still carries it as a name, it means the embodiment module or its contract.
 - **embodiment module** — what reads a notation of one language and builds
@@ -1005,12 +1018,23 @@ each member does; an entry here says what the word means.
   none, and hands back an execution handle. Evaluators are consumed by lenses,
   from the embodiment, and never rendered themselves; a lens is never an
   evaluator.
-- **evaluation** — what an embodiment carries for one evaluator whose
-  applicability accepted the program: the run, closed over the program and not
-  yet started, beside the state a run of its NM starts from.
+- **evaluation** — what an embodiment carries for one evaluator its module
+  offered whose applicability accepted the program: the run, closed over the
+  program and not yet started, beside the state a run of its NM starts from.
+- **evaluator fault** — an offered evaluator whose applicability threw, kept on
+  the embodiment with the error's message; the orchestrator reports it in
+  development.
+- **offers** — what an embodiment module does with an evaluator of its language:
+  it asks that evaluator's applicability in a build. A module offers all of its
+  language's evaluators, some or none, and which may differ from one build to
+  the next; an embodiment carries evaluations. Said of a lens, a human language,
+  a PL or a snippet, "offered" is the plain word for what the orchestrator lists
+  to a learner — after the lens's applicability holds, where a module offers an
+  evaluator before its applicability is asked.
 - **emits** — what an evaluator does with an NM's events.
 - **execution handle** — what an evaluator hands back: one wrapper that can be
-  stepped through event by event, awaited for the result, or cancelled.
+  awaited for the result, cancelled and, where the evaluator streams, stepped
+  through event by event.
 - **program type** — the type a PL declares for what its evaluators receive: the
   source and that PL's own configuration. A **program value** is one of them.
 - **event-filtering configuration** — what an evaluator receives beside the
@@ -1176,7 +1200,9 @@ each member does; an entry here says what the word means.
   emits one — a new one, or one another evaluator of that PL already emits — and
   that NM's `notional-machine.md`, which documents its events and the state they
   fold into (a document of the evaluator's own internals is a machine twin,
-  `machine-twin.md`), held to the evaluator conformance suite and to its own
+  `machine-twin.md`), its README stating how its run's events arrive — stepped,
+  listed on its result, or both — and offered by each embodiment module of its
+  language that asks it, held to the evaluator conformance suite and to its own
   tests against a fixture program.
 - **A lens**: a folder under `lenses/` exporting a mount function — a lens
   written in React through the adapter in `components/` — and declaring the
@@ -1206,7 +1232,7 @@ flowchart TD
     orch -->|"mounts, with the embodiment"| lenses
     lenses -->|"raise an embodiment"| orch
     lenses -->|"build through"| emb
-    emb -->|"offer, lazily"| evaluators
+    emb -->|"offer at build — ask each applicability; carry the accepted runs, lazily"| evaluators
     lenses -.->|"run, from the embodiment"| evaluators
     orch -->|"runs the one held"| levels
     levels -.->|"read the embodiment — its features, its canonical source, the module's facts through its guard"| emb

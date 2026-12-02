@@ -7,7 +7,7 @@ const MD_PATH = fc
 	.map((stem) => `${stem}.md`);
 
 describe('parseLintArguments', () => {
-	it.skip('every .md path after -- comes back in order, base HEAD', () => {
+	it('every .md path after -- comes back in order, base HEAD', () => {
 		fc.assert(
 			fc.property(
 				fc.array(MD_PATH, { minLength: 1, maxLength: 6 }),
@@ -21,7 +21,7 @@ describe('parseLintArguments', () => {
 		);
 	});
 
-	it.skip('a base not starting with - is given back as written', () => {
+	it('a base not starting with - is given back as written', () => {
 		fc.assert(
 			fc.property(
 				fc.stringMatching(/^[A-Za-z0-9^~./]{1,20}$/),
@@ -36,17 +36,23 @@ describe('parseLintArguments', () => {
 		);
 	});
 
-	it.skip('a result is a refusal or a non-empty list of .md paths, never both', () => {
+	it('a result is a refusal or a non-empty list of .md paths, never both', () => {
 		fc.assert(
-			fc.property(fc.array(fc.string(), { maxLength: 6 }), (args) => {
-				const result = parseLintArguments(args);
-				if ('refusal' in result) {
-					expect(result.refusal.length).toBeGreaterThan(0);
-				} else {
-					expect(result.paths.length).toBeGreaterThan(0);
-					expect(result.paths.every((p) => p.endsWith('.md'))).toBe(true);
-				}
-			}),
+			fc.property(
+				fc.array(
+					fc.oneof(fc.string(), MD_PATH, fc.constantFrom('--', '--base')),
+					{ maxLength: 6 },
+				),
+				(args) => {
+					const result = parseLintArguments(args);
+					if ('refusal' in result) {
+						expect(result.refusal.length).toBeGreaterThan(0);
+					} else {
+						expect(result.paths.length).toBeGreaterThan(0);
+						expect(result.paths.every((p) => p.endsWith('.md'))).toBe(true);
+					}
+				},
+			),
 		);
 	});
 });

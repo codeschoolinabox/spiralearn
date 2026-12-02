@@ -23,9 +23,44 @@
  */
 
 /**
- * @param {readonly string[]} _args The arguments after the script's name.
+ * @param {readonly string[]} args The arguments after the script's name.
  * @returns {Invocation}
  */
-export default function parseLintArguments(_args) {
-	throw new Error('parseLintArguments: not implemented');
+export default function parseLintArguments(args) {
+	/** @type {string | undefined} */
+	let base;
+	/** @type {string[]} */
+	const paths = [];
+	let optionsEnded = false;
+
+	for (let index = 0; index < args.length; index += 1) {
+		const arg = args[index];
+		if (!optionsEnded && arg === '--') {
+			optionsEnded = true;
+		} else if (!optionsEnded && arg === '--base') {
+			if (base !== undefined) {
+				return { refusal: '--base given twice' };
+			}
+			index += 1;
+			const rev = args[index];
+			if (rev === undefined || rev === '--') {
+				return { refusal: '--base needs a rev' };
+			}
+			if (rev.startsWith('-')) {
+				return { refusal: `a base may not start with -: ${rev}` };
+			}
+			base = rev;
+		} else if (!optionsEnded && arg.startsWith('-')) {
+			return { refusal: `unknown option: ${arg}` };
+		} else if (arg.endsWith('.md')) {
+			paths.push(arg);
+		} else {
+			return { refusal: `not a .md path: ${arg}` };
+		}
+	}
+
+	if (paths.length === 0) {
+		return { refusal: 'no path given' };
+	}
+	return { base: base ?? 'HEAD', paths };
 }

@@ -11,7 +11,7 @@ const FINDING = fc.record({
 });
 
 describe('renderReport', () => {
-	it.skip('one line per finding, then a total that counts each level', () => {
+	it('one line per finding, then a total that counts each level', () => {
 		fc.assert(
 			fc.property(
 				fc.array(FINDING, { maxLength: 10 }),
@@ -28,7 +28,7 @@ describe('renderReport', () => {
 		);
 	});
 
-	it.skip('each finding line names its path, line and level', () => {
+	it('each finding line names its path, line and level', () => {
 		fc.assert(
 			fc.property(FINDING, (finding) => {
 				expect(renderReport([finding], 1)[0]).toBe(

@@ -18,12 +18,30 @@
  * @typedef {import('./types.mjs').Finding} Finding
  */
 
+import LINT_SETTINGS from './lint-settings.mjs';
+
 /**
- * @param {readonly Finding[]} _findings Every file's, in the order the files
+ * @param {readonly Finding[]} findings Every file's, in the order the files
  *   were given, then by line.
- * @param {number} _fileCount How many files were given.
+ * @param {number} fileCount How many files were given.
  * @returns {string[]}
  */
-export default function renderReport(_findings, _fileCount) {
-	throw new Error('renderReport: not implemented');
+export default function renderReport(findings, fileCount) {
+	const lines = findings.map(renderFinding);
+	const blocks = findings.filter(isBlock).length;
+	const warns = findings.length - blocks;
+	lines.push(
+		`${blocks} block, ${warns} warn in ${fileCount} files (warn above ${LINT_SETTINGS.warn} words, block above ${LINT_SETTINGS.block})`,
+	);
+	return lines;
+}
+
+/** @param {Finding} finding */
+function isBlock(finding) {
+	return finding.level === 'block';
+}
+
+/** @param {Finding} finding */
+function renderFinding(finding) {
+	return `${finding.path}:${finding.line}: ${finding.level}: ${finding.words} words: ${finding.opening}…`;
 }

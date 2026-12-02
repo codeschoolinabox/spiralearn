@@ -18,7 +18,7 @@ const BLOCK = {
 
 describe('renderReport', () => {
 	describe('zero', () => {
-		it.skip('no findings → the total line alone', () => {
+		it('no findings → the total line alone', () => {
 			expect(renderReport([], 2)).toEqual([
 				'0 block, 0 warn in 2 files (warn above 30 words, block above 45)',
 			]);
@@ -26,7 +26,7 @@ describe('renderReport', () => {
 	});
 
 	describe('one', () => {
-		it.skip('one warning, then the total', () => {
+		it('one warning, then the total', () => {
 			expect(renderReport([WARN], 1)).toEqual([
 				'a.md:3: warn: 31 words: w1 w2 w3 w4 w5 w6 w7 w8…',
 				'0 block, 1 warn in 1 files (warn above 30 words, block above 45)',
@@ -35,7 +35,7 @@ describe('renderReport', () => {
 	});
 
 	describe('many', () => {
-		it.skip('findings keep the order given; the total counts each level', () => {
+		it('findings keep the order given; the total counts each level', () => {
 			expect(renderReport([BLOCK, WARN, BLOCK], 3)).toEqual([
 				'b/c.md:9: block: 46 words: w1 w2 w3 w4 w5 w6 w7 w8…',
 				'a.md:3: warn: 31 words: w1 w2 w3 w4 w5 w6 w7 w8…',

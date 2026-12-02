@@ -1,8 +1,7 @@
 # lib
 
 Shared leaf libraries of the study-lenses package: peer-independent machinery
-every region but `contracts/` and `hl/` may import directly (each of those two
-imports only contracts —
+every region but `contracts/` may import directly (it imports only contracts —
 [DEV.md § Module Boundaries](../../../../DEV.md#module-boundaries)). The rule
 that places a leaf here is **up-or-across** (the package README's glossary
 states it): a shelf belongs to the directory that holds it, a member reaches its

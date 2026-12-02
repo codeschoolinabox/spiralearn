@@ -16,7 +16,7 @@ kind's data twin, the model of who holds an embodiment and for how long.
 
 Every contract sits here rather than in a contract-only directory of its own
 beside its members, so that the package's top level is `lenses/`,
-`embodiments/`, `evaluators/`, `hl/`, `orchestrate/`, `contracts/`, `lib/` and
+`embodiments/`, `evaluators/`, `orchestrate/`, `contracts/`, `lib/` and
 `components/`; the directory is `contracts/`, not `types/`. The members live
 under [`../embodiments/`](../embodiments/README.md),
 [`../evaluators/`](../evaluators/README.md) and

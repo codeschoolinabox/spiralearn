@@ -1248,31 +1248,34 @@ off: audit-2026-11-16 #1 "Keep no bound (Recommended)". Yours:
   lands it adds your id and label here; answer the readings' asks.
 - [DEV.md § Module Boundaries](./DEV.md#module-boundaries): the study-lenses
   rule has a third tier — `contracts/` imports only `contracts/`, and no
-  framework — and knows the axis `evaluators/` and `hl/`, because a contract
-  that names no language is only kept so by a check, and a language's directory
-  is linted from its first file where its region is listed before it is made:
-  SL-R66 and SL-R76, each a plan approval. It knows a second axis,
-  `embodiments/`, because a program's data flows from its text to its embodiment
-  to the rest, so what reads a text sits apart from what the program means:
-  SL-R133 "two axes. where does the embodiment live? notations i'd hunch.". The
-  two axes are named for what their members do — `embodiments/` holds what reads
-  a program, `evaluators/` what runs it — and a language has a folder on each,
-  its modules nested in the one under `embodiments/`: SL-R260 "Move first, then
-  slices (Recommended)" (the Lykn record's D3 and D5) and SL-R263 "All three
-  nested (Recommended)". What a language's folder under `embodiments/` shares
-  among its modules is held as its directory under `evaluators/` is, and a
-  language imports nothing under `embodiments/`, its own shared catalog
-  included: SL-R285 "Accept all four". A notation imports the language it
-  produces and another notation only along a listed edge — SL-R136 "Along a
-  declared edge" — and a language imports no notation, a level living with its
-  notation: SL-R137 "With its notation (Recommended)". The axis holds no shelf,
-  unbuilt notations are listed ahead and a lens imports the notations it reads
-  and the languages whose machines it draws: SL-R143 "Yes to all three
-  (Recommended)". A language's directory is its full name — SL-R127 "Rename now
-  (Recommended)", spelled as SL-R140 "As listed (Recommended)" — and a
-  notation's is its module's id, inside its language's folder: SL-R141 "One
-  directory per module (Recommended)". Yours: a new notation's path, languages
-  and edges are an entry you can read in `eslint.config.mjs`.
+  framework — and knows the axis `evaluators/`, and no `hl/` directory, there
+  being none: where a human language's models sit is decided when a lens first
+  needs one — SL-R276 "Yes: one unit, separate commits (Recommended)" (the Lykn
+  record's D4, moved with it) — because a contract that names no language is
+  only kept so by a check, and a language's directory is linted from its first
+  file where its region is listed before it is made: SL-R66 and SL-R76, each a
+  plan approval. It knows a second axis, `embodiments/`, because a program's
+  data flows from its text to its embodiment to the rest, so what reads a text
+  sits apart from what the program means: SL-R133 "two axes. where does the
+  embodiment live? notations i'd hunch.". The two axes are named for what their
+  members do — `embodiments/` holds what reads a program, `evaluators/` what
+  runs it — and a language has a folder on each, its modules nested in the one
+  under `embodiments/`: SL-R260 "Move first, then slices (Recommended)" (the
+  Lykn record's D3 and D5) and SL-R263 "All three nested (Recommended)". What a
+  language's folder under `embodiments/` shares among its modules is held as its
+  directory under `evaluators/` is, and a language imports nothing under
+  `embodiments/`, its own shared catalog included: SL-R285 "Accept all four". A
+  notation imports the language it produces and another notation only along a
+  listed edge — SL-R136 "Along a declared edge" — and a language imports no
+  notation, a level living with its notation: SL-R137 "With its notation
+  (Recommended)". The axis holds no shelf, unbuilt notations are listed ahead
+  and a lens imports the notations it reads and the languages whose machines it
+  draws: SL-R143 "Yes to all three (Recommended)". A language's directory is its
+  full name — SL-R127 "Rename now (Recommended)", spelled as SL-R140 "As listed
+  (Recommended)" — and a notation's is its module's id, inside its language's
+  folder: SL-R141 "One directory per module (Recommended)". Yours: a new
+  notation's path, languages and edges are an entry you can read in
+  `eslint.config.mjs`.
 - [AGENTS.md § Non-Negotiable Invariants](./AGENTS.md#non-negotiable-invariants),
   invariant 6: a plan owes a data-flow diagram only for a code change crossing
   modules or layers — a hook's included — or a config change crossing them, such

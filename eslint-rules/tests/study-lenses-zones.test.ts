@@ -158,16 +158,12 @@ describe("Zone 2c — the package's components/", () => {
 		expect(hasZone(region, 'components/**/*')).toBe(true);
 	});
 
-	it.each([
-		'lenses',
-		'languages',
-		'evaluators',
-		'embodiments',
-		'hl',
-		'orchestrate',
-	])('refuses %s', (region) => {
-		expect(hasZone('components', `${region}/**/*`)).toBe(true);
-	});
+	it.each(['lenses', 'languages', 'evaluators', 'embodiments', 'orchestrate'])(
+		'refuses %s',
+		(region) => {
+			expect(hasZone('components', `${region}/**/*`)).toBe(true);
+		},
+	);
 
 	it.each(['lib', 'contracts'])('may import %s', (region) => {
 		expect(hasZone('components', `${region}/**/*`)).toBe(false);
@@ -179,7 +175,7 @@ describe("Zone 2c — the package's components/", () => {
 });
 
 // Regions that hold no file are held by shape: a language under evaluators/
-// and a notation before its directory is made, and hl/.
+// and a notation before its directory is made.
 describe('Zone 2c — regions held by shape', () => {
 	it.each([
 		'evaluators/text',
@@ -274,26 +270,6 @@ describe('Zone 2c — regions held by shape', () => {
 
 	it('embodiments refuses lenses', () => {
 		expect(hasZone('embodiments', 'lenses/**/*')).toBe(true);
-	});
-
-	it('hl is a region', () => {
-		expect(STUDY_LENSES_REGIONS).toContain('hl');
-	});
-
-	it.each([
-		'lenses',
-		'languages',
-		'evaluators',
-		'embodiments',
-		'orchestrate',
-		'lib',
-		'components',
-	])('hl refuses %s', (directory) => {
-		expect(hasZone('hl', `${directory}/**/*`)).toBe(true);
-	});
-
-	it('hl may import contracts', () => {
-		expect(hasZone('hl', 'contracts/**/*')).toBe(false);
 	});
 
 	it('evaluators refuses lenses', () => {

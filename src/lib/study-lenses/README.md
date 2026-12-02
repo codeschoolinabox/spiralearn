@@ -511,9 +511,10 @@ returns the same program; a name that is not the builtin keeps its spelling.
 
 An HL is **data only** — it has no behaviour and no applicability of its own.
 The list of human languages, their names and what each supports come from
-Legesher's indexes at run time; this package keeps no registry of its own.
-`hl/<id>/` holds only what this package adds for a language: its **small
-language models**, for lenses that need one.
+Legesher's indexes at run time; this package keeps no registry of its own. What
+this package adds for a language — its **small language models**, for lenses
+that need one — has no directory yet: where one sits is decided when a lens
+first needs one.
 
 Whether a program is available in an HL is the coverage check above, plus one
 thing only a build can find: a learner's names may collide with translated
@@ -1245,14 +1246,14 @@ flowchart TD
     levels -.->|"read the embodiment — its features, its canonical source, the module's facts through its guard"| emb
 ```
 
-| Role                      | What it is                                                                                                                                                                                                        |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **orchestrator**          | the session behind the public door: the selector row, the lifecycle display, the chosen level, the untranslated posture, the UI HL, history, fetching, and the one mounted lens                                   |
-| **lenses**                | mount functions — views of an embodiment, each offered where it applies                                                                                                                                           |
-| **evaluators**            | headless runners — each emits one NM's events and hands back an execution handle, run by a lens from the embodiment                                                                                               |
-| **language levels**       | pure judgements over a whole embodiment, each its notation's own; JEJ is JavaScript's first                                                                                                                       |
-| **embodiment modules**    | turn a snippet, its pack and the untranslated posture into the frozen embodiment, level-blind                                                                                                                     |
-| **shared leaf libraries** | the generic leaves every region but `contracts/` and `hl/` may import (`lib/`: the translator, fetching, the execution handle, the deep-object utilities, the local LLM runtime) and each language's private ones |
+| Role                      | What it is                                                                                                                                                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **orchestrator**          | the session behind the public door: the selector row, the lifecycle display, the chosen level, the untranslated posture, the UI HL, history, fetching, and the one mounted lens                         |
+| **lenses**                | mount functions — views of an embodiment, each offered where it applies                                                                                                                                 |
+| **evaluators**            | headless runners — each emits one NM's events and hands back an execution handle, run by a lens from the embodiment                                                                                     |
+| **language levels**       | pure judgements over a whole embodiment, each its notation's own; JEJ is JavaScript's first                                                                                                             |
+| **embodiment modules**    | turn a snippet, its pack and the untranslated posture into the frozen embodiment, level-blind                                                                                                           |
+| **shared leaf libraries** | the generic leaves every region but `contracts/` may import (`lib/`: the translator, fetching, the execution handle, the deep-object utilities, the local LLM runtime) and each language's private ones |
 
 Three of those roles are laid out along two axes — the embodiment modules and
 their levels along the notations, and the evaluators, with their NMs, along the
@@ -1265,7 +1266,6 @@ study-lenses/
   machine-twin.md                     the package's machine twin: the door's and a lens's mounting lifecycle
   ux/            the package's user twin — personas and user journeys
   contracts/     what each kind is — language-agnostic by rule
-  hl/            what this package adds for a human language: its models
   embodiments/   one folder per programming language, named in full, holding one folder per embodiment module, named by the module's id — the first file extension it reads, or a test-only module's own name
   evaluators/    one folder per programming language, named in full
   lenses/        every lens, each a mount function
@@ -1285,8 +1285,6 @@ study-lenses/
   mechanics it alone owns. They are gathered in one directory, and every
   contract is language-agnostic: a contract names no language and imports none,
   and no framework either — a lens and the public door are DOM mount functions.
-- `hl/` is data: one folder per human language this package adds something for,
-  holding its small language models. It imports only `contracts/`.
 - [`embodiments/`](./embodiments/README.md) is one axis: one folder per
   programming language, named in full, holding its snippet type, the catalogs
   several of its modules share, and one folder per **embodiment module**
@@ -1309,8 +1307,8 @@ study-lenses/
   `lenses/components/` for the lenses alone, the package's own `components/`
   when the orchestrator imports it too (**up-or-across**, in the glossary). A
   `lib/` holds plain TypeScript and no React. The package's own `components/` is
-  a shelf every region but `contracts/`, `lib/` and `hl/` may import and that
-  itself imports only `lib/` and `contracts/`: those edges are encoded in
+  a shelf every region but `contracts/` and `lib/` may import and that itself
+  imports only `lib/` and `contracts/`: those edges are encoded in
   `eslint.config.mjs` and held by the zone test beside it
   (`eslint-rules/tests/study-lenses-zones.test.ts`).
 - [`orchestrate/`](./orchestrate/README.md) is the orchestrator — the session's
@@ -1342,15 +1340,14 @@ study-lenses/
 
 **Import rules**: `contracts/` imports only `contracts/`; a language never
 imports a lens, a notation or another language; a notation imports the language
-it produces, another notation only along a declared edge, and no lens; `hl/` is
-data and imports only `contracts/`; evaluators import neither embodiment modules
-nor lenses; a lens imports, of the two axes, only the embodiment modules it
-reads or translates into and the notional machines it draws, and no evaluator;
-only `build` creates an embodiment — these are each kind's rule, held by its
-contract. No embodiment module imports a level — `build` runs none — and the
-orchestrator does. An evaluator and its PL's embodiment module both import the
-PL's program type: the module hands a program value to the evaluators it offers,
-and no evaluator imports the module.
+it produces, another notation only along a declared edge, and no lens;
+evaluators import neither embodiment modules nor lenses; a lens imports, of the
+two axes, only the embodiment modules it reads or translates into and the
+notional machines it draws, and no evaluator; only `build` creates an embodiment
+— these are each kind's rule, held by its contract. No embodiment module imports
+a level — `build` runs none — and the orchestrator does. An evaluator and its
+PL's embodiment module both import the PL's program type: the module hands a
+program value to the evaluators it offers, and no evaluator imports the module.
 
 **Where machine twins and NM documents live.** This README is the rule that
 places them, and it keeps two things apart.
@@ -1378,8 +1375,8 @@ embodiment module, in its language's folder under `embodiments/`, with its
 levels; an evaluator, under its language in `evaluators/`; a helper only
 JavaScript imports, on a JavaScript shelf its importers reach; a leaf two
 languages import, under `lib/`, since a language never imports another; a
-component two lenses share, under `lenses/components/`; what a human language
-adds, under `hl/<id>/`; a contract, under `contracts/` and nowhere else.
+component two lenses share, under `lenses/components/`; a contract, under
+`contracts/` and nowhere else.
 
 Each container directory — `contracts/`, `lenses/`, `embodiments/`,
 `evaluators/`, a language's folder under either, the kind directory under it, a

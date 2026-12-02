@@ -157,8 +157,7 @@ const keepsBugCatchers = (plugin, prefix, recommended) =>
 // evaluators/, named in full, and one per directory left under languages/,
 // which the axes evaluators/ and embodiments/ replace. Each notation — an
 // embodiment module's directory, inside its language's folder under the axis
-// embodiments/ and named by the module's id — is a region too. hl/ is a region
-// and holds data.
+// embodiments/ and named by the module's id — is a region too.
 //
 // The notations, each with its path under embodiments/ — its language's
 // folder, then its id — the languages under evaluators/ whose programs it
@@ -218,7 +217,6 @@ const STUDY_LENSES_REGIONS = [
 	'evaluators/python',
 	'evaluators/minimal',
 	...STUDY_LENSES_NOTATIONS.map((notation) => `embodiments/${notation.path}`),
-	'hl',
 	'orchestrate',
 	'lib',
 	'components',
@@ -231,7 +229,6 @@ const STUDY_LENSES_OUTSIDE_CONTRACTS = [
 	'languages',
 	'evaluators',
 	'embodiments',
-	'hl',
 	'orchestrate',
 	'lib',
 	'components',
@@ -248,7 +245,6 @@ const STUDY_LENSES_COMPONENTS_REFUSES = [
 	'languages',
 	'evaluators',
 	'embodiments',
-	'hl',
 	'orchestrate',
 ];
 // Tier 2: a language never imports another language. What two languages both
@@ -719,8 +715,8 @@ export default tseslint.config(
 	// beside it lints fixtures against these zones. Tier 3: contracts/ imports
 	// only contracts/ — one zone refusing it every other top-level directory —
 	// and no framework, which the block after this one refuses by package name.
-	// Two more edges: hl/ is data and imports only contracts/; a language under
-	// evaluators/ never imports a lens. The notation edges: a notation imports no other notation but along a declared
+	// One more edge: a language under evaluators/ never imports a lens. The
+	// notation edges: a notation imports no other notation but along a declared
 	// edge, no language under evaluators/ but the ones it produces, and no lens;
 	// a language under evaluators/ imports no notation, and nothing else under
 	// embodiments/. What a language's folder under embodiments/ shares among its
@@ -806,13 +802,6 @@ export default tseslint.config(
 							),
 							message:
 								'contracts/ imports only contracts/ — a contract knows no language, no lens and no library of the package.',
-						},
-						{
-							target: './src/lib/study-lenses/hl/**/*',
-							from: STUDY_LENSES_OUTSIDE_CONTRACTS.filter(
-								(directory) => directory !== 'hl',
-							).map((directory) => `./src/lib/study-lenses/${directory}/**/*`),
-							message: 'hl/ is data and imports only contracts/.',
 						},
 						{
 							target: './src/lib/study-lenses/evaluators/**/*',

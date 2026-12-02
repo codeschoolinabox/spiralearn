@@ -1625,9 +1625,9 @@ directory under the axis `evaluators/`, named in full, or under `languages/`,
 which the axes `evaluators/` and `embodiments/` together replace, while a
 language is left there; one per notation — an embodiment module's directory,
 inside its language's folder under the axis `embodiments/`, named by the
-module's id; `hl/`; `orchestrate/`; the generic shelf `lib/` (the layout the
-package README's § The shape of the package and the container READMEs state);
-and the package's shared-component shelf `components/`.
+module's id; `orchestrate/`; the generic shelf `lib/` (the layout the package
+README's § The shape of the package and the container READMEs state); and the
+package's shared-component shelf `components/`.
 
 **The shelf rule is up-or-across** (the package README's glossary states it —
 **shelf**, **up-or-across**, **shared component**). A shelf is a `lib/` or a
@@ -1680,10 +1680,9 @@ a `lib/` holds no React — and `components/` imports only `lib/` and
 `contracts/`, since a component the orchestrator and the lenses share knows no
 language and no lens.
 
-**Two more edges** are a zone each: `hl/` is data and imports only `contracts/`,
-and a language under `evaluators/` never imports a lens — a lens of the
-`evaluators/` layout lives at the package root and imports the notations it
-reads and the languages whose machines it draws.
+**One more edge** is a zone: a language under `evaluators/` never imports a lens
+— a lens of the `evaluators/` layout lives at the package root and imports the
+notations it reads and the languages whose machines it draws.
 
 **The notation edges** follow a program's data, from its text to its embodiment
 to the rest: what reads a text is a notation, and what a program means — its

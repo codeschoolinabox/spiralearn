@@ -43,7 +43,7 @@ const MARKDOWN = fc.string({
 });
 
 describe('extractSentences', () => {
-	it.skip('plain sentences joined by spaces come back one each, unchanged', () => {
+	it('plain sentences joined by spaces come back one each, unchanged', () => {
 		fc.assert(
 			fc.property(
 				fc.array(SENTENCE, { minLength: 1, maxLength: 6 }),
@@ -56,7 +56,7 @@ describe('extractSentences', () => {
 		);
 	});
 
-	it.skip('a reflow — any line breaks in place of spaces — keeps every text', () => {
+	it('a reflow — any line breaks in place of spaces — keeps every text', () => {
 		fc.assert(
 			fc.property(
 				fc.array(SENTENCE, { minLength: 1, maxLength: 6 }),
@@ -75,7 +75,7 @@ describe('extractSentences', () => {
 		);
 	});
 
-	it.skip('words are the space-split tokens of a plain sentence', () => {
+	it('words are the space-split tokens of a plain sentence', () => {
 		fc.assert(
 			fc.property(SENTENCE, (sentence) => {
 				expect(extractSentences(sentence)[0].words).toEqual(
@@ -85,7 +85,7 @@ describe('extractSentences', () => {
 		);
 	});
 
-	it.skip('no sentence is empty, and each line is within the text', () => {
+	it('no sentence is empty, and each line is within the text', () => {
 		fc.assert(
 			fc.property(MARKDOWN, (text) => {
 				const lineCount = text.split('\n').length;

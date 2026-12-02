@@ -23,8 +23,8 @@ No DOCS.md: no data crosses this module's files.
 
 It applies to an embodiment the `minimal` module built — one whose facts that
 module's guard accepts — whatever the UI's human language, and whether or not
-the build was barred. It does not apply to an embodiment the `bare` module
-built, or to another language's.
+the build was barred. It does not apply to an embodiment the `bare` or the
+`commas` module built, or to another language's.
 
 ## What it shows, and what it raises
 
@@ -39,7 +39,8 @@ flipped, separated by single spaces — through the `minimal` module, with the
 pack and the posture the mounted embodiment carries, and raises the result. The
 lens is told nothing back, and what it shows does not change: it goes on showing
 the embodiment it was mounted with until it is mounted again. It fetches
-nothing, so it never reads the translations root it is told.
+nothing, so it never reads the translations root it is told, and it translates
+into nothing, so it is handed no pack. It runs no evaluation and draws no place.
 
 Unmounting removes everything it rendered and leaves the element empty.
 

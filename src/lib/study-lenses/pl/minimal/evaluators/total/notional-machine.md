@@ -1,8 +1,9 @@
 # The running-total machine
 
-The notional machine the `total` evaluator names: a machine that adds a
-program's numbers one at a time and holds the sum so far. It is small enough to
-hold in your head whole, which is the point — it is the machine the
+The notional machine both of `minimal`'s evaluators name — `total`, which never
+runs, and [`tally`](../tally/README.md), which emits its events: a machine that
+adds a program's numbers one at a time and holds the sum so far. It is small
+enough to hold in your head whole, which is the point — it is the machine the
 notional-machine contract's conformance suite is proven against.
 
 ## State
@@ -21,8 +22,10 @@ A run over a program of _n_ numbers has _n_ + 1 moments, in order:
 Steps count from zero over every moment, so the `done` of a program of three
 numbers is step 3 whatever was filtered out. A number's id is `number:<index>`,
 the index its place among the program's words, from zero — the id the `minimal`
-embodiment module gives the same number, so the `add` of the third number is
-`at: ['number:2']` and resolves to that number in the embodiment's entwinement.
+and `commas` embodiment modules give the same number, so the `add` of the third
+number is `at: ['number:2']` and resolves to that number in the embodiment's
+entwinement. An event's span is the number's place in the canonical source; a
+lens receives it with the number's place in what the learner wrote beside it.
 
 ## Moving the state
 
@@ -52,7 +55,8 @@ with `add` off no diff is emitted, and the run's state is unavailable.
 
 ## Navigation
 
-- [README.md](./README.md) — the evaluator that names this machine.
+- [README.md](./README.md) and [`../tally/`](../tally/README.md) — the two
+  evaluators that name this machine.
 - [`running-total/`](./running-total/) — the machine's module.
 - The contract:
   [`../../../../contracts/nm/`](../../../../contracts/nm/README.md).

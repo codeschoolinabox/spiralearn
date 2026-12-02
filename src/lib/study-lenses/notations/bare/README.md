@@ -12,8 +12,8 @@ No DOCS.md: no data crosses this module's files.
 ## Its lifecycle
 
 One phase, `text`: the program as written. Canonicalizing is the identity, as
-for every `minimal` program, and no other stage runs, so no build of this module
-has a barring edge.
+for every module that reads the language's first notation, and no other stage
+runs, so no build of this module has a barring edge.
 
 ## What it builds
 

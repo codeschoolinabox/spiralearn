@@ -53,9 +53,10 @@ module.
 ## Members
 
 - [`minimal/`](./minimal/README.md) — the contracts' test-only language:
-  integers separated by whitespace. It exists so that each kind's conformance
-  suite is proven against a member small enough to read whole, and so that the
-  orchestrator can be shown a build that stops. No learner route reaches it.
+  integers separated by whitespace, or by commas in its second notation. It
+  exists so that each kind's conformance suite is proven against a member small
+  enough to read whole, and so that the orchestrator can be shown a build that
+  stops. No learner route reaches it.
 
 ## Navigation
 

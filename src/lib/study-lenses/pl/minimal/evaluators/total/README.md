@@ -1,6 +1,6 @@
 # total — the evaluator that only refuses
 
-The one evaluator of `minimal`. It names the
+One of the two evaluators of `minimal`. It names the
 [`running-total`](./notional-machine.md) machine and is handed a `minimal`
 program value, and it runs nothing: its applicability accepts every program, and
 its `main` answers every program with a refusal.
@@ -9,12 +9,10 @@ No DOCS.md: no data crosses this module's files.
 
 That combination — accepted at build, refused at `main` — is one the evaluator
 contract allows, and it is the whole of what this evaluator is for: the
-`minimal` embodiment module has an evaluation to offer, and a lens that runs it
-meets a refusal as data rather than a throw. An evaluator that runs is proven by
-its own tests against a fixture program, in the first language that has one.
-Because it never runs, it emits no event and so names no entity: the
-`running-total` machine's events, with the ids they carry, are the ones its
-[document](./notional-machine.md) tabulates and its own tests build.
+language's modules have an evaluation to offer for every program, and a lens
+that runs it meets a refusal as data rather than a throw. The evaluator that
+runs is [`tally`](../tally/README.md). Because this one never runs, it emits no
+event and so names no entity.
 
 ## What it answers
 
@@ -35,8 +33,9 @@ total/
   running-total/        the machine's module — its types, its functions, its catalogs
 ```
 
-The machine is kept with this evaluator because this is the only evaluator that
-emits it. Its module, `running-total/`, is documented by
+The machine is kept with this evaluator because it was first named here; `tally`
+emits it too, and where a machine two evaluators emit should live is not
+settled. Its module, `running-total/`, is documented by
 [`notional-machine.md`](./notional-machine.md) and by its types, and has no
 DOCS.md: no data crosses its files.
 

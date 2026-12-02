@@ -1,18 +1,19 @@
-# tally — the evaluator that runs
+# tally — the evaluator that streams
 
-The second evaluator of `minimal`, and the one that runs a program: it adds the
-program's numbers one at a time and emits the
+The second evaluator of `minimal`, and the one that runs a program and streams
+it: it adds the program's numbers one at a time and emits the
 [`running-total`](../total/notional-machine.md) machine's events as it goes —
-the machine the [`total`](../total/README.md) evaluator names too.
+the machine the [`total`](../total/README.md) and
+[`ledger`](../ledger/README.md) evaluators name too.
 
 No DOCS.md: no data crosses this module's files.
 
 It exists so that the contracts are proven against a member that does what
 `total`, which only refuses, cannot show: a run whose events arrive shown
 through an embodiment's evaluation, each with its place in both texts; one
-machine emitted by two evaluators; a handle that adds a control of its own,
-carried through to the lens; and an applicability that answers all three ways —
-accepts, rejects, and throws. No learner route reaches it.
+machine emitted by more than one evaluator; a handle that adds a control of its
+own, carried through to the lens; and an applicability that answers all three
+ways — accepts, rejects, and throws. No learner route reaches it.
 
 ## What it answers
 
@@ -22,9 +23,10 @@ accepts, rejects, and throws. No learner route reaches it.
   - **it throws** where any word is `!throw`, whatever the other words are. That
     is deliberate, and is the only reason the word means anything: an embodiment
     module that offers this evaluator carries no evaluation of it where its
-    applicability throws, and its build must still settle, and the embodiment
-    conformance suite needs a member to prove that on. No real evaluator's
-    applicability should throw.
+    applicability throws and lists the throw among its embodiment's evaluator
+    faults, and its build must still settle; the embodiment conformance suite
+    needs a member to prove that on. No real evaluator's applicability should
+    throw.
 - **`main`** — a handle, or a refusal as data, never a throw:
   - handed a configuration the `running-total` machine's `configure` refuses, a
     refusal with that refusal's reason — first, whatever the program;
@@ -83,7 +85,7 @@ tally/
 ```
 
 The machine it emits stays where it was first emitted, in
-[`../total/running-total/`](../total/running-total/); where a machine two
+[`../total/running-total/`](../total/running-total/); where a machine several
 evaluators emit should live is not settled.
 
 ## Navigation

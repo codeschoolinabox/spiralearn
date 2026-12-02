@@ -68,21 +68,22 @@ notations/<module id>/
 All three are modules of the contracts' test-only language,
 [`minimal`](../pl/minimal/README.md), which has several so that the embodiment
 contract's conformance suite is proven against the shapes a module can take: one
-that offers evaluations, one that offers none, and one that reads a second
-notation of the language and lowers it to the first. Two declare the one
-extension `minimal`, so a `minimal` snippet is one two modules may build, and
-whoever loads it names which; the third declares `commas`, and a `commas`
-snippet is built by it alone.
+that offers some of its language's evaluators, one that offers none, and one
+that reads a second notation of the language, lowers it to the first and offers
+them all. Two declare the one extension `minimal`, so a `minimal` snippet is one
+two modules may build, and whoever loads it names which; the third declares
+`commas`, and a `commas` snippet is built by it alone.
 
 - [`minimal/`](./minimal/README.md) — three phases, a reading stage that fails
-  on a word that is not a number, the features list, and the evaluations of the
-  language's two evaluators. Its level,
+  on a word that is not a number, the features list, and the evaluations of two
+  of the language's three evaluators. Its level,
   [`naturals`](./minimal/levels/naturals/README.md), sits with it.
 - [`bare/`](./bare/README.md) — the smallest module the contract admits: one
   phase, no stage that can fail, no feature, no evaluation.
 - [`commas/`](./commas/README.md) — a second notation of the language, numbers
   separated by commas, lowered to the first before it is read: the one module
-  here whose canonical source is not its source as written.
+  here whose canonical source is not its source as written, and the one that
+  offers all three of the language's evaluators.
 
 Each module's facts are its own, and each module's guard rejects the others': a
 consumer that reads `minimal`'s facts reads nothing of an embodiment `bare` or

@@ -10,8 +10,9 @@ A second notation of the test-only language
 It exists so that the contracts' conformance suites are proven against what the
 [`minimal`](../minimal/README.md) module cannot show them: two notations of one
 language, each with its own extension; a build whose canonical source is not its
-source as written, so that a place's two spans differ; and one evaluator offered
-by two modules. No learner route reaches it.
+source as written, so that a place's two spans differ; one evaluator offered by
+two modules; and all three of its language's evaluators offered, the one that
+only settles among them. No learner route reaches it.
 
 No DOCS.md: no data crosses this module's files.
 
@@ -72,13 +73,19 @@ lowered text and, beside it, where the learner wrote it. Totalling never fails.
   canonical source. `reading` is its one stage key, present for every program.
 - **features** — `number` where the program has any number, then `negative`
   where one is below zero: the language's two ids, which its modules share.
-- **evaluations** — one for each of the language's evaluators whose
-  applicability accepted the program value, which is the canonical source alone:
-  [`total`](../../pl/minimal/evaluators/total/README.md) for every program, and
+- **evaluations** — it offers all three of the language's evaluators, and
+  carries one for each whose applicability accepted the program value, which is
+  the canonical source alone:
+  [`total`](../../pl/minimal/evaluators/total/README.md) for every program;
   [`tally`](../../pl/minimal/evaluators/tally/README.md) where it accepts — not
-  where it rejects, and not where its applicability throws. Each stands beside
-  an initial state whose running sum is zero. The events a run of `tally`
-  delivers, and its result's events, arrive with each span in both texts.
+  where it rejects, and not where its applicability throws, in which case the
+  embodiment's evaluator faults name it; and
+  [`ledger`](../../pl/minimal/evaluators/ledger/README.md) where every word is a
+  number. Each stands beside an initial state whose running sum is zero. The
+  events a run of `tally` delivers, and its result's events, arrive with each
+  span in both texts. So do the events a run of `ledger` lists on its result,
+  the only place they are: its handle has no iterator before the module wraps it
+  and none after.
 - **the rest of the envelope** as the contract states it: the snippet and the
   module id, `commas`; the three phases with their labels resolved; the pack and
   the posture as handed; nothing left untranslated.

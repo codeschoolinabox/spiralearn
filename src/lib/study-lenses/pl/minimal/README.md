@@ -38,17 +38,18 @@ It is available in every human language.
 
 ## What it has
 
-| member               | where                                                                                           | what it is                                                                              |
-| -------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| its types            | [`types/`](./types/)                                                                            | its program type; it adds no field to the snippet                                       |
-| its catalogs         | [`catalogs/`](./catalogs/)                                                                      | the labels of the `text` phase, which all of its modules declare, in English            |
-| a module             | [`../../notations/minimal/`](../../notations/minimal/README.md)                                 | three phases, a reading stage that can fail, each number an entity, evaluations offered |
-| a second module      | [`../../notations/bare/`](../../notations/bare/README.md)                                       | one phase, nothing that can fail, no entity, no evaluation offered                      |
-| a third module       | [`../../notations/commas/`](../../notations/commas/README.md)                                   | the second notation, lowered to the first: a text map that is not the identity          |
-| an evaluator         | [`evaluators/total/`](./evaluators/total/README.md)                                             | accepts every program and refuses to run any; names the `running-total` machine         |
-| a second evaluator   | [`evaluators/tally/`](./evaluators/tally/README.md)                                             | runs: adds the numbers in turn and emits the `running-total` machine's events           |
-| one notional machine | [`evaluators/total/running-total/`](./evaluators/total/notional-machine.md)                     | a running sum: one event per number, each with a diff; both evaluators name it          |
-| one level            | [`../../notations/minimal/levels/naturals/`](../../notations/minimal/levels/naturals/README.md) | admits programs with no number below zero                                               |
+| member               | where                                                                                           | what it is                                                                                                   |
+| -------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| its types            | [`types/`](./types/)                                                                            | its program type; it adds no field to the snippet                                                            |
+| its catalogs         | [`catalogs/`](./catalogs/)                                                                      | the labels of the `text` phase, which all of its modules declare, in English                                 |
+| a module             | [`../../notations/minimal/`](../../notations/minimal/README.md)                                 | three phases, a reading stage that can fail, each number an entity, two of the three evaluators offered      |
+| a second module      | [`../../notations/bare/`](../../notations/bare/README.md)                                       | one phase, nothing that can fail, no entity, no evaluator offered                                            |
+| a third module       | [`../../notations/commas/`](../../notations/commas/README.md)                                   | the second notation, lowered to the first: a text map that is not the identity; all three evaluators offered |
+| an evaluator         | [`evaluators/total/`](./evaluators/total/README.md)                                             | accepts every program and refuses to run any; names the `running-total` machine                              |
+| a second evaluator   | [`evaluators/tally/`](./evaluators/tally/README.md)                                             | runs and streams: adds the numbers in turn and emits the `running-total` machine's events                    |
+| a third evaluator    | [`evaluators/ledger/`](./evaluators/ledger/README.md)                                           | runs and only settles: adds the numbers at once and lists that machine's events on its result                |
+| one notional machine | [`evaluators/total/running-total/`](./evaluators/total/notional-machine.md)                     | a running sum: one event per number, each with a diff; all three evaluators name it                          |
+| one level            | [`../../notations/minimal/levels/naturals/`](../../notations/minimal/levels/naturals/README.md) | admits programs with no number below zero                                                                    |
 
 Its three modules and its level are directories of
 [`../../notations/`](../../notations/README.md), each module with its own facts
@@ -64,9 +65,15 @@ and `negative`, which a program with a number below zero uses.
   a pack proves them. What its second notation does exercise is a text map that
   is not the identity, so that a place's two spans differ.
 - **An evaluator that names no machine, and a machine of its own for each
-  evaluator.** Both of its evaluators name `running-total`.
-- **A real machinery.** `tally` runs in the page, on a handle built by hand in
-  its own `main`; nothing here crosses a worker boundary.
+  evaluator.** All three of its evaluators name `running-total`.
+- **A module whose offered evaluators vary from one program to the next, and a
+  settle-only evaluator whose result lists no events.** Each of its modules
+  offers the same evaluators for every program, and `ledger`, its one
+  settle-only evaluator, lists its events: the suite's registration once per
+  set, and a handle handed on unwrapped for having nothing to show, are proven
+  by the first member that has them.
+- **A real machinery.** `tally` and `ledger` run in the page, each on a handle
+  built by hand in its own `main`; nothing here crosses a worker boundary.
 - **A lens of its own.** A language holds no lens; the test-only lens that reads
   its `minimal` module is
   [`../../lenses/minimal/`](../../lenses/minimal/README.md).

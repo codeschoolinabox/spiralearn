@@ -1,7 +1,8 @@
 # The running-total machine
 
-The notional machine both of `minimal`'s evaluators name — `total`, which never
-runs, and [`tally`](../tally/README.md), which emits its events: a machine that
+The notional machine all three of `minimal`'s evaluators name — `total`, which
+never runs, [`tally`](../tally/README.md), which streams its events, and
+[`ledger`](../ledger/README.md), which lists them on its result: a machine that
 adds a program's numbers one at a time and holds the sum so far. It is small
 enough to hold in your head whole, which is the point — it is the machine the
 notional-machine contract's conformance suite is proven against.
@@ -55,8 +56,9 @@ with `add` off no diff is emitted, and the run's state is unavailable.
 
 ## Navigation
 
-- [README.md](./README.md) and [`../tally/`](../tally/README.md) — the two
-  evaluators that name this machine.
+- [README.md](./README.md), [`../tally/`](../tally/README.md) and
+  [`../ledger/`](../ledger/README.md) — the three evaluators that name this
+  machine.
 - [`running-total/`](./running-total/) — the machine's module.
 - The contract:
   [`../../../../contracts/nm/`](../../../../contracts/nm/README.md).

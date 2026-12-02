@@ -3,8 +3,8 @@ import type MinimalProgram from '../../types/minimal-program.js';
 
 import type RunningTotalFilter from './running-total/types/running-total-filter.js';
 
-/** The evaluator of `minimal` that only refuses: it accepts every program and refuses to run any. */
-const total: Evaluator<MinimalProgram, RunningTotalFilter> = {
+/** The evaluator of `minimal` that only refuses: it accepts every program and refuses to run any, so it never answers with a handle. */
+const total: Evaluator<MinimalProgram, RunningTotalFilter, never> = {
 	name: 'total',
 	nm: 'running-total',
 	/** Accepts every `minimal` program value. */

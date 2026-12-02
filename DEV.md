@@ -1621,23 +1621,24 @@ anything unless a matching rule is added too.
 ### The tracked rule: study-lenses region boundaries, in three tiers
 
 The package's regions are `contracts/`; `lenses/`; one per language — a
-directory under the axis `pl/`, named in full, or under `languages/`, which the
-axes `pl/` and `notations/` together replace, while a language is left there;
-one per notation — an embodiment module's directory under the axis `notations/`,
-named by the module's id; `hl/`; `orchestrate/`; the generic shelf `lib/` (the
-layout the package README's § The shape of the package and the container READMEs
-state); and the package's shared-component shelf `components/`.
+directory under the axis `evaluators/`, named in full, or under `languages/`,
+which the axes `evaluators/` and `embodiments/` together replace, while a
+language is left there; one per notation — an embodiment module's directory,
+inside its language's folder under the axis `embodiments/`, named by the
+module's id; `hl/`; `orchestrate/`; the generic shelf `lib/` (the layout the
+package README's § The shape of the package and the container READMEs state);
+and the package's shared-component shelf `components/`.
 
 **The shelf rule is up-or-across** (the package README's glossary states it —
 **shelf**, **up-or-across**, **shared component**). A shelf is a `lib/` or a
 `components/`, the shared machinery of the directory that holds it; any
-directory but an axis — `pl/`, `notations/` or `languages/` — may hold one. An
-importer takes from its own and every enclosing directory's shelves, or from a
-sibling's public surface, and never from a sibling's shelf; a shared thing may
-sit on any shelf every importer reaches, the lowest not required. A `lib/` holds
-plain TypeScript and no React; a shared React component lives in a `components/`
-with its core logic in plain TypeScript tested apart from its view. The zones
-below see reaches between regions only;
+directory but an axis — `evaluators/`, `embodiments/` or `languages/` — may hold
+one. An importer takes from its own and every enclosing directory's shelves, or
+from a sibling's public surface, and never from a sibling's shelf; a shared
+thing may sit on any shelf every importer reaches, the lowest not required. A
+`lib/` holds plain TypeScript and no React; a shared React component lives in a
+`components/` with its core logic in plain TypeScript tested apart from its
+view. The zones below see reaches between regions only;
 `eslint-rules/tests/study-lenses-shelves.test.ts` (the shelf test) checks every
 import in the package against the rule, reaches inside one region included, and
 `eslint-rules/tests/study-lenses-zones.test.ts` (the zone test) lints fixtures
@@ -1680,24 +1681,30 @@ a `lib/` holds no React — and `components/` imports only `lib/` and
 language and no lens.
 
 **Two more edges** are a zone each: `hl/` is data and imports only `contracts/`,
-and a language under `pl/` never imports a lens — a lens of the `pl/` layout
-lives at the package root and imports the notations it reads and the languages
-whose machines it draws.
+and a language under `evaluators/` never imports a lens — a lens of the
+`evaluators/` layout lives at the package root and imports the notations it
+reads and the languages whose machines it draws.
 
 **The notation edges** follow a program's data, from its text to its embodiment
 to the rest: what reads a text is a notation, and what a program means — its
 program type, its analysis, its evaluators and their machines — is its
-language's. Each notation is listed in `STUDY_LENSES_NOTATIONS` with the
-languages under `pl/` whose programs it produces and the notations it has a
-declared edge to. A notation imports those and no other language under `pl/` or
-notation — one zone per refused pair; a language under `pl/` never imports a
-notation, and a notation never imports a lens, a zone each. So a notation that
-extends another's reading imports it by a listed edge, and nothing else crosses
-between two notations. Tier 1 holds between a notation and every other region,
-its language included. A language left under `languages/` joins none of the
-notation edges; tier 1 alone holds between it and a notation. No zone sits on
-`contracts/pack/`: a pack's seam is who reads inside a pack, which an import
-zone cannot state.
+language's. Each notation is listed in `STUDY_LENSES_NOTATIONS` with its path
+under `embodiments/` — its language's folder, then its id — the languages under
+`evaluators/` whose programs it produces and the notations it has a declared
+edge to. A notation imports those and no other language under `evaluators/` or
+notation — one zone per refused pair; a language under `evaluators/` never
+imports a notation, nor anything else under `embodiments/`, and a notation never
+imports a lens, a zone each. What a language's folder under `embodiments/`
+shares among its modules — its `types/` and its `catalogs/`, the names listed in
+`STUDY_LENSES_LANGUAGE_FOLDER_SHARED` — is that language's: no other language's
+notation imports it, and no language left under `languages/`. It is held as its
+language's directory is: it imports no other language, no notation and no shelf
+inside another region. So a notation that extends another's reading imports it
+by a listed edge, and nothing else crosses between two notations. Tier 1 holds
+between a notation and every other region, its language included. A language
+left under `languages/` joins none of the notation edges; tier 1 alone holds
+between it and a notation. No zone sits on `contracts/pack/`: a pack's seam is
+who reads inside a pack, which an import zone cannot state.
 
 A region may be listed before its directory holds a file: the zone test holds
 such a region by its shape on the live object, and lints fixtures against every
@@ -1709,16 +1716,16 @@ When the region list changes:
 
 1. Add/remove the region in the `STUDY_LENSES_REGIONS` array (and, for a new
    language, in `STUDY_LENSES_LANGUAGES`; a new notation is an entry of
-   `STUDY_LENSES_NOTATIONS`, with its languages and its declared edges, and is a
-   region by that entry) in `eslint.config.mjs` — those arrays are the source of
-   truth, not restated here
+   `STUDY_LENSES_NOTATIONS`, with its path, its languages and its declared
+   edges, and is a region by that entry) in `eslint.config.mjs` — those arrays
+   are the source of truth, not restated here
 2. Add or remove a leaf in `STUDY_LENSES_LIB_EXCEPTIONS`; a new top-level
    directory of the package joins `STUDY_LENSES_OUTSIDE_CONTRACTS`
 3. A change to the package `components/` edges goes in
    `STUDY_LENSES_COMPONENTS_REFUSED_TO` (the regions that never import it) or
    `STUDY_LENSES_COMPONENTS_REFUSES` (the directories it never imports — each
-   entry refuses its whole subtree, so the entries `languages`, `pl` and
-   `notations` cover every language and notation region); the shelf names are
+   entry refuses its whole subtree, so the entries `languages`, `evaluators` and
+   `embodiments` cover every language and notation region); the shelf names are
    `STUDY_LENSES_SHELVES`. Run `eslint-rules/` tests: the shelf test and the
    zone test read these lists live
 4. Run `npm run lint` to verify no new violations

@@ -67,11 +67,11 @@ and `negative`, which a program with a number below zero uses.
 - **An evaluator that names no machine, and a machine of its own for each
   evaluator.** All three of its evaluators name `running-total`.
 - **A module whose offered evaluators vary from one program to the next, and a
-  settle-only evaluator whose result lists no events.** Each of its modules
+  settle-only evaluator whose result has no `events`.** Each of its modules
   offers the same evaluators for every program, and `ledger`, its one
-  settle-only evaluator, lists its events: the suite's registration once per
-  set, and a handle handed on unwrapped for having nothing to show, are proven
-  by the first member that has them.
+  settle-only evaluator, lists its events: a module whose offers vary, and a
+  handle handed on unwrapped for having nothing to show, are proven by the first
+  member that has them.
 - **A real machinery.** `tally` and `ledger` run in the page, each on a handle
   built by hand in its own `main`; nothing here crosses a worker boundary.
 - **A lens of its own.** A language holds no lens; the test-only lens that reads

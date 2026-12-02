@@ -78,11 +78,11 @@ orchestrator's. This document constrains only the package-level shape.
    through the one load path, and the lens is mounted afresh. A change of lens
    or of the UI HL re-enters Mount, after Fetch has the packs that lens
    translates into, and rebuilds nothing; a change of level re-enters Judge and
-   the display, rebuilds nothing and remounts nothing. A lens runs an evaluator
-   from the embodiment it was given: the run is lazy, its events are translated
-   into the code HL between the evaluator and the lens, and unmounting the lens
-   cancels it. Input: the rendered session + intent. Output: a new active
-   embodiment, or a redraw.
+   the display, rebuilds nothing and remounts nothing. A lens runs an evaluation
+   the embodiment it was given carries: the run is lazy, its events are
+   translated into the code HL between the evaluator and the lens, and
+   unmounting the lens cancels it. Input: the rendered session + intent. Output:
+   a new active embodiment, or a redraw.
 
 ## Data flow
 
@@ -111,7 +111,7 @@ flowchart TD
     SUR -->|"a lens raises an embodiment — adopted, the lens left mounted"| EMB
     SUR -->|"hl or pl change · history step · a selected snippet — a new snippet; an untranslated posture change — the snippet held, built again; each through the load path"| SNP
     SUR -->|"level · lens · UI HL · untranslated posture changes"| SES
-    SUR -->|"a lens runs an evaluator from the embodiment — lazy, async, refusal-as-data"| EVT
+    SUR -->|"a lens runs an evaluation the embodiment carries — lazy, async, refusal-as-data"| EVT
     EVT -->|"translated: labels through the catalog, slots through the pack; each span given its place in the source as written, through the text map"| SUR
 ```
 
@@ -169,8 +169,8 @@ flowchart TD
 - **The embodiment knows no consumers.** An embodiment module imports its own
   PL's evaluators, to offer them, the notional machines they emit, to word their
   events, and its program type; it imports no lens, no level and nothing of the
-  orchestrator. A lens takes evaluators from the embodiment it was given, never
-  by import.
+  orchestrator. A lens takes evaluations from the embodiment it was given, and
+  imports no evaluator.
 - **Props start a session; they do not drive it.** The door reads its props once
   at mount, as a lens receives its parameters once at mount; a host that wants a
   fresh start unmounts and mounts again.

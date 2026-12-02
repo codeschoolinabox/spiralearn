@@ -89,7 +89,8 @@ it.
 A notional machine is defined as events and the state they fold into so that
 each step can be predicted before it is taken, and so that what a machine does
 is decoupled from any one way of drawing it: evaluators emit, lenses present. An
-evaluator hands back a run that its consumer steps, so a lens can hold the next
+evaluator hands back a run whose events its consumer takes one at a time —
+stepped live, or read off the record on its result — so a lens can hold the next
 event back until the learner has committed to a prediction. Predicting, then
 observing, is the practice; explaining what was observed is the curriculum's.
 

@@ -127,7 +127,7 @@ anywhere**: a low floor, a high ceiling, and wide walls between them.
   where the one they have does not show a step, the state a notional machine
   folds its events into. They need nothing held back and nothing simplified on
   their behalf; how high the ceiling is, is set by the evaluators a language has
-  and the lenses that offer them.
+  and the lenses that run them.
 - **The walls — many ways through.** Reading, annotating, reordering, running,
   stepping, drawing; plain text, Markdown, Scheme, JavaScript, Python; their own
   human language or another. Two learners at the same depth are rarely on the

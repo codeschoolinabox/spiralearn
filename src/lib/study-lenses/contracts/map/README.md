@@ -157,7 +157,8 @@ named by them.
   wrote, through the text map.
 - **place** — a stretch of a program in both texts: `span`, canonical, and
   `written`, its projection; what a consumer is handed wherever something has a
-  position.
+  position, but for a span a module keeps in its own facts beyond the entity
+  header, which stands alone.
 - **static entity** — one piece of what a language's stages derive from a
   program: an id, the stage that derived it, and its place where it has one;
   whatever else it holds is its language's.

@@ -99,9 +99,10 @@ flowchart TD
   or a machine's, the lexicon a module's, the pack and the map a build's: this
   leaf knows none of them, so it sits where every language reaches it.
 - **Why a result's events are shown too.** A settled handle does not replay, so
-  the result's events are the record a lens reads afterwards; a record without
-  the written spans the stream carries would send a lens back to the map. For a
-  handle that only settles, the result's events are the only ones there are.
+  the result's events, where the evaluator lists them there, are the record a
+  lens reads afterwards; a record without the written spans the stream carries
+  would send a lens back to the map. For a handle that only settles, the
+  result's events are the only ones there are.
 - **Why one function with two forms.** A module wraps whatever handle its
   evaluator answers with, and one evaluator may stream where another only
   settles; one function, typed over both, wraps either with one call. A second

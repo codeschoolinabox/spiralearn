@@ -17,8 +17,9 @@ import type ShownResult from './shown-result.js';
  * result. A settle-only handle whose result lists a machine's events under
  * `events` settles with a shown result, and gains no iterator. The evaluator
  * kind's own members — `then`, `result`, `cancel`, and the iterator where the
- * handle streams — are the wrapper's; every other member of the evaluator's handle
- * is carried through as the evaluator made it. Any other handle is `never`:
+ * handle streams — are the wrapper's; every other member of the evaluator's
+ * handle is carried through as the evaluator made it. Any other handle is
+ * `never`:
  * one that streams anything but a machine's events, so that an iterator is
  * never carried through unshown, and a settle-only one whose result has no
  * `events` of its machine's events, which has nothing to show.

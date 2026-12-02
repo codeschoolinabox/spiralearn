@@ -33,8 +33,8 @@ export type Span = {
  * it this way — a static entity, a stage cause, an element left untranslated,
  * a shown event, a span slot of a resolved message — so a consumer draws
  * `written` and converts none of them. A span a module keeps in its own
- * facts beyond the entity header is promised no `written`. The two are present together or absent
- * together: {@link Unplaced} is the other arm.
+ * facts beyond the entity header is promised no `written`. The two are
+ * present together or absent together: {@link Unplaced} is the other arm.
  */
 export type Placed = {
 	readonly span: Span;

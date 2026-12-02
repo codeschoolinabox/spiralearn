@@ -45,8 +45,9 @@ build input, and the package sketch draws it.
    accepts, it closes an evaluation over the program and derives the state a run
    starts from; one that rejects gets none; one that throws gets none and is
    listed as an evaluator fault, with the error's message. No level is asked
-   anything. Input: the canonical source and the facts. Output: the evaluations
-   and the evaluator faults.
+   anything. A build whose canonicalizing failed asks no evaluator: there is no
+   canonical text to run on. Input: the canonical source and the facts. Output:
+   the evaluations and the evaluator faults.
 
 4. **Seal** (the module's; sync) — the module resolves its phase labels and its
    cause's framing in the snippet's human language, assembles the embodiment

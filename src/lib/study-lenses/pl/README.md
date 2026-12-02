@@ -47,8 +47,8 @@ A language needs one embodiment module and no evaluator: with none, its
 directory holds little more than its README. Its embodiment modules, each with
 its own facts, and its own catalogs and levels where it has them, are
 directories of [`../notations/`](../notations/README.md); an embodiment module
-comes first, and a language's evaluators after it, since each is offered by a
-module.
+comes first, and a language's evaluators after it, since only a module offers
+one.
 
 ## Members
 

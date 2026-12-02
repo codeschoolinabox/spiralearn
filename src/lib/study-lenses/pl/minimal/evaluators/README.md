@@ -1,12 +1,12 @@
 # evaluators
 
 The evaluators of `minimal`. An evaluator runs a program and emits one notional
-machine's events; a language may have several, or none. `minimal` has three, and
-all name one machine: one that runs nothing, here so that a refusal is seen
-arriving as data; one that runs and streams, here so that a run's events are
-seen arriving shown, through the evaluation an embodiment carries; and one that
-runs and only settles, here so that events listed on a result are seen arriving
-shown the same way.
+machine's events, or none; a language may have several evaluators, or none.
+`minimal` has three, and all name one machine: one that runs nothing, here so
+that a refusal is seen arriving as data; one that runs and streams, here so that
+a run's events are seen arriving shown, through the evaluation an embodiment
+carries; and one that runs and only settles, here so that events listed on a
+result are seen arriving shown the same way.
 
 This directory carries a `README.md` and no `DOCS.md`: it holds evaluators and
 no machinery of its own.

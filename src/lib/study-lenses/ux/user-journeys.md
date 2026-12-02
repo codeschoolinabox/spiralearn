@@ -527,9 +527,9 @@ asked, and nothing marks it as an achievement.
 
 **0:20 — they go looking for the machine.** They choose a lens that steps the
 program and set it to show every event, where a year ago they would have drowned
-in them. Then, where that lens offers it, they take another machine the program
-was offered, because the one they had did not show the step they are curious
-about.
+in them. Then, where that lens offers it, they take another machine, one an
+evaluation of the program names, because the one they had did not show the step
+they are curious about.
 
 **1:00 — they put the support back.** A construct they have never met. They take
 a small level again for ten minutes and nothing about the instrument treats that

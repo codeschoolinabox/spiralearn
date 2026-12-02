@@ -57,7 +57,10 @@ type Evaluator<
   handles). Several evaluators may name one machine.
 - **applicability** — pure and synchronous over the same program value main
   serves, and it never runs the program; a module that offers the evaluator
-  calls it at build, and carries an evaluation of it only where it accepted.
+  calls it at build, and carries an evaluation of it only where it accepted. It
+  never throws: a throw is a defect of the evaluator, which the module that
+  offered it keeps on its embodiment as an evaluator fault
+  ([embodiments](../embodiments/README.md)).
 - **main** — given the program value and a filtering configuration, returns the
   evaluator's handle — or a structured refusal, never a throw at the learner. A
   typed synchronous boundary throw and creation-error-as-data remain legal
@@ -145,7 +148,9 @@ Three layers, each a widening of the last:
   adds reaches a lens: the embodiment module that offers the evaluator wraps its
   handle so that its events arrive shown — the ones it delivers, the ones its
   result lists, or both — and carries the additions through as the evaluator
-  made them.
+  made them; a handle with nothing to show — an evaluator's that names no
+  machine, or a settle-only one whose result has no `events` — is handed on as
+  the evaluator made it ([embodiments](../embodiments/README.md#evaluations)).
 
 One rule keeps the three layers coherent: **handle widening is intersection.** A
 widened handle never renames what the base provides; it only adds.

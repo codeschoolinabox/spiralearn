@@ -21,10 +21,10 @@ import type { BuildInput, EmbodimentModule } from '../types.js';
  * embodiment must carry. `project`
  * is the function that projects a canonical span through a text map, handed
  * in for the same reason, so that each `written` is checked against its
- * `span`. `throwing` are inputs on which a named evaluator's applicability
- * throws, the complete list — every other input's embodiment lists no fault
- * — for which the embodiment carries no evaluation of it and lists a
- * fault — empty where the module offers no such evaluator.
+ * `span`. `throwing` is the complete list of inputs on which a named
+ * evaluator's applicability throws: for each, the embodiment carries no
+ * evaluation of it and lists a fault, and every other input's embodiment
+ * lists none — empty where the module offers no such evaluator.
  */
 type EmbodimentModuleCases = {
 	readonly open: ReadonlyArray<BuildInput>;

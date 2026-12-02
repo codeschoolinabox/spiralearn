@@ -444,21 +444,21 @@ stored with it.
 ### Evaluator
 
 An evaluator is a PL's runtime in this package: it runs a program, and **emits**
-one NM's events for it, or none; several evaluators may emit the same NM. How
-those events arrive — stepped through live, listed on the run's result, or both
-— is each evaluator's own, stated in its own documents. **What it receives** is
-the canonical source and its PL's own configuration — JavaScript's `sourceType`,
-say — as one program value, of the program type its PL declares, and beside it
-an **event-filtering configuration** that says which events to emit and which to
-omit: its NM types that configuration, and the lens that runs the evaluation
-supplies it. An evaluator has an applicability function over the program value —
-cheap, synchronous, never running the program — which an embodiment module that
-offers the evaluator asks at build: an embodiment carries an evaluation of it
-only when it supports that program (the substitution model refuses `set!`).
-Evaluators are level-blind, run on canonical source, and import neither
-embodiment modules nor lenses. An evaluator may wrap another of its PL,
-importing it and consuming its events — JavaScript's syntax tracer over its
-semantics tracer.
+one NM's events for it, or none — and then it only settles; several evaluators
+may emit the same NM. How those events arrive — stepped through live, listed on
+the run's result, or both — is each evaluator's own, stated in its own
+documents. **What it receives** is the canonical source and its PL's own
+configuration — JavaScript's `sourceType`, say — as one program value, of the
+program type its PL declares, and beside it an **event-filtering configuration**
+that says which events to emit and which to omit: its NM types that
+configuration, and the lens that runs the evaluation supplies it. An evaluator
+has an applicability function over the program value — cheap, synchronous, never
+running the program — which an embodiment module that offers the evaluator asks
+at build: an embodiment carries an evaluation of it only when it supports that
+program (the substitution model refuses `set!`). Evaluators are level-blind, run
+on canonical source, and import neither embodiment modules nor lenses. An
+evaluator may wrap another of its PL, importing it and consuming its events —
+JavaScript's syntax tracer over its semantics tracer.
 
 What an evaluator hands back is an **execution handle** — one wrapper that can
 be awaited for the result, cancelled and, where the evaluator streams, stepped
@@ -1026,11 +1026,12 @@ each member does; an entry here says what the word means.
   development.
 - **offers** — what an embodiment module does with an evaluator of its language:
   it asks that evaluator's applicability in a build. A module offers all of its
-  language's evaluators, some or none, and which may differ from one build to
+  language's evaluators, some or none, and which may differ from one program to
   the next; an embodiment carries evaluations. Said of a lens, a human language,
   a PL or a snippet, "offered" is the plain word for what the orchestrator lists
-  to a learner — after the lens's applicability holds, where a module offers an
-  evaluator before its applicability is asked.
+  to a learner, after a lens's applicability holds — where a module offers an
+  evaluator before asking its applicability; said of a lens's settings, it is
+  what the lens lets a learner change inside it.
 - **emits** — what an evaluator does with an NM's events.
 - **execution handle** — what an evaluator hands back: one wrapper that can be
   awaited for the result, cancelled and, where the evaluator streams, stepped

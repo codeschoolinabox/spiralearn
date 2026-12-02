@@ -267,7 +267,7 @@ things:
   resolved in the snippet's `hl`, each span with its place in the source as
   written beside it — so a lens translates none of them and converts none. A
   handle with nothing to show — an evaluator's that names no machine, or a
-  settle-only one whose result lists no events — is handed on as the evaluator
+  settle-only one whose result has no `events` — is handed on as the evaluator
   made it. Creation stays inert: nothing runs before the handle is first
   consumed;
 - **`initialState`** — the state a run of that machine starts from, for the

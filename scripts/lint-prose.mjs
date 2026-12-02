@@ -47,5 +47,295 @@
  * @remarks No Stryker: I/O glue.
  */
 
-process.stderr.write('lint-prose: not implemented\n');
-process.exit(2);
+import { spawnSync } from 'node:child_process';
+import { lstatSync, readFileSync } from 'node:fs';
+import process from 'node:process';
+import isolateGitEnvironment from './lib/ci-act/isolate-git-environment.mjs';
+import extractSentences from './lib/lint-prose/extract-sentences.mjs';
+import findAddedSentences from './lib/lint-prose/find-added-sentences.mjs';
+import judgeSentences from './lib/lint-prose/judge-sentences.mjs';
+import parseLintArguments from './lib/lint-prose/parse-lint-arguments.mjs';
+import renderReport from './lib/lint-prose/render-report.mjs';
+import escapeText from './lib/shared/escape-text.mjs';
+
+/**
+ * @typedef {object} GitContext
+ * @property {string | undefined} cwd
+ * @property {Record<string, string | undefined>} environment
+ */
+
+// WHY above the call: an entry runs at load, and a const read by a function
+// it calls must already be initialised.
+const GIT_PREFIX = Object.freeze([
+	'--no-replace-objects',
+	'-c',
+	'core.fsmonitor=false',
+]);
+
+// WHY large: a git call's output is captured whole, and spawnSync's default
+// buffer would end a big listing as a failed call.
+const MAX_BUFFER = 256 * 1024 * 1024;
+
+main();
+
+function main() {
+	try {
+		process.exitCode = runLint(process.argv.slice(2));
+	} catch (error) {
+		printCouldNotRun(error);
+		process.exitCode = 2;
+	}
+}
+
+/**
+ * @param {readonly string[]} args
+ * @returns {0 | 1 | 3}
+ */
+function runLint(args) {
+	const invocation = parseLintArguments(args);
+	if ('refusal' in invocation) {
+		return refuse(invocation.refusal);
+	}
+	const environment = isolateGitEnvironment(
+		process.env,
+		readLocalVariableNames(),
+	);
+	const topLevel = firstLine(
+		runGit(['rev-parse', '--show-toplevel'], { cwd: undefined, environment }),
+	);
+	const context = { cwd: topLevel, environment };
+
+	const { paths, base } = invocation;
+	const notRegular = paths.find(
+		(file) => !isRegularFile(`${topLevel}/${file}`),
+	);
+	if (notRegular !== undefined) {
+		return refuse(`not a regular file: ${notRegular}`);
+	}
+	const object = resolveCommit(base, context);
+	if (object === undefined) {
+		return refuse(`not a commit: ${base}`);
+	}
+
+	const existing = new Set(
+		readBaseMarkdown(object, context).flatMap((text) =>
+			extractSentences(text).map((sentence) => sentence.text),
+		),
+	);
+	const findings = paths.flatMap((file) =>
+		judgeSentences(
+			file,
+			findAddedSentences(readFileSync(`${topLevel}/${file}`, 'utf8'), existing),
+		),
+	);
+	renderReport(findings, paths.length).forEach(printLine);
+	return findings.some((finding) => finding.level === 'block') ? 1 : 0;
+}
+
+/**
+ * @param {string} refusal
+ * @returns {3}
+ */
+function refuse(refusal) {
+	printLine(`refused: ${refusal}`);
+	return 3;
+}
+
+/**
+ * The names git treats as repository-local, read bare: no option before
+ * `rev-parse`, and the environment as inherited, since this is what builds the
+ * isolated one.
+ *
+ * @returns {string[]}
+ */
+function readLocalVariableNames() {
+	const args = ['rev-parse', '--local-env-vars'];
+	const result = spawnSync('git', args, {
+		encoding: 'utf8',
+		maxBuffer: MAX_BUFFER,
+	});
+	assertGitStatus(result, args);
+	return result.stdout.split(/\s+/).filter((name) => name !== '');
+}
+
+/**
+ * @param {string} fullPath
+ * @returns {boolean} Whether a regular file is there; any lstat failure is no.
+ */
+function isRegularFile(fullPath) {
+	try {
+		return lstatSync(fullPath).isFile();
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * @param {string} base
+ * @param {GitContext} context
+ * @returns {string | undefined} The base's full object name; undefined where
+ *   git says (exit 1) it is no commit.
+ */
+function resolveCommit(base, context) {
+	const args = [
+		'rev-parse',
+		'--verify',
+		'--quiet',
+		'--end-of-options',
+		`${base}^{commit}`,
+	];
+	const result = spawnGit(args, context);
+	if (
+		result.error === undefined &&
+		result.signal === null &&
+		result.status === 1
+	) {
+		return undefined;
+	}
+	assertGitStatus(result, args);
+	return firstLine(result.stdout);
+}
+
+/**
+ * @param {string} object
+ * @param {GitContext} context
+ * @returns {string[]} The text of every `.md` blob of the commit's tree.
+ */
+function readBaseMarkdown(object, context) {
+	const listing = runGit(
+		['ls-tree', '-r', '-z', '--full-tree', object],
+		context,
+	);
+	const names = listing
+		.split('\0')
+		.map(parseTreeEntry)
+		.filter((entry) => entry !== undefined)
+		.map((entry) => entry.object);
+	const args = ['cat-file', '--batch'];
+	// WHY no encoding: the batch is split by byte counts, so it stays a Buffer.
+	const result = spawnSync('git', [...GIT_PREFIX, ...args], {
+		cwd: context.cwd,
+		env: context.environment,
+		input: `${names.join('\n')}\n`,
+		maxBuffer: MAX_BUFFER,
+	});
+	assertGitStatus(result, args);
+	return splitBatch(result.stdout, names.length);
+}
+
+/**
+ * @param {string} field One `ls-tree -z` entry: `<mode> <type> <object>\t<path>`.
+ * @returns {{ object: string } | undefined} The entry where it is a regular
+ *   blob ending in `.md`.
+ */
+function parseTreeEntry(field) {
+	const match = /^(100644|100755) blob ([0-9a-f]+)\t(.*)$/s.exec(field);
+	return match !== null && match[3].endsWith('.md')
+		? { object: match[2] }
+		: undefined;
+}
+
+/**
+ * `cat-file --batch` prints `<object> blob <size>\n`, the blob's bytes, `\n`.
+ *
+ * @param {Buffer} output
+ * @param {number} count
+ * @returns {string[]}
+ */
+function splitBatch(output, count) {
+	/** @type {string[]} */
+	const texts = [];
+	let offset = 0;
+	for (let n = 0; n < count; n += 1) {
+		const end = output.indexOf(0x0a, offset);
+		const header = output.toString('utf8', offset, end).split(' ');
+		if (end === -1 || header[1] !== 'blob') {
+			throw new Error(`git cat-file --batch gave no blob: ${header.join(' ')}`);
+		}
+		const start = end + 1;
+		const size = Number(header[2]);
+		texts.push(output.toString('utf8', start, start + size));
+		offset = start + size + 1;
+	}
+	return texts;
+}
+
+/**
+ * @param {readonly string[]} args The arguments after git's own fixed options.
+ * @param {GitContext} context
+ * @returns {string} Git's standard output.
+ */
+function runGit(args, context) {
+	const result = spawnGit(args, context);
+	assertGitStatus(result, args);
+	return result.stdout;
+}
+
+/**
+ * @param {readonly string[]} args
+ * @param {GitContext} context
+ * @returns {import('node:child_process').SpawnSyncReturns<string>}
+ */
+function spawnGit(args, context) {
+	return spawnSync('git', [...GIT_PREFIX, ...args], {
+		cwd: context.cwd,
+		env: context.environment,
+		encoding: 'utf8',
+		maxBuffer: MAX_BUFFER,
+	});
+}
+
+/**
+ * A git call that fails — a status other than 0, or a signal — fails closed.
+ *
+ * @param {import('node:child_process').SpawnSyncReturns<string | Buffer>} result
+ * @param {readonly string[]} args
+ */
+function assertGitStatus(result, args) {
+	const isAnswer =
+		result.error === undefined && result.signal === null && result.status === 0;
+	if (!isAnswer) {
+		throw new Error(`git ${args.join(' ')} failed: ${describeFailure(result)}`);
+	}
+}
+
+/**
+ * @param {import('node:child_process').SpawnSyncReturns<string | Buffer>} result
+ * @returns {string} The first line of git's stderr; where it wrote none, what
+ *   spawnSync knows.
+ */
+function describeFailure(result) {
+	const stderrLine = firstLine(String(result.stderr ?? ''));
+	if (stderrLine !== '') {
+		return stderrLine;
+	}
+	// WHY the signal first: a call that overflows `maxBuffer` is killed and
+	// returns both its signal and an `ENOBUFS` error; the signal is the cause.
+	if (result.signal !== null) {
+		return `signal ${result.signal}`;
+	}
+	return result.error?.message ?? `exit status ${result.status}`;
+}
+
+/** @param {string} text */
+function printLine(text) {
+	process.stdout.write(`${escapeText(`lint-prose: ${text}`)}\n`);
+}
+
+/** @param {unknown} error */
+function printCouldNotRun(error) {
+	const message = String(
+		/** @type {{ message?: unknown }} */ (Object(error)).message,
+	);
+	process.stderr.write(
+		`${escapeText(`lint-prose: could not run: ${firstLine(message)}`)}\n`,
+	);
+}
+
+/**
+ * @param {string} text
+ * @returns {string}
+ */
+function firstLine(text) {
+	return text.split('\n')[0];
+}

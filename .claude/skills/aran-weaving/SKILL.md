@@ -121,9 +121,13 @@ Legacy source (READ-ONLY; copy, never modify):
 
 ## 5. Porting guidance (semantics-tracer sprint)
 
-Greenfield home: `src/lib/study-lenses/evaluators/tracers/semantics/` driving
-the shared engine `src/lib/study-lenses/languages/js/lib/engine/`
-(`evaluate(spec)`).
+Greenfield home: an evaluator of JavaScript, in its own folder under
+`src/lib/study-lenses/evaluators/javascript/` — the folder's name is settled at
+JavaScript's stage — on the sandboxed-worker engine, today at
+`src/lib/study-lenses/languages/js/lib/engine/` (`evaluate(spec)`,
+`bootstrap(workerSetup)`), in the deprecated `languages/` axis that new code
+does not import: the execution-handle library an evaluator builds on is a member
+of the package's `lib/` (`src/lib/study-lenses/contracts/evaluators/README.md`).
 
 - Main thread: port the instrument pipeline (I-9b situ), build + freeze the
   acyclic ast record at instrument time.

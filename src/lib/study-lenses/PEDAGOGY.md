@@ -109,6 +109,14 @@ them. A lens can therefore hold the separation whole — taking a program howeve
 its notation came to be written, by the learner or by a model, and showing the
 machine it runs on.
 
+As an example of the breadth this allows: a lens could take a learner's prose
+algorithm — their intent, written alone or with an LLM — and show it beside the
+target machine running the program made from it, stepped forwards and backwards,
+the learner marking the steps that are not what they expected, revising the
+prose and running again. A gap between the prose and the run may be the
+translation's and not the algorithm's, and when such a lens serves is the
+curriculum's to say.
+
 Delegating the notation follows mastery of it. Describing what a machine should
 do, and judging what it did, is a capacity built in large part by mastering a
 notation for those thoughts. Once it is built, abstraction lets the notation
@@ -122,14 +130,17 @@ that asks a model for a program is offered like any other.
 
 A further hypothesis, not a claim: small languages built for one concept, chosen
 for their closeness of mapping to one machine, can build computational thinking
-before or beside a general-purpose language, which is still reached. Its design
-rule: either a sub-language that shares the target's syntax and semantics, or a
-clearly different notation with explicit bridging to the target — never similar
-syntax with different semantics. The evidence favours the sub-language shape, as
-in Hedy and the teaching languages of _How to Design Programs_. Teaspoon
-languages are the nearest precedent for the form — tiny, learnable in minutes —
-and not for the content, which there is another discipline's. A language level
-in this package is something else and stays so: a guardrail over a notation
+before or beside a general-purpose language, which is still reached. That
+closeness is greatest in a [collapsing](#the-hypothesis), where a learner has
+fewest separate parts to connect: in Forth, learning to read the notation is
+learning the machine. The design rule for such languages: either a sub-language
+that shares the target's syntax and semantics, or a clearly different notation
+with explicit bridging to the target — never similar syntax with different
+semantics. The evidence favours the sub-language shape, as in Hedy and the
+teaching languages of _How to Design Programs_. Teaspoon languages are the
+nearest precedent for the form — tiny, learnable in minutes — and not for the
+content, which there is another discipline's. A language level in this package
+is something else and stays so: a guardrail over a notation
 ([the package README § Guardrails, not cages](./README.md#guardrails-not-cages)).
 
 The hypothesis is dropped for a concept if, at equal study time, learners who

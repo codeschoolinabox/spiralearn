@@ -80,8 +80,8 @@ shapes its subject.
   code, or refuses with a typed cause.
 - [`showing/`](./showing/README.md) — the crossing from canonical data to what a
   learner is shown: resolving a message, projecting a span through the text map,
-  reading the map the other way, and wrapping a run so that it delivers shown
-  events.
+  reading the map the other way, and wrapping a run so that its events arrive
+  shown.
 - [`utils/`](./utils/README.md) — the deep-object utilities: deep freeze, freeze
   in place, freeze except a named set, clone, clone-and-freeze, merge, equality,
   a plain-object test and a debounce — the package's own copy of the

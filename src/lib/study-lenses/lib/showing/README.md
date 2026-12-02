@@ -6,8 +6,9 @@ source, an event's label unworded; a module's own copy stays unworded until its
 build resolves it. This module holds the four functions that cross from there to
 the learner's side — wording a message, projecting a span, reading the text map
 the other way, and doing the first two to every event of a run — so that every
-embodiment module crosses in one way, and a lens is handed each place in both
-texts and converts none.
+embodiment module crosses in one way, and a lens is handed every place an
+embodiment publishes or a shown event carries in both texts, and converts none
+of them.
 
 It knows no language, no lens and nothing of the orchestrator: whoever owns the
 messages — an embodiment module, its language, a machine — hands it the
@@ -34,14 +35,18 @@ catalogs, the module its lexicon, and a build the pack and the text map.
   unit inside an identity pair, the pair's whole canonical span inside a
   translated one. It is how a lens goes from a learner's cursor to the canonical
   text, and from there to an entity through the embodiment's `byOffset`.
-- **`showEvents`** wraps the handle of a run so that what it delivers are
+- **`showEvents`** wraps the handle of a run so that its events arrive as
   **shown events**: each event's label resolved and, beside its span, that span
   projected — its `written` — with its canonical span, its ids, its diff and
-  everything else kept as the evaluator wrote them. The wrapped handle is the
-  same run: consuming it starts the run, cancelling it cancels the run, and it
-  settles when the run does. Whatever the evaluator's handle adds beside the
-  streaming handle — a control, an echo — is on the wrapped handle too, as the
-  evaluator made it.
+  everything else kept as the evaluator wrote them. It has two forms, and the
+  handle decides which. A handle that streams is wrapped so that the events it
+  delivers are shown, and the `events` of its result where it has them. A
+  **settle-only** handle — no iterator, its run's events listed on its result —
+  is wrapped so that its result's `events` are shown, and gains no iterator.
+  Either way the wrapped handle is the same run: consuming it starts the run,
+  cancelling it cancels the run, and it settles when the run does. Whatever the
+  evaluator's handle adds beside the evaluator kind's own — a control, an echo —
+  is on the wrapped handle too, as the evaluator made it.
 
 ## Who calls what
 
@@ -50,12 +55,15 @@ stage causes' framings, and `projectSpan` for every place it publishes — each
 static entity as its stage makes it, a stage cause, an element left untranslated
 — so that each carries its written span beside its canonical one. Each of its
 evaluations whose evaluator names a machine calls `showEvents` around the handle
-the evaluator answers with, once a lens runs it — a refusal handed on as it is;
-an evaluation that names none hands its result-only handle on unwrapped. A lens
-converts no span it is handed — every place it is handed is already in both
-texts — and calls `canonicalSpanAt` to go from a cursor to the canonical text.
-The orchestrator calls `resolveMessage` for the entries of a level's report, and
-`projectSpan` for each entry's own span.
+the evaluator answers with, once a lens runs it — a refusal handed on as it is.
+A handle with nothing to show is handed on unwrapped: the handle of an evaluator
+that names no machine, and a settle-only handle whose result has no `events` of
+its machine's events. A lens converts none of the places an embodiment publishes
+or a shown event carries — each is already in both texts. It calls
+`canonicalSpanAt` to go from a cursor to the canonical text, and `projectSpan`
+for a span a module keeps in its own facts beyond the entity header, which is
+promised no `written`. The orchestrator calls `resolveMessage` for the entries
+of a level's report, and `projectSpan` for each entry's own span.
 
 ## The showing context
 
@@ -77,25 +85,28 @@ wrapped handle's result carries them shown — each shown as a delivered event i
 in the result's own order — so that a run's record and its stream say the same
 thing of each event ([`types/shown-result.ts`](./types/shown-result.ts)). Every
 other member of a result is handed on untouched, and a result with no `events`
-is handed on whole.
+is handed on whole. That last case is a streaming handle's alone: a settle-only
+handle whose result has no `events` has nothing to show, and `showEvents` does
+not take it.
 
 ## What a wrapped handle carries through
 
-The streaming handle's own members — its iterator, its `then`, its `result`, its
-`cancel` — are the wrapper's. Every other member of the handle the evaluator
-answered with is on the wrapped handle as the evaluator made it
-([`types/wrapped-handle.ts`](./types/wrapped-handle.ts)): a lens that knows the
-evaluator calls its `fail`, or reads its echo, on the handle it was given. The
-wrapper shows nothing of them, and has no need to: an evaluator names a place
-only on its events ([the evaluator kind](../../contracts/evaluators/README.md),
-its rules).
+The evaluator kind's own members — `then`, `result` and `cancel`, and the
+iterator where the handle streams — are the wrapper's: a settle-only handle has
+no iterator before it is wrapped and none after. Every other member of the
+handle the evaluator answered with is on the wrapped handle as the evaluator
+made it ([`types/wrapped-handle.ts`](./types/wrapped-handle.ts)): a lens that
+knows the evaluator calls its `fail`, or reads its echo, on the handle it was
+given. The wrapper shows nothing of them, and has no need to: an evaluator names
+a place only on its events
+([the evaluator kind](../../contracts/evaluators/README.md), its rules).
 
 ## What crosses the boundary
 
-**In** — a message, an event stream's handle, a span or an offset; a showing
-context or a text map.
+**In** — a message, a run's handle, a span or an offset; a showing context or a
+text map.
 
-**Out** — a resolved message, a handle delivering shown events, a span, or a
+**Out** — a resolved message, a handle whose events arrive shown, a span, or a
 span or nothing.
 
 **Imports** — the message, map, notional-machine, evaluator, pack, features and
@@ -118,16 +129,17 @@ neither markup nor escaped.
 - **showing context** — what showing needs beside the thing shown: the code's
   human language, the owner's catalogs, the pack, the lexicon, the text map and
   the source as written.
-- **wrapped handle** — the handle `showEvents` returns: the evaluator's run,
-  delivering shown events, with whatever the evaluator's handle adds carried
-  through.
+- **wrapped handle** — the handle `showEvents` returns: the evaluator's run, its
+  events shown — delivered, listed on its result, or both — with whatever the
+  evaluator's handle adds carried through.
 - **shown result** — a run's result with its `events`, where it has them, shown.
 
 The shared words — message, slot, catalog, resolved message, span, text map,
-projecting, shown event, pack, lexicon and the seam — are their kinds':
-[message](../../contracts/message/README.md),
+projecting, shown event, streaming handle, settle-only handle, pack, lexicon and
+the seam — are their kinds': [message](../../contracts/message/README.md),
 [map](../../contracts/map/README.md),
 [notional machine](../../contracts/nm/README.md),
+[evaluator](../../contracts/evaluators/README.md),
 [pack](../../contracts/pack/README.md).
 
 ## Navigation

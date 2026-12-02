@@ -13,12 +13,12 @@ shared leaf. Ubiquitous language lives in
 [README.md § Shared leaves](./README.md#shared-leaves); typedefs live in
 `lib/shared/types.mjs` (the single typedef home for this folder — the changed
 file and the added line; the security trigger's typedef home names them through
-JSDoc imports, never redeclares them). It imports nothing from the governance
-checker, the security trigger, the merge check or the push coverage check; the
-governance checker and the security trigger import both its steps, and the merge
-check and the push coverage check its escape step, all one way. Its one import
-is the staged-format checker's parse of git's raw listing, one way, which
-imports nothing back.
+JSDoc imports, never redeclares them). It imports nothing from a context that
+imports it. The governance checker and the security trigger import both its
+steps, one way. The merge check, the push coverage check, the oracle's worktree
+lines, the worktree commands, the provenance check and the prose lint import its
+escape step, one way. Its one import is the staged-format checker's parse of
+git's raw listing, one way, which imports nothing back.
 
 ### Constraints
 
@@ -1712,3 +1712,82 @@ flowchart TD
   not bind.
 - Fixing a flagged line: the check names it; the agent who touches the file
   rewrites it.
+
+## Prose lint
+
+Bounded context: how long the sentences a change adds to Markdown files are —
+never whether they read well. Ubiquitous language and boundary live in
+[README.md § Prose lint](./README.md#prose-lint); typedefs live in
+`lib/lint-prose/types.mjs`. Git calls run in the merge check's isolated
+environment, from `lib/ci-act/isolate-git-environment.mjs`, one way; every line
+printed passes through the escape step, `lib/shared/escape-text.mjs`
+([§ Shared leaves](#shared-leaves)), one way.
+
+### Phases
+
+The entry catches every error it did not expect and exits 2.
+
+1. **Read** — pure: the arguments become the base as given and the paths, or a
+   refusal, exit 3 (`lib/lint-prose/parse-lint-arguments.mjs`).
+2. **Admit** — the entry refuses a path naming no regular file, and a base git
+   cannot resolve to a commit, exit 3; the base is resolved once to its full
+   object name, which every later git call names. A git call that fails
+   otherwise is exit 2.
+3. **Read the base** — the entry lists the base commit's tree and reads every
+   `.md` blob in it.
+4. **Existing** — pure: each base blob's text into its sentences
+   (`lib/lint-prose/extract-sentences.mjs`), gathered into one set of texts.
+5. **Read the files** — each given path's working-tree file, as UTF-8.
+6. **Added** — pure: each file's text into the sentences the set does not hold
+   (`lib/lint-prose/find-added-sentences.mjs`).
+7. **Judge** — pure: the added sentences into findings, by their word counts
+   (`lib/lint-prose/judge-sentences.mjs`).
+8. **Report** — pure: the findings into the lines printed
+   (`lib/lint-prose/render-report.mjs`); exit 1 where a finding blocks, else 0.
+
+### Data flow
+
+```mermaid
+flowchart TD
+    A[arguments] -->|parse, pure| I{invocation}
+    I -->|no path, a bad path or option| X3[refused, exit 3]
+    I -->|base as given and paths; stat each path, resolve the base to a commit, isolated git env| B[the base's full object name and paths]
+    B -->|a path naming no regular file, a base that is no commit| X3
+    B -->|ls-tree and cat-file, isolated git env| T[base .md texts]
+    T -->|a git call failed| X2[could not run, exit 2]
+    T -->|extract, pure| E[existing sentence texts]
+    B -->|read from the working tree| F[each file's text]
+    F -->|find added, pure, against the existing texts| S[added sentences per file]
+    E --> S
+    S -->|judge, pure: over 30 warn, over 45 block| J[findings]
+    J -->|render, pure| R[finding lines, then the total]
+    R -->|a finding blocks| X1[exit 1]
+    R -->|none blocks| X0[exit 0]
+```
+
+The diagram draws the data path only.
+
+### Constraints
+
+- Pure layer: the arguments, the sentences, the added sentences, the findings
+  and the report read their arguments only. One extraction serves both the base
+  and the files, so a sentence the change leaves alone matches itself, unless a
+  new neighbour joins it (README § Prose lint, Stated limits).
+- A sentence is matched on its text alone, never its file or line: a move, a
+  rename or a prettier reflow adds no sentence.
+- The thresholds, 30 and 45, and the opening's length, eight words, are frozen
+  data in `lib/lint-prose/lint-settings.mjs`, which the Judge and the Report
+  read, one way; the total line prints the thresholds from there.
+- Only the extraction reads Markdown: each sentence carries its words, so the
+  Judge counts them and the Report quotes the opening the Judge took, neither
+  reading a code span again.
+- Read-only: no write, no git call that writes.
+- Exit codes: 0 pass or warn, 1 block, 2 could not run, 3 refused; set, never
+  forced.
+
+### Out of scope
+
+- The prose rule itself, and every quality but length — a reviewer's.
+- Running on its own: the static gate and the author's pre-review sweep run it
+  on the author's files; no git hook, merge check or CI step does.
+- `.mdx` files, tables, headings and frontmatter.

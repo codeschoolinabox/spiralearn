@@ -24,6 +24,7 @@ repo. Nothing here ships with the Docusaurus site build.
 | `remove-worktree.mjs`       | Agent worktrees: removes a clean, merged agent worktree, never `--force`; the branch stays                                                                               | `npm run worktree:remove -- <branch>`                                         |
 | `pre-push-coverage.mjs`     | Push coverage check: lists each commit a push would carry that the human must see: unreadable settings lines, merges, trigger hits at `off`, every `diff` or `trace` one | `npm run check:push-coverage`                                                 |
 | `check-provenance.mjs`      | Provenance check: lists the task references module docs and code still hold, by file and kind                                                                            | `npm run check:provenance`                                                    |
+| `lint-prose.mjs`            | Prose lint: warns on each sentence a change adds over 30 words, and blocks on one over 45                                                                                | `npm run lint:prose -- <file.md>...`                                          |
 | `context-gauge.mjs`         | Context gauge: a UserPromptSubmit hook's command that prints the handoff notice once the session's context size reaches its bound, 600,000 tokens                        | `npm run context:gauge` (by hand; the hook's registration runs `node`)        |
 
 One more entry point has no npm script:
@@ -44,19 +45,20 @@ escape step every line those contexts print passes through
 (`lib/shared/escape-text.mjs`), and the unified-diff reading
 (`lib/shared/parse-unified-diff.mjs`), which turns one git diff's raw listing
 and patch into the changed files and their added lines. The governance checker
-and the security trigger import both; the merge check and the push coverage
-check import the escape step; all one way. The unified-diff reading uses the
-staged-format checker's parse of git's raw listing, which imports nothing back.
-Sketch: [DOCS.md § Shared leaves](./DOCS.md#shared-leaves).
+and the security trigger import both; the merge check, the push coverage check,
+the oracle's worktree lines, the worktree commands, the provenance check and the
+prose lint import the escape step; all one way. The unified-diff reading uses
+the staged-format checker's parse of git's raw listing, which imports nothing
+back. Sketch: [DOCS.md § Shared leaves](./DOCS.md#shared-leaves).
 
 ### Ubiquitous language
 
-- **escape** — the one step every line of their own that the governance checker,
-  the security trigger, the merge check and the push coverage check print passes
-  through (a merge step's output, which streams through the merge check, is not
-  its own): a character that moves a terminal's cursor, reorders what it shows,
-  hides text or ends a line prints as `\u{<hex>}` instead — its code point in
-  lowercase hexadecimal, no padding.
+- **escape** — the one step that every line a context importing it (§ Shared
+  leaves, above) prints of its own passes through; of the oracle's lines, only
+  its worktree lines do. A merge step's output, which streams through the merge
+  check, is not the merge check's own. Escaped, a character that moves a
+  terminal's cursor, reorders what it shows, hides text or ends a line prints as
+  `\u{<hex>}` instead: its code point in lowercase hexadecimal, no padding.
 - **raw listing** and **patch** — the same plumbing diff, run once for each: the
   NUL-delimited listing of its changed paths, each with both sides' modes and
   object names; and its unified patch, without context lines, every object name
@@ -2307,4 +2309,108 @@ values in a `tests/` folder beside them in `lib/check-provenance/`, beside
 property tests written with fast-check; the entry as a child process in a
 throwaway repository, `scripts/tests/check-provenance.test.ts`; the merge
 check's provenance refusal beside its other process tests. Run with
+`npm run test:unit scripts/`.
+
+## Prose lint
+
+The lint that holds new prose to a sentence length. It reads the Markdown files
+it is given and judges only the sentences they add. A sentence over 30 words
+warns; one over 45 words blocks. A sentence the base already holds is never
+judged, so an existing long sentence blocks only where the change edits it or a
+new neighbour joins it (§ Stated limits). Sketch:
+[DOCS.md § Prose lint](./DOCS.md#prose-lint).
+
+### Ubiquitous language
+
+- **base** — the commit the change is measured against: `HEAD` unless
+  `--base <rev>` names another.
+- **passage** — one run of text a sentence cannot cross: a paragraph, a list
+  item with its continuation lines, or a blockquote paragraph. A blank line ends
+  a passage, and so does a line opening with a list marker, at any indent.
+  Headings, table rows, code fences with their contents, HTML comments, `:::`
+  lines and frontmatter are no passage, and hold no sentence.
+- **sentence** — a run of a passage's text, read after its markers are dropped
+  and its whitespace runs, line breaks included, are made one space. It ends at
+  `.`, `?` or `!` followed by a space and a capital `A`–`Z`, a backtick, `(` or
+  `[`, or one of `"`, `'`, `“`, `‘`. A closing bracket or quote between the mark
+  and the space stays in the sentence. The passage's end also ends one. It does
+  not end after `e.g.`, `i.e.`, `vs.` or `cf.`, after a `.` ending a run of
+  digits and dots that directly follows `§` and a space (`§ 2.`, `§ 0.2.`), nor
+  inside a code span. The markers dropped are emphasis markers outside code
+  spans, list and blockquote markers, and a link's brackets and target, so
+  `[text](target)` reads as `text`; code spans, backticks included, stay. A
+  backtick with no closing run of the same length in its passage opens no code
+  span. The exact rule: `lib/lint-prose/extract-sentences.mjs`'s JSDoc.
+- **word** — a whitespace-separated token of a sentence holding a letter or a
+  digit. A code span, with any characters joined to it without a space, is one
+  word, whatever it holds; a dash alone is none. The extraction alone finds a
+  sentence's words; the judging and the report read them as given.
+- **existing sentence** — a sentence of any `.md` file in the base commit's
+  tree, under any path. A sentence moved between files, or reflowed by prettier,
+  is still an existing sentence.
+- **added sentence** — a sentence of a given file whose text no existing
+  sentence has. An edited sentence is an added one.
+- **finding** — an added sentence over 30 words, with its file, the line where
+  it starts, its word count and its level: **warn** above 30 words, **block**
+  above 45.
+
+### Boundary
+
+- Reads the given files from the working tree, and every `.md` blob of the base
+  commit through git's plumbing, in the merge check's isolated environment;
+  writes nothing.
+- Judges length only. Whether a sentence is clear, puts its claim first or uses
+  the glossary's terms is a reviewer's call.
+
+### Output
+
+On stdout, every line through the escape step of
+[§ Shared leaves](#shared-leaves), each opening `lint-prose:` and a space:
+
+- one line per finding, in the order the files were given, then by line:
+  `<path>:<line>: <warn|block>: <n> words: <the sentence's first eight words>…`;
+- then one total line:
+  `<b> block, <w> warn in <f> files (warn above 30 words, block above 45)`.
+
+A refusal goes to stdout; the cause of exit 2 to stderr.
+
+### Exit
+
+- `0` — no finding blocks; warnings may be printed.
+- `1` — at least one finding blocks.
+- `2` — the command could not run.
+- `3` — refused: no path given, a path that does not end in `.md` or names no
+  regular file, an unknown option, `--base` with no rev after it, given twice or
+  followed by a rev starting with `-`, or a base that is not a commit.
+
+### Running
+
+`npm run lint:prose -- [--base <rev>] [--] <file.md>...`
+(`node scripts/lint-prose.mjs`), from a worktree's top level, each path relative
+to it.
+
+### Stated limits
+
+- A sentence inside a table row, a heading or frontmatter (a skill's
+  `description` included) is not judged; an `.mdx` path is refused (§ Exit),
+  never judged.
+- An abbreviation other than the four listed, followed by a space and a capital
+  (`Dr. Smith`), ends a sentence there, so a count can run short.
+- A sentence ending before anything but a capital `A`–`Z`, a backtick, `(`, `[`
+  or an opening quote — a lowercase word, a digit, a `§`, another capital, a
+  dash — is read as one sentence with the next, so a count can run long.
+- A repository with no commit has no base: the lint refuses it (§ Exit, a base
+  that is not a commit).
+- A new sentence that opens with anything a sentence end does not admit (above)
+  joins the sentence before it. The joined run is an added sentence, so an
+  untouched long sentence beside it is judged with it.
+- A sentence copied word for word from any base `.md` file counts as existing,
+  even where the copy is new.
+
+### Tests
+
+The pure steps — the arguments, the sentences, the added sentences, the judging
+and the report — are tested with injected values, beside property tests written
+with fast-check, in a `tests/` folder in `lib/lint-prose/`. The entry is tested
+as a child process in a throwaway repository, in `scripts/tests/`. Run with
 `npm run test:unit scripts/`.

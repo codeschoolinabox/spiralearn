@@ -1,12 +1,13 @@
 # showing
 
-What turns canonical data into what a learner is shown. Every span an embodiment
-stores and everything an evaluator emits is canonical: spans in the canonical
+What turns canonical data into what a learner is shown. What a module's stages
+derive and everything an evaluator emits is canonical: spans in the canonical
 source, an event's label unworded; a module's own copy stays unworded until its
 build resolves it. This module holds the four functions that cross from there to
 the learner's side — wording a message, projecting a span, reading the text map
 the other way, and doing the first two to every event of a run — so that every
-embodiment module and every lens crosses in one way.
+embodiment module crosses in one way, and a lens is handed each place in both
+texts and converts none.
 
 It knows no language, no lens and nothing of the orchestrator: whoever owns the
 messages — an embodiment module, its language, a machine — hands it the
@@ -16,13 +17,14 @@ catalogs, the module its lexicon, and a build the pack and the text map.
 
 - **`resolveMessage`** words one message: a
   [message](../../contracts/message/README.md) and a showing context in, a
-  resolved message out — the same id and slots, with the text a learner reads
-  and the human language that text is in. The template comes from the owner's
+  resolved message out — the same id, its slots, the text a learner reads and
+  the human language that text is in. The template comes from the owner's
   catalog in the code's human language, or from the owner's English catalog
   where that one lacks the message; a builtin or keyword slot is worded through
   the pack, or through the lexicon in English or where the pack lacks it; a name
   or a value is kept as written; a span slot is worded as the written text it
-  projects onto.
+  projects onto, and comes back carrying that written span beside its canonical
+  one.
 - **`projectSpan`** turns a span of the canonical source into the span of what
   the learner wrote, through the [text map](../../contracts/map/README.md):
   exact inside an identity pair, widened to the pair's whole written span inside
@@ -33,22 +35,27 @@ catalogs, the module its lexicon, and a build the pack and the text map.
   translated one. It is how a lens goes from a learner's cursor to the canonical
   text, and from there to an entity through the embodiment's `byOffset`.
 - **`showEvents`** wraps the handle of a run so that what it delivers are
-  **shown events**: each event's label resolved and its own span projected, its
-  ids, its diff and everything else kept as the evaluator wrote them. The
-  wrapped handle is the same run: consuming it starts the run, cancelling it
-  cancels the run, and it settles when the run does.
+  **shown events**: each event's label resolved and, beside its span, that span
+  projected — its `written` — with its canonical span, its ids, its diff and
+  everything else kept as the evaluator wrote them. The wrapped handle is the
+  same run: consuming it starts the run, cancelling it cancels the run, and it
+  settles when the run does. Whatever the evaluator's handle adds beside the
+  streaming handle — a control, an echo — is on the wrapped handle too, as the
+  evaluator made it.
 
 ## Who calls what
 
 An embodiment module's build calls `resolveMessage` for its phase labels and its
-stage causes' framings, and each of its evaluations whose evaluator names a
-machine calls `showEvents` around the handle the evaluator answers with, once a
-lens runs it — a refusal handed on as it is; an evaluation that names none hands
-its result-only handle on unwrapped. A lens calls `projectSpan` before it draws
-a canonical span — an entity's, reached by an event's id or through the facts,
-or a resolved message's span slot — and `canonicalSpanAt` to go from a cursor to
-the canonical text. The orchestrator calls `resolveMessage` for the entries of a
-level's report.
+stage causes' framings, and `projectSpan` for every place it publishes — each
+static entity as its stage makes it, a stage cause, an element left untranslated
+— so that each carries its written span beside its canonical one. Each of its
+evaluations whose evaluator names a machine calls `showEvents` around the handle
+the evaluator answers with, once a lens runs it — a refusal handed on as it is;
+an evaluation that names none hands its result-only handle on unwrapped. A lens
+converts no span it is handed — every place it is handed is already in both
+texts — and calls `canonicalSpanAt` to go from a cursor to the canonical text.
+The orchestrator calls `resolveMessage` for the entries of a level's report, and
+`projectSpan` for each entry's own span.
 
 ## The showing context
 
@@ -67,11 +74,21 @@ whose events it shows, since each owner has its own catalogs.
 
 A result is its evaluator's own type. Where it carries the run's `events`, the
 wrapped handle's result carries them shown — each shown as a delivered event is,
-in the result's own order — so that a run's record and its stream are in one
-span currency ([`types/shown-result.ts`](./types/shown-result.ts)). Every other
-member of a result is handed on untouched, and a result with no `events` is
-handed on whole. What a wrapped handle offers is the streaming handle: members a
-particular evaluator's handle adds beside it are not carried through.
+in the result's own order — so that a run's record and its stream say the same
+thing of each event ([`types/shown-result.ts`](./types/shown-result.ts)). Every
+other member of a result is handed on untouched, and a result with no `events`
+is handed on whole.
+
+## What a wrapped handle carries through
+
+The streaming handle's own members — its iterator, its `then`, its `result`, its
+`cancel` — are the wrapper's. Every other member of the handle the evaluator
+answered with is on the wrapped handle as the evaluator made it
+([`types/wrapped-handle.ts`](./types/wrapped-handle.ts)): a lens that knows the
+evaluator calls its `fail`, or reads its echo, on the handle it was given. The
+wrapper shows nothing of them, and has no need to: an evaluator names a place
+only on its events ([the evaluator kind](../../contracts/evaluators/README.md),
+its rules).
 
 ## What crosses the boundary
 
@@ -102,7 +119,8 @@ neither markup nor escaped.
   human language, the owner's catalogs, the pack, the lexicon, the text map and
   the source as written.
 - **wrapped handle** — the handle `showEvents` returns: the evaluator's run,
-  delivering shown events.
+  delivering shown events, with whatever the evaluator's handle adds carried
+  through.
 - **shown result** — a run's result with its `events`, where it has them, shown.
 
 The shared words — message, slot, catalog, resolved message, span, text map,

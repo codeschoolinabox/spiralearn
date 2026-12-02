@@ -1,13 +1,12 @@
 import type { Execution } from '../../contracts/evaluators/types.js';
-import type { MachineEvent, ShownEvent } from '../../contracts/nm/types.js';
+import type { MachineEvent } from '../../contracts/nm/types.js';
 
 import type ShowingContext from './types/showing-context.js';
-import type ShownResult from './types/shown-result.js';
+import type WrappedHandle from './types/wrapped-handle.js';
 
-/** Wraps a run's handle so that it delivers shown events: each label resolved, each event's own span projected. */
-export default function showEvents<TEvent extends MachineEvent, TResult>(
-	_handle: Execution<TEvent, TResult>,
-	_context: ShowingContext,
-): Execution<ShownEvent<TEvent>, ShownResult<TResult>> {
+/** Wraps a run's handle so that it delivers shown events — each label resolved, each event's written span added — and carries through what the handle adds beside the streaming handle. */
+export default function showEvents<
+	THandle extends Execution<MachineEvent, unknown>,
+>(_handle: THandle, _context: ShowingContext): WrappedHandle<THandle> {
 	throw new Error('showEvents: not implemented');
 }

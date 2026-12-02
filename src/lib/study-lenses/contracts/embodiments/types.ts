@@ -216,8 +216,9 @@ export type Evaluation<
  * envelope: the orchestrator carries it sealed and never reads it; a consumer
  * opens it only through the module's guard, re-narrowing on every read that
  * crosses a function boundary. `evaluations` holds one entry per evaluator
- * that accepted the program — none for one whose applicability rejected it
- * or threw. `features` is the program's features list.
+ * the module offers that accepted the program — none for one whose
+ * applicability rejected it or threw, and none for an evaluator of its
+ * language the module does not offer. `features` is the program's features list.
  *
  * `pack` and `posture` are the ones the build was handed — `posture` `error`
  * where none was — so that whoever holds an embodiment can build again in the

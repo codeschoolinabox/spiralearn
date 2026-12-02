@@ -3,9 +3,9 @@
 A second module of `minimal`, and the smallest one the embodiment contract
 admits: it shows a program's text and reads nothing of it. It declares the
 extension `minimal`, as the `minimal` module does. It exists so that the
-contract's conformance suite is proven against a module that offers no
-evaluator, names no notional machine and declares no program type — which is
-what a language with no evaluation is.
+contract's conformance suite is proven against a module that offers no evaluator
+and names no notional machine — as a module of a language with no evaluator
+does, and as this one does by offering none of its language's two.
 
 No DOCS.md: no data crosses this module's files.
 

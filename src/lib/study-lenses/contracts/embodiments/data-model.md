@@ -151,8 +151,8 @@ obligation.
   without re-reading the source.
 - **The evaluations are this program's.** Each is closed over the program value
   the module made from this snippet's canonical source, and each `initialState`
-  is the state a run of that program starts from. (Checked, for the accepted
-  set.)
+  is the state a run of that program starts from. (Checked: of the evaluators
+  the module offers, exactly those that accepted.)
 - **A verdict is beside an embodiment, never on it.** What a level answered
   about an embodiment is the orchestrator's session state, held with the
   reference of the embodiment it was answered for, and stale the moment another

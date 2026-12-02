@@ -54,8 +54,8 @@ type Evaluator<
   emits, or `null` for an evaluator that emits none and only settles. Several
   evaluators may name one machine.
 - **applicability** — pure and synchronous over the same program value main
-  serves, and it never runs the program; an embodiment module calls it at build,
-  and offers on the embodiment only the evaluators that accepted.
+  serves, and it never runs the program; a module that offers the evaluator
+  calls it at build, and carries an evaluation of it only where it accepted.
 - **main** — given the program value and a filtering configuration, returns the
   evaluator's handle — or a structured refusal, never a throw at the learner. A
   typed synchronous boundary throw and creation-error-as-data remain legal

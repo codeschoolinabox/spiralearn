@@ -14,12 +14,12 @@ import type { BuildInput, EmbodimentModule } from '../types.js';
  * the module's guard must reject. `isBuilt` is the brand's guard, handed in
  * because a factory imports only contracts; `freezeExceptions` are the
  * objects the module holds but does not own, where the freeze stops.
- * `evaluators` are the language's evaluators the module offers from, by name
+ * `evaluators` are the evaluators the module offers, by name
  * with their applicability — empty for a module that offers none. `project`
  * is the function that projects a canonical span through a text map, handed
  * in for the same reason, so that each `written` is checked against its
  * `span`. `throwing` are inputs on which a named evaluator's applicability
- * throws — empty where the module's language has no such evaluator.
+ * throws — empty where the module offers no such evaluator.
  */
 type EmbodimentModuleCases = {
 	readonly open: ReadonlyArray<BuildInput>;

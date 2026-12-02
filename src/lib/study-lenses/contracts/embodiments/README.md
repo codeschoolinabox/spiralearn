@@ -209,7 +209,7 @@ nothing else:
   module's guard, and re-narrowed on every read that crosses a function
   boundary. A guard is per module: two modules of one language recognise their
   own facts and reject each other's;
-- **the evaluations** — one for each of the language's evaluators whose
+- **the evaluations** — one for each evaluator the module offers whose
   applicability accepted the program, lazy (below);
 - **the features** — the [features list](../features/README.md) of the program:
   what a coverage check reads, and part of what a level's judgement reads;
@@ -242,7 +242,7 @@ machine vocabulary.
 ## Evaluations
 
 `build` is pure and always settles, so evaluation is **lazy**: for each
-evaluator of the language whose applicability accepted the program, the
+evaluator the module offers whose applicability accepted the program, the
 embodiment carries an **evaluation** — the run, closed over the program, not yet
 started. An evaluation names its evaluator and the
 [notional machine](../nm/README.md) that evaluator emits, and carries two
@@ -263,15 +263,17 @@ things:
   fit: from its static stages where it has them, structure holding no values;
   empty where it has none. It is `null` where the evaluation names no machine.
 
-A module calls each evaluator's applicability once per build, over the program
-value its language declares, and offers only those that accepted. An evaluator
-whose applicability throws is not offered, and the build still settles. A
-language with no evaluator conforms: its module offers none, names no machine
-and declares no program type. An evaluation's types beyond this envelope are its
-machine's and its evaluator's; a lens that draws a machine checks the machine
-the evaluation names and asserts the evaluation to that machine's types — the
-one type assertion the contract leaves to a consumer, since no type ties a
-machine id to its types.
+Which of its language's evaluators a module offers is the module's own — all of
+them, some or none. A module calls the applicability of each evaluator it offers
+once per build, over the program value its language declares, and carries an
+evaluation for only those that accepted. An evaluator whose applicability throws
+is not offered, and the build still settles. A module that offers no evaluator
+conforms — its language has none, or it offers none of its language's: it then
+names no machine. An evaluation's types beyond this envelope are its machine's
+and its evaluator's; a lens that draws a machine checks the machine the
+evaluation names and asserts the evaluation to that machine's types — the one
+type assertion the contract leaves to a consumer, since no type ties a machine
+id to its types.
 
 ## The join contract
 
@@ -321,14 +323,15 @@ What every language's module is held to, in the present tense:
     inside the source as written, and is that `span` projected through the
     embodiment's map; a span a module keeps in its facts beyond the entity
     header is the module's.
-11. **Evaluations are the accepted ones, and inert.** An evaluation is offered
-    exactly where its evaluator's applicability accepted the program — one whose
-    applicability rejected it or threw is not offered, and the build settles
-    either way; none runs before its handle is consumed; the events its handle
-    delivers, and those of the result it settles with, are shown events,
-    resolved in the snippet's `hl`, each span with its `written` beside it; what
-    the evaluator's handle adds beside the streaming handle is on the handle
-    `run` answers with; each evaluation carries its machine's initial state.
+11. **Evaluations are the accepted ones, and inert.** Of the evaluators a module
+    offers, an evaluation is offered exactly where its evaluator's applicability
+    accepted the program — one whose applicability rejected it or threw is not
+    offered, and the build settles either way; none runs before its handle is
+    consumed; the events its handle delivers, and those of the result it settles
+    with, are shown events, resolved in the snippet's `hl`, each span with its
+    `written` beside it; what the evaluator's handle adds beside the streaming
+    handle is on the handle `run` answers with; each evaluation carries its
+    machine's initial state.
 12. **Level-blind, and consumer-blind.** A module imports its own language's
     evaluators, to offer them, the notional machines those evaluators emit, to
     word their events, and that language's program type; it imports no lens, no
@@ -377,9 +380,10 @@ other. The factory awaits `build`, so one body serves a direct and a promised
 build alike. It has a case for a module that offers no evaluator. A factory
 imports only contracts, so a module's tests hand it what only the member
 reaches: the brand's guard, the function that projects a span — with which the
-suite checks that each `written` is its `span` projected — and, where the
-module's language has an evaluator whose applicability throws, the inputs it
-throws on.
+suite checks that each `written` is its `span` projected — the evaluators the
+module offers, with their applicability, none for a module that offers none,
+against which clause 11 is checked; and, where the module offers an evaluator
+whose applicability throws, the inputs it throws on.
 
 What the suite cannot check is said so here: the phase order's monotonicity;
 that published copy carries no machine vocabulary; that nothing in the facts or

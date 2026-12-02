@@ -130,7 +130,8 @@ flowchart TD
 - **All translation is finished before a lens sees anything.** Learner copy is
   resolved into the code HL in the build; an evaluation's events are translated
   between the evaluator and the lens. No lens translates a program between human
-  languages, and none is trusted to.
+  languages, and none is trusted to. Every place a lens is handed carries its
+  span in both texts, so no lens converts one.
 - **One parse truth for judgement.** A level reads the embodiment — its
   features, its canonical source, its module's facts through the guard — and
   never reads the source again.

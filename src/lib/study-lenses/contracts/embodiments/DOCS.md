@@ -40,11 +40,11 @@ build input, and the package sketch draws it.
    list, and the barring edge or none.
 
 3. **Offer** (the module's; sync, pure) — the module makes its language's
-   program value and asks each of the language's evaluators its applicability;
-   for each that accepts, it closes an evaluation over the program and derives
-   the state a run starts from; one that rejects, or throws, is not offered. No
-   level is asked anything. Input: the canonical source and the facts. Output:
-   the evaluations.
+   program value and asks each evaluator it offers — of its language's, all,
+   some or none — its applicability; for each that accepts, it closes an
+   evaluation over the program and derives the state a run starts from; one that
+   rejects, or throws, is not offered. No level is asked anything. Input: the
+   canonical source and the facts. Output: the evaluations.
 
 4. **Seal** (the module's; sync) — the module resolves its phase labels and its
    cause's framing in the snippet's human language, assembles the embodiment
@@ -70,7 +70,7 @@ flowchart TD
     SHN["shown events<br/>(labels resolved · each span with its written place · the handle's extras carried)"]
     INP -->|"canonicalize, pure — a failure is a stage cause, and the written text stands in"| CAN
     CAN -->|"derive — direct or behind a promise; never throws, never rejects; a failed stage sets the barring edge"| DER
-    DER -->|"offer — each evaluator's applicability, sync, pure; no level asked"| EVA
+    DER -->|"offer — each offered evaluator's applicability, sync, pure; no level asked"| EVA
     INP -->|"carried as handed"| EMB
     CAN --> EMB
     DER -->|"copy resolved in the snippet's human language"| EMB

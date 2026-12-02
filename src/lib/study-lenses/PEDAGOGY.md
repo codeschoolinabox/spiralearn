@@ -113,9 +113,9 @@ As an example of the breadth this allows: a lens could take a learner's prose
 algorithm — their intent, written alone or with an LLM — and show it beside the
 target machine running the program made from it, stepped forwards and backwards,
 the learner marking the steps that are not what they expected, revising the
-prose and running again. A gap between the prose and the run may be the
-translation's and not the algorithm's, and when such a lens serves is the
-curriculum's to say.
+prose and running again. A gap between the prose and the run may be the model's,
+in writing the program, and not the algorithm's, and when such a lens serves is
+the curriculum's to say.
 
 Delegating the notation follows mastery of it. Describing what a machine should
 do, and judging what it did, is a capacity built in large part by mastering a

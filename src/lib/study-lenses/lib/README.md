@@ -30,7 +30,8 @@ prints a count per region, zero for `contracts`). What a leaf knows is not the
 test: nothing here knows lifecycle phases, levels or lenses —
 `embodiment-brand/` knows only the embodiment's type — and nothing here knows a
 language either: the layout puts every leaf that knows one under that language
-([`../languages/<id>/lib/`](../languages/README.md)); that is a description of
+(`evaluators/<language>/lib/`, or, while a language is left there,
+[`../languages/<id>/lib/`](../languages/README.md)); that is a description of
 the members, not a bar at the door. A `lib/` holds plain TypeScript and no
 React: a shared React component lives in a `components/` shelf its importers
 reach, its core logic in plain TypeScript tested apart from its view

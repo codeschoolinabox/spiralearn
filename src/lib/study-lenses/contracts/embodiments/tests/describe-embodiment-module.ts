@@ -13,9 +13,9 @@ import type { BuildInput, EmbodimentModule } from '../types.js';
  * `directory` is the module's own directory, as its tests find it from where
  * they sit — `new URL('..', import.meta.url)` from its `tests/` — never typed
  * out: the suite reads the module's id off that directory's path below the
- * package's axis `embodiments/`, its folders joined by `:`, and checks the
- * module's `id` is
- * it. `open` are inputs every stage of the module reads; `barred` are inputs one
+ * package's axis `embodiments/`, its folders joined by `:`, and checks that
+ * the module's `id` is it. `open` are inputs every stage of the module reads;
+ * `barred` are inputs one
  * of its stages fails on; `foreign` are facts values of other modules, which
  * the module's guard must reject. `isBuilt` is the brand's guard, handed in
  * because a factory imports only contracts; `freezeExceptions` are the

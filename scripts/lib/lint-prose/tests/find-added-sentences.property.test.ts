@@ -35,7 +35,7 @@ const MARKDOWN = fc.string({
 });
 
 describe('findAddedSentences', () => {
-	it.skip('a text against its own sentences adds nothing', () => {
+	it('a text against its own sentences adds nothing', () => {
 		fc.assert(
 			fc.property(MARKDOWN, (text) => {
 				const existing = new Set(extractSentences(text).map((s) => s.text));
@@ -44,7 +44,7 @@ describe('findAddedSentences', () => {
 		);
 	});
 
-	it.skip('against an empty set, every sentence is added', () => {
+	it('against an empty set, every sentence is added', () => {
 		fc.assert(
 			fc.property(MARKDOWN, (text) => {
 				expect(findAddedSentences(text, new Set())).toEqual(
@@ -54,7 +54,7 @@ describe('findAddedSentences', () => {
 		);
 	});
 
-	it.skip('what is added is the sentences whose text the set lacks', () => {
+	it('what is added is the sentences whose text the set lacks', () => {
 		fc.assert(
 			fc.property(MARKDOWN, MARKDOWN, (text, existingTexts) => {
 				const existing = new Set(

@@ -10,11 +10,15 @@
  * @typedef {import('./types.mjs').Sentence} Sentence
  */
 
+import extractSentences from './extract-sentences.mjs';
+
 /**
- * @param {string} _text A given file's text, whole.
- * @param {ReadonlySet<string>} _existing The base's sentence texts.
+ * @param {string} text A given file's text, whole.
+ * @param {ReadonlySet<string>} existing The base's sentence texts.
  * @returns {Sentence[]}
  */
-export default function findAddedSentences(_text, _existing) {
-	throw new Error('findAddedSentences: not implemented');
+export default function findAddedSentences(text, existing) {
+	return extractSentences(text).filter(
+		(sentence) => !existing.has(sentence.text),
+	);
 }

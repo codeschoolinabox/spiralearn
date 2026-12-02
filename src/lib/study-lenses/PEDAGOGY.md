@@ -398,7 +398,7 @@ From base to top:
 2. Lenses & defaults — this package's lens kit
 3. Path generation — an automatic recommender's territory
 4. Manual recommendations (the lens a host opens the session on, and the host's
-   layer of lens configuration)
+   layers of lens configuration)
 5. Manually crafted paths — curricular scope, not snippet scope
 6. Monitored learning — LMS-owned
 
@@ -446,7 +446,9 @@ describing, predicting, or designing what lives there.
 
 V and F are the curriculum's two personae, the package's two hats: V the
 Vibetoader (🎨), grounded in the user; F the Frogrammer (🔬), grounded in the
-notional machine.
+notional machine. "Twinning" in the table is the curriculum's verb — holding a
+working copy of a user, or of a machine, in one's head — and not the package's
+machine twin or user twin.
 
 | Tier                       | Speak (linguistic register)                                                                                                              | Who works it                                   |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |

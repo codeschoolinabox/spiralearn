@@ -123,11 +123,11 @@ anywhere**: a low floor, a high ceiling, and wide walls between them.
   instead of passing it. They need each step outward to be theirs to take and
   theirs to undo: no step is a graduation, and none locks behind them.
 - **The ceiling — the language itself.** They want the machine as the language's
-  specification describes it: every phase, every event an evaluator emits, a
-  heavier evaluator where a lighter one hides a step, the state a notional
-  machine folds its events into. They need nothing held back and nothing
-  simplified on their behalf; how high the ceiling is, is set by the evaluators
-  a language has and the lenses that offer them.
+  specification describes it: every phase, every event of a run, another machine
+  where the one they have does not show a step, the state a notional machine
+  folds its events into. They need nothing held back and nothing simplified on
+  their behalf; how high the ceiling is, is set by the evaluators a language has
+  and the lenses that offer them.
 - **The walls — many ways through.** Reading, annotating, reordering, running,
   stepping, drawing; plain text, Markdown, Scheme, JavaScript, Python; their own
   human language or another. Two learners at the same depth are rarely on the
@@ -273,9 +273,10 @@ what it then lists.
   missing is part of the answer the coverage check gives, and Legesher's own
   record of translated features is where they read it.
 - **Translating this package's own words in any order.** The orchestrator's
-  frame, a language's phase labels and causes, a machine's event labels, a
-  lens's text: each is a catalog with its own owner, and none waits for the
-  others.
+  frame, an embodiment module's phase labels, stage-cause framings and level
+  reports — or its language's, where several modules word them alike — a
+  machine's event labels, a lens's text: each is a catalog with its own owner,
+  and none waits for the others.
 
 ## Who this instrument is not for
 
@@ -322,10 +323,10 @@ runs reads as a real step of the machine, not as a control that failed to load.
 4. **"What they can afford" is the weakest claim in every section.** Each one is
    an assertion about a reader's patience, made by an author who is not that
    reader, and none of them has been observed.
-5. **The author persona's one journey is Journey 8** in
+5. **The author persona's journeys are Journey 8 and Journey H** in
    [`user-journeys.md`](./user-journeys.md). Their whole experience at the
    instrument is a mount that opens on what they asked for or on the nearest
-   thing to it, and that walkthrough follows them through the model's terms, not
+   thing to it, and both walkthroughs follow them through the model's terms, not
    through a clock — so nothing in this twin tests whether the substitution is
    legible.
 6. **The learner whose language is not English is written from the model, not
@@ -344,7 +345,8 @@ runs reads as a real step of the machine, not as a control that failed to load.
 - The package: [`../README.md`](../README.md) — the model and its glossary; this
   document extends its two hats and four audiences and does not restate them.
 - Sibling twin document: [`user-journeys.md`](./user-journeys.md) — these
-  readers moving through the instrument, with a clock.
+  readers moving through the instrument: ten journeys with a clock, the rest
+  walking the model's terms.
 - The orchestrator: [`../orchestrate/README.md`](../orchestrate/README.md), and
   its wireframes,
   [`../orchestrate/ux/wireframes.md`](../orchestrate/ux/wireframes.md) — where

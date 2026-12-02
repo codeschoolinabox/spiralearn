@@ -25,8 +25,8 @@ orchestrator's. This document constrains only the package-level shape.
    coverage only once Build has listed its features; which phase replaces or
    reports any of these is the orchestrator's to state. Input: the host's props.
    Output: a session's starting state — a snippet, a UI HL, a chosen level or
-   none, a lens, an embodiment module, the host's configuration layers, a
-   translations root.
+   none, the untranslated posture, a lens, an embodiment module, the host's
+   configuration layers, a translations root.
 
 2. **Fetch** (async, graceful) — the orchestrator reads the indexes that fill
    the selector row, and, before each build it runs, the pack the building
@@ -90,15 +90,16 @@ flowchart TD
     HST["host's starting choices<br/>(read once)"]
     TRN["translation data<br/>(indexes + packs, JSON)"]
     SNP["snippet<br/>(source as written, extension, hl, title, the language's fields)"]
-    EMB["frozen embodiment<br/>(snippet + module id · canonical source + text map · entwinement · phases + barring edge ·<br/>facts · lazy evaluations · features · learner copy in the code HL · the pack and posture)"]
+    EMB["frozen embodiment<br/>(snippet + module id · canonical source + text map · entwinement · phases + barring edge ·<br/>facts · lazy evaluations · features · learner copy in the code HL · the pack and posture, and what it left untranslated)"]
     VER["the held level's verdict<br/>(with its report)"]
-    SES["session state<br/>(chosen level · lens · UI HL · the host's configuration layers · the translations root · history)"]
-    SUR["rendered session<br/>(selector row · lifecycle display · level control · the mounted lens)"]
+    SES["session state<br/>(chosen level · untranslated posture · lens · UI HL · the host's configuration layers · the translations root · history)"]
+    SUR["rendered session<br/>(selector row · UI HL toggle · lifecycle display · level control · untranslated-posture control · the mounted lens)"]
     EVT["evaluation events<br/>(canonical, then in the code HL)"]
     HST -->|"open — checked against what is supported, never throws"| SNP
     HST -->|"open — the other starting choices"| SES
     TRN -->|"hand the pack in — fetched before, never inside, the build"| EMB
     SNP -->|"build, pure — canonicalize, read, list features, run applicabilities, resolve copy, freeze; failures become stage causes"| EMB
+    SES -->|"the untranslated posture — a build input"| EMB
     EMB -->|"judge — the one level held, pure"| VER
     SES -->|"names the level held"| VER
     EMB -->|"mount — the lifecycle display and the lens"| SUR
@@ -107,8 +108,8 @@ flowchart TD
     TRN -->|"hand a lens the packs for the modules it translates into, at mount"| SUR
     TRN -->|"filter the selector lists"| SUR
     SUR -->|"a lens raises an embodiment — adopted, the lens left mounted"| EMB
-    SUR -->|"hl or pl change · history step · a selected snippet — a new snippet, through the load path"| SNP
-    SUR -->|"level · lens · UI HL changes"| SES
+    SUR -->|"hl or pl change · history step · a selected snippet — a new snippet; an untranslated posture change — the snippet held, built again; each through the load path"| SNP
+    SUR -->|"level · lens · UI HL · untranslated posture changes"| SES
     SUR -->|"a lens runs an evaluator from the embodiment — lazy, async, refusal-as-data"| EVT
     EVT -->|"translated: labels through the catalog, slots through the pack, spans through the text map"| SUR
 ```
@@ -198,10 +199,12 @@ flowchart TD
 - **How the frame is arranged** — where the selector row, the lifecycle display
   and the level's control sit is the orchestrator's own, in its documents and
   its wireframes.
-- **Module internals** — each role of the story (orchestrator, lenses,
-  evaluators, language levels, embodiment modules, shared leaves) is laid out
-  along the notation and language axes, and each module in it owns its own
-  architecture, in its own DOCS.md where
+- **Module internals** — each role of the README's § The shape of the package
+  (orchestrator, lenses, evaluators, language levels, embodiment modules, shared
+  leaves) owns its modules — the embodiment modules with their levels on the
+  notation axis, the evaluators on the language axis, the rest at the package
+  root — and each module in it owns its own architecture, in its own DOCS.md
+  where
   [the `phase-0` skill § 0.3](../../../.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)
   owes one: the orchestrator's under `orchestrate/`, a lens's under
   `lenses/<name>/`, an evaluator's under its language, an embodiment module's

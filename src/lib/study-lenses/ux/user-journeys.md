@@ -16,12 +16,12 @@ marked **⚠ doubt**.
 
 **These journeys are deliberately arrangement-neutral.** They name a control
 only where that control is already the model's — the three lists of the selector
-row, the level's control and its posture, the UI HL toggle, the lifecycle
-display, the settings a lens offers inside it. Where a learner reaches for
-something else, the journey says what they are trying to do and does not say
-what they touch: these journeys describe what a learner is trying to do, so they
-stay usable against whatever the frame becomes, and they can judge the next
-arrangement too.
+row, the level's control and its posture, the untranslated posture's control,
+the UI HL toggle, the lifecycle display, the settings a lens offers inside it.
+Where a learner reaches for something else, the journey says what they are
+trying to do and does not say what they touch: these journeys describe what a
+learner is trying to do, so they stay usable against whatever the frame becomes,
+and they can judge the next arrangement too.
 
 Twelve journeys, and their numbers are stable, since other documents cite them
 by number. Ten keep a clock at the instrument; Journeys 8 and 9 walk the model's
@@ -527,8 +527,8 @@ asked, and nothing marks it as an achievement.
 
 **0:20 — they go looking for the machine.** They choose a lens that steps the
 program and set it to show every event, where a year ago they would have drowned
-in them. Then, where that lens offers it, they take a heavier evaluator the
-program was offered, because the lighter one hid the step they are curious
+in them. Then, where that lens offers it, they take another machine the program
+was offered, because the one they had did not show the step they are curious
 about.
 
 **1:00 — they put the support back.** A construct they have never met. They take
@@ -579,10 +579,10 @@ written reads as a different act from changing its language (Journey G).
 ### Journey B — my language first
 
 Journey 10's learner, over months: French keywords first, and later English code
-found elsewhere. To them this is the same kind of help as Journey A — a more
-familiar notation — and independent of it. Their language is not a stage they
-are moved out of; the day they read English code, the French is still there to
-write in.
+found elsewhere. To them French keywords are a more familiar notation of the
+same program, a choice independent of Journey A's. Their language is not a stage
+they are moved out of; the day they read English code, the French is still there
+to write in.
 
 > ⚠ **doubt.** The instrument can show one program in both languages. Whether
 > that is bridge enough for a learner meeting English code for the first time is
@@ -653,10 +653,10 @@ named beside the run, where a language has more than one.
 
 ### Journey G — one step at a time toward another language
 
-Python, then Hy, then Scheme. Python to Hy changes the family of notation and
-keeps what programs mean: Hy is a surface language, and its programs run as
-Python. Hy to Scheme keeps the family of notation and changes the language. (The
-package has no Hy module.)
+Python, then Hy, then Scheme. Python to Hy changes how programs look —
+parentheses, the operator first — and keeps what they mean: Hy is a surface
+language, and its programs run as Python. Hy to Scheme keeps the look and
+changes the language. (The package has no Hy module.)
 
 > ⚠ **doubt.** That Hy eases the way to Scheme is the argument for its place,
 > and nobody has watched it do so. Journey 11's doubt applies in full: a change
@@ -666,7 +666,7 @@ package has no Hy module.)
 own, where the program is loaded again.
 
 **What this journey asks of an arrangement:** that moving to Hy reads as staying
-in Python, and moving to Scheme as the one step of the three that loads the
+in Python, and moving to Scheme as the one step of the two that loads the
 program again.
 
 ### Journey H — an educator sets a start

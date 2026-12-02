@@ -23,26 +23,28 @@ build input, and the package sketch draws it.
 1. **Canonicalize** (the module's; pure) — the source as written becomes the
    canonical source, with the text map between the two, under the untranslated
    posture. With the snippet's human language English, or nothing to translate,
-   both texts are the same and the map is the identity. A failure is a stage
-   cause, and the canonical source is then the source as written. Input: the
-   build input. Output: the canonical source, the map, and what was left
-   untranslated.
+   and a notation that is not lowered, both texts are the same and the map is
+   the identity. A failure is a stage cause, and the canonical source is then
+   the source as written. Input: the build input. Output: the canonical source,
+   the map, and what was left untranslated.
 
 2. **Derive** (the module's; direct or behind a promise; never throws, never
    rejects, always settles, tolerates overlapping calls, pure) — the module's
    own stages read the canonical source into its facts, tie what they made —
-   each stage's entities to the others' and to the text — index those entities
-   by id and by canonical offset, and list the features the program uses. A
-   failed stage is a stage cause on the barring edge; the stages that do not
-   depend on it still run, and the failed one keeps its place in the indexes.
-   Input: the canonical source. Output: the facts, the entwinement, the features
+   each stage's entities to the others' and to the text, each entity's span
+   projected through the map as it is made — index those entities by id and by
+   canonical offset, and list the features the program uses. A failed stage is a
+   stage cause on the barring edge; the stages that do not depend on it still
+   run, and the failed one keeps its place in the indexes. Input: the canonical
+   source and the text map. Output: the facts, the entwinement, the features
    list, and the barring edge or none.
 
 3. **Offer** (the module's; sync, pure) — the module makes its language's
    program value and asks each of the language's evaluators its applicability;
    for each that accepts, it closes an evaluation over the program and derives
-   the state a run starts from. No level is asked anything. Input: the canonical
-   source and the facts. Output: the evaluations.
+   the state a run starts from; one that rejects, or throws, is not offered. No
+   level is asked anything. Input: the canonical source and the facts. Output:
+   the evaluations.
 
 4. **Seal** (the module's; sync) — the module resolves its phase labels and its
    cause's framing in the snippet's human language, assembles the embodiment
@@ -65,7 +67,7 @@ flowchart TD
     EVA["evaluations<br/>(lazy runs · initial states)"]
     EMB["embodiment<br/>(frozen · branded · self-describing)"]
     RDS["consumers' readings<br/>(outside the kind)"]
-    SHN["shown events<br/>(labels resolved · spans projected)"]
+    SHN["shown events<br/>(labels resolved · each span with its written place · the handle's extras carried)"]
     INP -->|"canonicalize, pure — a failure is a stage cause, and the written text stands in"| CAN
     CAN -->|"derive — direct or behind a promise; never throws, never rejects; a failed stage sets the barring edge"| DER
     DER -->|"offer — each evaluator's applicability, sync, pure; no level asked"| EVA
@@ -102,9 +104,10 @@ flowchart TD
 - **Failures are data, and copy travels with them.** A failed stage publishes a
   stage cause — the stage in the module's vocabulary, the framing a learner
   reads, which is the module's and required, with the machine's words inside it
-  as a value slot, and a span in UTF-16 code units into the canonical source.
-  Published copy — labels, short labels, framings — is learner copy: messages,
-  resolved before any consumer reads them, with no machine vocabulary.
+  as a value slot, and its place: a span in UTF-16 code units into the canonical
+  source, with the same place in the source as written beside it. Published copy
+  — labels, short labels, framings — is learner copy: messages, resolved before
+  any consumer reads them, with no machine vocabulary.
 - **A build never throws, never rejects, and always settles.** Direct or behind
   a promise; a failure is a stage cause on the embodiment; overlapping calls are
   tolerated or serialised by the module.
@@ -118,9 +121,12 @@ flowchart TD
   names entities by id, and nothing static — short of the module's freeze
   exceptions — reaches an evaluation, an initial state or a function, or names a
   step.
-- **One text to run on.** Every stage after canonicalizing, every evaluator and
-  every level reads the canonical source; every span indexes it; projecting onto
-  what the learner wrote is a lookup in the map, done where a span is shown.
+- **One text to run on, and every place in both.** Every stage after
+  canonicalizing, every evaluator and every level reads the canonical source,
+  and every `span` indexes it. Projecting onto what the learner wrote is a
+  lookup in the map, done where a place is published — by the build for what the
+  embodiment holds, by the wrapper of a run for its events — and its result
+  stands beside the span as `written`, so no consumer converts one.
 - **The posture is an input, never a mode.** A module holds no posture between
   builds; the embodiment carries the one it was built with.
 - **Level-blind.** No level is run in a build, no verdict is on an embodiment,
@@ -130,12 +136,13 @@ flowchart TD
   consumer reads nothing of an embodiment its guard rejects.
 - **Evaluations are inert and translated.** Nothing runs at build; a handle from
   an evaluation starts on first consumption; the events it delivers are shown
-  events, so no lens translates.
+  events, so no lens translates or converts; what the evaluator's own handle
+  adds beside the streaming handle is carried through.
 - **Loud versus graceful.** Loud, each a development-mode report: a throwing or
   rejecting build; a malformed module declaration. Graceful: a failed stage is a
   cause on the embodiment, never a throw; an evaluator that cannot serve the
-  program is simply not offered, and one that cannot serve it after all refuses
-  as data.
+  program is simply not offered — one whose applicability throws among them —
+  and one that cannot serve it after all refuses as data.
 - **One immutability boundary.** Everything reachable from an embodiment is
   deep-frozen by the one function every module calls, and holds no `Map` or
   `Set`, stopping only at the freeze exceptions the module documents.
@@ -185,8 +192,8 @@ constraint above.
   build again: a lens that raises needs nothing but what it was mounted with.
 - **C9 — The written text stands in where canonicalizing fails.** A nullable
   canonical source would put a branch in every consumer; with the written text
-  under the identity map, a cause's span projects like any other, and the
-  barring edge already says that nothing may run on it.
+  under the identity map, a cause's place is carried like any other, its two
+  spans equal, and the barring edge already says that nothing may run on it.
 - **C10 — The initial state rides beside the evaluation.** A machine's functions
   move state and never make it; where a run starts from depends on the program,
   and only the language that read the program knows it.

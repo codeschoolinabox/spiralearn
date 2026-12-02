@@ -14,7 +14,7 @@
 
 import type { EvaluatorRefusal, ExecutionBase } from '../evaluators/types.js';
 import type { FeatureId, Features } from '../features/types.js';
-import type { Entwinement, Span, TextMap } from '../map/types.js';
+import type { Entwinement, Placed, TextMap, Unplaced } from '../map/types.js';
 import type { Message, ResolvedMessage } from '../message/types.js';
 import type { NotionalMachineId } from '../nm/types.js';
 import type { Pack } from '../pack/types.js';
@@ -116,13 +116,14 @@ export type Phase = {
  * `framing` is a message of the module's own, or of its language's where
  * several modules share one, resolved in the snippet's human language; the
  * machine's own words ride inside it as a `value` slot.
- * `span` indexes the canonical source, in UTF-16 code units.
+ * `span` indexes the canonical source, in UTF-16 code units, and `written`
+ * is the same place in the source as written; a cause with no place has
+ * neither.
  */
 export type StageCause = {
 	readonly stage: StageName;
 	readonly framing: ResolvedMessage;
-	readonly span?: Span;
-};
+} & (Placed | Unplaced);
 
 /**
  * The embodiment's one value for accessibility: the first phase that needed a
@@ -140,12 +141,11 @@ export type BarringEdge = {
 
 /**
  * One code element a build left in English because its pack does not
- * translate it: the feature, and where it stands in the canonical source.
+ * translate it: the feature, and where it stands, in both texts.
  */
 export type UntranslatedElement = {
 	readonly feature: FeatureId;
-	readonly span: Span;
-};
+} & Placed;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The evaluation
@@ -159,10 +159,12 @@ export type UntranslatedElement = {
  * @remarks
  * `name` is the evaluator's and `nm` the notional machine it emits, or `null`
  * for one that emits none. `run` answers as the evaluator's `main` does —
- * with its handle, or a refusal as data — and the events its handle delivers
- * are shown events: labels resolved in the snippet's human language, spans
- * projected onto the source as written. Creation is inert: nothing runs
- * before the handle is first consumed.
+ * with its handle, or a refusal as data — and the events its handle delivers,
+ * and those of the result it settles with, are shown events: labels resolved
+ * in the snippet's human language, each span with the same place in the
+ * source as written beside it. What the
+ * evaluator's handle adds beside the streaming handle is carried through.
+ * Creation is inert: nothing runs before the handle is first consumed.
  *
  * `initialState` is the state a run of the named machine starts from, derived
  * by the language as it sees fit and moved only by that machine's own
@@ -199,13 +201,14 @@ export type Evaluation<
  * `snippet` is the snippet as handed, the language's own fields resolved, and
  * `module` the id of the module that built it: an embodiment is
  * self-describing. `canonicalSource` is the program in English and `map` the
- * text map between it and `snippet.source`; where nothing was translated the
- * two texts are the same and the map is the identity, and where
+ * text map between it and `snippet.source`; where nothing was translated or
+ * lowered the two texts are the same and the map is the identity, and where
  * canonicalizing failed `canonicalSource` is the source as written.
  * `entwinement` holds the two indexes over the program's static entities, by
  * id and by canonical offset — the same frozen objects `facts` holds, reached
- * without the guard through the header they share; a module with nothing to
- * tie publishes both empty. `phases` are the module's, in order, their copy
+ * without the guard through the header they share, each with its place in
+ * both texts where it has one; a module with nothing to tie publishes both
+ * empty. `phases` are the module's, in order, their copy
  * resolved. `barringEdge` is accessibility, as one value or `null` — `null`
  * says every phase is open.
  *
@@ -213,7 +216,8 @@ export type Evaluation<
  * envelope: the orchestrator carries it sealed and never reads it; a consumer
  * opens it only through the module's guard, re-narrowing on every read that
  * crosses a function boundary. `evaluations` holds one entry per evaluator
- * that accepted the program. `features` is the program's features list.
+ * that accepted the program — none for one whose applicability rejected it
+ * or threw. `features` is the program's features list.
  *
  * `pack` and `posture` are the ones the build was handed — `posture` `error`
  * where none was — so that whoever holds an embodiment can build again in the

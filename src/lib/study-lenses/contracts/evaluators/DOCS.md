@@ -86,6 +86,9 @@ human language happens after this kind, between the evaluator and the lens.
   are minted there; enrichment adds fields, never renumbers.
 - **Canonical in, canonical out.** An evaluator runs on canonical source and
   emits canonical events; it translates nothing.
+- **Places ride events.** A span reaches a consumer only on the event stream and
+  the result's `events`; no handle addition and no other member of a result
+  carries one.
 - **Level-blind, module-blind.** No level and no verdict reaches an evaluator,
   and none imports an embodiment module or a lens. An evaluator may bound its
   own applicability to what a level admits, stated over the program and never by

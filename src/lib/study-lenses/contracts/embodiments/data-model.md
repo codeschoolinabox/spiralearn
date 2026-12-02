@@ -51,7 +51,10 @@ name it. Its object is one build's: within one embodiment the same frozen object
 stands in the facts, in `entwinement.byId` and in `entwinement.byOffset`, and
 across two builds nothing is the same object. A holder that keeps a place across
 a rebuild of the same program keeps the id, never the object; across an edit
-nothing is promised, and the same id may name another entity.
+nothing is promised, and the same id may name another entity. Of an entity's
+place, `span` follows the program and `written` the build: a rebuild in another
+human language that leaves the canonical source unchanged keeps the first and
+may move the second.
 
 The **brand** is not identity. It says only that the one freezing function saw
 this object, which is how the orchestrator tells a raised embodiment from a
@@ -119,9 +122,11 @@ the conformance suite checks the ones marked so, and the rest are the module's
 obligation.
 
 - **The source is the snippet's.** `map` covers `snippet.source` and
-  `canonicalSource` whole, and every span the embodiment stores — in a cause, in
-  an entity, in what it left untranslated — lies inside `canonicalSource`; a
-  shown event's span, projected, lies inside `snippet.source`. (Checked.)
+  `canonicalSource` whole. Every `span` the embodiment holds — in a cause, in an
+  entity, in what it left untranslated, in a resolved message's slot — lies
+  inside `canonicalSource`, and the `written` beside it lies inside
+  `snippet.source` and is that span projected through `map`; so do a shown
+  event's two. (Checked.)
 - **The entwinement is the facts'.** Every entry of `entwinement.byId` and
   `entwinement.byOffset` is an object the facts also hold, filed under its own
   `id` and its own `stage`; the indexes add no entity and hide none the module
@@ -169,7 +174,10 @@ because closing them would cost more than it buys, and each is caught elsewhere.
   the types ties one to a key of `byId`: evaluators know no module, so a module
   that derives fewer stages than its language's evaluator names leaves some ids
   without an entity. It is no defect — the read is `undefined`, and that id has
-  no entity in that embodiment; the event's `span` still places the moment.
+  no entity in that embodiment; the event's own place still places the moment.
+- **A `written` that is not its `span` projected.** The types hold that the two
+  stand together, never that one follows from the other; the conformance suite
+  checks it, with the projecting function a module's tests hand it.
 - **A canonical source that is not English.** Where canonicalizing fails, the
   canonical source is the source as written. The barring edge is what says so:
   every phase that needs the canonical text is barred, and no evaluation is

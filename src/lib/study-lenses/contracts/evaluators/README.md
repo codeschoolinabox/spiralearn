@@ -135,7 +135,10 @@ Three layers, each a widening of the last:
   machine's event type.
 - **Per-evaluator widenings.** Each evaluator names its own handle as an
   intersection with the base or the streaming handle, adding its eager echoes
-  and its own controls. Eager-versus-deferred is per evaluator.
+  and its own controls. Eager-versus-deferred is per evaluator. What a widening
+  adds reaches a lens: the embodiment module that offers the evaluator wraps its
+  handle so that its events arrive shown, and carries the additions through as
+  the evaluator made them.
 
 One rule keeps the three layers coherent: **handle widening is intersection.** A
 widened handle never renames what the base provides; it only adds.
@@ -217,6 +220,11 @@ result stays safe.
   are minted there; nothing downstream renumbers.
 - **Filtering happens where events are produced.** A filtered-out event is never
   produced; nothing is emitted and then discarded.
+- **A run's places ride its events.** A place in the program — a span — reaches
+  a consumer only on the event stream and on the result's `events`. What an
+  evaluator adds to its own handle, and every other member of its result, names
+  no place: an event is given its place in what the learner wrote on its way to
+  a lens ([map](../map/README.md)), and nothing else of a run is.
 - **Widenings are intersections**, and narrowing routes to refusal.
 
 ## Glossary — the kind's terms

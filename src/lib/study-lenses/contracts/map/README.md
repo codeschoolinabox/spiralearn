@@ -20,11 +20,20 @@ No DOCS.md: no data crosses this module's files.
   exclusive, in **UTF-16 code units**. That is the one unit every contract
   speaks. A language whose tokenizer counts in bytes, code points or lines and
   columns converts at that tokenizer's edge.
-- **Every span in an embodiment indexes the canonical source** — in its facts,
-  its static entities, its stage causes and the events its evaluators emit; only
-  a shown event, as a lens receives it, carries its span projected. Spans are
-  stored canonical and projected when shown; they are never stored projected, so
-  one span means one thing wherever it travels.
+- **A member named `span` indexes the canonical source, wherever it stands** —
+  in a module's facts, a static entity, a stage cause, an event as its evaluator
+  emits it and as a lens receives it — so one name means one thing wherever it
+  travels.
+- **A place handed to a consumer carries both spans.** Beside its `span` stands
+  `written`: the same place in the source as written, which is `span` projected
+  through the text map. A static entity, a stage cause, an element left
+  untranslated, a shown event and a span slot of a resolved message each carry
+  the pair ([`types.ts`](./types.ts), `Placed`), present together or absent
+  together. Whoever hands a lens a place projects it first — a module's build
+  for what an embodiment holds, the wrapper of a run for its events — so a lens
+  draws `written` and converts nothing. An evaluator, which holds no map, emits
+  `span` alone, and a level's report entry, which no lens reads, carries `span`
+  alone for the orchestrator to project.
 - The **text map** is a sorted list of **span pairs**, each naming one stretch
   of the program in both texts. Together the pairs cover both texts whole and
   overlap in neither. Neighbouring stretches that are the same text in both are
@@ -38,9 +47,10 @@ No DOCS.md: no data crosses this module's files.
   pair maps to that pair's whole canonical span, whose start is the offset a
   consumer that needs one reads at.
 - **The identity map is one pair.** With `hl` English, or a language with
-  nothing to translate, both texts are the same and the map is a single pair
-  covering the whole source. The pair and the map exist even where they
-  coincide, so no consumer branches on whether a program was translated.
+  nothing to translate, in a notation that is not lowered, both texts are the
+  same and the map is a single pair covering the whole source. The pair and the
+  map exist even where they coincide, so no consumer branches on whether a
+  program was translated or lowered.
 
 An embodiment carries the canonical source and the text map. The map is built by
 the embodiment module's canonicalizing stage, from what the translator hands
@@ -55,11 +65,12 @@ A **static entity** is one piece of what a language's stages derive from a
 program before any run: a token, a tree node, a scope, a number read. Every
 entity of every language carries the same header ([`types.ts`](./types.ts)):
 
-| member  | what it is                                                                   |
-| ------- | ---------------------------------------------------------------------------- |
-| `id`    | the entity's name within its program, minted by the language                 |
-| `stage` | the stage of the module's derivation that produced it, in the module's words |
-| `span`  | optional: the stretch of canonical source it occupies                        |
+| member    | what it is                                                                   |
+| --------- | ---------------------------------------------------------------------------- |
+| `id`      | the entity's name within its program, minted by the language                 |
+| `stage`   | the stage of the module's derivation that produced it, in the module's words |
+| `span`    | optional: the stretch of canonical source it occupies                        |
+| `written` | present exactly where `span` is: the same stretch, in the source as written  |
 
 - **An id is a function of the program, never of a build.** It is derived from
   the program value an evaluator is handed — the canonical source and the
@@ -68,13 +79,18 @@ entity of every language carries the same header ([`types.ts`](./types.ts)):
   sees no embodiment and names an entity by an id it derives itself, which is
   why an event carries ids and not objects. So two builds of one program mint
   the same ids, and a switch of human language that leaves the canonical source
-  unchanged leaves them unchanged; nothing is promised across an edit.
+  unchanged leaves them unchanged; nothing is promised across an edit. An
+  entity's `stage` and `span` are functions of the program too; its `written` is
+  a function of the build input, since the text map is, and changes with the
+  human language the program is written in.
 - **One program's ids share one namespace across its stages**, so a language
   prefixes an id by what it names — `token:3`, `node:body.0`. An entity has
   exactly one id; two entities may describe one object of a parser's.
-- **An entity's span is canonical**, like every stored span, and absent for an
-  entity with no place in the text. A consumer that draws it projects it through
-  the text map first.
+- **An entity's `span` is canonical**, like every `span`, and its `written` is
+  the same place in what the learner wrote, attached by the stage that makes the
+  entity, before the embodiment is frozen — so the object the facts hold and the
+  object the indexes hold stay one object. Both are absent for an entity with no
+  place in the text. A consumer that draws an entity draws its `written`.
 - **The header carries no tie and no kind.** What an entity holds beyond it —
   its data, and its references to other entities — is its language's own type,
   read behind that language's guard.
@@ -128,7 +144,8 @@ named by them.
 - **span** — a run of text, start inclusive and end exclusive, in UTF-16 code
   units.
 - **source as written** — a snippet's `source`.
-- **canonical source** — the program in English; the text every span indexes.
+- **canonical source** — the program in English, in the notation its module's
+  stages read; the text every member named `span` indexes.
 - **span pair** — one stretch of a program, as a span in each text.
 - **text map** — the sorted span pairs covering a program's two texts; the first
   strand of entwinement.
@@ -136,9 +153,12 @@ named by them.
   same.
 - **projecting** — turning a canonical span into the span of what the learner
   wrote, through the text map.
+- **place** — a stretch of a program in both texts: `span`, canonical, and
+  `written`, its projection; what a consumer is handed wherever something has a
+  position.
 - **static entity** — one piece of what a language's stages derive from a
-  program: an id, the stage that derived it, and its canonical span where it has
-  one; whatever else it holds is its language's.
+  program: an id, the stage that derived it, and its place where it has one;
+  whatever else it holds is its language's.
 - **entity id** — an entity's name within its program: a function of the
   program, the same in every build of it.
 - **entwinement** (the member) — an embodiment's two indexes over its static
@@ -149,8 +169,8 @@ named by them.
 ## Navigation
 
 - Parent: [`../README.md`](../README.md).
-- [`types.ts`](./types.ts) — `Span`, `SpanPair`, `TextMap`, `EntityId`,
-  `StaticEntity`, `Entwinement`.
+- [`types.ts`](./types.ts) — `Span`, `Placed`, `Unplaced`, `SpanPair`,
+  `TextMap`, `EntityId`, `StaticEntity`, `Entwinement`.
 - Carried by: [`../embodiments/`](../embodiments/README.md). Used in slots by:
   [`../message/`](../message/README.md). Named by events:
   [`../nm/`](../nm/README.md).

@@ -22,7 +22,7 @@ the kind of text it carries, because each kind is shown differently:
 | `keyword` | a feature id of the program's language — `True`           | through the pack, in the code's human language — through the lexicon where that is English or the pack lacks it |
 | `name`    | a name the learner chose                                  | as written; never translated                                                                                    |
 | `value`   | a value the program or its machine produced               | as written; never translated                                                                                    |
-| `span`    | a place in the canonical source ([map](../map/README.md)) | projected onto what the learner wrote, then drawn                                                               |
+| `span`    | a place in the canonical source ([map](../map/README.md)) | worded as the text the learner wrote there; resolved, it carries that place in both texts                       |
 
 A machine's own message — a parser's error text — rides as a `value` slot inside
 a message whose id frames it: the framing is translated, the machine's words are
@@ -47,15 +47,17 @@ member of `Object.prototype`.
 The slot union is this kind's; a kind another contract needs is added to it
 here.
 
-**Resolving** a message turns it into a **resolved message**: the same id and
-slots, with the text a learner reads, in one human language. The catalog
-supplies the template, the pack supplies the words for builtin and keyword
-slots, and the text map projects span slots. A resolved message keeps its slots,
-so a consumer may draw a span as a highlight rather than read it as words, and
-it names the human language its text is in — English, where the catalog fell
-back. A resolved message's `text` is plain text, shown as text and never as
-markup: its slots carry a learner's names, a machine's words and a fetched
-pack's words.
+**Resolving** a message turns it into a **resolved message**: the same id, its
+slots, and the text a learner reads, in one human language. The catalog supplies
+the template, the pack supplies the words for builtin and keyword slots, and the
+text map projects span slots: a resolved span slot keeps its canonical `span`
+and gains `written`, the same place in what the learner wrote
+([map](../map/README.md)). Every other slot is as its owner wrote it. A resolved
+message keeps its slots so that a consumer may draw a span as a highlight rather
+than read it as words — it draws `written`, and converts nothing — and it names
+the human language its text is in — English, where the catalog fell back. A
+resolved message's `text` is plain text, shown as text and never as markup: its
+slots carry a learner's names, a machine's words and a fetched pack's words.
 
 **English is complete, and is the fallback for one message at a time.** Where an
 owner's catalog in some human language lacks a message, that message is resolved
@@ -80,7 +82,7 @@ but its own text. The function that resolves is a member of the package's
 - **catalog** — one owner's message ids mapped to template text, in one human
   language.
 - **resolved message** — a message with the text a learner reads, in one human
-  language.
+  language, each of its span slots carrying its place in both texts.
 - **resolving** — wording a message through its catalog, the pack and the text
   map.
 - **learner copy** — any text a learner reads about a program; always a message.
@@ -88,8 +90,8 @@ but its own text. The function that resolves is a member of the package's
 ## Navigation
 
 - Parent: [`../README.md`](../README.md).
-- [`types.ts`](./types.ts) — `MessageId`, `Slot`, `Message`, `ResolvedMessage`,
-  `Catalog`.
+- [`types.ts`](./types.ts) — `MessageId`, `Slot`, `Message`, `ResolvedSlot`,
+  `ResolvedMessage`, `Catalog`.
 - Carried by: [`../embodiments/`](../embodiments/README.md) (phase labels, stage
   causes), [`../levels/`](../levels/README.md) (report entries),
   [`../nm/`](../nm/README.md) (event labels).

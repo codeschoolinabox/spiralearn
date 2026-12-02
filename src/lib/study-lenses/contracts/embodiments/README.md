@@ -141,8 +141,9 @@ program in another human language is the translator's, a member of the package's
 **Canonicalizing is the first stage of every build.** Where the snippet's `hl`
 is not English, the module translates the source to English through the pack and
 keeps the [text map](../map/README.md) between the two texts; every later stage
-runs on the canonical source. With `hl` English, or nothing to translate, both
-texts are the same and the map is the identity. What can stop it:
+runs on the canonical source. With `hl` English, or nothing to translate, and a
+notation that is not lowered (below), both texts are the same and the map is the
+identity. What can stop it:
 
 - under every posture — no pack handed where `hl` is not English and the module
   has something to translate; a learner's own name that collides with a
@@ -154,9 +155,14 @@ texts are the same and the map is the identity. What can stop it:
 
 Each is a stage cause like any other. Where canonicalizing fails there is no
 English text to run on: the embodiment's canonical source is then the source as
-written, under the identity map, so the cause's span still projects, and the
-barring edge bars every phase that needs the canonical text, and no evaluation
-is offered.
+written, under the identity map, so the cause's `written` equals its `span`, and
+the barring edge bars every phase that needs the canonical text, and no
+evaluation is offered.
+
+A module whose notation is lowered into another notation of its language
+canonicalizes by that rewriting: its canonical source is the lowered text, and
+its text map ties each stretch of what the learner wrote to the stretch it
+became.
 
 ## The embodiment
 
@@ -169,15 +175,19 @@ nothing else:
 - **the snippet and the module id** — the snippet as handed, the language's own
   fields resolved to their defaults, and the id of the module that built it. An
   embodiment is self-describing;
-- **the canonical source and the text map** (`map`) — every span in the facts,
-  the entities and the causes, and in the events a machine emits, indexes the
-  canonical source; a shown event's span is projected onto the source as
-  written;
+- **the canonical source and the text map** (`map`) — every `span`, in the
+  entities, the causes, what it left untranslated and the events a machine
+  emits, indexes the canonical source; beside each `span` on an entity, a cause,
+  an untranslated element and a resolved span slot stands `written`, the same
+  place in the source as written ([map](../map/README.md)) — the build projects
+  every place it publishes, and the module's wrapper of a run every place on a
+  shown event, so that a lens converts none;
 - **the entwinement** (`entwinement`) — the two indexes over the program's
   [static entities](../map/README.md#static-entities), by id and by canonical
   offset: the entry points into the module's static data that need no guard.
   Required, and empty for a module with nothing to tie. Their entries are the
-  same frozen objects the facts hold, each carrying the shared header; a
+  same frozen objects the facts hold, each carrying the shared header — its
+  place in both texts where it has one, attached by the stage that made it; a
   language-bound consumer that goes from an event's id to its typed entity reads
   it from its module's facts, behind the guard — through an index there, where
   the module publishes one — so the guard stays the one narrowing;
@@ -219,12 +229,13 @@ and the characters it read is such a stage. A **stage cause** is what a failed
 stage publishes: the `stage` that failed; the `framing` a learner reads — a
 resolved message of the module's own, or of its language's where several modules
 share one, in the snippet's `hl`, the machine's own words riding inside it as a
-value slot; and the `span` of canonical source the failure belongs to, where the
-machine reports one. The framing is required and is the module's: the stage name
-is machine vocabulary that no surface may draw, and the orchestrator has no
-words of its own for a stage it does not know. Display copy travels with the
-embodiment for the same reason a lens carries its own label — an author outside
-the orchestrator owns the words. The obligation travels with the ownership:
+value slot; and the place the failure belongs to, where the machine reports one
+— its `span` in the canonical source and its `written` in what the learner
+wrote. The framing is required and is the module's: the stage name is machine
+vocabulary that no surface may draw, and the orchestrator has no words of its
+own for a stage it does not know. Display copy travels with the embodiment for
+the same reason a lens carries its own label — an author outside the
+orchestrator owns the words. The obligation travels with the ownership:
 published copy is learner copy — a label, a short label or a framing carries no
 machine vocabulary.
 
@@ -240,19 +251,23 @@ things:
 - **`run`** — given the machine's event-filtering configuration, which the lens
   supplies, it answers as the evaluator's `main` would — with a handle, or a
   refusal as data — the handle being the evaluator's, wrapped by the module so
-  that its events arrive resolved. The events a handle from `run` delivers are
-  **shown events** — labels resolved in the snippet's `hl`, spans projected onto
-  the source as written — so a lens translates nothing. Creation stays inert:
-  nothing runs before the handle is first consumed;
+  that its events arrive resolved: whatever that evaluator's handle adds beside
+  the streaming handle is carried through as the evaluator made it. The events a
+  handle from `run` delivers, and the `events` of the result it settles with,
+  are **shown events** — labels resolved in the snippet's `hl`, each span with
+  its place in the source as written beside it — so a lens translates nothing
+  and converts nothing. Creation stays inert: nothing runs before the handle is
+  first consumed;
 - **`initialState`** — the state a run of that machine starts from, for the
   machine's `apply` and `revert` to move. The language derives it as it sees
   fit: from its static stages where it has them, structure holding no values;
   empty where it has none. It is `null` where the evaluation names no machine.
 
 A module calls each evaluator's applicability once per build, over the program
-value its language declares, and offers only those that accepted. A language
-with no evaluator conforms: its module offers none, names no machine and
-declares no program type. An evaluation's types beyond this envelope are its
+value its language declares, and offers only those that accepted. An evaluator
+whose applicability throws is not offered, and the build still settles. A
+language with no evaluator conforms: its module offers none, names no machine
+and declares no program type. An evaluation's types beyond this envelope are its
 machine's and its evaluator's; a lens that draws a machine checks the machine
 the evaluation names and asserts the evaluation to that machine's types — the
 one type assertion the contract leaves to a consumer, since no type ties a
@@ -297,29 +312,37 @@ What every language's module is held to, in the present tense:
 9. **An embodiment describes its input.** Its snippet, pack and posture are the
    ones `build` was handed; its module id is the module's; its phases are the
    module's, in order.
-10. **Two texts, one map.** The text map covers the source as written and the
-    canonical source whole, and is the identity where nothing was translated;
-    every span the embodiment stores lies inside the canonical source, and every
-    span of a shown event inside the source as written.
+10. **Two texts, one map, and every place in both.** The text map covers the
+    source as written and the canonical source whole, and is the identity where
+    nothing was translated or lowered. Every `span` the embodiment holds or a
+    shown event carries lies inside the canonical source. On a static entity, a
+    stage cause, an element left untranslated, a span slot of a resolved message
+    and a shown event, a `written` stands exactly where a `span` does, lies
+    inside the source as written, and is that `span` projected through the
+    embodiment's map; a span a module keeps in its facts beyond the entity
+    header is the module's.
 11. **Evaluations are the accepted ones, and inert.** An evaluation is offered
-    exactly where its evaluator's applicability accepted the program; none runs
-    before its handle is consumed; the events its handle delivers are shown
-    events, resolved in the snippet's `hl` and projected onto the source as
-    written; each carries its machine's initial state.
+    exactly where its evaluator's applicability accepted the program — one whose
+    applicability rejected it or threw is not offered, and the build settles
+    either way; none runs before its handle is consumed; the events its handle
+    delivers, and those of the result it settles with, are shown events,
+    resolved in the snippet's `hl`, each span with its `written` beside it; what
+    the evaluator's handle adds beside the streaming handle is on the handle
+    `run` answers with; each evaluation carries its machine's initial state.
 12. **Level-blind, and consumer-blind.** A module imports its own language's
     evaluators, to offer them, the notional machines those evaluators emit, to
     word their events, and that language's program type; it imports no lens, no
     level and nothing of the orchestrator.
 13. **The entwinement indexes what the module published.** Every key of `byId`
-    is its entity's `id`, and every entity's span lies inside the canonical
-    source. The keys of `byOffset` are the same for every program of a module, a
-    barred one included; each of its lists is as long as the canonical source;
-    each entry's `stage` is its key; each entry is a `byId` value whose span
-    covers its offset, and no entity of that stage with a strictly smaller span
-    covers it; a slot is `null` only where no `byId` entity of its stage covers
-    its offset, and the stage of every `byId` entity with a non-empty span is a
-    key. Every entry of either index is an object reachable from `facts`. Two
-    builds of one input publish equal sets of ids and equal headers.
+    is its entity's `id`, and every entity's place obeys clause 10. The keys of
+    `byOffset` are the same for every program of a module, a barred one
+    included; each of its lists is as long as the canonical source; each entry's
+    `stage` is its key; each entry is a `byId` value whose span covers its
+    offset, and no entity of that stage with a strictly smaller span covers it;
+    a slot is `null` only where no `byId` entity of its stage covers its offset,
+    and the stage of every `byId` entity with a non-empty span is a key. Every
+    entry of either index is an object reachable from `facts`. Two builds of one
+    input publish equal sets of ids and equal headers.
 14. **Static data names no run.** Nothing reachable from an embodiment's `facts`
     or `entwinement` — the walk stopping at the module's freeze exceptions, as
     the freeze does — is one of its evaluations, an object that is one of their
@@ -351,7 +374,12 @@ supplies, which carries no `.test.ts` suffix so the unit project never collects
 it on its own — registered by every module's own tests, so a clause that one
 language satisfies and another does not fails the second language's run and no
 other. The factory awaits `build`, so one body serves a direct and a promised
-build alike. It has a case for a module that offers no evaluator.
+build alike. It has a case for a module that offers no evaluator. A factory
+imports only contracts, so a module's tests hand it what only the member
+reaches: the brand's guard, the function that projects a span — with which the
+suite checks that each `written` is its `span` projected — and, where the
+module's language has an evaluator whose applicability throws, the inputs it
+throws on.
 
 What the suite cannot check is said so here: the phase order's monotonicity;
 that published copy carries no machine vocabulary; that nothing in the facts or
@@ -420,8 +448,8 @@ the kind owns.
   run, and may fail.
 - **canonicalizing** — the first stage of every build: the source as written
   into canonical source, with the text map between them.
-- **stage cause** — what a failed stage publishes: `stage`, `framing`, and the
-  `span` where the machine reports one.
+- **stage cause** — what a failed stage publishes: `stage`, `framing`, and its
+  place in both texts where the machine reports one.
 - **framing** — the learner-facing words a module authors around a stage's
   machine message; required on every cause.
 - **facts** — the module's own truth about the program, opaque on the envelope

@@ -1,6 +1,7 @@
 import { describe } from 'vitest';
 
 import type { Embodiment } from '../../embodiments/types.js';
+import type { Pack, TranslationsRoot } from '../../pack/types.js';
 import type { Lens } from '../types.js';
 
 /**
@@ -13,10 +14,15 @@ import type { Lens } from '../types.js';
  * raise once, given the element it was mounted into, and `isBuilt` is the
  * brand's guard, handed in because a factory imports only contracts; a lens
  * that declares `raises` hands both, and one that does not hands neither.
+ * `translationsRoot` and `packs` are what the suite mounts the lens with: a
+ * root no request can reach, and the packs for the modules the lens
+ * translates into — none for a lens that translates into nothing.
  */
 type LensCases = {
 	readonly applicable: ReadonlyArray<Embodiment>;
 	readonly inapplicable: ReadonlyArray<Embodiment>;
+	readonly translationsRoot: TranslationsRoot;
+	readonly packs: ReadonlyArray<Pack>;
 	readonly raise?: (element: HTMLElement) => void;
 	readonly isBuilt?: (value: unknown) => boolean;
 };

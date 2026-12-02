@@ -116,6 +116,8 @@ one run is each evaluator's to specify, not a kind-level promise.
 - Never replays a settled stream, and never serves data through a torn-down
   handle.
 - Never produces an event its filtering configuration leaves out.
+- Never carries a span anywhere but on an event — not on a handle addition, not
+  on another member of the result.
 - Never hangs the settle channel on its own account — the one sanctioned hang is
   the consumer's: an iterate ignition that neither responds nor cancels holds
   the run, because ceasing to pull is not a stop.

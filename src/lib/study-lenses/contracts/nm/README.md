@@ -56,10 +56,10 @@ a binding — by its entity's id, and a place a run made — a frame — by the 
 that made it. The embodiment's own facts and entities know nothing of any run. A
 diff carries no bare text a pack translates: a builtin or keyword is a `builtin`
 or `keyword` [slot](../message/README.md), and a place is named by an identity
-the initial state shares, never by a span; only an event's own `span` and its
-label are projected and resolved before a lens receives it — its ids arrive as
-the evaluator wrote them. How a lens shows a diff's builtin and keyword slots is
-each machine's to state, in its own document.
+the initial state shares, never by a span — so a diff holds no place to convert,
+and is handed on as the evaluator wrote it, as an event's ids are. How a lens
+shows a diff's builtin and keyword slots is each machine's to state, in its own
+document.
 
 **The label is a message, never a sentence.** An event's vocabulary is learner
 copy: a message id of the machine's own, with
@@ -67,10 +67,12 @@ copy: a message id of the machine's own, with
 are resolved into the code's human language — labels through the machine's
 catalogs, builtin and keyword slots through the pack — before a lens receives
 them. A lens receives **shown events**: the same moments with their labels
-resolved and their spans projected onto the source as written, their ids kept.
-So two span currencies meet in a lens's hands: a shown event's own `span` is
-already in the source as written, and the span of an entity an id resolves to is
-canonical, projected by the lens through the text map before it is drawn.
+resolved and, where a moment has a `span`, its `written` beside it — the same
+place in the source as written — their ids kept. A shown event's `span` is still
+the canonical one its evaluator wrote. So a lens holds one meaning per name: it
+draws `written`, on a shown event as on the entity an id resolves to, and reads
+`span` where it needs the canonical text — to look an offset up in the
+embodiment's `byOffset`, say. It converts neither.
 
 ## State, by diffs
 
@@ -151,7 +153,8 @@ moment carries its diff.
 - **event** — one moment of a run: a step, a kind, a label, and where it has
   them a span, the ids of the static entities it belongs to, and a diff.
 - **shown event** — an event with its label resolved in the code's human
-  language and its span projected, its ids kept; what a lens receives.
+  language and, beside its span, the same place in the source as written, its
+  ids kept; what a lens receives.
 - **step** — an event's number in its run, from zero.
 - **trace** — the events one run emits, in step order.
 - **state** — what the machine holds at one step; the NM's own type.

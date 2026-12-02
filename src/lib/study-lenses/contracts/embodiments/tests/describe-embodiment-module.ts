@@ -1,5 +1,6 @@
 import { describe } from 'vitest';
 
+import type { Span, TextMap } from '../../map/types.js';
 import type { BuildInput, EmbodimentModule } from '../types.js';
 
 /**
@@ -14,7 +15,11 @@ import type { BuildInput, EmbodimentModule } from '../types.js';
  * because a factory imports only contracts; `freezeExceptions` are the
  * objects the module holds but does not own, where the freeze stops.
  * `evaluators` are the language's evaluators the module offers from, by name
- * with their applicability — empty for a module that offers none.
+ * with their applicability — empty for a module that offers none. `project`
+ * is the function that projects a canonical span through a text map, handed
+ * in for the same reason, so that each `written` is checked against its
+ * `span`. `throwing` are inputs on which a named evaluator's applicability
+ * throws — empty where the module's language has no such evaluator.
  */
 type EmbodimentModuleCases = {
 	readonly open: ReadonlyArray<BuildInput>;
@@ -25,6 +30,11 @@ type EmbodimentModuleCases = {
 	readonly evaluators: ReadonlyArray<{
 		readonly name: string;
 		readonly applicability: (program: never) => boolean;
+	}>;
+	readonly project: (map: TextMap, span: Span) => Span;
+	readonly throwing: ReadonlyArray<{
+		readonly input: BuildInput;
+		readonly evaluator: string;
 	}>;
 };
 

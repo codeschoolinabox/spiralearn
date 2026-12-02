@@ -7,7 +7,7 @@
  * emitted by several evaluators, and a language may run under several.
  */
 
-import type { EntityId, Span } from '../map/types.js';
+import type { EntityId, Placed, Span, Unplaced } from '../map/types.js';
 import type { Catalog, Message, ResolvedMessage } from '../message/types.js';
 
 /** The id of a notional machine, unique within its programming language. */
@@ -46,16 +46,23 @@ export type MachineEvent<Kind extends string = string, Diff = unknown> = {
 
 /**
  * An event as a lens receives it: the same moment with its label resolved in
- * the code's human language and its span projected onto the source as
- * written; its ids are kept as the evaluator wrote them.
+ * the code's human language and, where it has a span, the same place in the
+ * source as written beside it; its ids are kept as the evaluator wrote them.
  *
  * @remarks
+ * `span` stays canonical, as the evaluator wrote it, and `written` is that
+ * span projected through the text map; an event with no span has neither,
+ * and a machine whose events always carry a span has shown events that always
+ * carry both — so a shown event is still its machine's event, for `apply` and
+ * `revert`.
  * Distributive over a union of events, so narrowing a shown event on its
  * `kind` narrows its `diff` with it.
  */
 export type ShownEvent<Event extends MachineEvent = MachineEvent> =
 	Event extends MachineEvent
-		? Omit<Event, 'label'> & { readonly label: ResolvedMessage }
+		? Omit<Event, 'label'> & {
+				readonly label: ResolvedMessage;
+			} & (undefined extends Event['span'] ? Placed | Unplaced : Placed)
 		: never;
 
 /** The refusal a machine answers an event-filtering configuration with. */

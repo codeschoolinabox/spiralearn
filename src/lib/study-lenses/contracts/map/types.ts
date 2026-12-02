@@ -1,8 +1,8 @@
 /**
- * The map kind's contract: a span of source, the text map between a program
- * as written and its canonical source, and the static entity with the two
- * indexes that reach one. README.md carries the domain model and the
- * glossary.
+ * The map kind's contract: a span of source, a place in both of a program's
+ * texts, the text map between a program as written and its canonical source,
+ * and the static entity with the two indexes that reach one. README.md
+ * carries the domain model and the glossary.
  *
  * This file imports nothing.
  */
@@ -13,13 +13,37 @@
  *
  * @remarks
  * A span says nothing of which text it indexes: the member that carries it
- * does. Every span in an embodiment's facts, entities, causes and events
- * indexes the canonical source. A language whose tokenizer counts in other units converts
- * at that tokenizer's edge, so no other unit crosses a contract.
+ * does. A member named `span` indexes the canonical source, wherever it
+ * stands; a member named `written` indexes the source as written. A language
+ * whose tokenizer counts in other units converts at that tokenizer's edge, so
+ * no other unit crosses a contract.
  */
 export type Span = {
 	readonly start: number;
 	readonly end: number;
+};
+
+/**
+ * A place in a program, in both of its texts: `span` in the canonical source,
+ * and `written`, the same place in the source as written — `span` projected
+ * through the program's text map.
+ *
+ * @remarks
+ * Whatever an embodiment or a run hands a consumer that has a place carries
+ * it this way — a static entity, a stage cause, an element left untranslated,
+ * a shown event, a span slot of a resolved message — so a consumer draws
+ * `written` and converts nothing. The two are present together or absent
+ * together: {@link Unplaced} is the other arm.
+ */
+export type Placed = {
+	readonly span: Span;
+	readonly written: Span;
+};
+
+/** What has no place in the text: neither span. */
+export type Unplaced = {
+	readonly span?: never;
+	readonly written?: never;
 };
 
 /**
@@ -38,10 +62,11 @@ export type SpanPair = {
  *
  * @remarks
  * Neighbouring stretches that are the same text in both are one pair, so a
- * program with nothing translated has the identity map: a single pair whose
- * two spans are equal and cover the whole source. An embodiment carries the
- * map; projecting a canonical span onto what the learner wrote is a lookup in
- * it, and so is going from a written offset to the canonical text.
+ * program with nothing translated or lowered has the identity map: a single
+ * pair whose two spans are equal and cover the whole source. An embodiment
+ * carries the map; projecting a canonical span onto what the learner wrote is a lookup in
+ * it, made where a place is published, and so is going from a written offset
+ * to the canonical text.
  */
 export type TextMap = ReadonlyArray<SpanPair>;
 
@@ -59,21 +84,22 @@ export type EntityId = string;
 
 /**
  * What every static entity carries, whatever its language adds: its id, the
- * stage of its module's derivation that produced it, and the stretch of
- * canonical source it occupies.
+ * stage of its module's derivation that produced it, and the place it
+ * occupies, in both texts.
  *
  * @remarks
  * `stage` is a stage name in the module's own vocabulary. `span` indexes the
- * canonical source and is absent for an entity with no place in the text. The
- * header carries no tie and no kind: an entity's data and its references to
- * other entities are its language's own type, read behind that language's
- * guard.
+ * canonical source and `written` the source as written; both are absent for
+ * an entity with no place in the text. `id`, `stage` and `span` are functions
+ * of the program; `written` is a function of the build input, since the text
+ * map is. The header carries no tie and no kind: an entity's data and its
+ * references to other entities are its language's own type, read behind that
+ * language's guard.
  */
 export type StaticEntity = {
 	readonly id: EntityId;
 	readonly stage: string;
-	readonly span?: Span;
-};
+} & (Placed | Unplaced);
 
 /**
  * The two entry points into a program's static entities that need no

@@ -125,8 +125,16 @@ stands.
   own `apply` and `revert`, never by deriving state for itself. An event's `at`
   names static entities by id, which a lens resolves through the embodiment's
   `entwinement.byId`, reading own keys only: an id no entity answers to has no
-  place in that embodiment and is drawn nowhere, and an entity's span is
-  canonical, projected through the text map before it is drawn.
+  place in that embodiment and is drawn nowhere.
+- **Places, already in both texts.** Whatever the embodiment or a run hands a
+  lens that has a place — a shown event, a static entity, a stage cause, an
+  element left untranslated, a span slot of a resolved message — carries `span`,
+  in the canonical source, and `written`, the same place in what the learner
+  wrote ([map](../map/README.md)). A lens draws `written` and converts no span;
+  a span a module keeps in its own facts beyond the entity header is that
+  module's to document. Going the other way — from a learner's cursor to the
+  entity under it — it reads the text map through the package's `lib/`, then the
+  embodiment's `byOffset`.
 
 ### What a lens may do
 
@@ -217,12 +225,17 @@ over what it was mounted with.
 
 What no type holds is checked by the lens conformance suite, a registering
 factory under `tests/` that every lens's own tests call with the lens and
-embodiments the modules it reads built: applicability is synchronous, answers
-the same twice and leaves its inputs untouched; `mount` returns a function and
-renders only inside the element it was given; unmounting leaves that element
-empty and may be called twice; the lens's label and every id its catalogs word
-are in its English catalog; a lens that does not declare `raises` never calls
-`raise`, and one that does raises only embodiments a build made.
+embodiments the modules it reads built. The suite mounts the lens with the six
+mount parameters, and the lens's own tests supply the two the suite cannot
+invent: a translations root no request can reach, so that a lens under test
+never reaches a real one, and the packs for the modules it translates into —
+none for a lens that translates into nothing. What the suite holds:
+applicability is synchronous, answers the same twice and leaves its inputs
+untouched; `mount` returns a function and renders only inside the element it was
+given; unmounting leaves that element empty and may be called twice; the lens's
+label and every id its catalogs word are in its English catalog; a lens that
+does not declare `raises` never calls `raise`, and one that does raises only
+embodiments a build made.
 
 One rule the suite does not hold: that a lens fetches a pack from the root it
 was told and from nowhere else. The suite cannot tell a lens's requests for a

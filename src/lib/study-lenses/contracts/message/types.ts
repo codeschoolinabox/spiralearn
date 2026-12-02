@@ -5,7 +5,7 @@
  */
 
 import type { FeatureId } from '../features/types.js';
-import type { Span } from '../map/types.js';
+import type { Placed, Span } from '../map/types.js';
 import type { HumanLanguageId } from '../snippet/types.js';
 
 /**
@@ -23,8 +23,8 @@ export type MessageId = string;
  * `builtin` and `keyword` name a feature of the program's language: shown through the pack in the code's human language, or through the lexicon in English. `name` is a name the
  * learner chose and `value` a value the program or its machine produced —
  * a machine's own message, verbatim, among them: both are shown as written,
- * never translated. `span` is a place in the canonical source, projected onto
- * what the learner wrote before it is shown.
+ * never translated. `span` is a place in the canonical source; resolving the
+ * message adds the same place in what the learner wrote.
  */
 export type Slot =
 	| { readonly kind: 'builtin'; readonly feature: FeatureId }
@@ -43,6 +43,14 @@ export type Message = {
 };
 
 /**
+ * One slot of a resolved message: the slot as its owner wrote it, but for a
+ * span slot, which carries its place in both texts.
+ */
+export type ResolvedSlot =
+	| Exclude<Slot, { readonly kind: 'span' }>
+	| ({ readonly kind: 'span' } & Placed);
+
+/**
  * A message with the text a learner reads, resolved in one human language
  * through its owner's catalog and, for its builtin and keyword slots, the
  * pack.
@@ -50,11 +58,15 @@ export type Message = {
  * @remarks
  * The id and slots stay beside the text: a consumer that draws its own view
  * of a message — a span as a highlight, a name as a link — reads the slots,
- * and one that only shows words reads `text`. `text` is plain text, never
- * markup. `hl` is the human language `text` is in — English where the catalog
- * fell back — so a consumer can mark its language and direction.
+ * and one that only shows words reads `text`. A span slot arrives with
+ * `written` beside its `span`, so the consumer draws it without a lookup.
+ * `text` is plain text, never markup. `hl` is the human language `text` is in
+ * — English where the catalog fell back — so a consumer can mark its language
+ * and direction.
  */
-export type ResolvedMessage = Message & {
+export type ResolvedMessage = {
+	readonly id: MessageId;
+	readonly slots: Readonly<Record<string, ResolvedSlot>>;
 	readonly text: string;
 	readonly hl: HumanLanguageId;
 };

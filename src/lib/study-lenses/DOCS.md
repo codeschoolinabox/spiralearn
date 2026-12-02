@@ -213,18 +213,18 @@ flowchart TD
   [the `phase-0` skill § 0.3](../../../.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)
   owes one: the orchestrator's under `orchestrate/`, a lens's under
   `lenses/<name>/`, an evaluator's under its language, an embodiment module's
-  under `embodiments/<language>/<module id>/`, a level's under its module, a
-  shared leaf's or a shared component's on the shelf that holds it
-  (`lib/<name>/`, `components/<name>/`, at any level a shelf may sit); a
-  contract that owes a sketch owns it under `contracts/<kind>/DOCS.md`. A
-  container directory carries a README and no sketch — `contracts/`, `lenses/`,
-  `embodiments/`, `evaluators/`, a language's folder under either, its kind
-  directory, a module's `levels/`, and a shelf whose entries are module
-  directories; a `lib/` whose entries are files is its enclosing module's
-  machinery, under that module's DOCS.md; a shelf outside any module whose
-  entries are single-file leaves documents each leaf in its README, and a leaf
-  that grows into several files serving one contract becomes a module, with its
-  own DOCS.md where § 0.3 owes one
+  under `embodiments/<language>/<module>/`, a level's under its module, a shared
+  leaf's or a shared component's on the shelf that holds it (`lib/<name>/`,
+  `components/<name>/`, at any level a shelf may sit); a contract that owes a
+  sketch owns it under `contracts/<kind>/DOCS.md`. A container directory carries
+  a README and no sketch — `contracts/`, `lenses/`, `embodiments/`,
+  `evaluators/`, a language's folder under either, its kind directory, a
+  module's `levels/`, and a shelf whose entries are module directories; a `lib/`
+  whose entries are files is its enclosing module's machinery, under that
+  module's DOCS.md; a shelf outside any module whose entries are single-file
+  leaves documents each leaf in its README, and a leaf that grows into several
+  files serving one contract becomes a module, with its own DOCS.md where § 0.3
+  owes one
   ([DEV.md § Directory Documentation Convention](../../../DEV.md#directory-documentation-convention)).
   The deprecated trees are outside this statement. This sketch binds only the
   package-level shape and the seams above.

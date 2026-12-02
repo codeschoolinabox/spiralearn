@@ -46,15 +46,15 @@ word's place. Canonicalizing and totalling never fail.
   [`tally`](../../../evaluators/minimal/tally/README.md) where every word is a
   number — not where it rejects, and not where its applicability throws, in
   which case the build settles all the same and the embodiment's evaluator
-  faults name `tally` with the error's message. It does not offer
+  faults name `minimal:tally` with the error's message. It does not offer
   [`ledger`](../../../evaluators/minimal/ledger/README.md), so no embodiment it
   builds carries an evaluation of it. Each stands beside an initial state whose
   running sum is zero. A run of `tally` is wrapped so that its events, delivered
   and in its result, arrive shown and its `fail` is carried through.
 - **the rest of the envelope** as the contract states it: the snippet and the
-  module id, the canonical source and the identity map, the three phases with
-  their labels resolved, the pack and the posture as handed, and nothing left
-  untranslated.
+  module id, `minimal:minimal`, the canonical source and the identity map, the
+  three phases with their labels resolved, the pack and the posture as handed,
+  and nothing left untranslated.
 
 Its build is synchronous, and passes its result through the package's
 `freezeAndBrand`. It holds no freeze exception.

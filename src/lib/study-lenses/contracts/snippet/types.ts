@@ -4,7 +4,8 @@
  * model and the glossary.
  *
  * This file imports nothing. A language's own snippet fields live in that
- * language's directory, as an intersection with {@link Snippet}.
+ * language's folder under `embodiments/`, as an intersection with
+ * {@link Snippet}.
  */
 
 /**

@@ -3,7 +3,7 @@
 The embodiment kind. Every member that renders or consults the program works
 from one question — _what is true about this program?_ — and the answer is built
 per notation, by an **embodiment module** that lives in its own directory under
-the notation axis, `embodiments/<language>/<module id>/`. This directory holds
+the notation axis, `embodiments/<language>/<module>/`. This directory holds
 nothing that runs in a learner's session: it states what every module publishes
 and what every consumer may rely on — the module contract, what a build takes,
 the embodiment, and the join contract every language is held to. The package
@@ -92,7 +92,7 @@ actor:
 
 | member       | what it is                                                                                                                                             |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `id`         | the module's identity, unique among the package's modules: its directory's name — the first extension it reads, or a test-only module's own name       |
+| `id`         | the module's identity: its directory's path under `embodiments/`, folders joined by `:` — `minimal:bare` — so no two modules share one                 |
 | `language`   | the id of the language whose programs it produces, named in full                                                                                       |
 | `extensions` | the file extensions it reads, at least one; a snippet is built only by a module that declares its extension                                            |
 | `phases`     | the phase specs, in order — static: the same for every snippet                                                                                         |
@@ -215,7 +215,7 @@ nothing else:
 - **the evaluations** — one for each evaluator the module offers whose
   applicability accepted the program, lazy (below);
 - **the evaluator faults** (`evaluatorFaults`) — one entry for each evaluator
-  the module offered whose applicability threw: the evaluator's name and the
+  the module offered whose applicability threw: the evaluator's id and the
   error's message. Empty for nearly every build; it is there because a build is
   pure and reports nothing, so a defect it met is kept on the data for whoever
   holds the embodiment to show or log;
@@ -405,14 +405,16 @@ language satisfies and another does not fails the second language's run and no
 other. The factory awaits `build`, so one body serves a direct and a promised
 build alike. It has a case for a module that offers no evaluator. A factory
 imports only contracts, so a module's tests hand it what only the member
-reaches: the brand's guard, the function that projects a span — with which the
-suite checks that each `written` is its `span` projected — the evaluators the
-module may offer, each with whether its handle streams and what its handle adds,
-none for a module that offers none, and for each input the evaluators whose
-evaluation its embodiment carries, against which clause 11 is checked, a run on
-the channel its handle has; and, where the module offers an evaluator whose
-applicability throws, the inputs it throws on, for which the suite expects a
-fault and no evaluation.
+reaches: the module's own directory, as the tests find it from where they sit —
+off whose path below the package's axis `embodiments/` the suite reads the id
+the module must declare — the brand's guard, the function that projects a span —
+with which the suite checks that each `written` is its `span` projected — the
+evaluators the module may offer, each with whether its handle streams and what
+its handle adds, none for a module that offers none, and for each input the
+evaluators whose evaluation its embodiment carries, against which clause 11 is
+checked, a run on the channel its handle has; and, where the module offers an
+evaluator whose applicability throws, the inputs it throws on, for which the
+suite expects a fault and no evaluation.
 
 What the suite cannot check is said so here: the phase order's monotonicity;
 that published copy carries no machine vocabulary; that nothing in the facts or
@@ -435,7 +437,7 @@ what the compiler can be made to refuse, and the limits it cannot.
 | [`types.ts`](./types.ts)              | every consumer | the contract — the module, the build input, the embodiment, the evaluation, the evaluator fault |
 | `tests/type-contracts.test.ts`        | implementers   | the type-level claims                                                                           |
 | `tests/describe-embodiment-module.ts` | implementers   | the behavioural bar, registered by each module's own tests                                      |
-| `embodiments/<language>/<module id>/` | contributors   | each language's modules, with their own documents, twins and tests                              |
+| `embodiments/<language>/<module>/`    | contributors   | each language's modules, with their own documents, twins and tests                              |
 
 ## Glossary — the kind's terms
 
@@ -446,8 +448,11 @@ the kind owns.
   `embodiments/` exports: `id`, `language`, `extensions`, `phases`, `build`,
   `guard`. It has no main operation of its own beyond the build: it produces
   what every consumer reads.
-- **module id** — a module's identity among the package's modules: the name of
-  its directory, in its language's folder under `embodiments/`.
+- **module id** — a module's identity among the package's modules: the path of
+  its directory under `embodiments/`, its folders joined by `:` — its language's
+  folder, then each folder down to its own, which is named for the first file
+  extension it reads, or a test-only module's own name. The conformance suite
+  holds it to that path.
 - **build input** — what `build` takes: the snippet, the pack or `null`, and the
   untranslated posture.
 - **builder** — the module's `build`: a build input in, frozen embodiment out,
@@ -494,7 +499,7 @@ the kind owns.
   run, closed over the program, not yet started, beside its machine's initial
   state.
 - **evaluator fault** — an offered evaluator's applicability that threw, as the
-  embodiment records it: the evaluator's name and the error's message.
+  embodiment records it: the evaluator's id and the error's message.
 - **consumer** — a lens or a language level: anything that reads what a module
   built.
 - **language-blind / language-bound consumer** — a consumer that reads only what

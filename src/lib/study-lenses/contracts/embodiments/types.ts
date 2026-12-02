@@ -12,7 +12,11 @@
  * consumer only through its guard.
  */
 
-import type { EvaluatorRefusal, ExecutionBase } from '../evaluators/types.js';
+import type {
+	EvaluatorId,
+	EvaluatorRefusal,
+	ExecutionBase,
+} from '../evaluators/types.js';
 import type { FeatureId, Features } from '../features/types.js';
 import type { Entwinement, Placed, TextMap, Unplaced } from '../map/types.js';
 import type { Message, ResolvedMessage } from '../message/types.js';
@@ -25,9 +29,11 @@ import type { FileExtension, LanguageId, Snippet } from '../snippet/types.js';
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * The id of an embodiment module, unique among the package's modules: the
- * name of its directory, in its language's folder under `embodiments/` — the
- * first file extension it reads, or a test-only module's own name.
+ * The id of an embodiment module: the path of its directory under
+ * `embodiments/`, its folders joined by `:` — its language's folder, then each
+ * folder down to its own (`minimal:bare`). A module's own folder is named for
+ * the first file extension it reads, or a test-only module's own name. Unique
+ * among the package's modules, as two directories have two paths.
  */
 export type ModuleId = string;
 
@@ -157,7 +163,7 @@ export type UntranslatedElement = {
  * state a run starts from.
  *
  * @remarks
- * `name` is the evaluator's and `nm` the notional machine it emits, or `null`
+ * `id` is the evaluator's and `nm` the notional machine it emits, or `null`
  * for one that emits none. `run` answers as the evaluator's `main` does —
  * with its handle, or a refusal as data — and the events its handle delivers,
  * where it streams, and those its result lists, are shown events: labels
@@ -183,7 +189,7 @@ export type Evaluation<
 	THandle extends ExecutionBase<unknown> = ExecutionBase<unknown>,
 	TState = unknown,
 > = {
-	readonly name: string;
+	readonly id: EvaluatorId;
 	readonly nm: NotionalMachineId | null;
 	readonly initialState: TState;
 	readonly run: (filter?: TFilter) => THandle | EvaluatorRefusal;
@@ -191,7 +197,7 @@ export type Evaluation<
 
 /**
  * An offered evaluator whose applicability threw, as the embodiment records
- * it: the evaluator's name, and the message of what it threw.
+ * it: the evaluator's id, and the message of what it threw.
  *
  * @remarks
  * A build is pure and reports nothing, so a throw it caught is kept as data:
@@ -202,7 +208,7 @@ export type Evaluation<
  * recording a fault never throws.
  */
 export type EvaluatorFault = {
-	readonly evaluator: string;
+	readonly evaluator: EvaluatorId;
 	readonly message: string;
 };
 
@@ -279,9 +285,9 @@ export type Embodiment<Facts = unknown, TSnippet extends Snippet = Snippet> = {
  * beside them is outside the contract.
  *
  * @remarks
- * `id` is unique among the package's modules. `language` names the language
- * whose programs the module produces. `extensions` are the file extensions
- * the module reads, at least one: a snippet may be built by a module that
+ * `id` is the path of the module's directory, as {@link ModuleId} says.
+ * `language` names the language whose programs the module produces.
+ * `extensions` are the file extensions the module reads, at least one: a snippet may be built by a module that
  * declares its extension, and by no other. There is no default module — where
  * one module declares a snippet's extension it builds it, where several do
  * the choice among them is made outside the module, and where none does the

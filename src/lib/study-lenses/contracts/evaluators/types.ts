@@ -5,7 +5,8 @@
  * DOCS.md carries the architectural sketch this file locks.
  *
  * Deliberately NOT declared here, so the boundary is visible: any language's
- * program type (each language declares its own, in its own directory);
+ * program type (each language declares its own, in its folder under
+ * `evaluators/`);
  * per-evaluator handles, results, options, event unions and error
  * taxonomies (each evaluator's own types); budgets and caps on a run, which
  * are a language's own configuration; the execution-handle library's
@@ -13,6 +14,15 @@
  */
 
 import type { NotionalMachineId } from '../nm/types.js';
+
+/**
+ * The id of an evaluator: the path of its directory under `evaluators/`, its
+ * folders joined by `:` — its language's folder, then each folder down to its
+ * own (`minimal:tally`); an evaluator at its language folder's `index.ts` has
+ * the folder's name alone. Unique among the package's evaluators, as two
+ * directories have two paths.
+ */
+export type EvaluatorId = string;
 
 /**
  * The settle base every handle widens: awaitable, memoized result, cancel.
@@ -114,9 +124,9 @@ export type PendingInteraction<TRequest = unknown, TAnswer = unknown> = {
 
 /**
  * The kind envelope. The object itself is an evaluator's identity: its
- * language's embodiment module imports it directly, to offer it; `name` is a
- * stable label; `nm` names the notional machine whose events it emits, or is
- * `null` for an evaluator that emits none and only settles; `applicability`
+ * language's embodiment module imports it directly, to offer it; `id` is the
+ * path of its directory, as {@link EvaluatorId} says; `nm` names the
+ * notional machine whose events it emits, or is `null` for an evaluator that emits none and only settles; `applicability`
  * is pure and
  * synchronous over the same program value `main` serves, and never runs the
  * program.
@@ -140,7 +150,7 @@ export type Evaluator<
 	TFilter = never,
 	THandle extends ExecutionBase<unknown> = ExecutionBase<unknown>,
 > = {
-	readonly name: string;
+	readonly id: EvaluatorId;
 	readonly nm: NotionalMachineId | null;
 	readonly applicability: (program: TProgram) => boolean;
 	readonly main: (

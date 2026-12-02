@@ -88,8 +88,8 @@ lowered text and, beside it, where the learner wrote it. Totalling never fails.
   the only place they are: its handle has no iterator before the module wraps it
   and none after.
 - **the rest of the envelope** as the contract states it: the snippet and the
-  module id, `commas`; the three phases with their labels resolved; the pack and
-  the posture as handed; nothing left untranslated.
+  module id, `minimal:commas`; the three phases with their labels resolved; the
+  pack and the posture as handed; nothing left untranslated.
 
 Its build is synchronous, and passes its result through the package's
 `freezeAndBrand`. It holds no freeze exception.

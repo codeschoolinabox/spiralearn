@@ -36,7 +36,7 @@ type Evaluator<
 	TFilter = never,
 	THandle extends ExecutionBase<unknown> = ExecutionBase<unknown>,
 > = {
-	readonly name: string;
+	readonly id: EvaluatorId;
 	readonly nm: NotionalMachineId | null;
 	readonly applicability: (program: TProgram) => boolean;
 	readonly main: (
@@ -48,8 +48,13 @@ type Evaluator<
 // Execution<TEvent, TResult> = AsyncIterable<TEvent> & ExecutionBase<TResult>
 ```
 
-- **name** — a stable label; a consumer keying an options list by name owns that
-  collection's uniqueness.
+- **id** — the path of the evaluator's directory under `evaluators/`, its
+  folders joined by `:` — its language's folder, then each folder down to its
+  own: `minimal:tally`. An evaluator at its language folder's `index.ts` has the
+  folder's name alone. Two evaluators have two directories, so no two share an
+  id. No test holds an id to its path yet: the evaluator conformance suite,
+  written with the execution handle's move to the package's `lib/`, is where
+  that check belongs.
 - **nm** — the id of the [notional machine](../nm/README.md) whose events its
   runs produce, or `null` for an evaluator whose runs produce no machine's
   events, and whose handle then only settles. It says nothing of how a machine's
@@ -73,8 +78,8 @@ and under them a misplaced program type is accepted silently.
 ## What an evaluator receives
 
 - **The program value.** Each programming language declares a **program type**
-  in its own directory: the canonical source and that language's own
-  configuration — how a JavaScript program is read, as a script or a module,
+  in its folder under `evaluators/`: the canonical source and that language's
+  own configuration — how a JavaScript program is read, as a script or a module,
   say. An evaluator is generic over it. The kind names no language's program
   type, and no embodiment module's facts: an evaluator imports neither an
   embodiment module nor a lens, and the embodiment module that offers it hands
@@ -252,7 +257,9 @@ The package glossary owns the shared meanings; these entries add the mechanics
 this kind owns, and resolve its homonyms.
 
 - **evaluator** — one strategy object satisfying the kind contract:
-  `{ name, nm, applicability, main }`.
+  `{ id, nm, applicability, main }`.
+- **evaluator id** — the id an evaluator declares: the path of its directory
+  under `evaluators/`, its folders joined by `:`.
 - **the kind** — this shared contract. Distinct from the `kind` discriminant an
   event or an error taxonomy carries.
 - **program type / program value** — the type a programming language declares
@@ -321,7 +328,7 @@ this kind owns, and resolve its homonyms.
 - The machine twin: [`machine-twin.md`](./machine-twin.md) — the handle's
   consumption surface and the shared kind signature; how code is actually
   evaluated is its black box, and each evaluator's own machine twin opens it
-- The contract in types: [`types.ts`](./types.ts) — `Evaluator`,
+- The contract in types: [`types.ts`](./types.ts) — `Evaluator`, `EvaluatorId`,
   `ExecutionBase`, `Execution`, `EvaluationOutcome`, `EvaluatorRefusal`,
   `PendingInteraction`
 - What an evaluator emits: [`../nm/`](../nm/README.md). What offers it:

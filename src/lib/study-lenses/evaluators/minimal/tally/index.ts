@@ -6,7 +6,7 @@ import type TallyHandle from './types/tally-handle.js';
 
 /** The evaluator of `minimal` that runs: it adds a program's numbers one at a time and streams each step. */
 const tally: Evaluator<MinimalProgram, RunningTotalFilter, TallyHandle> = {
-	name: 'tally',
+	id: 'minimal:tally',
 	nm: 'running-total',
 	/** Accepts a program whose every word is a number, rejects one with a word that is not, and throws on the word `!throw`. */
 	applicability(_program) {

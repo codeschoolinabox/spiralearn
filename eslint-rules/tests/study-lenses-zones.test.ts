@@ -210,10 +210,10 @@ describe('Zone 2c — regions held by shape', () => {
 		).toEqual([]);
 	});
 
-	it("every notation's path ends in its id", () => {
+	it("every notation's id is its path, its folders joined by ':'", () => {
 		expect(
 			STUDY_LENSES_NOTATIONS.filter(
-				(notation) => notation.path.split('/').at(-1) !== notation.id,
+				(notation) => notation.path.split('/').join(':') !== notation.id,
 			),
 		).toEqual([]);
 	});
@@ -223,7 +223,9 @@ describe('Zone 2c — regions held by shape', () => {
 			STUDY_LENSES_NOTATIONS.filter(
 				(notation) =>
 					!notation.languages.includes(notation.path.split('/')[0]) ||
-					STUDY_LENSES_LANGUAGE_FOLDER_SHARED.includes(notation.id),
+					STUDY_LENSES_LANGUAGE_FOLDER_SHARED.includes(
+						notation.path.split('/').at(-1),
+					),
 			),
 		).toEqual([]);
 	});

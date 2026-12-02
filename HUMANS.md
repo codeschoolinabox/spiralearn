@@ -1272,10 +1272,11 @@ off: audit-2026-11-16 #1 "Keep no bound (Recommended)". Yours:
   and a lens imports the notations it reads and the languages whose machines it
   draws: SL-R143 "Yes to all three (Recommended)". A language's directory is its
   full name — SL-R127 "Rename now (Recommended)", spelled as SL-R140 "As listed
-  (Recommended)" — and a notation's is its module's id, inside its language's
-  folder: SL-R141 "One directory per module (Recommended)". Yours: a new
-  notation's path, languages and edges are an entry you can read in
-  `eslint.config.mjs`.
+  (Recommended)" — and a notation's is one per module, inside its language's
+  folder: SL-R141 "One directory per module (Recommended)"; the module's id is
+  that directory's path, its folders joined by `:`: SL-R266 "Path id + a learner
+  label (Recommended)". Yours: a new notation's path, languages and edges are an
+  entry you can read in `eslint.config.mjs`.
 - [AGENTS.md § Non-Negotiable Invariants](./AGENTS.md#non-negotiable-invariants),
   invariant 6: a plan owes a data-flow diagram only for a code change crossing
   modules or layers — a hook's included — or a config change crossing them, such

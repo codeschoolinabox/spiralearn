@@ -456,10 +456,12 @@ configuration, and the lens that runs the evaluation supplies it. An evaluator
 has an applicability function over the program value — cheap, synchronous, never
 running the program — which an embodiment module that offers the evaluator asks
 at build: an embodiment carries an evaluation of it only when it supports that
-program (the substitution model refuses `set!`). Evaluators are level-blind, run
-on canonical source, and import neither embodiment modules nor lenses. An
-evaluator may wrap another of its PL, importing it and consuming its events —
-JavaScript's syntax tracer over its semantics tracer.
+program (the substitution model refuses `set!`). An evaluator's id is its
+directory's path under `evaluators/`, its folders joined by `:` —
+`minimal:tally` — as a module's is under `embodiments/`. Evaluators are
+level-blind, run on canonical source, and import neither embodiment modules nor
+lenses. An evaluator may wrap another of its PL, importing it and consuming its
+events — JavaScript's syntax tracer over its semantics tracer.
 
 What an evaluator hands back is an **execution handle** — one wrapper that can
 be awaited for the result, cancelled and, where the evaluator streams, stepped
@@ -658,21 +660,22 @@ NM with the evaluator that emits it or, where several share one, in a
 embodiment modules live beside it, in the language's folder under `embodiments/`
 — `embodiments/python/` — which holds its snippet type, where its language adds
 fields to a snippet, and the catalogs several of its modules share: each module
-a directory there named by the module's id — the first file extension it reads,
-or a test-only module's own name — and holding the module's facts, the catalog
-of what it alone words, the levels that judge what it builds, and what
-translating it needs: how the source it reads is split into tokens, its lexicon
-— the English word of each feature a pack may translate — and its mapping to
-Legesher's name and version. Each module declares the extensions it reads, and
-none is a default: a snippet is built by a module that declares its extension —
-the one, where there is one; the one the host names or the learner chooses,
-where there are several; where none does, the snippet is not offered. A language
-holds **no lenses** and no packs. A language never imports another language,
-never imports a notation and never imports a lens; an embodiment module imports
-the language it produces, and another module only along an edge
-`eslint.config.mjs` declares. The human languages a module's programs can be
-written in are the packs Legesher has for it; a module with nothing to translate
-— plain text's, Markdown's — is listed for every human language.
+a directory there named for the first file extension it reads, or a test-only
+module's own name — its id that directory's path, its folders joined by `:`,
+`minimal:bare` — and holding the module's facts, the catalog of what it alone
+words, the levels that judge what it builds, and what translating it needs: how
+the source it reads is split into tokens, its lexicon — the English word of each
+feature a pack may translate — and its mapping to Legesher's name and version.
+Each module declares the extensions it reads, and none is a default: a snippet
+is built by a module that declares its extension — the one, where there is one;
+the one the host names or the learner chooses, where there are several; where
+none does, the snippet is not offered. A language holds **no lenses** and no
+packs. A language never imports another language, never imports a notation and
+never imports a lens; an embodiment module imports the language it produces, and
+another module only along an edge `eslint.config.mjs` declares. The human
+languages a module's programs can be written in are the packs Legesher has for
+it; a module with nothing to translate — plain text's, Markdown's — is listed
+for every human language.
 
 ### Lens
 
@@ -948,11 +951,12 @@ each member does; an entry here says what the word means.
   still carries it as a name, it means the embodiment module or its contract.
 - **embodiment module** — what reads a notation of one language and builds
   embodiments from it, in its own directory in its language's folder under
-  `embodiments/` (`embodiments/<language>/<module id>/`): an id, the language it
-  produces, the file extensions it reads, its phases, a `build` that never
-  throws and always settles, and the guard that recognises its own facts. A
-  language may have several, and none is a default: a snippet is built by a
-  module that declares its extension.
+  `embodiments/` (`embodiments/<language>/<module>/`): an id — that directory's
+  path, its folders joined by `:` — the language it produces, the file
+  extensions it reads, its phases, a `build` that never throws and always
+  settles, and the guard that recognises its own facts. A language may have
+  several, and none is a default: a snippet is built by a module that declares
+  its extension.
 - **`build`** — an embodiment module's pure function from a snippet, its pack
   and the untranslated posture to an embodiment; the only thing that creates
   one.
@@ -1020,8 +1024,9 @@ each member does; an entry here says what the word means.
   whose embodiments it can show, the notional machines it draws, and the modules
   it can turn a program into. Reading and translating are separate capabilities.
 - **evaluator** — a headless runner: it emits one NM's events for a program, or
-  none, and hands back an execution handle. Evaluators are consumed by lenses,
-  from the embodiment, and never rendered themselves; a lens is never an
+  none, and hands back an execution handle; its id the path of its directory
+  under `evaluators/`, its folders joined by `:`. Evaluators are consumed by
+  lenses, from the embodiment, and never rendered themselves; a lens is never an
   evaluator.
 - **evaluation** — what an embodiment carries for one evaluator its module
   offered whose applicability accepted the program: the run, closed over the
@@ -1193,16 +1198,17 @@ each member does; an entry here says what the word means.
   each optional, evaluators with their NMs and the program type they receive;
   and a folder of the same name under `embodiments/`, with, where its language
   adds fields to a snippet, a snippet type, and, in a folder of its own there
-  named by the module's id, an embodiment module that passes the contract's
-  conformance suite — declaring the extensions it reads, with its tokenizing,
-  its lexicon and its mapping to Legesher's name and version — its stages' data
-  tied to one another and to the text as deeply as the language allows — the
-  entwinement every language is encouraged to, which no suite measures — with
-  its levels, each optional. A markup language, or plain text, has its
-  embodiment module under `embodiments/` the same way, and no evaluator. The
-  embodiment module comes first, then the evaluators.
+  named for the first extension it reads, or a test-only module's own name, an
+  embodiment module that passes the contract's conformance suite — declaring the
+  extensions it reads, with its tokenizing, its lexicon and its mapping to
+  Legesher's name and version — its stages' data tied to one another and to the
+  text as deeply as the language allows — the entwinement every language is
+  encouraged to, which no suite measures — with its levels, each optional. A
+  markup language, or plain text, has its embodiment module under `embodiments/`
+  the same way, and no evaluator. The embodiment module comes first, then the
+  evaluators.
 - **A level**: under the embodiment module whose embodiments it judges
-  (`embodiments/<language>/<module id>/levels/`) — a pure judgement over a whole
+  (`embodiments/<language>/<module>/levels/`) — a pure judgement over a whole
   embodiment, run by the orchestrator, returning a verdict with a report that
   may be empty.
 - **An evaluator**: under its PL, with the NM whose events it emits, where it
@@ -1267,7 +1273,7 @@ study-lenses/
   machine-twin.md                     the package's machine twin: the door's and a lens's mounting lifecycle
   ux/            the package's user twin — personas and user journeys
   contracts/     what each kind is — language-agnostic by rule
-  embodiments/   one folder per programming language, named in full, holding one folder per embodiment module, named by the module's id — the first file extension it reads, or a test-only module's own name
+  embodiments/   one folder per programming language, named in full, holding one folder per embodiment module, named for the first file extension it reads, or a test-only module's own name; a module's id is its path here, joined by `:`
   evaluators/    one folder per programming language, named in full
   lenses/        every lens, each a mount function
   orchestrate/   the orchestrator, behind the package's one public door
@@ -1289,8 +1295,8 @@ study-lenses/
 - [`embodiments/`](./embodiments/README.md) is one axis: one folder per
   programming language, named in full, holding its snippet type, the catalogs
   several of its modules share, and one folder per **embodiment module**
-  (`embodiments/<language>/<module id>/` — a language may have more than one,
-  and none is a default), each holding its facts' types, the catalog of what it
+  (`embodiments/<language>/<module>/` — a language may have more than one, and
+  none is a default), each holding its facts' types, the catalog of what it
   alone words, its tokenizing, its lexicon and its mapping to Legesher's name
   and version, and the levels that judge what it builds. A module imports the
   language it produces, and another module only along an edge

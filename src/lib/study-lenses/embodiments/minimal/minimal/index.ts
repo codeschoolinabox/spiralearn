@@ -6,7 +6,7 @@ import type MinimalFacts from './types/minimal-facts.js';
 
 /** The `minimal` embodiment module: three phases, a reading stage that can fail. */
 const minimal: EmbodimentModule<MinimalFacts> = {
-	id: 'minimal',
+	id: 'minimal:minimal',
 	language: 'minimal',
 	extensions: ['minimal'],
 	phases: [

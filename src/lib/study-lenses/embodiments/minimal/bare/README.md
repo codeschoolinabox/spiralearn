@@ -25,9 +25,9 @@ runs, so no build of this module has a barring edge.
 - **features** — none: it reads no number.
 - **evaluations** — none, and so no evaluator fault.
 - **the rest of the envelope** as the contract states it: the snippet and the
-  module id, `bare`; the canonical source and the identity map; the one phase
-  with its label resolved; the pack and the posture as handed; nothing left
-  untranslated.
+  module id, `minimal:bare`; the canonical source and the identity map; the one
+  phase with its label resolved; the pack and the posture as handed; nothing
+  left untranslated.
 
 Its build returns behind a promise, where the `minimal` module's returns
 directly, so the conformance suite is proven against both shapes; it passes its

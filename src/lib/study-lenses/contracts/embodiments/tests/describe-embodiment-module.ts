@@ -1,5 +1,6 @@
 import { describe } from 'vitest';
 
+import type { EvaluatorId } from '../../evaluators/types.js';
 import type { Span, TextMap } from '../../map/types.js';
 import type { BuildInput, EmbodimentModule } from '../types.js';
 
@@ -9,12 +10,17 @@ import type { BuildInput, EmbodimentModule } from '../types.js';
  * reach.
  *
  * @remarks
- * `open` are inputs every stage of the module reads; `barred` are inputs one
+ * `directory` is the module's own directory, as its tests find it from where
+ * they sit — `new URL('..', import.meta.url)` from its `tests/` — never typed
+ * out: the suite reads the module's id off that directory's path below the
+ * package's axis `embodiments/`, its folders joined by `:`, and checks the
+ * module's `id` is
+ * it. `open` are inputs every stage of the module reads; `barred` are inputs one
  * of its stages fails on; `foreign` are facts values of other modules, which
  * the module's guard must reject. `isBuilt` is the brand's guard, handed in
  * because a factory imports only contracts; `freezeExceptions` are the
  * objects the module holds but does not own, where the freeze stops.
- * `evaluators` are the evaluators the module may offer, by name, with
+ * `evaluators` are the evaluators the module may offer, by id, with
  * whether each one's handle streams and the names of the members its handle
  * adds beside the kind's own — empty for a module that offers none.
  * `accepted` names, for each input, the evaluators whose evaluation its
@@ -27,28 +33,33 @@ import type { BuildInput, EmbodimentModule } from '../types.js';
  * lists none — empty where the module offers no such evaluator.
  */
 type EmbodimentModuleCases = {
+	readonly directory: URL;
 	readonly open: ReadonlyArray<BuildInput>;
 	readonly barred: ReadonlyArray<BuildInput>;
 	readonly foreign: ReadonlyArray<unknown>;
 	readonly isBuilt: (value: unknown) => boolean;
 	readonly freezeExceptions: ReadonlyArray<object>;
 	readonly evaluators: ReadonlyArray<{
-		readonly name: string;
+		readonly id: EvaluatorId;
 		readonly streams: boolean;
 		readonly adds: ReadonlyArray<string>;
 	}>;
 	readonly accepted: ReadonlyArray<{
 		readonly input: BuildInput;
-		readonly evaluators: ReadonlyArray<string>;
+		readonly evaluators: ReadonlyArray<EvaluatorId>;
 	}>;
 	readonly project: (map: TextMap, span: Span) => Span;
 	readonly throwing: ReadonlyArray<{
 		readonly input: BuildInput;
-		readonly evaluator: string;
+		readonly evaluator: EvaluatorId;
 	}>;
 };
 
-/** Registers the embodiment kind's conformance suite for one embodiment module. */
+/**
+ * Registers the embodiment kind's conformance suite for one embodiment
+ * module, handed the module's own directory among its cases, so that the
+ * suite holds the module's id to its path.
+ */
 export default function describeEmbodimentModule(
 	_module: EmbodimentModule,
 	_cases: EmbodimentModuleCases,

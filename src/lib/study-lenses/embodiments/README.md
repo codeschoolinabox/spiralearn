@@ -2,11 +2,12 @@
 
 The notation axis of the study-lenses package: one directory per language, named
 in full, holding that language's embodiment modules — one directory per module,
-named by the module's id: the first file extension it reads, or a test-only
-module's own name. A **notation** is one way of writing a language's programs:
-the marks and their grammar, never the editor that makes them. An embodiment
-module reads a notation and builds the embodiment every consumer works from;
-what the language whose programs it produces means lives beside this axis, under
+named for the first file extension it reads, or a test-only module's own name. A
+module's id is its directory's path here, its folders joined by `:` —
+`minimal:bare`. A **notation** is one way of writing a language's programs: the
+marks and their grammar, never the editor that makes them. An embodiment module
+reads a notation and builds the embodiment every consumer works from; what the
+language whose programs it produces means lives beside this axis, under
 [`../evaluators/`](../evaluators/README.md). A keyword translation of a notation
 is a notation of the same language too, and has no directory here: a module
 reads it at build, through a pack. A module's directory is one module, not one
@@ -61,7 +62,7 @@ embodiments/<language>/
   README.md         the language's folder on this axis: its modules and what they share
   types/            the language's snippet type — the fields it adds to a snippet — optional
   catalogs/         its message catalogs — what several of its embodiment modules word alike — optional
-  <module id>/
+  <module>/         one module — named for the first extension it reads, or a test-only module's own name; its id is <language>:<module>
     README.md       the module: its lifecycle, what it builds, its guard
     index.ts        the embodiment module (default export)
     types/          its own types — its facts

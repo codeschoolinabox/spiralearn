@@ -6,7 +6,7 @@ import type BareFacts from './types/bare-facts.js';
 
 /** The smallest embodiment module: one phase, no stage that can fail, no evaluation. */
 const bare: EmbodimentModule<BareFacts> = {
-	id: 'bare',
+	id: 'minimal:bare',
 	language: 'minimal',
 	extensions: ['minimal'],
 	phases: [

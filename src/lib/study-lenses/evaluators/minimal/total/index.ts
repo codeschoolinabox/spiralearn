@@ -5,7 +5,7 @@ import type RunningTotalFilter from './running-total/types/running-total-filter.
 
 /** The evaluator of `minimal` that only refuses: it accepts every program and refuses to run any, so it never answers with a handle. */
 const total: Evaluator<MinimalProgram, RunningTotalFilter, never> = {
-	name: 'total',
+	id: 'minimal:total',
 	nm: 'running-total',
 	/** Accepts every `minimal` program value. */
 	applicability(_program) {

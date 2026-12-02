@@ -157,35 +157,60 @@ const keepsBugCatchers = (plugin, prefix, recommended) =>
 // evaluators/, named in full, and one per directory left under languages/,
 // which the axes evaluators/ and embodiments/ replace. Each notation — an
 // embodiment module's directory, inside its language's folder under the axis
-// embodiments/ and named by the module's id — is a region too.
+// embodiments/ — is a region too.
 //
-// The notations, each with its path under embodiments/ — its language's
-// folder, then its id — the languages under evaluators/ whose programs it
-// produces and the notations it has a declared edge to: a notation imports
-// those and no other language or notation.
+// The notations, each with its module's id — its path under embodiments/,
+// its folders joined by ':' — that path, the languages under evaluators/
+// whose programs it produces and the notations it has a declared edge to, by
+// id: a notation imports those and no other language or notation.
 const STUDY_LENSES_NOTATIONS = [
-	{ id: 'txt', path: 'text/txt', languages: ['text'], notations: [] },
-	{ id: 'md', path: 'markdown/md', languages: ['markdown'], notations: [] },
-	{ id: 'iota', path: 'iota/iota', languages: ['iota'], notations: [] },
+	{ id: 'text:txt', path: 'text/txt', languages: ['text'], notations: [] },
 	{
-		id: 'lc',
+		id: 'markdown:md',
+		path: 'markdown/md',
+		languages: ['markdown'],
+		notations: [],
+	},
+	{ id: 'iota:iota', path: 'iota/iota', languages: ['iota'], notations: [] },
+	{
+		id: 'lambda-calculus:lc',
 		path: 'lambda-calculus/lc',
 		languages: ['lambda-calculus'],
 		notations: [],
 	},
-	{ id: 'scm', path: 'scheme/scm', languages: ['scheme'], notations: [] },
-	{ id: 'py', path: 'python/py', languages: ['python'], notations: [] },
-	{ id: 'hy', path: 'python/hy', languages: ['python'], notations: ['py'] },
-	{ id: 'js', path: 'javascript/js', languages: ['javascript'], notations: [] },
 	{
-		id: 'minimal',
+		id: 'scheme:scm',
+		path: 'scheme/scm',
+		languages: ['scheme'],
+		notations: [],
+	},
+	{ id: 'python:py', path: 'python/py', languages: ['python'], notations: [] },
+	{
+		id: 'python:hy',
+		path: 'python/hy',
+		languages: ['python'],
+		notations: ['python:py'],
+	},
+	{
+		id: 'javascript:js',
+		path: 'javascript/js',
+		languages: ['javascript'],
+		notations: [],
+	},
+	{
+		id: 'minimal:minimal',
 		path: 'minimal/minimal',
 		languages: ['minimal'],
 		notations: [],
 	},
-	{ id: 'bare', path: 'minimal/bare', languages: ['minimal'], notations: [] },
 	{
-		id: 'commas',
+		id: 'minimal:bare',
+		path: 'minimal/bare',
+		languages: ['minimal'],
+		notations: [],
+	},
+	{
+		id: 'minimal:commas',
 		path: 'minimal/commas',
 		languages: ['minimal'],
 		notations: [],

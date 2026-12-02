@@ -6,7 +6,7 @@ import type LedgerHandle from './types/ledger-handle.js';
 
 /** The evaluator of `minimal` that only settles: it adds a program's numbers at once and lists each step on its result. */
 const ledger: Evaluator<MinimalProgram, RunningTotalFilter, LedgerHandle> = {
-	name: 'ledger',
+	id: 'minimal:ledger',
 	nm: 'running-total',
 	/** Accepts a program whose every word is a number, and rejects any other. */
 	applicability(_program) {

@@ -113,7 +113,7 @@ evaluator and the lens.
 - Per-evaluator surfaces: generator members, mock shapes, event unions, error
   taxonomies, result types, `ok` truth tables.
 - Any language's program type, and any budget or cap on a run: each language's
-  own, in its own directory.
+  own, in its folder under `evaluators/`.
 - The execution-handle library's construction seams, and every machinery's
   internals.
 - Translating events, and deriving state from them: the message kind's and the

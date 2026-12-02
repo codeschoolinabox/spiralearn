@@ -4,7 +4,7 @@ import en from '../../catalogs/en.js';
 /** The one level of `minimal`: it admits a program with no number below zero. */
 const naturals: Level = {
 	id: 'naturals',
-	notation: 'minimal',
+	notation: 'minimal:minimal',
 	label: { id: 'minimal.level.naturals', slots: {} },
 	/** Judges an embodiment: yes, no with an entry per number below zero, or cannot judge. */
 	judge(_embodiment) {

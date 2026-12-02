@@ -1624,10 +1624,11 @@ The package's regions are `contracts/`; `lenses/`; one per language — a
 directory under the axis `evaluators/`, named in full, or under `languages/`,
 which the axes `evaluators/` and `embodiments/` together replace, while a
 language is left there; one per notation — an embodiment module's directory,
-inside its language's folder under the axis `embodiments/`, named by the
-module's id; `orchestrate/`; the generic shelf `lib/` (the layout the package
-README's § The shape of the package and the container READMEs state); and the
-package's shared-component shelf `components/`.
+inside its language's folder under the axis `embodiments/`, whose path there,
+its folders joined by `:`, is the module's id; `orchestrate/`; the generic shelf
+`lib/` (the layout the package README's § The shape of the package and the
+container READMEs state); and the package's shared-component shelf
+`components/`.
 
 **The shelf rule is up-or-across** (the package README's glossary states it —
 **shelf**, **up-or-across**, **shared component**). A shelf is a `lib/` or a
@@ -1687,23 +1688,24 @@ notations it reads and the languages whose machines it draws.
 **The notation edges** follow a program's data, from its text to its embodiment
 to the rest: what reads a text is a notation, and what a program means — its
 program type, its analysis, its evaluators and their machines — is its
-language's. Each notation is listed in `STUDY_LENSES_NOTATIONS` with its path
-under `embodiments/` — its language's folder, then its id — the languages under
-`evaluators/` whose programs it produces and the notations it has a declared
-edge to. A notation imports those and no other language under `evaluators/` or
-notation — one zone per refused pair; a language under `evaluators/` never
-imports a notation, nor anything else under `embodiments/`, and a notation never
-imports a lens, a zone each. What a language's folder under `embodiments/`
-shares among its modules — its `types/` and its `catalogs/`, the names listed in
-`STUDY_LENSES_LANGUAGE_FOLDER_SHARED` — is that language's: no other language's
-notation imports it, and no language left under `languages/`. It is held as its
-language's directory is: it imports no other language, no notation and no shelf
-inside another region. So a notation that extends another's reading imports it
-by a listed edge, and nothing else crosses between two notations. Tier 1 holds
-between a notation and every other region, its language included. A language
-left under `languages/` joins none of the notation edges; tier 1 alone holds
-between it and a notation. No zone sits on `contracts/pack/`: a pack's seam is
-who reads inside a pack, which an import zone cannot state.
+language's. Each notation is listed in `STUDY_LENSES_NOTATIONS` with its
+module's id, its path under `embodiments/` — its language's folder, then its own
+— the languages under `evaluators/` whose programs it produces and, by id, the
+notations it has a declared edge to. A notation imports those and no other
+language under `evaluators/` or notation — one zone per refused pair; a language
+under `evaluators/` never imports a notation, nor anything else under
+`embodiments/`, and a notation never imports a lens, a zone each. What a
+language's folder under `embodiments/` shares among its modules — its `types/`
+and its `catalogs/`, the names listed in `STUDY_LENSES_LANGUAGE_FOLDER_SHARED` —
+is that language's: no other language's notation imports it, and no language
+left under `languages/`. It is held as its language's directory is: it imports
+no other language, no notation and no shelf inside another region. So a notation
+that extends another's reading imports it by a listed edge, and nothing else
+crosses between two notations. Tier 1 holds between a notation and every other
+region, its language included. A language left under `languages/` joins none of
+the notation edges; tier 1 alone holds between it and a notation. No zone sits
+on `contracts/pack/`: a pack's seam is who reads inside a pack, which an import
+zone cannot state.
 
 A region may be listed before its directory holds a file: the zone test holds
 such a region by its shape on the live object, and lints fixtures against every

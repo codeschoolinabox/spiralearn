@@ -6,7 +6,7 @@ import type CommasFacts from './types/commas-facts.js';
 
 /** The `commas` embodiment module: a second notation of `minimal`, lowered to the first before it is read. */
 const commas: EmbodimentModule<CommasFacts> = {
-	id: 'commas',
+	id: 'minimal:commas',
 	language: 'minimal',
 	extensions: ['commas'],
 	phases: [

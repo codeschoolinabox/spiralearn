@@ -4,7 +4,7 @@ Kind-level architecture for the contract described in [README.md](./README.md).
 The package sketch ([../../DOCS.md](../../DOCS.md)) owns the package-level shape
 — the seams above this contract, its Fetch, Build and Mount phases among them.
 Each language's module owns its own sketch under its directory,
-`embodiments/<language>/<module id>/`. This document constrains only what every
+`embodiments/<language>/<module>/`. This document constrains only what every
 module and every consumer share.
 
 ## Architectural sketch

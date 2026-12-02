@@ -1,6 +1,6 @@
 /**
  * The level kind's contract: what every language level under
- * `embodiments/<language>/<module id>/levels/<level id>/` exports. A level is
+ * `embodiments/<language>/<module>/levels/<level id>/` exports. A level is
  * a passive, consultable library — data and one pure function; never a plugin,
  * never an actor.
  *

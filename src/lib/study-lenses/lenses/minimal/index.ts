@@ -8,7 +8,7 @@ const minimal: Lens = {
 	id: 'minimal',
 	label: { id: 'minimal-lens.label', slots: {} },
 	catalogs: [en],
-	reads: ['minimal'],
+	reads: ['minimal:minimal'],
 	draws: [],
 	translates: [],
 	raises: true,

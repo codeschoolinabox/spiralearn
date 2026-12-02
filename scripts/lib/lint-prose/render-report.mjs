@@ -1,6 +1,19 @@
 /**
  * The prose lint's Report phase (scripts/DOCS.md § Prose lint): the findings
- * into the lines the lint prints, with no prefix.
+ * into the lines the lint prints, with no prefix (the entry adds
+ * `lint-prose: ` and escapes each). Pure: it reads its arguments and changes
+ * nothing.
+ *
+ * Lines, exactly:
+ *
+ * - one per finding, in the order given:
+ *   `<path>:<line>: <level>: <words> words: <opening>…`;
+ * - then one total line:
+ *   `<b> block, <w> warn in <f> files (warn above <warn> words, block above <block>)`,
+ *   `<b>` and `<w>` the findings of each level, `<f>` the file count, and the
+ *   thresholds from lint-settings.mjs.
+ *
+ * No findings → the total line alone.
  *
  * @typedef {import('./types.mjs').Finding} Finding
  */

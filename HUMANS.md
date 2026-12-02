@@ -1276,10 +1276,12 @@ off: audit-2026-11-16 #1 "Keep no bound (Recommended)". Yours:
   structure, not by specific modules", over the whole axis, SL-R289 "Whole
   evaluators/ axis (Recommended)", nested evaluators and private shelves,
   SL-R293 "Yes: any evaluator, any depth; lib/ private (Recommended)", in the
-  lint at once, SL-R290 "Δa drops the pairs now (Recommended)". A leaf another
-  language needs moves to the package's `lib/` where it knows no language, and
-  is published on its language's public surface where it knows one: SL-R294
-  "That wording (Recommended)". A notation imports the language it produces and
+  lint at once, SL-R290 "Δa drops the pairs now (Recommended)"; tier 1's shelf
+  zone is the only zone between two languages under `evaluators/`, its `lib/`
+  sentence saying so: SL-R298 "Keep it (Recommended)". A leaf another language
+  needs moves to the package's `lib/` where it knows no language, and is
+  published on its language's public surface where it knows one: SL-R294 "That
+  wording (Recommended)". A notation imports the language it produces and
   another notation only along a listed edge — SL-R136 "Along a declared edge" —
   and a language imports no notation, a level living with its notation: SL-R137
   "With its notation (Recommended)". The axis holds no shelf, unbuilt notations

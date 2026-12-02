@@ -10,7 +10,7 @@ const SENTENCE = fc
 	});
 
 describe('judgeSentences', () => {
-	it.skip('a finding for each sentence over 30 words, its level by 45', () => {
+	it('a finding for each sentence over 30 words, its level by 45', () => {
 		fc.assert(
 			fc.property(fc.array(SENTENCE, { maxLength: 10 }), (sentences) => {
 				const found = judgeSentences('a.md', sentences);
@@ -26,7 +26,7 @@ describe('judgeSentences', () => {
 		);
 	});
 
-	it.skip('the opening is the first eight words', () => {
+	it('the opening is the first eight words', () => {
 		fc.assert(
 			fc.property(SENTENCE, (sentence) => {
 				for (const finding of judgeSentences('a.md', [sentence])) {

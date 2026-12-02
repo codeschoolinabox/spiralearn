@@ -8,13 +8,13 @@ function sentenceOf(count: number, line = 1) {
 
 describe('judgeSentences', () => {
 	describe('zero', () => {
-		it.skip('no sentences, no findings', () => {
+		it('no sentences, no findings', () => {
 			expect(judgeSentences('a.md', [])).toEqual([]);
 		});
 	});
 
 	describe('one', () => {
-		it.skip('a 31-word sentence warns, with its opening of eight words', () => {
+		it('a 31-word sentence warns, with its opening of eight words', () => {
 			expect(judgeSentences('a.md', [sentenceOf(31, 4)])).toEqual([
 				{
 					path: 'a.md',
@@ -26,13 +26,13 @@ describe('judgeSentences', () => {
 			]);
 		});
 
-		it.skip('a 46-word sentence blocks', () => {
+		it('a 46-word sentence blocks', () => {
 			expect(judgeSentences('a.md', [sentenceOf(46)])[0].level).toBe('block');
 		});
 	});
 
 	describe('many', () => {
-		it.skip('only the long sentences are findings, in order', () => {
+		it('only the long sentences are findings, in order', () => {
 			const found = judgeSentences('d/b.md', [
 				sentenceOf(50, 1),
 				sentenceOf(5, 2),
@@ -46,7 +46,7 @@ describe('judgeSentences', () => {
 	});
 
 	describe('boundaries', () => {
-		it.skip.each([
+		it.each([
 			[30, undefined],
 			[31, 'warn'],
 			[45, 'warn'],
@@ -55,7 +55,7 @@ describe('judgeSentences', () => {
 			expect(judgeSentences('a.md', [sentenceOf(count)])[0]?.level).toBe(level);
 		});
 
-		it.skip('the word count is the words list, not the text', () => {
+		it('the word count is the words list, not the text', () => {
 			const sentence = { line: 1, text: 'one', words: sentenceOf(40).words };
 			expect(judgeSentences('a.md', [sentence])[0].words).toBe(40);
 		});

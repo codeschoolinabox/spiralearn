@@ -15,12 +15,27 @@
  * @typedef {import('./types.mjs').Finding} Finding
  */
 
+import LINT_SETTINGS from './lint-settings.mjs';
+
 /**
- * @param {string} _path The file, as given.
- * @param {readonly Sentence[]} _sentences Its added sentences, each with its
+ * @param {string} path The file, as given.
+ * @param {readonly Sentence[]} sentences Its added sentences, each with its
  *   words.
  * @returns {Finding[]}
  */
-export default function judgeSentences(_path, _sentences) {
-	throw new Error('judgeSentences: not implemented');
+export default function judgeSentences(path, sentences) {
+	/** @type {Finding[]} */
+	const findings = [];
+	for (const { line, words } of sentences) {
+		if (words.length > LINT_SETTINGS.warn) {
+			findings.push({
+				path,
+				line,
+				words: words.length,
+				level: words.length > LINT_SETTINGS.block ? 'block' : 'warn',
+				opening: words.slice(0, LINT_SETTINGS.openingWords).join(' '),
+			});
+		}
+	}
+	return findings;
 }

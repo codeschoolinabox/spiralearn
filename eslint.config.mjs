@@ -272,8 +272,10 @@ const STUDY_LENSES_COMPONENTS_REFUSES = [
 	'embodiments',
 	'orchestrate',
 ];
-// Tier 2: a language never imports another language. What two languages both
-// need is generic and lives in lib/, or is a contract and lives in contracts/.
+// The languages. Tier 2: a language left under languages/ never imports
+// another language, nor another it. Two languages under evaluators/ import
+// each other's files — an evaluator any evaluator, at any depth — but never a
+// shelf inside one another, which tier 1 refuses as between any two regions.
 const STUDY_LENSES_LANGUAGES = [
 	'languages/js',
 	'languages/scm',
@@ -315,6 +317,13 @@ const STUDY_LENSES_SHELF_EDGE_EXCEPTIONS = [
 const STUDY_LENSES_BASE = path.dirname(fileURLToPath(import.meta.url));
 const isStudyLensesLanguage = (region) =>
 	STUDY_LENSES_LANGUAGES.includes(region);
+// Whether tier 2 refuses the pair whole: two languages, one of them left under
+// languages/.
+const isStudyLensesLanguagePairRefused = (from, target) =>
+	from !== target &&
+	isStudyLensesLanguage(from) &&
+	isStudyLensesLanguage(target) &&
+	!(from.startsWith('evaluators/') && target.startsWith('evaluators/'));
 // The languages of the axis evaluators/, by directory name: what a notation is
 // held to. A language left under languages/ joins no notation zone.
 const STUDY_LENSES_PL_LANGUAGES = STUDY_LENSES_LANGUAGES.filter((region) =>
@@ -729,8 +738,11 @@ export default tseslint.config(
 	// =========================================================================
 	// Tier 1: a region may depend on a sibling's public surface (index.ts /
 	// types.ts) but never reach into its lib/ internals, nor into any lib/ or
-	// components/ nested inside it. Tier 2: a language directory never imports
-	// another language's. The package's components/ zones follow the edges
+	// components/ nested inside it. Tier 2: a language left under languages/
+	// never imports another language, nor another it; two languages under
+	// evaluators/ are held by tier 1 alone, so an evaluator imports any
+	// evaluator, of any language and at any depth, and never a shelf inside
+	// another language. The package's components/ zones follow the edges
 	// above. Scoped to study-lenses/ only; narrow by design — the pattern
 	// already in use, not a speculative full dependency graph. The
 	// zones see reaches between regions only: a reach down into a sibling's
@@ -746,9 +758,9 @@ export default tseslint.config(
 	// a language under evaluators/ imports no notation, and nothing else under
 	// embodiments/. What a language's folder under embodiments/ shares among its
 	// modules is that language's: no other language's notation imports it, and
-	// no language left under languages/. It is held as its language's directory
-	// is: it imports no other language, no notation and no shelf inside another
-	// region. Tier 1 holds between a notation and its language as between any two
+	// no language left under languages/. It imports no language but its own, no
+	// notation and no shelf inside another region. Tier 1 holds between a
+	// notation and its language as between any two
 	// regions: the notation reaches the language's files and never a shelf
 	// inside it.
 	// The cross product also yields zones for a shelf a region
@@ -778,9 +790,7 @@ export default tseslint.config(
 							STUDY_LENSES_REGIONS.filter(
 								(from) =>
 									from !== target &&
-									!(
-										isStudyLensesLanguage(from) && isStudyLensesLanguage(target)
-									),
+									!isStudyLensesLanguagePairRefused(from, target),
 							).map((from) => {
 								const exceptions = Object.entries(
 									STUDY_LENSES_LIB_EXCEPTIONS[from] ?? {},
@@ -812,13 +822,13 @@ export default tseslint.config(
 								"The package's components/ imports only lib/ and contracts/ — a component the orchestrator and the lenses share knows no language and no lens.",
 						},
 						...STUDY_LENSES_LANGUAGES.flatMap((target) =>
-							STUDY_LENSES_LANGUAGES.filter((from) => from !== target).map(
-								(from) => ({
-									target: `./src/lib/study-lenses/${target}/**/*`,
-									from: `./src/lib/study-lenses/${from}/**/*`,
-									message: `${target}/ never imports ${from}/ — languages are isolated; what both need is generic (lib/) or a contract (contracts/).`,
-								}),
-							),
+							STUDY_LENSES_LANGUAGES.filter((from) =>
+								isStudyLensesLanguagePairRefused(from, target),
+							).map((from) => ({
+								target: `./src/lib/study-lenses/${target}/**/*`,
+								from: `./src/lib/study-lenses/${from}/**/*`,
+								message: `${target}/ never imports ${from}/ — a language left under languages/ is isolated from every other; what both need is generic (lib/) or a contract (contracts/).`,
+							})),
 						),
 						{
 							target: './src/lib/study-lenses/contracts/**/*',
@@ -878,7 +888,7 @@ export default tseslint.config(
 							from: STUDY_LENSES_LANGUAGE_FOLDERS.flatMap(
 								studyLensesSharedGlobs,
 							),
-							message: `${region}/ never imports what a language's folder under embodiments/ shares among its modules — languages are isolated; what both need is generic (lib/) or a contract (contracts/).`,
+							message: `${region}/ never imports what a language's folder under embodiments/ shares among its modules — a language left under languages/ is isolated from every other; what both need is generic (lib/) or a contract (contracts/).`,
 						})),
 						...STUDY_LENSES_LANGUAGE_FOLDERS.map((folder) => ({
 							target: studyLensesSharedGlobs(folder),
@@ -894,7 +904,7 @@ export default tseslint.config(
 									(region) => region !== `evaluators/${folder}`,
 								).flatMap(studyLensesShelfGlobs),
 							],
-							message: `What embodiments/${folder}/ shares among its modules is that language's, held as its directory under evaluators/ is: it imports no other language, no notation and no shelf inside another region.`,
+							message: `What embodiments/${folder}/ shares among its modules is that language's: it imports no language but its own, no notation and no shelf inside another region.`,
 						})),
 					],
 				},

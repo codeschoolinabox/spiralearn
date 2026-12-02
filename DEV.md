@@ -1655,16 +1655,22 @@ against the live zones.
    definition to the regions that may import them, and only a member's own
    nested shelf is private (the cross product also yields zones for a shelf a
    region does not hold, `contracts/` for one — forward protection at no cost).
-   A language's `lib/` is that language's, so this tier is also what keeps
-   `languages/js/lib/**` private to `languages/js/` — with exceptions listed in
-   `STUDY_LENSES_LIB_EXCEPTIONS`, keyed by leaf and naming the regions permitted
-   to consume it; every other region is held to the rule on those leaves too. A
-   region is dropped from a leaf's list the day its import goes, and the rule
-   closes over that pair.
-2. **A language never imports another language.** One zone per ordered pair over
-   `STUDY_LENSES_LANGUAGES` — no language directory imports another, at any
-   depth, whichever axis either sits under. What two languages both need is
-   generic and lives in `lib/`, or is a contract and lives in `contracts/`.
+   A language's `lib/` is that language's, so this tier is also what keeps it
+   private to its language — the only zone between two languages under
+   `evaluators/` — and `languages/js/lib/**` private to `languages/js/`, with
+   exceptions listed in `STUDY_LENSES_LIB_EXCEPTIONS`, keyed by leaf and naming
+   the regions permitted to consume it; every other region is held to the rule
+   on those leaves too. A region is dropped from a leaf's list the day its
+   import goes, and the rule closes over that pair.
+2. **A language left under `languages/` never imports another language, nor
+   another it.** One zone per ordered pair over `STUDY_LENSES_LANGUAGES` with a
+   `languages/` region on either side, at any depth. Two languages under
+   `evaluators/` are held by tier 1 alone: an evaluator imports any evaluator,
+   of any language and at any depth, by its public surface, and never a shelf
+   inside another language. A leaf another language needs is not reached where
+   it sits: a leaf that knows no language moves to the package's `lib/`, and one
+   that knows its language is published on that language's public surface and
+   imported across; what is a contract lives in `contracts/`.
 3. **`contracts/` imports only `contracts/`, and no framework** — all contracts
    are language-agnostic. One zone refuses `contracts/` every other region's
    top-level directory — all but `evaluators-deprecated/`, which no zone names —
@@ -1698,14 +1704,13 @@ under `evaluators/` never imports a notation, nor anything else under
 language's folder under `embodiments/` shares among its modules — its `types/`
 and its `catalogs/`, the names listed in `STUDY_LENSES_LANGUAGE_FOLDER_SHARED` —
 is that language's: no other language's notation imports it, and no language
-left under `languages/`. It is held as its language's directory is: it imports
-no other language, no notation and no shelf inside another region. So a notation
-that extends another's reading imports it by a listed edge, and nothing else
-crosses between two notations. Tier 1 holds between a notation and every other
-region, its language included. A language left under `languages/` joins none of
-the notation edges; tier 1 alone holds between it and a notation. No zone sits
-on `contracts/pack/`: a pack's seam is who reads inside a pack, which an import
-zone cannot state.
+left under `languages/`. It imports no language but its own, no notation and no
+shelf inside another region. So a notation that extends another's reading
+imports it by a listed edge, and nothing else crosses between two notations.
+Tier 1 holds between a notation and every other region, its language included. A
+language left under `languages/` joins none of the notation edges; tier 1 alone
+holds between it and a notation. No zone sits on `contracts/pack/`: a pack's
+seam is who reads inside a pack, which an import zone cannot state.
 
 A region may be listed before its directory holds a file: the zone test holds
 such a region by its shape on the live object, and lints fixtures against every

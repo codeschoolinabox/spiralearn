@@ -4,9 +4,10 @@ The language axis of the study-lenses package: one directory per programming
 language, named in full — `python`, `scheme` — or by a test-only language's own
 name. A programming language is a semantics: what its programs mean. A language
 directory holds what a program of that language means — its program type, its
-evaluators and the notional machines they emit — and nothing here knows two.
-What reads a program's text, an embodiment module, lives beside this axis, in
-the language's folder under [`../embodiments/`](../embodiments/README.md).
+evaluators and the notional machines they emit — and an evaluator here may wrap
+another language's, as Lykn's is to wrap JavaScript's. What reads a program's
+text, an embodiment module, lives beside this axis, in the language's folder
+under [`../embodiments/`](../embodiments/README.md).
 
 This directory carries a `README.md` and no `DOCS.md`: it holds languages and no
 machinery of its own. Each language directory, and each module inside it,
@@ -22,14 +23,17 @@ documents itself.
   member, each held to its [contract](../contracts/README.md); none gets
   anything special from the architecture. What differs is how many members each
   has.
-- **A language never imports another language, never imports a notation and
-  never imports a lens.** What two languages both need is generic and lives in
-  [`../lib/`](../lib/README.md), or is a contract. An embodiment module imports
-  the language it produces, never the other way round: nothing here imports
-  anything under [`../embodiments/`](../embodiments/README.md), the catalogs a
-  language's modules share included. A language holds no lenses — every lens
-  lives at the package root, whatever it reads — and no packs: translation data
-  is fetched.
+- **A language imports another only by its public surface, and never imports a
+  notation or a lens.** An evaluator imports any evaluator, of any language and
+  at any depth, by that evaluator's public surface — and that language's program
+  type, under its `types/` — and never a shelf inside another language: a leaf
+  two languages need lives in [`../lib/`](../lib/README.md) where it knows no
+  language, on its language's public surface where it knows one, or is a
+  contract. An embodiment module imports the language it produces, never the
+  other way round: nothing here imports anything under
+  [`../embodiments/`](../embodiments/README.md), the catalogs a language's
+  modules share included. A language holds no lenses — every lens lives at the
+  package root, whatever it reads — and no packs: translation data is fetched.
 - **The axis itself holds no shelf.** A language may keep a `lib/` of its own
   helpers, and so may a module inside it; `evaluators/` has none, because
   nothing may sit where two languages could both reach it but here it would be

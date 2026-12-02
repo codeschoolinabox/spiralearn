@@ -460,8 +460,10 @@ program (the substitution model refuses `set!`). An evaluator's id is its
 directory's path under `evaluators/`, its folders joined by `:` —
 `minimal:tally` — as a module's is under `embodiments/`. Evaluators are
 level-blind, run on canonical source, and import neither embodiment modules nor
-lenses. An evaluator may wrap another of its PL, importing it and consuming its
-events — JavaScript's syntax tracer over its semantics tracer.
+lenses. An evaluator may wrap another, of its PL or of another, importing it and
+consuming its events — JavaScript's syntax tracer over its semantics tracer,
+Lykn's evaluator over JavaScript's: it imports any evaluator, at any depth, by
+its public surface, and never a shelf inside another language.
 
 What an evaluator hands back is an **execution handle** — one wrapper that can
 be awaited for the result, cancelled and, where the evaluator streams, stepped
@@ -670,12 +672,13 @@ Each module declares the extensions it reads, and none is a default: a snippet
 is built by a module that declares its extension — the one, where there is one;
 the one the host names or the learner chooses, where there are several; where
 none does, the snippet is not offered. A language holds **no lenses** and no
-packs. A language never imports another language, never imports a notation and
-never imports a lens; an embodiment module imports the language it produces, and
-another module only along an edge `eslint.config.mjs` declares. The human
-languages a module's programs can be written in are the packs Legesher has for
-it; a module with nothing to translate — plain text's, Markdown's — is listed
-for every human language.
+packs. A language imports another only by its public surface — an evaluator any
+evaluator, at any depth, never a shelf inside another language — and never
+imports a notation or a lens; an embodiment module imports the language it
+produces, and another module only along an edge `eslint.config.mjs` declares.
+The human languages a module's programs can be written in are the packs Legesher
+has for it; a module with nothing to translate — plain text's, Markdown's — is
+listed for every human language.
 
 ### Lens
 
@@ -1150,18 +1153,20 @@ each member does; an entry here says what the word means.
   from a sibling's shelf (down); a shelf member taking another member of its
   shelf is going up, and a test file is an importer like any other. A shared
   thing may sit on any shelf every importer reaches that way; the lowest is not
-  required. When a new importer cannot reach a leaf, who it is decides: a second
-  language hoists it to the package's `lib/`, since a language never imports
-  another; the orchestrator or a contract does not reach into a language's
-  shelf, since a contract knows no language and the orchestrator reaches a
-  language only through its embodiment modules and levels; and React the
-  orchestrator and the lenses share goes to the package's `components/`, because
-  what the orchestrator and the lenses may share is components, not leaves. Two
-  narrower rules sit on top: `contracts/` imports only `contracts/`, and a leaf
-  on the package's `lib/` or a language's `lib/` reaches a contract only for
-  structural fact-types, type-only, when that structure is its own subject
-  (`lib/README.md`); a kind directory's shelf imports its own kind's contract
-  types, and a region's own shelf is that region's machinery. The boundaries are
+  required. When a new importer cannot reach a leaf, who it is decides: another
+  language does not reach it where it sits, so a leaf that knows no language
+  moves to the package's `lib/`, and one that knows its language is published on
+  that language's public surface and taken across; the orchestrator or a
+  contract does not reach into a language's shelf, since a contract knows no
+  language and the orchestrator reaches a language only through its embodiment
+  modules and levels; and React the orchestrator and the lenses share goes to
+  the package's `components/`, because what the orchestrator and the lenses may
+  share is components, not leaves. Two narrower rules sit on top: `contracts/`
+  imports only `contracts/`, and a leaf on the package's `lib/` or a language's
+  `lib/` reaches a contract only for structural fact-types, type-only, when that
+  structure is its own subject (`lib/README.md`); a kind directory's shelf
+  imports its own kind's contract types, and a region's own shelf is that
+  region's machinery. The boundaries are
   [DEV.md § Module Boundaries](../../../DEV.md#module-boundaries).
 - **container directory** — a directory that holds modules and no machinery of
   its own (`contracts/`, `lenses/`, `embodiments/`, `evaluators/`, a language's
@@ -1303,10 +1308,12 @@ study-lenses/
   `eslint.config.mjs` declares.
 - [`evaluators/`](./evaluators/README.md) is the other: one folder per
   programming language, named in full, each holding its program type, its
-  evaluators and their NMs and its private `lib/`. A language never imports
-  another: what two need is generic and lives in `lib/`, or is a contract. A
-  language imports nothing under `embodiments/` — no notation, and not the
-  catalogs its own modules share — and holds no lenses and no packs.
+  evaluators and their NMs and its private `lib/`. A language's evaluators
+  import any other language's, at any depth, by their public surface, and never
+  a shelf inside it: a leaf two languages need lives in `lib/` where it knows no
+  language, on its language's public surface where it knows one, or is a
+  contract. A language imports nothing under `embodiments/` — no notation, and
+  not the catalogs its own modules share — and holds no lenses and no packs.
 - [`lenses/`](./lenses/README.md) holds every lens, whatever notations it reads,
   and, on its `lib/`, the lenses' helpers. Lenses may share components, stateful
   ones too, and the orchestrator may share them with the lenses; a shared
@@ -1339,24 +1346,26 @@ study-lenses/
   `evaluators/javascript/lib/` or on this shelf, and which is the author's
   judgement — the package's layout puts the JavaScript-only leaves under the
   language, and they stay there. What does force a move is a second language: a
-  language never imports another, so what two languages import sits here.
-  Prospective use — whether a leaf could ever serve another language — is
-  judgement, not a placement ground. Whether the tree keeps never-down is the
-  shelf test's to say (`eslint-rules/tests/study-lenses-shelves.test.ts`, run
-  with the unit tests); `lib/README.md` carries the measurement, with the
-  command and its scope.
+  leaf on a language's shelf is out of its reach, so one that knows no language
+  sits here, and one that knows its language is published on that language's
+  public surface. Prospective use — whether a leaf could ever serve another
+  language — is judgement, not a placement ground. Whether the tree keeps
+  never-down is the shelf test's to say
+  (`eslint-rules/tests/study-lenses-shelves.test.ts`, run with the unit tests);
+  `lib/README.md` carries the measurement, with the command and its scope.
 
 **Import rules**: `contracts/` imports only `contracts/`; a language never
-imports a lens, another language or anything under `embodiments/`; a notation
-imports the language it produces, another notation only along a declared edge,
-and no lens; evaluators import neither embodiment modules nor lenses; a lens
-imports, of the two axes, only the embodiment modules it reads or translates
-into and the notional machines it draws, and no evaluator; only `build` creates
-an embodiment — these are each kind's rule, held by its contract. No embodiment
-module imports a level — `build` runs none — and the orchestrator does. An
-evaluator and its PL's embodiment module both import the PL's program type: the
-module hands a program value to the evaluators it offers, and no evaluator
-imports the module.
+imports a lens, anything under `embodiments/` or a shelf inside another language
+— another's evaluators it may, by their public surface — and a language left
+under `languages/` imports no other language, nor another it; a notation imports
+the language it produces, another notation only along a declared edge, and no
+lens; evaluators import neither embodiment modules nor lenses; a lens imports,
+of the two axes, only the embodiment modules it reads or translates into and the
+notional machines it draws, and no evaluator; only `build` creates an embodiment
+— these are each kind's rule, held by its contract. No embodiment module imports
+a level — `build` runs none — and the orchestrator does. An evaluator and its
+PL's embodiment module both import the PL's program type: the module hands a
+program value to the evaluators it offers, and no evaluator imports the module.
 
 **Where machine twins and NM documents live.** This README is the rule that
 places them, and it keeps two things apart.
@@ -1383,9 +1392,9 @@ Where does a thing live, then: a lens, under `lenses/`, whatever it reads; an
 embodiment module, in its language's folder under `embodiments/`, with its
 levels; an evaluator, under its language in `evaluators/`; a helper only
 JavaScript imports, on a JavaScript shelf its importers reach; a leaf two
-languages import, under `lib/`, since a language never imports another; a
-component two lenses share, under `lenses/components/`; a contract, under
-`contracts/` and nowhere else.
+languages import, under `lib/` where it knows no language, on its language's
+public surface where it knows one; a component two lenses share, under
+`lenses/components/`; a contract, under `contracts/` and nowhere else.
 
 Each container directory — `contracts/`, `lenses/`, `embodiments/`,
 `evaluators/`, a language's folder under either, the kind directory under it, a

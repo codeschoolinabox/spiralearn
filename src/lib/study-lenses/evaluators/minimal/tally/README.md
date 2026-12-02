@@ -60,9 +60,9 @@ prove that the ids `tally`'s events name resolve in the embodiments the
 The handle obeys the evaluator kind's consumption laws — inert at creation,
 started by the first of the three touches, settled exactly once, its result
 always fulfilling — and it is built here, in `main`, by hand: the package's one
-handle library sits under JavaScript's evaluators, a shelf only that language
-reaches, and `minimal` imports no other language. It adds one member to the
-streaming handle:
+handle library sits on a shelf of `languages/js/`, a language left under
+`languages/`, which no language under `evaluators/` imports. It adds one member
+to the streaming handle:
 
 - **`fail(reason)`** — stops the run with a reason. Called before any touch, it
   settles the run without starting it, with the `fail` outcome, the reason and

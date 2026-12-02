@@ -223,8 +223,9 @@ result stays safe.
   documents, and states the bound over the program, never by reading a level.
 - **Language-bound, module-blind.** An evaluator belongs to one programming
   language and imports neither that language's embodiment modules nor any lens.
-  It may wrap another evaluator of its language, importing it and consuming its
-  events.
+  It may wrap another evaluator, of its language or of another, importing it by
+  its public surface and consuming its events — never a shelf inside another
+  language.
 - **Instrumentation is assumed sound.** An evaluator's author carries the
   guarantee that instrumentation introduces no errors of its own; no contract
   surface reports an instrumentation defect, and when the premise is violated

@@ -45,9 +45,9 @@ const lintConfig = [
 	},
 ];
 
-// Tier 1 between regions, tier 2 between languages, nested shelves — a lib/
-// and a components/ — the package's components/ edges, and the notation
-// edges.
+// Tier 1 between regions, tier 2 between a language left under languages/ and
+// any other, nested shelves — a lib/ and a components/ — the package's
+// components/ edges, and the notation edges.
 const FIRES = [
 	['orchestrate', 'languages/scm/lenses/components/drawings/shorten-label.ts'],
 	['orchestrate', 'languages/js/lib/scoping/derive-scope-usage.ts'],
@@ -97,9 +97,14 @@ const FIRES = [
 	['orchestrate', 'lenses/parsons/lib/best-lise.ts'],
 ];
 // Public surfaces, contracts, a region's own shelves, the dated exception,
-// what the package's components/ may import and who may import it, and one
-// reach between two members of a region, which is the shelf test's.
+// what the package's components/ may import and who may import it, one reach
+// between two members of a region, which is the shelf test's, and a language
+// under evaluators/ importing another's files, a nested member's and its
+// types/ among them.
 const SILENT = [
+	['evaluators/javascript', 'evaluators/minimal/total/index.ts'],
+	['evaluators/javascript', 'evaluators/minimal/total/running-total/index.ts'],
+	['evaluators/javascript', 'evaluators/minimal/types/minimal-program.ts'],
 	['orchestrate', 'languages/js/lib/distilling/assemble-parse-facts.ts'],
 	['orchestrate', 'languages/js/embodiments/js/index.ts'],
 	['lib', 'contracts/evaluators/types.ts'],
@@ -175,7 +180,8 @@ describe("Zone 2c — the package's components/", () => {
 });
 
 // Regions that hold no file are held by shape: a language under evaluators/
-// and a notation before its directory is made.
+// and a notation before its directory is made. No language under evaluators/
+// holds a shelf yet, so its shelf zones are held by shape alone.
 describe('Zone 2c — regions held by shape', () => {
 	it.each([
 		'evaluators/text',
@@ -185,9 +191,18 @@ describe('Zone 2c — regions held by shape', () => {
 		'evaluators/scheme',
 		'evaluators/javascript',
 		'evaluators/python',
-	])('%s is a region no other language imports', (region) => {
-		expect(hasZone('evaluators/minimal', `${region}/**/*`)).toBe(true);
-	});
+	])(
+		'%s is a region a language left under languages/ never imports, and whose files another language under evaluators/ imports but for its shelves',
+		(region) => {
+			expect(hasZone('languages/js', `${region}/**/*`)).toBe(true);
+			expect(hasZone('evaluators/minimal', `${region}/**/lib/**/*`)).toBe(true);
+			expect(
+				hasZone('evaluators/minimal', `${region}/**/components/**/*`),
+			).toBe(true);
+			expect(hasZone(region, 'evaluators/minimal/**/lib/**/*')).toBe(true);
+			expect(hasZone('evaluators/minimal', `${region}/**/*`)).toBe(false);
+		},
+	);
 
 	it.each([
 		'text/txt',

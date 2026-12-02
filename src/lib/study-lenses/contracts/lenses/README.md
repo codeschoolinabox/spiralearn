@@ -120,21 +120,26 @@ stands.
 - **Evaluations from the embodiment, never by import.** A lens that runs the
   program takes the evaluation the embodiment carries, supplies the run's
   event-filtering configuration — which the [notional machine](../nm/README.md)
-  types — and receives shown events, already in the code's human language. It
-  shows state only by moving the evaluation's initial state with the machine's
-  own `apply` and `revert`, never by deriving state for itself. An event's `at`
-  names static entities by id, which a lens resolves through the embodiment's
+  types — and receives shown events, already in the code's human language. How
+  they arrive is the evaluator's — streamed by the handle, listed on its result,
+  or both, as that evaluator's own documents say — and a lens is written against
+  the evaluators it drives: it may step a handle that has an iterator, and reads
+  the result's `events` where the evaluator lists them there. It shows state
+  only by moving the evaluation's initial state with the machine's own `apply`
+  and `revert`, never by deriving state for itself. An event's `at` names static
+  entities by id, which a lens resolves through the embodiment's
   `entwinement.byId`, reading own keys only: an id no entity answers to has no
   place in that embodiment and is drawn nowhere.
 - **Places, already in both texts.** Whatever the embodiment or a run hands a
   lens that has a place — a shown event, a static entity, a stage cause, an
   element left untranslated, a span slot of a resolved message — carries `span`,
   in the canonical source, and `written`, the same place in what the learner
-  wrote ([map](../map/README.md)). A lens draws `written` and converts no span;
-  a span a module keeps in its own facts beyond the entity header is that
-  module's to convert. Going the other way — from a learner's cursor to the
-  entity under it — it reads the text map through the package's `lib/`, then the
-  embodiment's `byOffset`.
+  wrote ([map](../map/README.md)). A lens draws `written` and converts none of
+  them. A span a module keeps in its own facts beyond the entity header is
+  promised no `written`: a lens that draws one projects it through the
+  embodiment's map, with the package's `lib/`. Going the other way — from a
+  learner's cursor to the entity under it — it reads the text map through the
+  package's `lib/`, then the embodiment's `byOffset`.
 
 ### What a lens may do
 

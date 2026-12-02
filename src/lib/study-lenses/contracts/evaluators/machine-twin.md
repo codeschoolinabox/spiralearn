@@ -36,8 +36,9 @@ touched into running, settled exactly once.
 
 ## States and transitions
 
-The gate sits ahead of the diagram: a false answer means the evaluator is simply
-not offered, and a refusal at `main` means no handle ever exists.
+The gate sits ahead of the diagram: a false answer means the embodiment carries
+no evaluation of the evaluator, and a refusal at `main` means no handle ever
+exists.
 
 ```mermaid
 stateDiagram-v2
@@ -56,7 +57,7 @@ stateDiagram-v2
 - **Ignition (first consumption).** Consumption is a closed touch list, and the
   first touch starts the run: the first iterator pull, an `await`/`.then`
   subscription, or a `.result` property access — three touches on a streaming
-  handle, two on a result-only one (no iterator exists to pull). Nothing else on
+  handle, two on a settle-only one (no iterator exists to pull). Nothing else on
   the surface is a start: reading an echo observes, holding the handle waits.
 - **Running.** On a streaming handle, events deliver in arrival order, minted
   where the run happens — order is never renumbered on the way out. Only the
@@ -71,8 +72,8 @@ stateDiagram-v2
   `result` promise is memoized: every touch reaches the same settling. Teardown
   answers out of band — ending the run never queues behind a pending pull — and
   latches: a later pull is inert, never a fresh run, never leftover data. One
-  shot: a settled streaming handle does not replay its events; the result's
-  `events` array is the record.
+  shot: a settled streaming handle does not replay its events; where the
+  evaluator lists them on its result, the result's `events` array is the record.
 
 ## The shared vocabulary, as observable behavior
 
@@ -101,11 +102,12 @@ Creation-inert IS kind law: the closed touch list is the only ignition, so
 hold-without-running is real and there is no race between creating a handle and
 claiming its stream.
 
-Mode symmetry is narrower than it looks: `for await` pulls events one at a time;
-`await handle` (or `.result`) drains internally and resolves with the complete
-result; and two runs — one per mode — are byte-equivalent from first consumption
-on. But the kind promises each mode ALONE: one handle driven in both modes in
-one run is each evaluator's to specify, not a kind-level promise.
+Mode symmetry is narrower than it looks: on a streaming handle, `for await`
+pulls events one at a time; `await handle` (or `.result`) drains internally and
+resolves with the complete result; and two runs — one per mode — are
+byte-equivalent from first consumption on. But the kind promises each mode
+ALONE: one handle driven in both modes in one run is each evaluator's to
+specify, not a kind-level promise.
 
 ## What the machine never does
 

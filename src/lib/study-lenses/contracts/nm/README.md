@@ -91,8 +91,8 @@ disagree about one program; and because diffs are reversible, a lens holding a
 run's events can stand at any step, scrubbing forward and back, without the run
 being replayed.
 
-**The state a run starts from** is offered beside the evaluation that will
-change it, by the embodiment that offers the evaluation. How it is derived is
+**The state a run starts from** is carried beside the evaluation that will
+change it, by the embodiment that carries the evaluation. How it is derived is
 each language's: a language whose static stages build the program's scopes
 starts from that structure, holding no values, each place in it named by its
 entity's id; a language with nothing static to start from starts empty. An
@@ -162,7 +162,7 @@ moment carries its diff.
   event makes none.
 - **applying / reverting** — moving a state forward or back by one diff, with
   the NM's own functions.
-- **initial state** — the state a run starts from, offered beside its
+- **initial state** — the state a run starts from, carried beside its
   evaluation.
 - **event-filtering configuration** — which events an evaluator emits; typed by
   the NM, supplied by the lens that runs the evaluation. It sets a run's grain.

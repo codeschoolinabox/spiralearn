@@ -40,11 +40,13 @@ build input, and the package sketch draws it.
    list, and the barring edge or none.
 
 3. **Offer** (the module's; sync, pure) — the module makes its language's
-   program value and asks each evaluator it offers — of its language's, all,
-   some or none — its applicability; for each that accepts, it closes an
-   evaluation over the program and derives the state a run starts from; one that
-   rejects, or throws, is not offered. No level is asked anything. Input: the
-   canonical source and the facts. Output: the evaluations.
+   program value and offers evaluators of its language — all, some or none, its
+   own choice, build by build — by asking each its applicability; for each that
+   accepts, it closes an evaluation over the program and derives the state a run
+   starts from; one that rejects gets none; one that throws gets none and is
+   listed as an evaluator fault, with the error's message. No level is asked
+   anything. Input: the canonical source and the facts. Output: the evaluations
+   and the evaluator faults.
 
 4. **Seal** (the module's; sync) — the module resolves its phase labels and its
    cause's framing in the snippet's human language, assembles the embodiment
@@ -54,8 +56,9 @@ build input, and the package sketch draws it.
 5. **Read** (consumers'; sync, pure reads) — the orchestrator reads the envelope
    and never the facts; a lens and a level open the facts only through the
    module's guard; a lens drives an evaluation, whose handle delivers shown
-   events. Consumers' reads are pure reads of frozen data. Input: the
-   embodiment. Output: what each consumer derives — outside the kind.
+   events, settles with them, or both. Consumers' reads are pure reads of frozen
+   data. Input: the embodiment. Output: what each consumer derives — outside the
+   kind.
 
 ## Data flow
 
@@ -64,13 +67,13 @@ flowchart TD
     INP["build input<br/>(snippet · pack or none · untranslated posture)"]
     CAN["canonical source + text map<br/>(+ what was left untranslated)"]
     DER["facts · entwinement · features list<br/>(barring edge or none)"]
-    EVA["evaluations<br/>(lazy runs · initial states)"]
+    EVA["evaluations<br/>(lazy runs · initial states)<br/>+ evaluator faults"]
     EMB["embodiment<br/>(frozen · branded · self-describing)"]
     RDS["consumers' readings<br/>(outside the kind)"]
-    SHN["shown events<br/>(labels resolved · each span with its written place · the handle's extras carried)"]
+    SHN["shown events<br/>(delivered, listed on the result, or both · labels resolved · each span with its written place · the handle's extras carried)"]
     INP -->|"canonicalize, pure — a failure is a stage cause, and the written text stands in"| CAN
     CAN -->|"derive — direct or behind a promise; never throws, never rejects; a failed stage sets the barring edge"| DER
-    DER -->|"offer — each offered evaluator's applicability, sync, pure; no level asked"| EVA
+    DER -->|"offer — each offered evaluator's applicability, sync, pure; a throw kept as data; no level asked"| EVA
     INP -->|"carried as handed"| EMB
     CAN --> EMB
     DER -->|"copy resolved in the snippet's human language"| EMB
@@ -84,9 +87,9 @@ flowchart TD
 
 - **The courier rule.** The orchestrator reads an embodiment's envelope — its
   snippet, its phases, its barring edge, its features, what it left untranslated
-  — and nothing of its `facts`: `facts` is `unknown` on the envelope and opened
-  only by the module's guard. Every read that crosses a function boundary
-  re-narrows.
+  and, in development, its evaluator faults — and nothing of its `facts`:
+  `facts` is `unknown` on the envelope and opened only by the module's guard.
+  Every read that crosses a function boundary re-narrows.
 - **Phases are the module's, accessibility the embodiment's.** The phase list is
   static per module — the same for every snippet — so no phase appears or
   vanishes between builds by one module; accessibility is one barring edge per
@@ -126,7 +129,9 @@ flowchart TD
   and every `span` indexes it. Projecting onto what the learner wrote is a
   lookup in the map, done where a place is published — by the build for what the
   embodiment holds, by the wrapper of a run for its events — and its result
-  stands beside the span as `written`, so no consumer converts one.
+  stands beside the span as `written`, so no consumer converts a place it is
+  handed. A span a module keeps in its own facts beyond the entity header is
+  promised none: a lens that draws it projects it.
 - **The posture is an input, never a mode.** A module holds no posture between
   builds; the embodiment carries the one it was built with.
 - **Level-blind.** No level is run in a build, no verdict is on an embodiment,
@@ -135,14 +140,17 @@ flowchart TD
   module's own build produced and rejects every other module's; a language-bound
   consumer reads nothing of an embodiment its guard rejects.
 - **Evaluations are inert and translated.** Nothing runs at build; a handle from
-  an evaluation starts on first consumption; the events it delivers are shown
-  events, so no lens translates or converts; what the evaluator's own handle
-  adds beside the streaming handle is carried through.
+  an evaluation starts on first consumption; the events it delivers, and those
+  its result lists, are shown events, so no lens translates or converts them;
+  what the evaluator's own handle adds beside the kind's own handle is carried
+  through, and a handle that only settles gains no iterator.
 - **Loud versus graceful.** Loud, each a development-mode report: a throwing or
-  rejecting build; a malformed module declaration. Graceful: a failed stage is a
-  cause on the embodiment, never a throw; an evaluator that cannot serve the
-  program is simply not offered — one whose applicability throws among them —
-  and one that cannot serve it after all refuses as data.
+  rejecting build; a malformed module declaration; an evaluator fault, which the
+  build keeps as data and the orchestrator reports. Graceful: a failed stage is
+  a cause on the embodiment, never a throw; an evaluator that cannot serve the
+  program gets no evaluation, and one whose applicability throws gets none
+  either, so the learner's session goes on; one that cannot serve it after all
+  refuses as data.
 - **One immutability boundary.** Everything reachable from an embodiment is
   deep-frozen by the one function every module calls, and holds no `Map` or
   `Set`, stopping only at the freeze exceptions the module documents.
@@ -204,6 +212,12 @@ constraint above.
   and what it emits must survive a worker boundary: an id is what it can derive
   for itself and what a clone keeps. The price is one lookup in a lens, through
   an index built for it, and a miss that is data rather than a defect.
+
+- **C12 — A thrown applicability is data.** A build is pure and reports nothing,
+  so a throw it caught would leave no trace: the evaluator would simply be
+  missing. Listed on the embodiment, with its message, the fault can be reported
+  in development, shown, or sent on by whoever holds the embodiment — and the
+  build stays pure.
 
 ## Out of scope
 

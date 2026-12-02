@@ -101,8 +101,8 @@ flowchart TD
   functions of the embodiment and the configuration; the view renders what the
   core derives.
 - **The kind boundary holds.** A lens is never an evaluator; a lens takes
-  evaluations from the embodiment, never by import, and their event streams die
-  with the mount that started them.
+  evaluations from the embodiment, never by import, and their runs die with the
+  mount that started them.
 - **State is the machine's to move.** A lens that shows a machine's state
   derives it only with that machine's own functions, so two lenses never
   disagree about one program.

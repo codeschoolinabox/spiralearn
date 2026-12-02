@@ -33,8 +33,8 @@ the kind's shapes are exactly what those moves need:
 3. **Read.** From the embodiment's phases and its barring edge the orchestrator
    knows which phases exist, in what order, with what display copy, and which of
    them are open; from its features and what it left untranslated, what the
-   selectors and the lifecycle display say. What it draws from that is its own,
-   in its own documents.
+   selectors and the lifecycle display say; and, in development, its evaluator
+   faults. What it draws from that is its own, in its own documents.
 4. **Hand on.** The mounted lens receives the embodiment whole; the level the
    learner holds is run over it; a lens drives the evaluations it carries.
 
@@ -157,7 +157,7 @@ Each is a stage cause like any other. Where canonicalizing fails there is no
 English text to run on: the embodiment's canonical source is then the source as
 written, under the identity map, so the cause's `written` equals its `span`, and
 the barring edge bars every phase that needs the canonical text, and no
-evaluation is offered.
+evaluation is carried: a build whose canonicalizing failed asks no evaluator.
 
 A module whose notation is lowered into another notation of its language
 canonicalizes by that rewriting: its canonical source is the lowered text, and
@@ -181,7 +181,9 @@ nothing else:
   an untranslated element and a resolved span slot stands `written`, the same
   place in the source as written ([map](../map/README.md)) — the build projects
   every place it publishes, and the module's wrapper of a run every place on a
-  shown event, so that a lens converts none;
+  shown event, so that a lens converts none of them; a span a module keeps in
+  its own facts beyond the entity header is promised no `written` (join clause
+  10);
 - **the entwinement** (`entwinement`) — the two indexes over the program's
   [static entities](../map/README.md#static-entities), by id and by canonical
   offset: the entry points into the module's static data that need no guard.
@@ -211,6 +213,11 @@ nothing else:
   own facts and reject each other's;
 - **the evaluations** — one for each evaluator the module offers whose
   applicability accepted the program, lazy (below);
+- **the evaluator faults** (`evaluatorFaults`) — one entry for each evaluator
+  the module offered whose applicability threw: the evaluator's name and the
+  error's message. Empty for nearly every build; it is there because a build is
+  pure and reports nothing, so a defect it met is kept on the data for whoever
+  holds the embodiment to show or log;
 - **the features** — the [features list](../features/README.md) of the program:
   what a coverage check reads, and part of what a level's judgement reads;
 - **the pack and the posture it was built with, and what it left untranslated**
@@ -251,29 +258,40 @@ things:
 - **`run`** — given the machine's event-filtering configuration, which the lens
   supplies, it answers as the evaluator's `main` would — with a handle, or a
   refusal as data — the handle being the evaluator's, wrapped by the module so
-  that its events arrive resolved: whatever that evaluator's handle adds beside
-  the streaming handle is carried through as the evaluator made it. The events a
-  handle from `run` delivers, and the `events` of the result it settles with,
-  are **shown events** — labels resolved in the snippet's `hl`, each span with
-  its place in the source as written beside it — so a lens translates nothing
-  and converts nothing. Creation stays inert: nothing runs before the handle is
-  first consumed;
+  that its events arrive shown: whatever that evaluator's handle adds beside the
+  kind's own handle — the streaming handle, or the settle base where it only
+  settles — is carried through as the evaluator made it, and the handle from
+  `run` has an iterator exactly where the evaluator's has one. The events such a
+  handle delivers, where it streams, and the `events` of the result it settles
+  with, where the evaluator lists them there, are **shown events** — labels
+  resolved in the snippet's `hl`, each span with its place in the source as
+  written beside it — so a lens translates none of them and converts none. A
+  handle with nothing to show — an evaluator's that names no machine, or a
+  settle-only one whose result lists no events — is handed on as the evaluator
+  made it. Creation stays inert: nothing runs before the handle is first
+  consumed;
 - **`initialState`** — the state a run of that machine starts from, for the
   machine's `apply` and `revert` to move. The language derives it as it sees
   fit: from its static stages where it has them, structure holding no values;
   empty where it has none. It is `null` where the evaluation names no machine.
 
+A module **offers** an evaluator by asking it: in a build it calls that
+evaluator's applicability once, over the program value its language declares.
 Which of its language's evaluators a module offers is the module's own — all of
-them, or none. A module calls the applicability of each evaluator it offers once
-per build, over the program value its language declares, and carries an
-evaluation for only those that accepted. An evaluator whose applicability throws
-is not offered, and the build still settles. A module that offers no evaluator
-conforms — its language has none, or it offers none of its language's: it then
-names no machine. An evaluation's types beyond this envelope are its machine's
-and its evaluator's; a lens that draws a machine checks the machine the
-evaluation names and asserts the evaluation to that machine's types — the one
-type assertion the contract leaves to a consumer, since no type ties a machine
-id to its types.
+them, some or none — and may differ from one program to the next. The embodiment
+carries an evaluation for each offered evaluator that accepted, and for no
+other: one that rejected the program gets none, and one whose applicability
+threw gets none and is listed among the embodiment's evaluator faults, with the
+error's message — the build still settles. A module that offers no evaluator
+conforms — its language has none, or it offers none of its language's: its
+embodiments carry no evaluation and name no machine. How an evaluation's events
+arrive — streamed, listed on its result, or both — is its evaluator's, stated in
+that evaluator's own documents
+([the evaluator kind](../evaluators/README.md#the-handles)). An evaluation's
+types beyond this envelope are its machine's and its evaluator's; a lens that
+draws a machine checks the machine the evaluation names and asserts the
+evaluation to that machine's types — the one type assertion the contract leaves
+to a consumer, since no type ties a machine id to its types.
 
 ## The join contract
 
@@ -322,15 +340,19 @@ What every language's module is held to, in the present tense:
     and a shown event, a `written` stands exactly where a `span` does, lies
     inside the source as written, and is that `span` projected through the
     embodiment's map; a span a module keeps in its facts beyond the entity
-    header is the module's.
-11. **Evaluations are the accepted ones, and inert.** Of the evaluators a module
-    offers, an evaluation is offered exactly where its evaluator's applicability
-    accepted the program — one whose applicability rejected it or threw is not
-    offered, and the build settles either way; none runs before its handle is
-    consumed; the events its handle delivers, and those of the result it settles
-    with, are shown events, resolved in the snippet's `hl`, each span with its
-    `written` beside it; what the evaluator's handle adds beside the streaming
-    handle is on the handle `run` answers with; each evaluation carries its
+    header is promised no `written` — a lens that draws one projects it through
+    the embodiment's map.
+11. **Evaluations are the accepted ones, and inert.** An evaluation is carried
+    for exactly the evaluators the module offered in that build whose
+    applicability accepted the program: one whose applicability rejected it gets
+    none; one whose applicability threw gets none and an entry among the
+    evaluator faults, naming it with the error's message; and the build settles
+    either way. None runs before its handle is consumed. The handle `run`
+    answers with has an iterator exactly where the evaluator's has one; the
+    events it delivers, where it streams, and those its result lists under
+    `events`, are shown events, resolved in the snippet's `hl`, each span with
+    its `written` beside it; what the evaluator's handle adds beside the kind's
+    own handle is on the handle `run` answers with; each evaluation carries its
     machine's initial state.
 12. **Level-blind, and consumer-blind.** A module imports its own language's
     evaluators, to offer them, the notional machines those evaluators emit, to
@@ -362,6 +384,9 @@ orchestrator's, and it names the asserting site in its own documents.
 - A throwing or rejecting `build` is a defect, never a program state: a loud
   development-mode report names the module, and no second build is attempted for
   that load.
+- An evaluator fault is a defect of that evaluator, never a program state: in
+  development, each fault an active embodiment lists is reported, naming the
+  evaluator and the message, and the session goes on without that evaluation.
 - Phase names are scoped to the module. A duplicate name, or an edge naming an
   undeclared phase, is a module defect. The number of phases has no domain — no
   copy, count or type may assume one.
@@ -381,9 +406,12 @@ build alike. It has a case for a module that offers no evaluator. A factory
 imports only contracts, so a module's tests hand it what only the member
 reaches: the brand's guard, the function that projects a span — with which the
 suite checks that each `written` is its `span` projected — the evaluators the
-module offers, with their applicability, none for a module that offers none,
-against which clause 11 is checked; and, where the module offers an evaluator
-whose applicability throws, the inputs it throws on.
+module may offer, each with whether its handle streams and what its handle adds,
+none for a module that offers none, and for each input the evaluators whose
+evaluation its embodiment carries, against which clause 11 is checked, a run on
+the channel its handle has; and, where the module offers an evaluator whose
+applicability throws, the inputs it throws on, for which the suite expects a
+fault and no evaluation.
 
 What the suite cannot check is said so here: the phase order's monotonicity;
 that published copy carries no machine vocabulary; that nothing in the facts or
@@ -398,15 +426,15 @@ what the compiler can be made to refuse, and the limits it cannot.
 
 ## What lives here
 
-| File                                  | Audience       | What it is                                                                       |
-| ------------------------------------- | -------------- | -------------------------------------------------------------------------------- |
-| `README.md` (this)                    | contributors   | the kind's domain model and glossary                                             |
-| [`DOCS.md`](./DOCS.md)                | developers     | the architectural sketch: the data's journey and the constraints on every module |
-| [`data-model.md`](./data-model.md)    | every holder   | the data twin: who holds an embodiment, for how long, and what is ground in it   |
-| [`types.ts`](./types.ts)              | every consumer | the contract — the module, the build input, the embodiment, the evaluation       |
-| `tests/type-contracts.test.ts`        | implementers   | the type-level claims                                                            |
-| `tests/describe-embodiment-module.ts` | implementers   | the behavioural bar, registered by each module's own tests                       |
-| `notations/<module id>/`              | contributors   | each language's modules, with their own documents, twins and tests               |
+| File                                  | Audience       | What it is                                                                                      |
+| ------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------- |
+| `README.md` (this)                    | contributors   | the kind's domain model and glossary                                                            |
+| [`DOCS.md`](./DOCS.md)                | developers     | the architectural sketch: the data's journey and the constraints on every module                |
+| [`data-model.md`](./data-model.md)    | every holder   | the data twin: who holds an embodiment, for how long, and what is ground in it                  |
+| [`types.ts`](./types.ts)              | every consumer | the contract — the module, the build input, the embodiment, the evaluation, the evaluator fault |
+| `tests/type-contracts.test.ts`        | implementers   | the type-level claims                                                                           |
+| `tests/describe-embodiment-module.ts` | implementers   | the behavioural bar, registered by each module's own tests                                      |
+| `notations/<module id>/`              | contributors   | each language's modules, with their own documents, twins and tests                              |
 
 ## Glossary — the kind's terms
 
@@ -431,8 +459,8 @@ the kind owns.
   member is narrowed, by the module that produced it. One per module.
 - **embodiment** — what a builder returns, deep-frozen and branded: the snippet
   and the module id, the canonical source and the text map, the entwinement, the
-  phases, the barring edge, the opaque facts, the evaluations, the features, and
-  the pack and posture it was built with.
+  phases, the barring edge, the opaque facts, the evaluations, the evaluator
+  faults, the features, and the pack and posture it was built with.
 - **entwinement** (the member) — an embodiment's two indexes over its static
   entities, by id and by canonical offset; the [map kind](../map/README.md)
   types them.
@@ -458,9 +486,14 @@ the kind owns.
   machine message; required on every cause.
 - **facts** — the module's own truth about the program, opaque on the envelope
   and opened by the guard.
+- **offer** — what a module does with an evaluator of its language: it asks that
+  evaluator's applicability in a build. Said of a module and an evaluator, never
+  of an evaluation, which an embodiment carries.
 - **evaluation** — what an embodiment carries for one accepted evaluator: the
   run, closed over the program, not yet started, beside its machine's initial
   state.
+- **evaluator fault** — an offered evaluator's applicability that threw, as the
+  embodiment records it: the evaluator's name and the error's message.
 - **consumer** — a lens or a language level: anything that reads what a module
   built.
 - **language-blind / language-bound consumer** — a consumer that reads only what

@@ -106,7 +106,7 @@ learner holds, and no other.
 
 A level is present, never imposed. A verdict is never a lifecycle stage, never a
 build input and never the barring of a phase: a program that breaks the
-learner's level is still built whole, it reads, and its evaluators are offered.
+learner's level is still built whole, it reads, and its evaluations are carried.
 Lens and evaluator applicabilities never see a verdict or the chosen level. And
 a level is a slice, never a rung: nothing here ranks levels or moves a learner
 between them; progression belongs to the curriculum around the package. Nothing

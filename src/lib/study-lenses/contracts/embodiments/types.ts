@@ -160,10 +160,11 @@ export type UntranslatedElement = {
  * `name` is the evaluator's and `nm` the notional machine it emits, or `null`
  * for one that emits none. `run` answers as the evaluator's `main` does —
  * with its handle, or a refusal as data — and the events its handle delivers,
- * and those of the result it settles with, are shown events: labels resolved
- * in the snippet's human language, each span with the same place in the
- * source as written beside it. What the
- * evaluator's handle adds beside the streaming handle is carried through.
+ * where it streams, and those its result lists, are shown events: labels
+ * resolved in the snippet's human language, each span with the same place in
+ * the source as written beside it. What the evaluator's handle adds beside
+ * the kind's own handle is carried through, and the handle has an iterator
+ * exactly where the evaluator's has one.
  * Creation is inert: nothing runs before the handle is first consumed.
  *
  * `initialState` is the state a run of the named machine starts from, derived
@@ -186,6 +187,23 @@ export type Evaluation<
 	readonly nm: NotionalMachineId | null;
 	readonly initialState: TState;
 	readonly run: (filter?: TFilter) => THandle | EvaluatorRefusal;
+};
+
+/**
+ * An offered evaluator whose applicability threw, as the embodiment records
+ * it: the evaluator's name, and the message of what it threw.
+ *
+ * @remarks
+ * A build is pure and reports nothing, so a throw it caught is kept as data:
+ * the evaluator gets no evaluation, the build settles, and whoever holds the
+ * embodiment can show or report the fault. `message` is the thrown error's
+ * message, or the thrown value as a string where it is not an error — and a
+ * fixed text naming neither where reading either would itself throw, so that
+ * recording a fault never throws.
+ */
+export type EvaluatorFault = {
+	readonly evaluator: string;
+	readonly message: string;
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -216,10 +234,11 @@ export type Evaluation<
  * envelope: the orchestrator carries it sealed and never reads it; a consumer
  * opens it only through the module's guard, re-narrowing on every read that
  * crosses a function boundary. `evaluations` holds one entry per evaluator
- * the module offers that accepted the program — none for one whose
+ * the module offered that accepted the program — none for one whose
  * applicability rejected it or threw, and none for an evaluator of its
- * language the module does not offer. `features` is the program's features
- * list.
+ * language the module did not offer. `evaluatorFaults` names each offered
+ * evaluator whose applicability threw, and is empty for nearly every build.
+ * `features` is the program's features list.
  *
  * `pack` and `posture` are the ones the build was handed — `posture` `error`
  * where none was — so that whoever holds an embodiment can build again in the
@@ -242,6 +261,7 @@ export type Embodiment<Facts = unknown, TSnippet extends Snippet = Snippet> = {
 	readonly barringEdge: BarringEdge | null;
 	readonly facts: Facts;
 	readonly evaluations: ReadonlyArray<Evaluation>;
+	readonly evaluatorFaults: ReadonlyArray<EvaluatorFault>;
 	readonly features: Features;
 	readonly pack: Pack | null;
 	readonly posture: UntranslatedPosture;

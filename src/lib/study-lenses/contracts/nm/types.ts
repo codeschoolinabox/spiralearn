@@ -81,7 +81,7 @@ export type FilterRefusal = {
  * new state, and returns the state it was given for an event with no diff.
  * They are the only way state is derived from events: a lens that shows state
  * calls them, and two lenses never disagree about one program. The state a
- * run starts from is offered beside the evaluation that will change it; how
+ * run starts from is carried beside the evaluation that will change it; how
  * it is derived is each language's.
  *
  * `Filter` is the machine's event-filtering configuration: one type for every

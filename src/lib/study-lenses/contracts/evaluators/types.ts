@@ -23,7 +23,7 @@ import type { NotionalMachineId } from '../nm/types.js';
  * consumption it settles the run without spawning anything.
  *
  * A handle with an already-determined result and no stream satisfies this
- * base trivially — a result-only evaluator is a legal evaluator.
+ * base trivially — a settle-only evaluator is a legal evaluator.
  *
  * @remarks
  * The settle contract has a name beneath `Execution` because a handle may
@@ -46,14 +46,15 @@ export type ExecutionBase<TResult> = PromiseLike<TResult> & {
  * subscription, or a `.result` property access. Construction never starts it
  * — creation is inert.
  *
- * One-shot: a settled handle does not replay its events; the result's events
- * array is the record. An iterator created and then abandoned holds the run —
+ * One-shot: a settled handle does not replay its events; where the evaluator
+ * lists them on its result, the result's events array is the record. An
+ * iterator created and then abandoned holds the run —
  * break or cancel is the exit.
  *
  * TEvent and TResult are unconstrained on purpose: delivered events may be
  * richer than what crosses a worker boundary, payloads may themselves be
- * iterables or promises, and results are fully evaluator-owned. An evaluator
- * that emits a notional machine's events binds TEvent to that machine's
+ * iterables or promises, and results are fully evaluator-owned. A streaming
+ * evaluator that names a notional machine binds TEvent to that machine's
  * event type.
  */
 export type Execution<TEvent, TResult> = AsyncIterable<TEvent> &
@@ -115,7 +116,8 @@ export type PendingInteraction<TRequest = unknown, TAnswer = unknown> = {
  * The kind envelope. The object itself is an evaluator's identity: its
  * language's embodiment module imports it directly, to offer it; `name` is a
  * stable label; `nm` names the notional machine whose events it emits, or is
- * `null` for an evaluator that emits none; `applicability` is pure and
+ * `null` for an evaluator that emits none and only settles; `applicability`
+ * is pure and
  * synchronous over the same program value `main` serves, and never runs the
  * program.
  *

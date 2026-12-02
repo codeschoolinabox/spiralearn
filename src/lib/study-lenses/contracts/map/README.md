@@ -31,9 +31,11 @@ No DOCS.md: no data crosses this module's files.
   the pair ([`types.ts`](./types.ts), `Placed`), present together or absent
   together. Whoever hands a lens a place projects it first — a module's build
   for what an embodiment holds, the wrapper of a run for its events — so a lens
-  draws `written` and converts nothing. An evaluator, which holds no map, emits
-  `span` alone, and a level's report entry, which no lens reads, carries `span`
-  alone for the orchestrator to project.
+  draws `written` and converts none of them. One span stands outside that: a
+  span a module keeps in its own facts beyond the entity header is promised no
+  `written`, and a lens that draws it projects it. An evaluator, which holds no
+  map, emits `span` alone, and a level's report entry, which no lens reads,
+  carries `span` alone for the orchestrator to project.
 - The **text map** is a sorted list of **span pairs**, each naming one stretch
   of the program in both texts. Together the pairs cover both texts whole and
   overlap in neither. Neighbouring stretches that are the same text in both are

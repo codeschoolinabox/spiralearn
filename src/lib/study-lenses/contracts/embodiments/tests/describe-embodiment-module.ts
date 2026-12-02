@@ -14,12 +14,17 @@ import type { BuildInput, EmbodimentModule } from '../types.js';
  * the module's guard must reject. `isBuilt` is the brand's guard, handed in
  * because a factory imports only contracts; `freezeExceptions` are the
  * objects the module holds but does not own, where the freeze stops.
- * `evaluators` are the evaluators the module offers, by name
- * with their applicability — empty for a module that offers none. `project`
+ * `evaluators` are the evaluators the module may offer, by name, with
+ * whether each one's handle streams and the names of the members its handle
+ * adds beside the kind's own — empty for a module that offers none.
+ * `accepted` names, for each input, the evaluators whose evaluation its
+ * embodiment must carry. `project`
  * is the function that projects a canonical span through a text map, handed
  * in for the same reason, so that each `written` is checked against its
  * `span`. `throwing` are inputs on which a named evaluator's applicability
- * throws — empty where the module offers no such evaluator.
+ * throws, the complete list — every other input's embodiment lists no fault
+ * — for which the embodiment carries no evaluation of it and lists a
+ * fault — empty where the module offers no such evaluator.
  */
 type EmbodimentModuleCases = {
 	readonly open: ReadonlyArray<BuildInput>;
@@ -29,7 +34,12 @@ type EmbodimentModuleCases = {
 	readonly freezeExceptions: ReadonlyArray<object>;
 	readonly evaluators: ReadonlyArray<{
 		readonly name: string;
-		readonly applicability: (program: never) => boolean;
+		readonly streams: boolean;
+		readonly adds: ReadonlyArray<string>;
+	}>;
+	readonly accepted: ReadonlyArray<{
+		readonly input: BuildInput;
+		readonly evaluators: ReadonlyArray<string>;
 	}>;
 	readonly project: (map: TextMap, span: Span) => Span;
 	readonly throwing: ReadonlyArray<{

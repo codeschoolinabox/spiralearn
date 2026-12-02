@@ -3,11 +3,11 @@
 The evaluator kind: strategies that run the learner's program and answer with
 data. An evaluator is handed a program value — the canonical source and its
 language's own configuration — and an event-filtering configuration, and answers
-with a handle that can be awaited for the complete result or iterated for live
-events, or with a structured refusal. Nothing here throws at the learner: a
-program an evaluator cannot serve is refused as data, a program that fails is an
-outcome on the result, and a broken machine is a machinery defect discriminated
-from the learner's own error.
+with a handle that is awaited for the complete result and, where it streams,
+iterated for live events, or with a structured refusal. Nothing here throws at
+the learner: a program an evaluator cannot serve is refused as data, a program
+that fails is an outcome on the result, and a broken machine is a machinery
+defect discriminated from the learner's own error.
 
 The package [README](../../README.md) owns the package-level shape; this
 document owns the kind contract every evaluator satisfies, the handles
@@ -50,9 +50,11 @@ type Evaluator<
 
 - **name** — a stable label; a consumer keying an options list by name owns that
   collection's uniqueness.
-- **nm** — the id of the [notional machine](../nm/README.md) whose events it
-  emits, or `null` for an evaluator that emits none and only settles. Several
-  evaluators may name one machine.
+- **nm** — the id of the [notional machine](../nm/README.md) whose events its
+  runs produce, or `null` for an evaluator whose runs produce no machine's
+  events, and whose handle then only settles. It says nothing of how a machine's
+  events arrive: whether a handle streams is the evaluator's own (§ The
+  handles). Several evaluators may name one machine.
 - **applicability** — pure and synchronous over the same program value main
   serves, and it never runs the program; a module that offers the evaluator
   calls it at build, and carries an evaluation of it only where it accepted.
@@ -94,13 +96,14 @@ judgement reaches one.
 ## The caller protocol
 
 The embodiment module that offers an evaluator calls applicability first — at
-build, to decide what the embodiment offers — and a lens drives main later,
-through the evaluation the embodiment carries. A handle answers in both
-consumption modes: `for await` pulls events one at a time, `await handle` (or
-`handle.result`) drains internally and resolves with the complete result.
+build, to decide whether the embodiment carries an evaluation of it — and a lens
+drives main later, through that evaluation. Every handle answers `await handle`
+(or `handle.result`), which drains internally and resolves with the complete
+result; a streaming handle also answers `for await`, which pulls events one at a
+time.
 
 Creation is inert, and consumption is a closed list of exactly three touches
-(two on a result-only handle, which has no iterator): the first iterator pull,
+(two on a settle-only handle, which has no iterator): the first iterator pull,
 an `await`/`.then` subscription, or a `.result` property access. The first of
 the three starts the run; construction never does. `cancel()` stops the run from
 outside the loop — a Stop button needs no iterator — and a cancel before any
@@ -114,7 +117,8 @@ Edge cases every evaluator answers the same way:
 - **One handle, both modes in one run** is each evaluator's to specify; the kind
   promises each mode alone.
 - **A second iteration of a settled streaming handle is unsupported** — the
-  one-shot rule; the result's `events` array is the record.
+  one-shot rule; where the evaluator lists its events on its result, the
+  result's `events` array is the record.
 - **applicability true, then a refusal at main, is legal** — the answer is an
   offering answer, not a total pre-check; an environment or a budget can make a
   program unservable after it.
@@ -127,21 +131,31 @@ Three layers, each a widening of the last:
   awaitable, carries a memoized `result` promise, and cancels. The result ALWAYS
   fulfills — errors, timeouts, and cancellations are data on the result, so no
   consumer writes a rejection path. A handle with an already-determined result
-  and no stream satisfies the base trivially.
+  and no stream satisfies the base trivially. A **settle-only handle** widens
+  the base alone: it has no iterator, and whatever its run produced is on its
+  result.
 - **The streaming handle — `Execution<TEvent, TResult>`.** The base plus
   `AsyncIterable<TEvent>`: live step-through in arrival order. One-shot — a
-  settled handle does not replay its events; the result's `events` array is the
-  record. An evaluator that emits a notional machine binds `TEvent` to that
-  machine's event type.
+  settled handle does not replay its events; where the evaluator lists them on
+  its result, the result's `events` array is the record. A streaming evaluator
+  that names a notional machine binds `TEvent` to that machine's event type.
 - **Per-evaluator widenings.** Each evaluator names its own handle as an
   intersection with the base or the streaming handle, adding its eager echoes
   and its own controls. Eager-versus-deferred is per evaluator. What a widening
   adds reaches a lens: the embodiment module that offers the evaluator wraps its
-  handle so that its events arrive shown, and carries the additions through as
-  the evaluator made them.
+  handle so that its events arrive shown — the ones it delivers, the ones its
+  result lists, or both — and carries the additions through as the evaluator
+  made them.
 
 One rule keeps the three layers coherent: **handle widening is intersection.** A
 widened handle never renames what the base provides; it only adds.
+
+**How a run's events arrive is each evaluator's.** An evaluator that names a
+machine may stream that machine's events, list them on its result's `events`, or
+both. The kind rules none of the three: each evaluator's own README and types
+say which, and a lens is written against the evaluators it drives. One thing is
+shared, because the wrapping is: the events of a settle-only handle reach a lens
+shown only where its result lists them, as its machine's events, under `events`.
 
 Narrowing is not widening: an evaluator serving only part of its language's
 programs does not narrow its program type — it accepts the language's program
@@ -251,6 +265,8 @@ this kind owns, and resolve its homonyms.
 - **handle** — main's answer: the base (`ExecutionBase`) or a widening of it.
 - **streaming handle** — `Execution<TEvent, TResult>`: the base plus
   `AsyncIterable`.
+- **settle-only handle** — a handle that widens the base alone: awaited, never
+  iterated; where its run has events, they are on its result.
 - **refusal** — the kind's refusal-as-data shape: returned by main instead of a
   handle. Its two species: the **environment refusal** (the machinery's
   prerequisites are absent) and the **program refusal** (this program cannot be
@@ -265,8 +281,8 @@ this kind owns, and resolve its homonyms.
   extension.
 - **ok** — the result's boolean summary; its truth table is per evaluator. Not a
   "verdict" — that word is the package's, for a level's answer.
-- **result** — the complete record a handle resolves with: outcome, ok, events,
-  echoes. Always fulfills.
+- **result** — the complete record a handle resolves with: outcome, ok, echoes,
+  and the run's events where the evaluator lists them there. Always fulfills.
 - **echo** — an input or a derivation repeated on the handle or the result, so a
   consumer holding the answer needs no other reference.
 - **settling** — the moment a run ends and the result fulfills.
@@ -285,8 +301,9 @@ this kind owns, and resolve its homonyms.
 - **machinery defect** — the error kind for a broken machine, or for a machinery
   that could not proceed on what it was posed, discriminated from learner
   errors; its record shape is per evaluator.
-- **event** — one delivered moment of a streaming handle; for an evaluator that
-  emits a notional machine, one of that machine's events.
+- **event** — one moment of a run: delivered by a streaming handle, listed on a
+  result's `events`, or both; for an evaluator that names a notional machine,
+  one of that machine's events.
 - **enrichment** — a step between a worker's record and the yielded event that
   adds fields and never renumbers.
 - **widening** — a per-evaluator extension of the base or the streaming handle,

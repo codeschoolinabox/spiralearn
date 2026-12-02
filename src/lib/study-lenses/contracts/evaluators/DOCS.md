@@ -12,8 +12,9 @@ internals are its own DOCS's business.
 
 ### Execution phases
 
-1. **Answer applicability** (sync, pure) — an embodiment module decides what its
-   embodiment offers. Input: the program value. Output: the answer.
+1. **Answer applicability** (sync, pure) — an embodiment module decides whether
+   its embodiment carries an evaluation. Input: the program value. Output: the
+   answer.
 2. **Refuse or create** (sync, inert) — main answers. Input: the program value
    and the event-filtering configuration. Output: an inert handle carrying its
    eager echoes, OR a structured refusal. No learner code has run; nothing has
@@ -22,21 +23,22 @@ internals are its own DOCS's business.
    list fires: first pull, subscription, or result access. Input: the first
    touch. Output: the run begins, on whatever machinery the evaluator uses.
 4. **Stream, answer, enrich** (async) — the run speaks. Input: the run's records
-   and asks. Output: events delivered in arrival order, only those the filtering
-   configuration lets through, each state-changing one carrying its diff; asks
-   answered at the evaluator's own seam — a supplied mock answers, an unmocked
-   ask takes the evaluator's classified posture.
+   and asks. Output: events — delivered in arrival order where the handle
+   streams, kept for the result where the evaluator lists them there — only
+   those the filtering configuration lets through, each state-changing one
+   carrying its diff; asks answered at the evaluator's own seam — a supplied
+   mock answers, an unmocked ask takes the evaluator's classified posture.
 5. **Settle** (async, exactly once) — the run ends, any route. Input: the
    machinery's settlement. Output: the evaluator's result under the kind's
-   vocabulary — outcome, ok, events, echoes — frozen, memoized; the result
-   fulfills, and teardown answers out of band.
+   vocabulary — outcome, ok, echoes, and events where the evaluator lists them —
+   frozen, memoized; the result fulfills, and teardown answers out of band.
 
 ### Data flow
 
 ```mermaid
 flowchart TD
     PRG["program value + filtering configuration<br/>(canonical source · the language's own configuration)"]
-    VRD["applicability answer<br/>(one evaluator's answer for what an embodiment offers)"]
+    VRD["applicability answer<br/>(one evaluator's answer for whether an embodiment carries its evaluation)"]
     REF["structured refusal"]
     HND["handle<br/>(inert at creation; the consumer surface)"]
     REC["the run's records + asks<br/>(step order minted where the run happens)"]
@@ -44,7 +46,7 @@ flowchart TD
     ANS["validated mock answer"]
     POS["evaluator-classified posture"]
     EVT["events<br/>(canonical · the ones the configuration lets through ·<br/>each state change with its diff)"]
-    RES["result<br/>(outcome · ok · events · echoes —<br/>frozen, memoized)"]
+    RES["result<br/>(outcome · ok · echoes · events where listed —<br/>frozen, memoized)"]
 
     PRG -->|"answer applicability, pure sync"| VRD
     PRG -->|"refuse, as data, never a throw"| REF
@@ -57,7 +59,8 @@ flowchart TD
     POS -.->|"as a classified outcome —<br/>per evaluator"| RES
     POS -.->|"as a pending interaction event —<br/>per evaluator"| EVT
     REC -->|"filter where produced, narrow + enrich,<br/>before yield"| EVT
-    EVT -->|"deliver in arrival order,<br/>to the consuming surface"| HND
+    EVT -->|"deliver in arrival order,<br/>where the handle streams"| HND
+    EVT -->|"listed on the result,<br/>where the evaluator lists them"| RES
     HND -->|"cancel before any consumption:<br/>settle without spawning"| RES
     REC -->|"settlement at halt, mapped at the seam<br/>under the kind's vocabulary"| RES
 ```
@@ -66,15 +69,16 @@ Dotted edges are per-evaluator specification, not the kind's: which mocks an
 evaluator takes, and whether an unmocked ask becomes a classified outcome or a
 pending-interaction event, are each evaluator's declared posture. A pending
 interaction is an event — it rides the delivery flow, never the result; only its
-consequences reach the settlement. Translating delivered events into the code's
-human language happens after this kind, between the evaluator and the lens.
+consequences reach the settlement. Translating events — delivered or listed on a
+result — into the code's human language happens after this kind, between the
+evaluator and the lens.
 
 ### Structural constraints
 
 - **Refusal and results are data.** The result promise fulfills on every path;
   nothing is thrown at the learner.
 - **Creation inert; consumption closed.** Nothing is spawned before the first of
-  exactly three touches (two on a result-only handle); a cancel before any of
+  exactly three touches (two on a settle-only handle); a cancel before any of
   them settles without spawning. Teardown answers out of band, and a torn-down
   handle latches — a later pull is inert, never a fresh run.
 - **Classification at the evaluator's seam.** The evaluator validates its own
@@ -104,7 +108,8 @@ human language happens after this kind, between the evaluator and the lens.
 ### Out of scope
 
 - Level judgement (the orchestrator's, over an embodiment).
-- Replay and re-iteration (the result's events array is the record).
+- Replay and re-iteration (where the evaluator lists them on its result, the
+  result's events array is the record).
 - Per-evaluator surfaces: generator members, mock shapes, event unions, error
   taxonomies, result types, `ok` truth tables.
 - Any language's program type, and any budget or cap on a run: each language's
@@ -125,8 +130,14 @@ human language happens after this kind, between the evaluator and the lens.
   and leaves no race between creating a handle and claiming its stream.
 - **Why the settle base exists, and its name**: a handle may settle without
   streaming, so constraining every main to the streaming shape would force a
-  sham stream; and a result-only handle must stay constructible. `ExecutionBase`
+  sham stream; and a settle-only handle must stay constructible. `ExecutionBase`
   is base vocabulary — the `…Handle` suffix is kept for per-evaluator widenings.
+- **Why how a run's events arrive is not ruled**: an evaluator may stream its
+  machine's events, list them on its result, or both, and each says which in its
+  own documents; a lens is written against the evaluators it drives, and a rule
+  can follow when two evaluators of one machine make a lens need one. The one
+  shared name is `events`, on a result, because the wrapping that shows a
+  settle-only run's events reads them there.
 - **Why the outcome union is exported, subset-legal**: prose alone lets two
   evaluators spell one outcome two ways, while a closed kind union would
   pre-answer a future evaluator's vocabulary question. Subsetting pins the

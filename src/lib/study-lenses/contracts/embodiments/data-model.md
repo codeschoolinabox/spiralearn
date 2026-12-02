@@ -15,16 +15,17 @@ and the untranslated posture — and which module builds. Nothing else is. Every
 other member of an embodiment is **derived** from the input by that module's
 `build`, and can be derived again:
 
-| member                             | standing                                              |
-| ---------------------------------- | ----------------------------------------------------- |
-| `snippet`, `pack`, `posture`       | ground — the input, carried as handed                 |
-| `module`                           | ground — which module built it                        |
-| `canonicalSource`, `map`           | derived — from the snippet's source and the pack      |
-| `phases`                           | derived — the module's phase specs, worded in `hl`    |
-| `barringEdge`, `facts`, `features` | derived — by the module's stages                      |
-| `entwinement`                      | derived — indexes over the entities the stages made   |
-| `untranslated`                     | derived — by canonicalizing, under the posture        |
-| `evaluations`                      | derived — closed over the program; never serializable |
+| member                             | standing                                                   |
+| ---------------------------------- | ---------------------------------------------------------- |
+| `snippet`, `pack`, `posture`       | ground — the input, carried as handed                      |
+| `module`                           | ground — which module built it                             |
+| `canonicalSource`, `map`           | derived — from the snippet's source and the pack           |
+| `phases`                           | derived — the module's phase specs, worded in `hl`         |
+| `barringEdge`, `facts`, `features` | derived — by the module's stages                           |
+| `entwinement`                      | derived — indexes over the entities the stages made        |
+| `untranslated`                     | derived — by canonicalizing, under the posture             |
+| `evaluations`                      | derived — closed over the program; never serializable      |
+| `evaluatorFaults`                  | derived — the offered evaluators whose applicability threw |
 
 Because the build is pure, the four ground values determine the rest. That is
 why anything that must outlive a session stores inputs and never an embodiment;
@@ -95,12 +96,12 @@ a change of module each make a new snippet or a new input, and a new embodiment.
 It ends when its last holder lets go. The orchestrator lets go of the active one
 when a load or a raise replaces it; a lens lets go at unmount.
 
-An **evaluation's handle** has a shorter life than the embodiment that offers
-it. `run` may be called any number of times, each call a new inert handle; a
-handle a lens started dies with that lens's mount, while the embodiment may live
-on in the orchestrator's hands. An **initial state** is frozen with the
-embodiment and is never the state a run is in: a holder that moves state holds
-its own, made by the machine's functions from this one.
+An **evaluation's handle** has a shorter life than the embodiment that carries
+its evaluation. `run` may be called any number of times, each call a new inert
+handle; a handle a lens started dies with that lens's mount, while the
+embodiment may live on in the orchestrator's hands. An **initial state** is
+frozen with the embodiment and is never the state a run is in: a holder that
+moves state holds its own, made by the machine's functions from this one.
 
 ## What is never written down
 
@@ -152,7 +153,8 @@ obligation.
 - **The evaluations are this program's.** Each is closed over the program value
   the module made from this snippet's canonical source, and each `initialState`
   is the state a run of that program starts from. (Checked: of the evaluators
-  the module offers, exactly those that accepted.)
+  the module offered, exactly those that accepted carry one, and exactly those
+  whose applicability threw are listed in `evaluatorFaults`.)
 - **A verdict is beside an embodiment, never on it.** What a level answered
   about an embodiment is the orchestrator's session state, held with the
   reference of the embodiment it was answered for, and stale the moment another
@@ -181,7 +183,7 @@ because closing them would cost more than it buys, and each is caught elsewhere.
 - **A canonical source that is not English.** Where canonicalizing fails, the
   canonical source is the source as written. The barring edge is what says so:
   every phase that needs the canonical text is barred, and no evaluation is
-  offered.
+  carried.
 - **`untranslated` under `error`.** The posture and the list are separate
   members; under `error` a build that found an untranslated element stopped at
   canonicalizing, so the list is empty. Nothing in the types ties the two.

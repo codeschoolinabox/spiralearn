@@ -2401,6 +2401,8 @@ to it.
   dash — is read as one sentence with the next, so a count can run long.
 - A repository with no commit has no base: the lint refuses it (§ Exit, a base
   that is not a commit).
+- A base git cannot read at all, such as a reflog entry past the log's end
+  (`HEAD@{99}`), is exit 2, could not run, not a refusal.
 - A new sentence that opens with anything a sentence end does not admit (above)
   joins the sentence before it. The joined run is an added sentence, so an
   untouched long sentence beside it is judged with it.

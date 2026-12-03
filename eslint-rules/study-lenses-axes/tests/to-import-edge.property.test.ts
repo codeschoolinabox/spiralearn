@@ -6,7 +6,7 @@ import toImportEdge from '../to-import-edge.mjs';
 const ROOT = '/repo/src/lib/study-lenses';
 
 describe('toImportEdge — properties', () => {
-	it.skip("a sibling specifier lands in the importer's own folder", () => {
+	it("a sibling specifier lands in the importer's own folder", () => {
 		const segment = fc.stringMatching(/^[a-z][a-z0-9-]{0,8}$/);
 		fc.assert(
 			fc.property(
@@ -25,7 +25,7 @@ describe('toImportEdge — properties', () => {
 		);
 	});
 
-	it.skip('a located target never leaves the package', () => {
+	it('a located target never leaves the package', () => {
 		const segment = fc.stringMatching(/^[a-z][a-z0-9-]{0,8}$/);
 		fc.assert(
 			fc.property(
@@ -47,7 +47,7 @@ describe('toImportEdge — properties', () => {
 		);
 	});
 
-	it.skip('a specifier that does not start ./ or ../ gives no edge', () => {
+	it('a specifier that does not start ./ or ../ gives no edge', () => {
 		fc.assert(
 			fc.property(
 				fc

@@ -136,8 +136,8 @@ gives, not a score of the work.
   does or a convention the `conventions` skill states
   ([`.claude/agents/reviewer.md` § Report](../../agents/reviewer.md#report)).
   Length alone is the lint's, and wording alone no review's: such a point is
-  declined in a word. Checklist 6's readability item
-  ([DEV.md § Prose](../../../DEV.md#prose)) is the one place a review raises the
+  declined in a word. Checklists 6's and 1's readability items
+  ([DEV.md § Prose](../../../DEV.md#prose)) are the places a review raises the
   rest of the prose rule.
 - **A fix lands by the edit tool, and is seen landed.** A review's fix is
   applied with the edit tool, never `sed -i` or a script — but for a mechanical

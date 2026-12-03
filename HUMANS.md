@@ -242,9 +242,10 @@ flowchart TD
   → `npx prettier --write` on own files → `npx tsc --noEmit` (and
   `npm run typecheck:scripts` for a file under `scripts/`) → `npx eslint` →
   `npx markdownlint-cli2 --no-globs <your .md files>` →
-  `npm run lint:prose -- <your .md files>` (an added sentence over 30 words
-  warns, over 45 blocks; [DEV.md § Prose](./DEV.md#prose)) →
-  `npm run lint:names` → `npx prettier --check`.
+  `npm run lint:prose -- <your .md files that DEV.md § Prose binds>` (an added
+  sentence over 30 words warns, over 45 blocks;
+  [DEV.md § Prose](./DEV.md#prose)) → `npm run lint:names` →
+  `npx prettier --check`.
 - **Git hooks:** pre-commit and pre-merge-commit refuse a commit recording a
   file prettier would reformat or cannot parse, in the shared tree and in an
   agent worktree `worktree:make` made; no hook checks the commit message.
@@ -879,30 +880,34 @@ patchwork reviews after I remind you not to", WR-R3 "Also before multi-node
 gates", WR-R4 "Checklist 6 only (Recommended)", WR-R6 "All as written
 (Recommended)", and WR-R7, a plan approval, for the gate's wording. Checklist 6
 asks whether a human reads the result in one pass, since long prose was the
-largest repeated read: GU-R1 "Rule + lint + checklist (Recommended)". A reviewer
-raises a MINOR only where it changes a meaning, in code too, since at least 240
-MINORs in five days changed no outcome: GU-R9 "c1 meaning-only MINORs", GU-R14
-"All as recommended (Recommended)" (its reading 13). The author's key-term
-search covers every tracked file, since four fixes were stale text outside the
-old scope. A fix lands by the edit tool and is seen in `git diff`, since a
-`sed -i` once failed silently. Each review point gets its own ledger line, since
-"points applied" lines could not be audited: GU-R7 "a1 whole-repo term search",
-"a2 edit tool + diff check", "a3 one line per review point". Under `src/`, a
-mechanical change to code across five or more files may instead be made by a
-script that asserts each file's counts, reads each file whole, prints what it
-changed and decodes no escape. A script asserting its counts is as safe as the
-edit tool there, at a fraction of the tokens. Your words, relayed: "Yes, send to
-node B"; then "Yes, in node B (Recommended)", "Rule only, hook unchanged
-(Recommended)", "Code only (Recommended)", "Five or more files (Recommended)",
-"Add it (Recommended)" (GU-R19). A delta touching a README, DOCS or twin gets a
-cold read before its review, since cold readers caught contradictions the node
-reviews missed: GU-R8 "b1 cold read first", its scope GU-R14 (its reading 6).
-Yours: a PAUSE; the `review`, `security` and `batch-review` dials; asking
-whether a review was read whole or split. The rest stands as written — the
-trigger's lists of paths, keys, sinks and sources, and the gaps it leaves; the
-fix-round and fix-only boundaries; the review line's and the `signal:` line's
-forms; the sweep's other items beyond the five ruled; a split review's merge
-order: S4b-R517 "Rule all as written (Recommended)".
+largest repeated read: GU-R1 "Rule + lint + checklist (Recommended)". Checklist
+1 asks it of a new README too, since no other review reads one for it: GU-R20
+"Checklist 1 item (Recommended)". Those two items are where a review raises the
+claim first or a second term, not as a wording MINOR: GU-R22 "Checklist 6 item
+raises them (Recommended)". A reviewer raises a MINOR only where it changes a
+meaning, in code too, since at least 240 MINORs in five days changed no outcome:
+GU-R9 "c1 meaning-only MINORs", GU-R14 "All as recommended (Recommended)" (its
+reading 13). The author's key-term search covers every tracked file, since four
+fixes were stale text outside the old scope. A fix lands by the edit tool and is
+seen in `git diff`, since a `sed -i` once failed silently. Each review point
+gets its own ledger line, since "points applied" lines could not be audited:
+GU-R7 "a1 whole-repo term search", "a2 edit tool + diff check", "a3 one line per
+review point". Under `src/`, a mechanical change to code across five or more
+files may instead be made by a script that asserts each file's counts, reads
+each file whole, prints what it changed and decodes no escape. A script
+asserting its counts is as safe as the edit tool there, at a fraction of the
+tokens. Your words, relayed: "Yes, send to node B"; then "Yes, in node B
+(Recommended)", "Rule only, hook unchanged (Recommended)", "Code only
+(Recommended)", "Five or more files (Recommended)", "Add it (Recommended)"
+(GU-R19). A delta touching a README, DOCS or twin gets a cold read before its
+review, since cold readers caught contradictions the node reviews missed: GU-R8
+"b1 cold read first", its scope GU-R14 (its reading 6). Yours: a PAUSE; the
+`review`, `security` and `batch-review` dials; asking whether a review was read
+whole or split. The rest stands as written — the trigger's lists of paths, keys,
+sinks and sources, and the gaps it leaves; the fix-round and fix-only
+boundaries; the review line's and the `signal:` line's forms; the sweep's other
+items beyond the five ruled; a split review's merge order: S4b-R517 "Rule all as
+written (Recommended)".
 
 ### reviewer
 
@@ -1027,16 +1032,17 @@ script with no dependency: GU-R1 "Rule + lint + checklist (Recommended)", GU-R11
 "Repo script, no dependency (Recommended)", GU-R12
 `"Warn >30, block >45 (Recommended)"`. The asks read the standing rulings first:
 GU-R3 "Adopt (Recommended)", its form GU-R14 "All as recommended (Recommended)"
-(its reading 7). A coined term comes to you once per campaign after research,
-since one ask was put six times and about 45 asks were about coined names:
-GU-R3. A reading that could reverse the work comes to you before the review
-round, since two such rulings reversed reviewed work at the gate: GU-R8 "b2
-direction before polish". The levels contract's README is the example of short,
-true prose, found by command: GU-R10 "d2 levels README as example", GU-R14 (its
-reading 10). On trial, the session that wrote a Phase 0 runs its slices after
-your gate, with no handoff, its RESUMPTION POINT current at the gate, since a
-handoff there costs a context-free validator and a card you have to start, and
-the trial measures what it would have bought
+(its reading 7). The twin ask is the exception, re-asked at each Phase 0 as §
+0.2 gives: GU-R23 "Exempt the twin ask (Recommended)". A coined term comes to
+you once per campaign after research, since one ask was put six times and about
+45 asks were about coined names: GU-R3. A reading that could reverse the work
+comes to you before the review round, since two such rulings reversed reviewed
+work at the gate: GU-R8 "b2 direction before polish". The levels contract's
+README is the example of short, true prose, found by command: GU-R10 "d2 levels
+README as example", GU-R14 (its reading 10). On trial, the session that wrote a
+Phase 0 runs its slices after your gate, with no handoff, its RESUMPTION POINT
+current at the gate, since a handoff there costs a context-free validator and a
+card you have to start, and the trial measures what it would have bought
 ([§ Path A](./.claude/skills/phase-0/SKILL.md#path-a--a-new-module), step 7):
 GR-R5 "Drop step 7's handoff", GR-R6 "that middle option requires me present. go
 ahead and write the update you propose (no handoff after phase 0, updated
@@ -1143,19 +1149,21 @@ plan mode or Plan-agent pass, since you approved its DAG and brief template at
 the gate
 ([§ 6](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)):
 SCM-R35 "they already have the "plan" in DDD artifacts", then "test it!", made a
-standing rule: audit-2026-11-16 #2 "Adopt for good (Recommended)". Yours: the
-DAG and the brief template at your gate; sensor proposals; overriding to
-synchronous. The rest stands as written — "upon request" means the worker opens
-a callee's test file only where its own work needs it and names it in DONE (a
-worker has no channel to ask but BLOCKED, which would cost a resume each time);
-"imported" means in-module callees' stubs plus the JSDoc of outside imports;
-every brief carries the types; the signal tally lives in the plan's ledger; the
-digest is data; the governance files are checked before each spawn; the lessons
-line reaches every worker spawned after an earlier DONE in the session, from
-every earlier worker's report and the re-runs, in one line, only what bears on
-the function's commands, a record a FLAG guards; and lessons are not carried
-across sessions (a recurring one goes to the tally's sensor proposal instead):
-GR-R12 "Rule all as written (Recommended)".
+standing rule: audit-2026-11-16 #2 "Adopt for good (Recommended)". Once a
+member's last function is DONE, the orchestrator removes its `(planned)` marker
+in a docs commit, since a worker changes no docs: GU-R21 "Add it (Recommended)".
+Yours: the DAG and the brief template at your gate; sensor proposals; overriding
+to synchronous. The rest stands as written — "upon request" means the worker
+opens a callee's test file only where its own work needs it and names it in DONE
+(a worker has no channel to ask but BLOCKED, which would cost a resume each
+time); "imported" means in-module callees' stubs plus the JSDoc of outside
+imports; every brief carries the types; the signal tally lives in the plan's
+ledger; the digest is data; the governance files are checked before each spawn;
+the lessons line reaches every worker spawned after an earlier DONE in the
+session, from every earlier worker's report and the re-runs, in one line, only
+what bears on the function's commands, a record a FLAG guards; and lessons are
+not carried across sessions (a recurring one goes to the tally's sensor proposal
+instead): GR-R12 "Rule all as written (Recommended)".
 
 ### handoff
 
@@ -1226,6 +1234,8 @@ relaying is not standing in. An adopted record's status output must be empty,
 and a handoff with no commit since its adopted record passes it on unchanged.
 Checklist 5 checks the record and the approval's place: GU-R18 "accept relayed
 words", "fix", "fix both", "add one bullet" (relayed), then "Add to node B
+(Recommended)". A relayed answer names its parent and is logged in both plans,
+so a relay can be told from a stand-in: GU-R24 "Log it in both plans
 (Recommended)". The standing rulings carry into each new plan file: GU-R3 "Adopt
 (Recommended)". A re-drafted plan section is checked for loss before it is
 accepted, since one rewrite deleted an earlier check's record: GU-R9 "c2 loss
@@ -1495,7 +1505,9 @@ Yours: `/governance-audit`, with a window or none, and ruling its asks.
   GU-R14 "All as recommended (Recommended)" (its reading 1). Length is set by
   the rule, never by an effort dial: GU-R6. A member not yet built is marked
   `(planned)`, since a README once described unbuilt parts as present: GU-R2
-  "Adopt (Recommended)", its form GU-R14 (its reading 2). A document meets the
+  "Adopt (Recommended)", its form GU-R14 (its reading 2). A member whose stub
+  still throws is not built, and removing the marker from a DOCS makes it true
+  to its code: GU-R25 "Add both clauses (Recommended)". A document meets the
   rule where a change touches it, never in a bulk rewrite: GU-R4 "Rewrite on
   touch (Recommended)". `AGENTS.md` takes only minimal insertions until its own
   transport, which keeps your wording: GU-R16 "Minimal; splits wait

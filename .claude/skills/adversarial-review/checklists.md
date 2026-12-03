@@ -44,6 +44,8 @@ a twin; the lite path writes neither.
   README is the complete input.
 - Every reading the one-shot listed — an ambiguity it answered with the
   recommended answer — is named where the human gate will see it.
+- Readable by a human in one pass, as checklist 6's readability item gives it
+  ([DEV.md § Prose](../../../DEV.md#prose)).
 
 ## 2. DOCS sketch, types and stubs
 

@@ -348,7 +348,7 @@ dial's becomes visible to the human reading the verdict.
   its fix changes what the text means: a claim, a rule, or what a reader does.
   In code, a meaning is what the code does or a convention the `conventions`
   skill states. Length is the lint's, and wording alone is not a review's point.
-  At checklist 6, a sentence that breaks the rest of
+  At checklists 6 and 1, a sentence that breaks the rest of
   [DEV.md § Prose](../../DEV.md#prose) — the claim not first, a second term for
   one concept, an unbuilt part shown as built — is raised under its readability
   item.

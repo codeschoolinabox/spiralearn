@@ -367,12 +367,12 @@ binds.
 - **Present tense.** A document says what is true now.
 - **Unbuilt parts are marked.** A README or DOCS that describes a target writes
   `(planned)` beside each member not yet built: a heading, a table row or a list
-  item. The commit that builds the member removes the marker. A member whose
-  stub still throws is not built. Removing the marker from a `DOCS.md` is an
-  edit that makes it true to its code
-  ([AGENTS.md § Two-Tier Autonomy](./AGENTS.md#two-tier-autonomy)). In a fan-out
-  the orchestrator removes it, in a docs commit, once the member's last function
-  is DONE.
+  item. The session that builds the member removes the marker, in a docs commit
+  once its last function is committed. A member whose stub still throws is not
+  built. Removing the marker from a `DOCS.md` is an edit that makes it true to
+  its code ([AGENTS.md § Two-Tier Autonomy](./AGENTS.md#two-tier-autonomy)). In
+  a fan-out the orchestrator removes it, in a docs commit, once the member's
+  last function is DONE.
 - **Structure carries nuance.** A table, a list, an example, or an exception on
   its own line keeps a long condition readable. A paragraph becomes a list only
   where every sentence survives and the items are parallel.
@@ -1030,7 +1030,7 @@ For quick reference:
 ```bash
 npx eslint <changed files>                        # code + .mdx
 npx markdownlint-cli2 --no-globs "<changed .md>"
-npm run lint:prose -- "<changed .md>"             # blocks an added sentence over 45 words (DEV.md § Prose)
+npm run lint:prose -- "<changed .md § Prose binds>" # blocks an added sentence over 45 words (DEV.md § Prose)
 npx prettier --check --ignore-unknown <changed files>  # the pre-commit hook blocks what this flags; fix with --write
 npx tsc --noEmit                                  # stays at the measured baseline
 npm run typecheck:scripts                         # when you changed a file under scripts/; stays at the measured baseline — the root tsc checks src/** only
@@ -1261,8 +1261,8 @@ instead —
      ([the `one-shot` skill § Reports](./.claude/skills/one-shot/SKILL.md#reports)).
 
 10. **Lint checkpoint 4** — final `npx eslint` on modified files (plus
-    `npx markdownlint-cli2 --no-globs` and `npm run lint:prose --` for any
-    modified `.md`). Should be clean.
+    `npx markdownlint-cli2 --no-globs` for any modified `.md`, and
+    `npm run lint:prose --` for those [§ Prose](#prose) binds). Should be clean.
 11. **Update types** — finalize based on actual implementation
 12. **Self-review** — simplest solution? only what requested?
     junior-maintainable?
@@ -1603,11 +1603,11 @@ npm run validate       # typecheck + governance check + hook tests + format chec
 Per-file checkpoints — the compound script does not forward file arguments, so
 use the underlying tools directly:
 
-| File type          | Command                                                                            |
-| ------------------ | ---------------------------------------------------------------------------------- |
-| `.ts` `.js` `.mdx` | `npx eslint <file>`                                                                |
-| `.md`              | `npx markdownlint-cli2 --no-globs "<file>"`, then `npm run lint:prose -- "<file>"` |
-| any file           | `npx prettier --check --ignore-unknown <file>` (fix: `--write`)                    |
+| File type          | Command                                                                                                               |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `.ts` `.js` `.mdx` | `npx eslint <file>`                                                                                                   |
+| `.md`              | `npx markdownlint-cli2 --no-globs "<file>"`, then, where [§ Prose](#prose) binds it, `npm run lint:prose -- "<file>"` |
+| any file           | `npx prettier --check --ignore-unknown <file>` (fix: `--write`)                                                       |
 
 ### Pre-commit Hooks
 

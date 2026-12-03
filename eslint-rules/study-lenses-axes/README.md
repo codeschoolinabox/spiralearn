@@ -106,7 +106,7 @@ lists hold the boundary, the axes' older, closed rules among them.
   `eslint.config.mjs` for `src/lib/study-lenses/**/*.{ts,tsx}`. Its one option
   object holds the package's directory as an absolute path and the exceptions:
   the regions they name, the dated exceptions and the listed edges.
-- **The tree test** (planned), in
+- **The tree test**, in
   [`tests/judge-import.git.test.ts`](./tests/judge-import.git.test.ts), judges
   every import of every tracked code file of the package with the same verdict.
   It and the shelf test are the only checks that see the files ESLint ignores;
@@ -147,7 +147,7 @@ lists hold the boundary, the axes' older, closed rules among them.
 [`types.mjs`](./types.mjs) holds the types. The functions:
 
 - [`to-import-edge.mjs`](./to-import-edge.mjs) locates an import;
-- [`judge-import.mjs`](./judge-import.mjs) judges it (planned);
+- [`judge-import.mjs`](./judge-import.mjs) judges it;
 - [`index.mjs`](./index.mjs) is the rule (planned).
 
 `npm run typecheck:scripts` checks the JSDoc types.

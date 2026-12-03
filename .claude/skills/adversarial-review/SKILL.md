@@ -51,10 +51,12 @@ Spawn a separate agent instance with read-only access to the codebase, and write
 access only to the sandbox its prompt names, if any. The implementing agent or
 human initiates the review by providing:
 
-1. The review — a review node and the one checklist it runs, or the checklists
-   one reviewer runs together at a Phase-0, delta, lite or slice node or on a
-   commit outside Phase 0, or at a small path-B change's merged review, the full
-   review, or the security review and its level
+1. The review, one of:
+   - a review node and the one checklist it runs;
+   - the checklists one reviewer runs together at a Phase-0, delta or lite node,
+     on a commit outside Phase 0, or at a small path-B change's merged review;
+   - the full review;
+   - the security review and its level.
 2. The relevant files or diff to review
 3. Context about what was built/proposed and why
 
@@ -868,23 +870,28 @@ names the SHAs it covered
 
 ## Review nodes
 
-A review node is the review a piece of work gets, at one of these points: a
-Phase 0 on path A, path B or the lite path
-([the `phase-0` skill § Paths A, B and lite](../phase-0/SKILL.md#paths-a-b-and-lite)),
-and each of its slices ([§ Slices](../phase-0/SKILL.md#slices)); a function's
-implementation (step 9 of
-[the `one-shot` skill's cluster](../one-shot/SKILL.md#the-cluster)); a handoff;
-a commit of documentation, governance or prose; a move, split or rename; a whole
-read — after a split, or before a Phase-0 human gate over several nodes'
-documents (below); a commit no other node covers, a config-only one among them,
-whose review is [checklist 6](./checklists.md#6-docs-and-governance), fresh, so
-every commit has a review line in the plan's ledger; and
-[§ The full review](#the-full-review) below. A fix-only commit gets none of
-them: its review is its re-verify, or the raising review's line where none is
-owed ([§ Resolution Rules](#resolution-rules)). Every node runs on the
-registered `reviewer`, and so does the full review. The security review stays
-beside them where the human sets a level, with its pass per commit, which the
-node's own reviewer reads. The coverage check before a push runs at every level
+A review node is the review a piece of work gets, at one of these points:
+
+- a Phase 0 on path A, path B or the lite path
+  ([the `phase-0` skill § Paths A, B and lite](../phase-0/SKILL.md#paths-a-b-and-lite));
+- a function's implementation (step 9 of
+  [the `one-shot` skill's cluster](../one-shot/SKILL.md#the-cluster));
+- a handoff;
+- a commit of documentation, governance or prose;
+- a move, split or rename;
+- a whole read — after a split, or before a Phase-0 human gate over several
+  nodes' documents (below);
+- a commit no other node covers, a config-only one among them, whose review is
+  [checklist 6](./checklists.md#6-docs-and-governance), fresh, so every commit
+  has a review line in the plan's ledger;
+- [§ The full review](#the-full-review) below.
+
+A fix-only commit gets none of them: its review is its re-verify, or the raising
+review's line where none is owed ([§ Resolution Rules](#resolution-rules)).
+Every node runs on the registered `reviewer`, and so does the full review. The
+security review stays beside them where the human sets a level, with its pass
+per commit, which the node's own reviewer reads. The coverage check before a
+push runs at every level
 ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 
 Outside Phase 0 a commit's own review also runs, in the same spawn, the
@@ -897,9 +904,9 @@ it brings a test live — a trivial fix's or a correction's —, read after the
 change is written, with [§ Test strategy challenge](#test-strategy-challenge)
 whole; and [checklist 4](./checklists.md#4-code) over its code — not its test
 files, which are checklist 3's, nor a stub's JSDoc, which is checklist 2's. A
-checklist the node already runs is not run again: a slice's review already runs
-2 and 3, step 9's runs 4. They run with the node's own review: the same fresh
-reviewer runs them. Each gets its inputs in
+checklist the node already runs is not run again: a Phase-0 review already runs
+2 and 3 where it wrote types and tests, step 9's runs 4. They run with the
+node's own review: the same fresh reviewer runs them. Each gets its inputs in
 [`.claude/agents/reviewer.md` § Per review](../../agents/reviewer.md#per-review);
 wherever one is absent — a `types.ts` with no sketch beside it in a module that
 owes one, a deleted `types.ts`, a sketch change in a module with no `types.ts` —
@@ -944,14 +951,14 @@ human's own message, or quoted with its ruling id in a launch prompt or a brief,
 never drafted by the agent; the agent never sorts commits by its own sense of
 size ([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch)) — but
 for a small path-B change's mechanical count, below. Where a node wrote several
-kinds of artifact — a Phase-0, delta, lite or slice node — one fresh reviewer
-runs the checklists of every kind it wrote or touched, of checklists 1 to 3,
-together, the reader across the artifacts; a large context is split by function
-group, one reviewer per group, never by checklist, each line naming its group,
-the whole read below following them. Elsewhere one run for the node, but for the
-file-group split of a large move of a governance document above. In a fan-out
-the orchestrator spawns it, never the worker. At `batch-review: wave` — the
-human's dial
+kinds of artifact — a Phase-0, delta or lite node — one fresh reviewer runs
+together the checklists, of 1 to 3, of every kind it wrote or touched. It is the
+reader across the artifacts. A large context is split by function group, one
+reviewer per group, never by checklist, each line naming its group; the whole
+read below follows them. Elsewhere one run for the node, but for the file-group
+split of a large move of a governance document above. In a fan-out the
+orchestrator spawns it, never the worker. At `batch-review: wave` — the human's
+dial
 ([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line))
 — step 9's node runs once over the functions of a wave batch awaiting review
 when it spawns
@@ -971,50 +978,50 @@ function of the wave batch that reaches review after that reviewer spawned gets
 its own fresh reviewer, its line the plain `checklist 4, fresh: …`.
 
 **A small path-B change gets one merged review** — the human's rule. Where a
-path-B change comes to 50 source lines or fewer — lines added plus lines deleted
-in files that are neither tests nor docs, summed over
-`git show --numstat --format= <sha>` for each delta and slice commit and
-`git diff --staged --numstat` for the implementation — estimated in its plan and
-checked by its Plan-agent pass, its delta, slice and step-9 nodes run as one:
-the delta and slice commits land as they would, after their deterministic
-checks, and one fresh reviewer runs, at the worker's step 9, every checklist
-those three nodes run over the delta's and the slices' SHAs and the
-implementation's staged paths. Where the change has more than one function, the
-orchestrator holds each worker at its step 9 until the last reports
-`BLOCKED — REVIEW`, and one fresh reviewer runs the merged review over all of
-them, one block per function as at `batch-review: wave`, with one verdict per
-function and the delta's and slices' points on the first function's line. Where
-path B's step-6 human gate fires, the delta keeps its own review before that
-gate and the merged review covers the slices and the implementation. The
-reviewer re-measures the count and writes it on its one line, which names every
-SHA it covered, the implementation's once step 10 commits it:
+path-B change comes to 50 source lines or fewer, its delta and step-9 nodes run
+as one. The count is lines added plus lines deleted in files that are neither
+tests nor docs. It sums `git show --numstat --format= <sha>` for each delta
+commit and `git diff --staged --numstat` for the implementation. The plan
+estimates it and its Plan-agent pass checks it. The delta commits land as they
+would, after their deterministic checks. Then one fresh reviewer runs, at the
+worker's step 9, every checklist those two nodes run, over the delta's SHAs and
+the implementation's staged paths. Where the change has more than one function,
+the orchestrator holds each worker at its step 9 until the last reports
+`BLOCKED — REVIEW`. Then one fresh reviewer runs the merged review over all of
+them, one block per function as at `batch-review: wave`. It gives one verdict
+per function, and the delta's points go on the first function's line. Where path
+B's step-6 human gate fires, nothing is merged: the delta keeps its own review
+before that gate, and step 9 reviews the implementation. The reviewer
+re-measures the count and writes it on its one line, which names every SHA it
+covered, the implementation's once step 10 commits it:
 `checklist 1–4, fresh (merged, 37 source lines; <SHAs>): PROCEED 90%`. A count
 over 50 the orchestrator reports to the human as a FLAG, the worker's step 10
 waiting for the answer. A code point, and a missing test the worker can add red
 first and cited
 ([the `one-shot` skill § Updating tests](../one-shot/SKILL.md#updating-tests)),
-goes back to the worker under the cluster's steps 3 to 8; a point that changes a
-test, a JSDoc, the README or the DOCS goes to the orchestrator, and counts as
+goes back to the worker under the cluster's steps 3 to 8. A point that changes a
+test, a JSDoc, the README or the DOCS goes to the orchestrator. It counts as
 resolved at step 9 once it is in the orchestrator's ledger, as a fix-only commit
-after DONE or a slice reroll — one that turns the function's suite red sends the
-function to a fresh worker as a REROLL, the fix named in its brief. Every
+after DONE or a delta's reroll. One that turns the function's suite red sends
+the function to a fresh worker as a REROLL, the fix named in its brief. Every
 deterministic check, the static gate, both unit runs, coverage and Stryker, and
-the full review run as for any change. At `diff` or `trace`, a delta or slice
-commit the trigger fires on gets its pass before it lands, from a fresh reviewer
-for the pass alone
+the full review run as for any change. At `diff` or `trace`, a delta commit the
+trigger fires on gets its pass before it lands, from a fresh reviewer for the
+pass alone
 ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)),
 and the merged review reads each pass's line.
 
-It runs after the node's deterministic checks pass and, at every node but the
-full review and a whole read before a gate, the author's pre-review sweep and
-checklist ([§ Before a review spawns](#before-a-review-spawns)), and before its
-commit, where it has one — a small path-B change's merged review excepted, its
-delta and slice commits landing first: no reviewer spawns while a check is red
-where it was green at the session's baseline, or while a `signal:` line is open
-— one whose failure did not occur at the baseline and still occurs on the
-current tree; in a wave batch, a function with one open stays out of the review
-until it closes. Its inputs are the artifacts' paths, the parent SHA, the node's
-`signal:` lines and its evidence bundle, the spike's facts list where one ran
+It runs after the node's deterministic checks pass, and before its commit where
+it has one. At every node but the full review and a whole read before a gate, it
+also runs after the author's pre-review sweep and checklist
+([§ Before a review spawns](#before-a-review-spawns)). A small path-B change's
+merged review is the exception to running before the commit: its delta commits
+land first. No reviewer spawns while a check is red where it was green at the
+session's baseline. Nor does one spawn while a `signal:` line is open: one whose
+failure did not occur at the baseline and still occurs on the current tree. In a
+wave batch, a function with one open stays out of the review until it closes.
+Its inputs are the artifacts' paths, the parent SHA, the node's `signal:` lines
+and its evidence bundle, the spike's facts list where one ran
 ([the `phase-0` skill § Spike](../phase-0/SKILL.md#spike)), and whatever the
 checklist names. A `signal:` line names one machine-named failure — a rule id, a
 test name, a mutator — with its file and line,
@@ -1087,9 +1094,9 @@ one runs checklist 8 in checklist 6's place, over
 Phase 0 spec of every modified module, whole and together at the tip — its
 findings the full review's:
 `checklist 8, fresh (whole read after <n> ranges): …`. Successive nodes are not
-a split — a feature or a delta and its slices, each function's step 9, a wave
-batch's functions, separate docs commits — each reads its own artifacts. But a
-Phase-0 human gate
+a split — a Phase 0 and its later deltas, each function's step 9, a wave batch's
+functions, separate docs commits — each reads its own artifacts. But a Phase-0
+human gate
 ([the `phase-0` skill § Paths A, B and lite](../phase-0/SKILL.md#paths-a-b-and-lite)),
 whoever holds it, that puts to the human the documents or types of more than one
 node — deltas put together, a delta after an ungated one, whether or not two of

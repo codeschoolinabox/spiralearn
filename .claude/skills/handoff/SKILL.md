@@ -280,7 +280,7 @@ fan-out already gives every worker a fresh context — this rule governs the
 orchestrator's own lifetime.
 
 **Continue through the work the approved plan covers** — the human's rule. A
-session carries that work through its deltas, slices and increments: none of
+session carries that work through its deltas, waves and increments: none of
 those boundaries calls a handoff, and neither does the end of the work by
 itself. Before the work ends, a session hands off only where a test below fires,
 or where it observes a slip — a lesson repeated, a ruling dropped, a step
@@ -296,7 +296,7 @@ on a token count ("No size bound", below).
 - a phase boundary coincides with a human gate — where a test below fires, the
   human is already paying attention there, so a handoff costs them least: prefer
   these points. A Phase-0 gate alone calls none: the session that wrote the
-  Phase 0 runs its slices, on trial
+  Phase 0 runs its workers, on trial
   ([the `phase-0` skill § Path A](../phase-0/SKILL.md#path-a--a-new-module),
   step 7).
 

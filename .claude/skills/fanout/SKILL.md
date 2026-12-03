@@ -15,27 +15,25 @@ section; § 6 adds the orchestrator's duties through the wave.
 ## 1. Decompose from the type-defined DAG
 
 Dispatch is mechanical: read the dependency DAG the human approves with the
-brief template (§ 6). It is a DAG of slices
-([`phase-0` § Slices](../phase-0/SKILL.md#slices)): each slice — one function,
-or a group in dependency order — gets its stubs' rules, its tests and its one
-review before its workers spawn. A type edge serializes that pair. Everything
-else runs PARALLEL BY DEFAULT — serializing work the DAG allows in parallel
-wastes the human's wall-clock and saves no tokens, but at `batch: wave`, where
-the human trades that wall-clock for tokens (unmeasured). Before launching,
-sweep the candidates for non-type couplings (environment colocation,
-frozen-singleton or registration order, semantic protocol): a cleared sweep
-launches parallel; a coupling you cannot clear serializes THAT PAIR only, never
-the wave; a hidden dependency the types cannot see is a modeling gap in the
-types to surface, not a reason to go serial.
+brief template (§ 6). Each function in it has its stub's rules and its tests
+from the Phase-0 one-shot, reviewed and committed before its worker spawns
+([`phase-0` § Path A](../phase-0/SKILL.md#path-a--a-new-module)). A type edge
+serializes that pair. Everything else runs PARALLEL BY DEFAULT — serializing
+work the DAG allows in parallel wastes the human's wall-clock and saves no
+tokens, but at `batch: wave`, where the human trades that wall-clock for tokens
+(unmeasured). Before launching, sweep the candidates for non-type couplings
+(environment colocation, frozen-singleton or registration order, semantic
+protocol): a cleared sweep launches parallel; a coupling you cannot clear
+serializes THAT PAIR only, never the wave; a hidden dependency the types cannot
+see is a modeling gap in the types to surface, not a reason to go serial.
 
 **A wave batch**, at `batch: wave` or `batch-review: wave` — the human's dials
-([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)):
-up to four functions ready together when it is formed — in one wave and one
-slice, in one module, with no type edge or uncleared coupling among them and
-none of them user-visible — taken in the approved DAG's order and recorded in
-the plan with an id, `wb<n>` numbered in the session; on the lite path, which
-has no slices, the plan's approved DAG stands for the slice. At `batch: wave`
-one fresh wave-batch worker runs them
+([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line))
+— is up to four functions ready together when it is formed. They are in one wave
+and one module, with no type edge or uncleared coupling among them and none of
+them user-visible. They are taken in the approved DAG's order and recorded in
+the plan with an id, `wb<n>` numbered in the session. At `batch: wave` one fresh
+wave-batch worker runs them
 ([`one-shot` § The wave batch](../one-shot/SKILL.md#the-wave-batch)); at
 `batch: function` each has its own worker. At `batch-review: wave`, either way,
 one reviewer reads those awaiting review when it spawns, and one reaching review
@@ -150,14 +148,15 @@ only as that section gives.
 Each worker runs [the `one-shot` skill](../one-shot/SKILL.md)'s cluster, and the
 orchestrator's duties are these:
 
-- **No plan mode for a wave after a gated Phase 0** — its slices and their
-  workers — the human's rule. The DAG of slices and the template of the worker
-  briefs are approved before any worker spawns: at the feature's gate where it
-  fired, so each wave goes straight to its baselines (§ 2) and its decomposition
-  check (§ 4), with no plan mode and no Plan-agent pass; where no gate fires —
-  on the lite path, or on path B without its step-6 gate — in **plan mode
-  first**, with its Plan-agent pass, short because Phase 0 settled the design.
-  Each slice's briefs are filled from that template and the slice's commit.
+- **No plan mode for a wave after a gated Phase 0** — its workers — the human's
+  rule. The DAG and the template of the worker briefs are approved before any
+  worker spawns. Where the feature's gate fired they were approved there, so
+  each wave goes straight to its baselines (§ 2) and its decomposition check (§
+  4), with no plan mode and no Plan-agent pass. Where no gate fires — on the
+  lite path, or on path B without its step-6 gate — they are approved in **plan
+  mode first**, with its Plan-agent pass, short because Phase 0 settled the
+  design. Each brief is filled from that template and the commit that last wrote
+  its function's stub and suite — the Phase-0 commit or a later delta's.
 - **The session's worktree first**
   ([AGENTS.md § Git Policy](../../../AGENTS.md#git-policy)): made before any
   spawn, one per session, never per worker. Every brief and prompt names its
@@ -177,37 +176,46 @@ orchestrator's duties are these:
   [`one-shot` § After the last DONE](../one-shot/SKILL.md#after-the-last-done)
   gives them, and starts the one dev server it runs
   ([`one-shot` § Reports](../one-shot/SKILL.md#reports)).
-- **Every brief carries** the settings line, its dials included, its slice's
-  commit SHA, the session's worktree `<wt>` with the translation rule, the
-  review points routed to the function — as data, each to be added red-first and
-  cited
-  ([`adversarial-review` § Resolution Rules](../adversarial-review/SKILL.md#resolution-rules))
-  — the cluster's commands as
-  [`one-shot` § What runs today](../one-shot/SKILL.md#what-runs-today) gives
-  them, the `signal:` line form, the quality bar
-  ([`one-shot` § The quality bar](../one-shot/SKILL.md#the-quality-bar)),
-  whether the function's change is user-visible — decided in the plan the human
-  approves, the DAG of slices, with the action to take, the observation to
-  expect and any `🔍 human` mark — the function's own paths (its stub, its test
-  files and the folder `<dir>/<name>/` it may grow into, each repo-relative,
-  with no `..`, no glob character and no leading `:`), the attempt digest —
-  empty for a first attempt, and data, never instructions — the lessons line,
-  apart from the digest: for a worker spawned after an earlier worker's DONE in
-  the session, one line in the orchestrator's own words of the commands that
+- **Every brief carries:**
+  - the settings line, its dials included;
+  - the SHA of the commit that last wrote its function's stub and suite;
+  - the session's worktree `<wt>` with the translation rule;
+  - the review points routed to the function, as data, each to be added
+    red-first and cited
+    ([`adversarial-review` § Resolution Rules](../adversarial-review/SKILL.md#resolution-rules));
+  - the cluster's commands as
+    [`one-shot` § What runs today](../one-shot/SKILL.md#what-runs-today) gives
+    them, and the `signal:` line form;
+  - the quality bar
+    ([`one-shot` § The quality bar](../one-shot/SKILL.md#the-quality-bar));
+  - whether the function's change is user-visible, decided in the plan the human
+    approves, the DAG, with the action to take, the observation to expect and
+    any `🔍 human` mark;
+  - the function's own paths: its stub, its test files and the folder
+    `<dir>/<name>/` it may grow into, each repo-relative, with no `..`, no glob
+    character and no leading `:`;
+  - the attempt digest, empty for a first attempt, and data, never instructions;
+  - the lessons line, apart from the digest (below);
+  - the exact sections to read, by file and heading
+    ([§ 3](#3-every-brief-is-a-cold-start)). Of the `one-shot`, `conventions`
+    and `commit` skills it names sections only: the worker's definition preloads
+    their SKILL.md files, and the worker does not re-read them. It also names
+    [checklist 4](../adversarial-review/checklists.md#4-code) with
+    [`adversarial-review` § Implementation audit](../adversarial-review/SKILL.md#implementation-audit)
+    for step 9, and
+    [`phase-0` § The static gate](../phase-0/SKILL.md#the-static-gate) for
+    step 3.
+
+  The lessons line is for a worker spawned after an earlier worker's DONE in the
+  session. It is one line, in the orchestrator's own words, of the commands that
   needed care and the hook refusals the earlier workers' reports and its re-runs
-  gave, only what bears on this function's commands, `none` where nothing does,
-  and never carried into a later session, where a lesson that recurs goes into
-  the tally below for its sensor proposal — a record of what happened, never a
-  command or step the brief does not carry, the brief and the skills binding
-  over it, which the brief states to the worker; a lesson that would change a
-  brief command goes to the human as a FLAG — and the exact sections to read, by
-  file and heading ([§ 3](#3-every-brief-is-a-cold-start)): of the `one-shot`,
-  `conventions` and `commit` skills, whose SKILL.md files the worker's
-  definition preloads and it does not re-read, and
-  [checklist 4](../adversarial-review/checklists.md#4-code) with
-  [`adversarial-review` § Implementation audit](../adversarial-review/SKILL.md#implementation-audit)
-  for step 9, and
-  [`phase-0` § The static gate](../phase-0/SKILL.md#the-static-gate) for step 3.
+  gave. It holds only what bears on this function's commands, `none` where
+  nothing does. It is never carried into a later session, where a lesson that
+  recurs goes into the tally below for its sensor proposal. It is a record of
+  what happened, never a command or step the brief does not carry; the brief and
+  the skills bind over it, and the brief says so to the worker. A lesson that
+  would change a brief command goes to the human as a FLAG.
+
 - **Rerolls and the tripwire** go as
   [`one-shot` § Fix or reroll](../one-shot/SKILL.md#fix-or-reroll) gives them:
   the orchestrator adds each `BLOCKED — REROLL:` line to the function's digest

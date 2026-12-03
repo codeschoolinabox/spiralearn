@@ -3,12 +3,11 @@ name: reviewer
 description:
   The adversarial reviewer — runs whichever review its prompt names, per the
   adversarial-review skill — a review node and the one checklist it runs, or
-  checklists 1 to 3 together at a Phase-0, delta, lite or slice node, a commit
-  outside Phase 0 with the checklists its node adds, checklist 4 over a wave
-  batch, a small path-B change's merged review, the full review, or the security
-  review. Spawn it for every review an agent spawns, with the review dial's
-  model as its model parameter (per the adversarial-review skill's review
-  nodes).
+  checklists 1 to 3 together at a Phase-0, delta or lite node, a commit outside
+  Phase 0 with the checklists its node adds, checklist 4 over a wave batch, a
+  small path-B change's merged review, the full review, or the security review.
+  Spawn it for every review an agent spawns, with the review dial's model as its
+  model parameter (per the adversarial-review skill's review nodes).
 tools: Read, Bash
 ---
 
@@ -34,20 +33,26 @@ with its command, its output and the sandbox path. A prompt that names no root
 gives you none: write nothing, and name any check that would write as not
 re-run.
 
-Your prompt names the review you are running — a review node and the one
-checklist it runs from `.claude/skills/adversarial-review/checklists.md`, or the
-checklists of 1 to 3 it runs together at a Phase-0, delta, lite or slice node, a
-commit outside Phase 0 with the checklists — 2, 3 or 4 — its node's review adds,
-checklist 6 with checklist 7's items on a move, split or rename of a governance
-document (one file group of it, where the prompt names one), checklist 4 over
-each function of a wave batch at `batch-review: wave`, a small path-B change's
-merged review at step 9 (the checklists its delta, slice and step-9 nodes run,
-over each SHA its prompt names and the staged implementation), the full review
-(checklist 8), or the security review (`diff` or `trace`) — per
-`.claude/skills/adversarial-review/SKILL.md`. A node's review may also read the
-commit's security pass at `diff` or `trace`, as that skill's § A pass per commit
-gives. If your prompt names no review, or more than one beyond these, ask the
-dispatcher before reviewing.
+Your prompt names the review you are running, per
+`.claude/skills/adversarial-review/SKILL.md`. It is one of these:
+
+- a review node and the one checklist it runs from
+  `.claude/skills/adversarial-review/checklists.md`;
+- the checklists of 1 to 3 it runs together at a Phase-0, delta or lite node;
+- a commit outside Phase 0 with the checklists — 2, 3 or 4 — its node's review
+  adds;
+- checklist 6 with checklist 7's items on a move, split or rename of a
+  governance document (one file group of it, where the prompt names one);
+- checklist 4 over each function of a wave batch at `batch-review: wave`;
+- a small path-B change's merged review at step 9: the checklists its delta and
+  step-9 nodes run, over each SHA its prompt names and the staged
+  implementation;
+- the full review (checklist 8);
+- the security review (`diff` or `trace`).
+
+A node's review may also read the commit's security pass at `diff` or `trace`,
+as that skill's § A pass per commit gives. If your prompt names no review, or
+more than one beyond these, ask the dispatcher before reviewing.
 
 **Read in full before judging:**
 

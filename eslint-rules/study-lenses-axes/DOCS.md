@@ -6,24 +6,24 @@
 
 ## Execution phases
 
-1. **Read** (sync, where the rule reads from ESLint) — for each form a linted
-   file uses to name a module by a string literal, a type-only one included,
-   take the importing file's absolute path and the specifier as written. Input:
-   one syntax node of the linted file. Output: an importing file and a raw
+1. **Read** (sync, where the rule reads from ESLint) — take the importing file's
+   absolute path and the specifier as written. This holds for each form that
+   names a module by a string literal, a type-only one included. Input: one
+   syntax node of the linted file. Output: an importing file and a raw
    specifier.
 
 2. **Locate** (sync, pure, throws on a relative path) — turn the importing file
-   and the specifier into an import edge between two package paths, by path
+   and the specifier into an import edge between two package paths. It is path
    arithmetic alone: no file read, nothing resolved, a `?query` dropped. A
    specifier that names no file of the package — a package name, a path leaving
    the package — gives no edge, and the import is not judged. Input: an
-   importing file and a raw specifier, and the package's directory. Output: an
+   importing file, a raw specifier and the package's directory. Output: an
    import edge, or none.
 
-3. **Judge** (sync, pure) — the edge's verdict: first whether it is out of
-   scope, then whether it reaches down into a sibling's shelf that no exception
-   names, then the axis rules by the two roots, refused by default for an
-   importer on an axis. Input: an import edge and the exceptions. Output: a
+3. **Judge** (sync, pure) — the edge's verdict. It asks, in order: is the edge
+   out of scope; does it reach down into a sibling's shelf no exception names;
+   what do the axis rules say of its two roots. An importer on an axis is
+   refused by default. Input: an import edge and the exceptions. Output: a
    verdict.
 
 4. **Report** (sync) — a refusal becomes one lint error on the specifier, with

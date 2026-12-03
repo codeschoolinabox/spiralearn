@@ -1762,30 +1762,40 @@ notations it reads and the languages whose machines it draws.
 **The notation edges** follow a program's data, from its text to its embodiment
 to the rest: what reads a text is a notation, and what a program means — its
 program type, its analysis, its evaluators and their machines — is its
-language's. A notation, and what a language's folder under `embodiments/` shares
-among its modules — its `types/` and its `catalogs/` — imports any notation,
-shared folder or language under `evaluators/`, of any language and at any depth,
-by its public surface, and never a sibling's shelf (up-or-across); a language
-under `evaluators/` never imports a notation, nor anything else under
-`embodiments/`; a notation never imports a lens; and a language left under
-`languages/` imports nothing on either axis. So a notation that extends
-another's reading imports the pieces that notation publishes on its public
-surface. The rule names no language or notation:
-`eslint-rules/study-lenses-axes/` judges an import by the first folder of each
-of its two paths and by the shelf rule, refusing what an axis's rule does not
-allow, and `import/no-cycle` runs on both axes, once that rule is wired. Until
-then the older, closed rule holds, as zones: each notation is listed in
-`STUDY_LENSES_NOTATIONS` with its module's id, its path under `embodiments/` —
-its language's folder, then its own — the languages under `evaluators/` whose
-programs it produces and, by id, the notations it has a declared edge to, and
-imports those and no other language under `evaluators/` or notation — one zone
-per refused pair; what a folder shares, the names listed in
-`STUDY_LENSES_LANGUAGE_FOLDER_SHARED`, no other language's notation imports, and
-it imports no language but its own, no notation and no shelf inside another
-region; and a language under `evaluators/` refusing `embodiments/`, and either
-axis refusing a lens, are a zone each. Tier 1 holds between a notation and every
-other region, its language included. No zone sits on `contracts/pack/`: a pack's
-seam is who reads inside a pack, which an import zone cannot state.
+language's. The edges:
+
+- A notation, and what a language's folder under `embodiments/` shares among its
+  modules (its `types/` and its `catalogs/`), imports any notation, shared
+  folder or language under `evaluators/`. It does so for any language and at any
+  depth, by public surface, and never takes a sibling's shelf (up-or-across).
+- A language under `evaluators/` never imports a notation, nor anything else
+  under `embodiments/`.
+- A notation never imports a lens.
+- A language left under `languages/` imports nothing on either axis.
+
+So a notation that extends another's reading imports the pieces that notation
+publishes on its public surface. The rule names no language or notation. Once
+wired, `eslint-rules/study-lenses-axes/` judges an import by the first folder of
+each of its two paths and by the shelf rule. Once wired, it also refuses what an
+axis's rule does not allow, and `import/no-cycle` then runs on both axes.
+
+Until then, zones hold the older, closed rule:
+
+- Each notation is listed in `STUDY_LENSES_NOTATIONS` with its module's id and
+  its path under `embodiments/` (its language's folder, then its own). The entry
+  also names the languages under `evaluators/` whose programs it produces and,
+  by id, the notations it has a declared edge to.
+- A notation imports those and no other language under `evaluators/` or
+  notation: one zone per refused pair.
+- No other language's notation imports what a folder shares, the names listed in
+  `STUDY_LENSES_LANGUAGE_FOLDER_SHARED`. What it shares imports no language but
+  its own, no notation and no shelf inside another region.
+- A language under `evaluators/` refusing `embodiments/`, and either axis
+  refusing a lens, are a zone each.
+
+Tier 1 holds between a notation and every other region, its language included.
+No zone sits on `contracts/pack/`: a pack's seam is who reads inside a pack,
+which an import zone cannot state.
 
 A region may be listed before its directory holds a file: the zone test holds
 such a region by its shape on the live object, and lints fixtures against every
@@ -1795,13 +1805,13 @@ region that has a member.
 
 When the region list changes:
 
-1. Add/remove the region in the `STUDY_LENSES_REGIONS` array (and, for a new
-   language, in `STUDY_LENSES_LANGUAGES`; a new notation is an entry of
-   `STUDY_LENSES_NOTATIONS`, with its path, its languages and its declared
-   edges, and is a region by that entry) in `eslint.config.mjs` — those arrays
-   are the source of truth, not restated here. Once
-   `eslint-rules/study-lenses-axes/` is wired, a language or a notation added
-   under `evaluators/` or `embodiments/` needs no entry: its folder is its place
+1. Add/remove the region in the `STUDY_LENSES_REGIONS` array in
+   `eslint.config.mjs`; those arrays are the source of truth, not restated here.
+   A new language joins `STUDY_LENSES_LANGUAGES` too. A new notation is an entry
+   of `STUDY_LENSES_NOTATIONS`, with its path, its languages and its declared
+   edges, and is a region by that entry. Once `eslint-rules/study-lenses-axes/`
+   is wired, a language or a notation added under `evaluators/` or
+   `embodiments/` needs no entry: its folder is its place
 2. Add or remove a leaf in `STUDY_LENSES_LIB_EXCEPTIONS`; a new top-level
    directory of the package joins `STUDY_LENSES_OUTSIDE_CONTRACTS`
 3. A change to the package `components/` edges goes in

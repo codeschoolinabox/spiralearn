@@ -26,8 +26,9 @@ documents itself.
   [`../evaluators/`](../evaluators/README.md). So two modules of one language
   are two directories in its folder here and one folder there.
 - **A module is a directory, never a registry entry.** A module joins the
-  package by adding its directory to its language's folder here; the lint judges
-  its imports by where it sits, naming no module
+  package by adding its directory to its language's folder here. Once its rule
+  is wired, the lint judges the module's imports by where it sits, naming no
+  module
   ([`eslint-rules/study-lenses-axes/`](../../../../eslint-rules/study-lenses-axes/README.md)).
   Until that rule is wired, [`eslint.config.mjs`](../../../../eslint.config.mjs)
   lists each module with its path and the languages it produces, and holds it to
@@ -36,7 +37,7 @@ documents itself.
   surface, and never a shelf inside it** — what another language's folder here
   shares among its modules included. A module that extends another's reading, in
   its own language or another's, takes the pieces it needs from that module's
-  public surface: a tokenizer or a syntax tree another module reuses is
+  public surface. A tokenizer or a syntax tree another module reuses is
   published there, or moves to the package's `lib/` where it knows no language.
   A language imports no notation, and no notation imports a lens
   ([DEV.md § Module Boundaries](../../../../DEV.md#module-boundaries)).

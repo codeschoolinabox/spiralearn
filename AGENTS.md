@@ -226,9 +226,9 @@ checks it runs and the review it gets:
   ([`adversarial-review` § Before a review spawns](./.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns))
   — for a function's code, the cluster's steps 3 to 8; `check:security-trigger`
   on every commit. Review: the Phase-0 node
-  ([`phase-0` § What the review checks at Phase 0](./.claude/skills/phase-0/SKILL.md#what-the-review-checks-at-phase-0)),
-  each slice's on paths A and B, and the cluster's step 9. A path-B change of 50
-  source lines or fewer gets one merged review
+  ([`phase-0` § What the review checks at Phase 0](./.claude/skills/phase-0/SKILL.md#what-the-review-checks-at-phase-0))
+  and the cluster's step 9. A path-B change of 50 source lines or fewer gets one
+  merged review
   ([`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
 - **Change existing code, or reshape a module, contract or region.** The same —
   path B, or the lite path at `ddd: off`.
@@ -327,11 +327,11 @@ check in.
 
 **A question to the human waits for the answer** — the human's rule. Its order
 below applies where a reading or an ambiguity of the agent's own is put to the
-human: a wording, a grouping, a split, an ambiguity the lite path's one-shot or
-a slice finds
+human. It may be a wording, a grouping, a split, or an ambiguity that the lite
+path's one-shot or a mid-build delta that fires no gate finds
 ([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot),
-[§ Slices](./.claude/skills/phase-0/SKILL.md#slices)). A main session, or a
-started session with an urgent question, handles it in this order:
+[§ Path B](./.claude/skills/phase-0/SKILL.md#path-b--a-delta-phase-0)). A main
+session, or a started session with an urgent question, handles it in this order:
 
 1. it first goes on with the work that does not depend on it;
 2. then puts it with AskUserQuestion, its context and recommendation in the

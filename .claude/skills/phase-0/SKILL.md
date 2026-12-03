@@ -7,8 +7,7 @@ description:
   crosses the module's files — with its data-flow diagram and template, the test
   suite written first — triangulated, in ZOMBIES order — and committed skipped;
   the paths A and B and the lite Phase 0, the asks before them, the spike before
-  a contract that rests on an outside tool, the vertical slices that write each
-  function's rules and tests after the gate, the property, Stryker and fuzz
+  a contract that rests on an outside tool, the property, Stryker and fuzz
   opt-outs, the review and the human gate. Load before establishing or reshaping
   a module, contract or region, and before a change to existing code.
 ---
@@ -40,36 +39,31 @@ bites where a module, a contract, or a region is being established or reshaped �
 and there it does not bend.
 
 **The three steps are named for the artifact each produces** so a step number
-and a deliverable are the same thing **at 0.1 and 0.3** — 0.3 delivered in two
-parts on paths A and B, its types, any sketch and stubs before the gate and each
-function's rules and tests in its slice after it ([§ Slices](#slices)). **Step
-0.2 is the exception, and at `twin-doc: none` — the near-universal case — it
-produces no file at all**; what discharges it there is the recorded answer to
-the twin ask below. The step is still _named_ for its artifact, because it
-produces the twin wherever one is owed. The review and the gate follow them:
+and a deliverable are the same thing **at 0.1 and 0.3**. **Step 0.2 is the
+exception, and at `twin-doc: none` — the near-universal case — it produces no
+file at all**; what discharges it there is the recorded answer to the twin ask
+below. The step is still _named_ for its artifact, because it produces the twin
+wherever one is owed. The review and the gate follow them:
 
 ```text
 0.1  README          — incl. the ubiquitous-language glossary
 0.2  the twin ask    — is a twin owed? the twin only where one is owed
-0.3  types + DOCS.md sketch where owed + stubs;
-     tests (with each stub's rules) per slice
+0.3  types + DOCS.md sketch where owed + stubs with their rules + tests
      → the review      one reviewer, the checklists of the kinds written, at
                        the review dial
      → resolve, commit
      → HUMAN GATE      on path A always; on path B when its step 6 says
-     → each slice      its stubs' rules + tests → one reviewer → commit
 ```
 
 **The path sets the gates.** Which review runs and whether the human gate fires
 are the path's ([§ Paths A, B and lite](#paths-a-b-and-lite)); the lite path, at
 `ddd: off`, writes no README, DOCS or twins and has no human gate. What binds
 unconditionally is the **artifact order**: 0.1 → 0.2 → 0.3 → the gate, on every
-path, for the artifacts the path writes — each slice's rules and tests after the
-gate and before its code — **even where a step's deliverable is a recorded
-answer rather than a file**. The order is about sequence, not about what each
-step leaves in the tree: you ask before types lock. Reading a missing review —
-or a step that produced no file — as license to reorder or drop an artifact
-inverts the
+path, for the artifacts the path writes — **even where a step's deliverable is a
+recorded answer rather than a file**. The order is about sequence, not about
+what each step leaves in the tree: you ask before types lock. Reading a missing
+review — or a step that produced no file — as license to reorder or drop an
+artifact inverts the
 ["Phase 0 before Phase 1" invariant](../../../AGENTS.md#non-negotiable-invariants).
 
 ### 0.1. README.md — and the ubiquitous language inside it
@@ -137,13 +131,13 @@ any twin docs required?_
   ([twins.md § The twin-doc value](./twins.md#the-twin-doc-value)).
 
 **This is an ask, not a gate.** It does not block, and it does not add a human
-gate — Phase 0 has at most one, after its types, any sketch and stubs: on path A
-always, on path B when its step 6 says, and on the lite path and at a slice
-none. It fires **once per Phase-0 increment, not once per commit** — which is
-not the same as once per module, because Phase 0 also runs when a module,
-contract or region is **reshaped**, and because the re-ask below fires again
-across a session boundary. **Increments that are not Phase-0 work carry the
-module's standing value and ask nothing** — stated at
+gate — Phase 0 has at most one, after its one-shot: on path A always, on path B
+when its step 6 says, and on the lite path none. It fires **once per Phase-0
+increment, not once per commit** — which is not the same as once per module,
+because Phase 0 also runs when a module, contract or region is **reshaped**, and
+because the re-ask below fires again across a session boundary. **Increments
+that are not Phase-0 work carry the module's standing value and ask nothing** —
+stated at
 [§ Who decides](../../../DEV.md#who-decides-and-where-the-answers-are-recorded),
 because it is a rule about the record rather than about this step.
 
@@ -247,10 +241,7 @@ its **complete** input set at the default, not half of one
 ### 0.3. The types, the DOCS.md sketch, and the tests
 
 Three artifacts — two where no DOCS is owed — one step, because they are one
-contract expressed three ways — on paths A and B written in two parts: the
-types, the sketch and each function's stub before the gate, and each function's
-rules and tests in its slice after it ([§ Slices](#slices)); on the lite path,
-at once:
+contract expressed three ways, written at once on every path:
 
 - **The types** — the domain model expressed in TypeScript, using the 0.1
   vocabulary and answering to the README and any twin, each placed by
@@ -265,11 +256,18 @@ at once:
   **what shape must a correct implementation take?** See
   [docs-sketch.md](./docs-sketch.md) for the format.
 - **The tests — written for real, and committed skipped.** The full ZOMBIES
-  suite ([§ Writing the test suite](#writing-the-test-suite)) is written with
-  each function's slice — on the lite path, now — and committed in a skipped
-  state; implementation un-skips a function's suite **whole** and writes the
-  function against it
+  suite ([§ Writing the test suite](#writing-the-test-suite)) is written now,
+  with the types and stubs, and committed in a skipped state; implementation
+  un-skips a function's suite **whole** and writes the function against it
   ([the `one-shot` skill](../one-shot/SKILL.md#the-cluster)).
+
+**Each function's stub** has its signature, its own types, a JSDoc with its
+exact rules and a body that throws. At `ddd: on`, the README and any DOCS hold
+the purpose and the glossary, the data flow, the boundaries and constraints,
+what the user sees (commands, outputs, exit codes), the lists the human rules
+on, and the stated limits. An exact rule — a grammar, a format, a list of cases
+— is written once, in the JSDoc of the stub that implements it, and the README
+links to that stub rather than restating it.
 
 **Where a DOCS is owed — the human's rule.** At `ddd: on` a DOCS.md is owed
 where data crosses the module's files: a function in one of its source files
@@ -277,7 +275,7 @@ calls — a component: renders — a function in another of them or in a nested
 module. Not counted: tests, type files and `types/`, an index that only
 re-exports, domain-agnostic utilities, an imported constant or type; a grown
 function's folder ([the `one-shot` skill § Growth](../one-shot/SKILL.md#growth))
-is one file. It is read at path A step 2 off the DAG of slices, which lists each
+is one file. It is read at path A step 2 off the DAG, which lists each
 function's in-module callees, and at path B step 2 off that DAG and the imports;
 checklist 2 checks the reading. Where none is owed, the README's scope says so
 in one line — `No DOCS.md: no data crosses this module's files.` — and that line
@@ -299,19 +297,19 @@ first-pass agent writing it without challenge will routinely produce a sketch
 that is either too abstract (useless as a structural target) or too prescriptive
 (pseudocode in disguise). That is what this review exists to catch.
 
-**Then review, resolve, and commit.** Can you read the types, `README.md` and,
-where one is owed, `DOCS.md` together and fully predict what the implementation
-will do and what shape it will take — its shape at the gate, and its exact rules
-once each slice's JSDoc states them? If not, the ambiguity will surface as a bug
-or a structural mess — resolve it now. Commit the Phase 0 artifacts (autonomous,
-announced) and, where the path has a human gate, present them to the human.
-**Where it has one, implementation does not start until the human approves.**
+**Then review, resolve, and commit.** Can you read the types, the stubs' JSDoc,
+`README.md` and, where one is owed, `DOCS.md` together and fully predict what
+the implementation will do and what shape it will take? If not, the ambiguity
+will surface as a bug or a structural mess — resolve it now. Commit the Phase 0
+artifacts (autonomous, announced) and, where the path has a human gate, present
+them to the human. **Where it has one, implementation does not start until the
+human approves.**
 
 ### Writing the test suite
 
-These two bind wherever a test is written: here, where a slice — or the lite
-path's one-shot — writes a function's whole suite, and in implementation, where
-a test is added red-first
+These two bind wherever a test is written: here, where the Phase-0 one-shot
+writes a function's whole suite, and in implementation, where a test is added
+red-first
 ([the `one-shot` skill § Updating tests](../one-shot/SKILL.md#updating-tests)).
 
 #### Triangulation
@@ -362,13 +360,13 @@ inside an existing contract stays outside Phase 0.
 
 **A Phase 0's plan is short** — on trial, the human's rule. In plan mode it
 carries the scope, the path, the asks, a sketch of the DAG and the risks, with
-its workflow steps named and, where the change crosses modules or layers, its
-Mermaid diagram — the DAG sketch may be it
+its workflow steps named. Where the change crosses modules or layers it also
+carries its Mermaid diagram, which the DAG sketch may be
 ([AGENTS.md § Non-Negotiable Invariants](../../../AGENTS.md#non-negotiable-invariants),
-invariant 6); not the glossary, the types or the test lists, which the Phase-0
-one-shot and the slices write, their reviews read, and the human gate, where one
-fires, reads of the one-shot's. The session records in its plan what the short
-plan saved and anything the gate caught that a fuller plan would have.
+invariant 6). It leaves out the glossary, the types and the test lists: the
+Phase-0 one-shot writes them, its review reads them, and the human gate reads
+them where one fires. The session records in its plan what the short plan saved
+and anything the gate caught that a fuller plan would have.
 
 ### Asks before the Phase-0 one-shot
 
@@ -419,10 +417,10 @@ answer is a change asked at the human gate, and on path B it makes that gate
 fire. An ambiguity left unanswered is not guessed away: the one-shot uses the
 recommended answer, the plan file lists it as the agent's reading, and the human
 gate asks it again. On path B such a reading counts as a contract change at step
-6, so the gate fires; on the lite path, which has no human gate, the one-shot
-waits for the answer, and so does a slice ([§ Slices](#slices);
-[AGENTS.md § Two-Tier Autonomy](../../../AGENTS.md#two-tier-autonomy)). One
-reading is not carried to the gate: a reading whose answer could reverse the
+6, so the gate fires. On the lite path, which has no human gate, the one-shot
+waits for the answer, and so does a mid-build delta that fires no gate (path B
+step 6) ([AGENTS.md § Two-Tier Autonomy](../../../AGENTS.md#two-tier-autonomy)).
+One reading is not carried to the gate: a reading whose answer could reverse the
 work, because it widens or redefines a contract term or re-offers the larger
 version. It is put to the human before the node's review round, and the review
 waits for its answer.
@@ -431,7 +429,7 @@ waits for its answer.
 
 A spike measures how something outside this code behaves before a contract
 states it. It is a rule, not a dial, and it runs after the asks and before the
-one-shot or the slice whose contract needs it — step 1 of each path points here.
+one-shot whose contract needs it — step 1 of each path points here.
 
 - **Required** where a contract depends on an outside tool's behaviour, or would
   otherwise state behaviour recalled rather than measured. Outside tools: git, a
@@ -450,44 +448,6 @@ one-shot or the slice whose contract needs it — step 1 of each path points her
 
 Reviewers check the contract's claims about outside tools against the facts
 list; a claim no fact measures becomes a spike question, not a review round.
-
-### Slices
-
-On paths A and B a feature is built in vertical slices: its contract once, then
-each function — or a group of functions in dependency order — as a slice of its
-own, in the order of the DAG the human approves.
-
-- **The feature, once** — path A's step 2, or what a path-B delta touches: the
-  README with its glossary, every twin owed, the DOCS sketch where
-  [§ 0.3](#03-the-types-the-docsmd-sketch-and-the-tests) owes one, the types,
-  and each function's stub — its signature, its own types, a one-line JSDoc and
-  a body that throws. The README and any DOCS hold the purpose and the glossary,
-  the data flow, the boundaries and constraints, what the user sees (commands,
-  outputs, exit codes), the lists the human rules on, and the stated limits. An
-  exact rule — a grammar, a format, a list of cases — is written once, in the
-  JSDoc of the stub that implements it, and the README links to that stub rather
-  than restating it. One reviewer reads them, checklists 1 and 2 together. The
-  human gate covers them with the DAG of slices — which names, per function,
-  whether its change is user-visible, with the action to take, the observation
-  to expect and any `🔍 human` mark the human sets
-  ([the `one-shot` skill § Reports](../one-shot/SKILL.md#reports)) — and one
-  template for the worker briefs.
-- **Each slice**, written by the orchestrator at the session's tier: the spike,
-  where [§ Spike](#spike) requires one → each of its stubs' JSDoc, with its
-  exact rules → their test files, skipped → the static gate and the unit run →
-  one reviewer, checklists 2 and 3 together — for a small path-B change, the
-  merged review at step 9 in its place ([§ Path B](#path-b--a-delta-phase-0),
-  step 6) — → a commit → its workers, by
-  [the `one-shot` skill](../one-shot/SKILL.md), each brief filled from the
-  template and the slice's commit.
-- **A slice has no human gate.** An ambiguity found in it waits for the human's
-  answer
-  ([AGENTS.md § Two-Tier Autonomy](../../../AGENTS.md#two-tier-autonomy)); a
-  pointer the README gains to a stub's rule is no contract change.
-- **What a slice teaches shapes the next.** Beyond a README pointer to a stub's
-  rule, which the slice adds itself, a slice changes the README, the DOCS, the
-  types or a stub's signature only through a path-B delta; one that changes the
-  README, the DOCS or the types reaches step 6's human gate, as that step says.
 
 ### Which path
 
@@ -525,8 +485,7 @@ Every check passes to the next one or fails into a choice:
   static gate.
 - **REROLL** — the failure crosses the sketch, a fix met the same failure again,
   or green came by guessing: write the artifacts again from the inputs, not by
-  patching — on path A all of them, on path B every touched one, at a slice the
-  slice's.
+  patching — on path A all of them, on path B every touched one.
 - **HUMAN** — the same signal across two rerolls, more than five rerolls, or a
   reviewer's PAUSE: stop and put it to the human.
 
@@ -534,28 +493,35 @@ Every check passes to the next one or fails into a choice:
 
 1. The asks, including the twin ask; then the spike, where [§ Spike](#spike)
    requires one.
-2. The Phase-0 one-shot of the feature ([§ Slices](#slices)): the README with
-   its glossary, every twin owed, the DOCS sketch or the README's no-DOCS line —
-   [§ 0.3](#03-the-types-the-docsmd-sketch-and-the-tests)'s trigger read here —
-   the types and each function's stub (its signature, its own types, a one-line
-   JSDoc and a body that throws), and the DAG of slices, listing each function's
-   in-module callees, with the template of the worker briefs.
+2. The Phase-0 one-shot of the feature: the README with its glossary, every twin
+   owed, and the DOCS sketch or the README's no-DOCS line. The one-shot also
+   writes the types, each function's stub with its exact rules and any opt-out,
+   and its test files, skipped, as
+   [§ 0.3](#03-the-types-the-docsmd-sketch-and-the-tests) gives them. It writes
+   the DAG, listing each function's in-module callees, with the template of the
+   worker briefs. § 0.3's trigger is read off that DAG and the stubs. The DAG
+   names, per function, whether its change is user-visible, with the action to
+   take, the observation to expect and any `🔍 human` mark the human sets
+   ([the `one-shot` skill § Reports](../one-shot/SKILL.md#reports)).
 3. The static gate, then the whole unit project run against the session's
    baseline.
 4. The review (below).
 5. Commit Phase 0 ([the `commit` skill](../commit/SKILL.md)).
-6. The human gate: the human reads the artifacts, the DAG of slices, the brief
-   template and every reading the one-shot listed; changes asked send the work
-   back to step 2; where
+6. The human gate. The human reads the artifacts, the DAG, the brief template
+   and every reading the one-shot listed; the artifacts include the stubs'
+   rules, their opt-outs and the skipped suites. Changes asked send the work
+   back to step 2, its suites included. Where
    [`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)
    owes a whole read before the gate, it runs first.
-7. Approved: the same session runs the slices ([§ Slices](#slices)), one fresh
-   worker per function — or per wave batch at `batch: wave` — by
-   [the `one-shot` skill](../one-shot/SKILL.md) — on trial, the human's rule —
-   its RESUMPTION POINT brought current at the gate
+7. Approved: the same session runs the workers by
+   [the `one-shot` skill](../one-shot/SKILL.md), on trial, the human's rule. It
+   spawns one fresh worker per function, or per wave batch at `batch: wave`,
+   each brief filled from the template and the Phase-0 commit. Its RESUMPTION
+   POINT is brought current at the gate
    ([the `handoff` skill § 1](../handoff/SKILL.md#1-update-the-plan-files-resumption-point)).
    It hands off only where a handoff test fires, a new Phase 0 its plan did not
-   list surfacing mid-build among them, or where its context has become
+   list surfacing mid-build among them, a mid-build delta that fires no gate
+   excepted (path B step 6). It also hands off where its context has become
    unhelpfully cluttered, the slip that shows it named
    ([the `handoff` skill § Handoff agency](../handoff/SKILL.md#handoff-agency--the-agent-owns-the-call)).
 
@@ -563,16 +529,16 @@ Every check passes to the next one or fails into a choice:
 
 1. The asks, including the twin ask; then the spike, where [§ Spike](#spike)
    requires one.
-2. The Phase-0 one-shot of only the artifacts the change touches, as
-   [§ Slices](#slices) gives the feature — of a touched stub, its signature —
-   migrating each touched file to the `conventions` skill's type, folder and
-   file-order rules. A `ddd: on` module with neither a DOCS nor the README's
-   no-DOCS line, or whose no-DOCS line the delta makes false, gets whichever
+2. The Phase-0 one-shot of only the artifacts the change touches, as path A's
+   step 2 gives the feature — migrating each touched file to the `conventions`
+   skill's type, folder and file-order rules. A `ddd: on` module with neither a
+   DOCS nor the README's no-DOCS line, or whose no-DOCS line the delta makes
+   false, gets whichever
    [§ 0.3](#03-the-types-the-docsmd-sketch-and-the-tests)'s trigger gives, read
    off the delta's DAG and the imports; an existing DOCS stays. A touched
-   function owes its rules and its test files, written in its slice after step
-   6: tests the change adds or changes are committed skipped; tests already live
-   stay live.
+   function owes its rules and its test files, written in this one-shot: tests
+   the change adds or changes are committed skipped; tests already live stay
+   live.
 3. The static gate; then, if anything runnable was touched — code, types or
    tests — the whole unit project run against the baseline.
 4. The review (below) — for a change of 50 source lines or fewer whose step-6
@@ -582,46 +548,54 @@ Every check passes to the next one or fails into a choice:
    stands in
    ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).
 5. Commit the delta.
-6. If a contract changed — the types, the DOCS data-flow diagram (a first DOCS
-   included), a structural constraint or an out-of-scope line of the DOCS
-   sketch, a public signature, a glossary term or a line of a twin, the last
-   two's wording alone included — or the one-shot listed a reading, or a twin
-   answer came late, or the delta came from a slice and changes the README, the
-   DOCS or the types ([§ Slices](#slices)), the human gate, as in path A's step
-   6; otherwise its slices follow ([§ Slices](#slices)), and implementation by
-   [the `one-shot` skill](../one-shot/SKILL.md). A change of 50 source lines or
-   fewer gets one merged review in place of the delta's, the slices' and step
-   9's, its delta keeping its own before a step-6 gate that fires
+6. The human gate, as in path A's step 6, where any of these holds; otherwise
+   implementation follows by [the `one-shot` skill](../one-shot/SKILL.md):
+   - a contract changed: the types, the DOCS data-flow diagram (a first DOCS
+     included), a structural constraint or an out-of-scope line of the DOCS
+     sketch, a public signature, a glossary term or a line of a twin, the last
+     two's wording alone included;
+   - the one-shot listed a reading;
+   - a twin answer came late;
+   - the delta came mid-build, from a worker's FLAG or the orchestrator's seam
+     read, and changes the README, the DOCS or the types.
+
+   What building one function teaches reaches another's README, DOCS, types,
+   stub or suite only through a path-B delta. A pointer the README gains to a
+   stub's rule is no contract change. A mid-build delta that changes only a
+   stub's exact rules or a skipped suite fires no gate, the human's rule. An
+   ambiguity it finds is not listed as a reading: it waits for the human's
+   answer, as on the lite path. A change of 50 source lines or fewer gets one
+   merged review in place of the delta's and step 9's. Where the step-6 gate
+   fires, the delta keeps its own review and nothing is merged
    ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).
 
 ### The lite Phase 0
 
-At `ddd: off`, on new or existing code, after the asks and the spike where
-[§ Spike](#spike) requires one: the Phase-0 one-shot of the TypeScript artifacts
-only — the types, and each function's stub with its JSDoc, signature and own
-types, with its test files, written at once and skipped — the lite path has no
-slices and no gate, so the orchestrator's plan, approved in plan mode, carries
-its DAG and briefs — at `batch: wave` that DAG stands for the slice a wave batch
-is drawn from; on path B where no gate fires, that plan carries the DAG of
-slices and the brief template instead. No README, DOCS or twins are written. The
-static gate, the whole unit project run against the baseline, the review, and
-the commit follow; there is no human gate, and implementation follows by
+At `ddd: off`, on new or existing code, the asks come first, then the spike
+where [§ Spike](#spike) requires one. Then the Phase-0 one-shot writes the
+TypeScript artifacts only, at once: the types, and each function's stub with its
+JSDoc, signature and own types, with its test files, skipped. The lite path has
+no gate, so the orchestrator's plan, approved in plan mode, carries its DAG and
+briefs. On path B where no gate fires, that plan carries the DAG and the brief
+template instead. No README, DOCS or twins are written. The static gate, the
+whole unit project run against the baseline, the review, and the commit follow;
+there is no human gate, and implementation follows by
 [the `one-shot` skill](../one-shot/SKILL.md).
 
 ### Test files and opt-outs at Phase 0
 
-Each function's test files are written at Phase 0, for real — in its slice on
-paths A and B
+Each function's test files are written at Phase 0, for real, in its one-shot
 ([`conventions` § One test file per test type](../conventions/testing.md#one-test-file-per-test-type)).
 At `tests: full`, the default, properties and Stryker bind every TypeScript or
 JavaScript function in the unit project's roots — `src/lib/`, `src/plugins/`,
 `scripts/`, `eslint-rules/` (`vitest.workspace.ts`, `stryker.config.mjs`); the
 Python hooks owe neither, their table-driven suites being their contract. A
-function with no property worth stating, one Stryker should not run on — or,
-once `tests: full` includes the fuzz step (that section), no input worth fuzzing
-— says why in its stub's JSDoc instead, choosing a reason from the list or
-writing "other" and one sentence; each opt-out stands alone, and each is written
-at its slice or the lite one-shot, never by a worker:
+function with no property worth stating, one Stryker should not run on, or no
+input worth fuzzing says why in its stub's JSDoc instead. The fuzz opt-out binds
+once `tests: full` includes the fuzz step (that section). The JSDoc chooses a
+reason from the list or writes "other" and one sentence. Each opt-out stands
+alone, and each is written in the Phase-0 one-shot or a delta's, never by a
+worker:
 
 - `@remarks No property tests: <reason>.` — no natural invariant · I/O glue · UI
   component · lookup table · other: one sentence.
@@ -638,19 +612,22 @@ in checklist 2. Nothing checks them mechanically.
 
 The review is a review node
 ([the `adversarial-review` skill § Review nodes](../adversarial-review/SKILL.md#review-nodes)),
-run for all Phase 0 work: one fresh registered `reviewer`, on the `review`
+run for all Phase 0 work. One fresh registered `reviewer`, on the `review`
 dial's model, runs together the checklists of the kinds of artifact the one-shot
-or the slice wrote or touched, one prompt naming them —
-[checklist 1](../adversarial-review/checklists.md#1-readme-and-twins) over the
-README and any twins, built on
-[the design challenge's focus areas](../adversarial-review/SKILL.md#design-challenge);
-[checklist 2](../adversarial-review/checklists.md#2-docs-sketch-types-and-stubs)
-over the DOCS sketch where one is owed, the types and the stubs, built on
-[the architectural sketch challenge's](../adversarial-review/SKILL.md#architectural-sketch-challenge);
-and [checklist 3](../adversarial-review/checklists.md#3-skipped-test-files) over
-the skipped test files, its four checks and, where a stub opts out of Stryker,
-its boundaries and near-misses. At a feature that is checklists 1 and 2, at a
-slice 2 and 3, and at a delta the ones it touched. A large context is split by
+wrote or touched. One prompt names them:
+
+- [checklist 1](../adversarial-review/checklists.md#1-readme-and-twins) over the
+  README and any twins, built on
+  [the design challenge's focus areas](../adversarial-review/SKILL.md#design-challenge);
+- [checklist 2](../adversarial-review/checklists.md#2-docs-sketch-types-and-stubs)
+  over the DOCS sketch where one is owed, the types and the stubs, built on
+  [the architectural sketch challenge's](../adversarial-review/SKILL.md#architectural-sketch-challenge);
+- [checklist 3](../adversarial-review/checklists.md#3-skipped-test-files) over
+  the skipped test files: its four checks and, where a stub opts out of Stryker,
+  its boundaries and near-misses.
+
+On path A that is checklists 1, 2 and 3, one reviewer reading them together, the
+human's rule; at a delta, the ones it touched. A large context is split by
 function group, one reviewer per group, never by checklist, and a split is
 followed by its whole read
 ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).
@@ -658,17 +635,17 @@ On the lite path, which writes no README or DOCS, checklist 1 does not run and
 checklists 2 and 3 cover the types, the stubs and the tests; where no DOCS is
 owed, checklist 2 reads the types, the stubs and any README, and, at `ddd: on`,
 the README's no-DOCS line against § 0.3's trigger. Checklist 2 checks every
-opt-out reason where the node wrote tests — a slice or a lite node; checklist 4
-checks, at `tests: full`, that the property tests have teeth, at the cluster. At
-`diff` or `trace`, where the per-commit trigger fires, the same reviewer also
-reads the commit's security pass
+opt-out reason where the node wrote tests; checklist 4 checks, at `tests: full`,
+that the property tests have teeth, at the cluster. At `diff` or `trace`, where
+the per-commit trigger fires, the same reviewer also reads the commit's security
+pass
 ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 
 On a path-B delta that writes or touches a README, DOCS or twin, a cold read of
 those documents comes before this review
 ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).
 
-The review comes after the deterministic checks and before the commit — but for
-a small path-B change, whose delta, slice and step-9 reviews run as one merged
-review at the worker's step 9, the human's rule
+The review comes after the deterministic checks and before the commit. A small
+path-B change is the exception, the human's rule: its delta and step-9 reviews
+run as one merged review at the worker's step 9
 ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).

@@ -2,34 +2,39 @@
 
 One checklist per kind of artifact a review node reads
 ([the skill's § Review nodes](./SKILL.md#review-nodes)). A prompt names one
-checklist — or, at a Phase-0, delta, lite or slice node, the checklists of the
-kinds it wrote, of 1 to 3, which one reviewer runs together and records in one
-line, `checklist 1–3, fresh: …`; or, on a commit outside Phase 0, its node's
-checklist with the ones [the skill's § Review nodes](./SKILL.md#review-nodes)
-adds, recorded the same way, `checklist 6, fresh (with checklists 3 and 4): …`;
-or, on a move, split or rename of a governance document, checklist 6 with
-checklist 7's items, `checklist 6, fresh (with checklist 7's items): …`, a move
-too large for one reader split by file group, each line naming its group; or, at
-a whole read ([the skill's § Review nodes](./SKILL.md#review-nodes)), checklist
-6 over a split node's whole result,
-`checklist 6, fresh (whole read after <n> groups; <SHAs>): …`, each group's own
-line naming its group, or over the documents a Phase-0 human gate puts to the
-human, `checklist 6, fresh (whole read before the gate; <SHAs>): …`, a
-range-split full review's whole read running checklist 8 instead,
-`checklist 8, fresh (whole read after <n> ranges): …`; or, at a small path-B
-change's merged review, the checklists its delta, slice and step-9 nodes run,
-`checklist 1–4, fresh (merged, <n> source lines; <SHAs>): …`; or, at
-`batch-review: wave`, checklist 4 over each function of a wave batch awaiting
-review when its reviewer spawns, one line per function,
-`checklist 4, fresh (wave batch <id>): …`; the reviewer reads each here whole,
-with the section it cites. Each checklist starts from what the node's
-deterministic checks printed — its `signal:` lines and its bundle — and spends
-its reading on what no check can see. Where a spike ran, or
-[`phase-0` § Spike](../phase-0/SKILL.md#spike) requires one, a claim about how
-an outside tool behaves is checked against its facts list; one that no fact
-measures is a spike question, not a review round. Each cites the focus areas or
-the skill section it builds on rather than restating them, and adds only what
-its node needs. Each review is prepared as
+checklist, or one of these, each recorded in one line:
+
+- at a Phase-0, delta or lite node, the checklists of the kinds it wrote, of 1
+  to 3, which one reviewer runs together: `checklist 1–3, fresh: …`;
+- on a commit outside Phase 0, its node's checklist with the ones
+  [the skill's § Review nodes](./SKILL.md#review-nodes) adds:
+  `checklist 6, fresh (with checklists 3 and 4): …`;
+- on a move, split or rename of a governance document, checklist 6 with
+  checklist 7's items: `checklist 6, fresh (with checklist 7's items): …`; a
+  move too large for one reader is split by file group, each line naming its
+  group;
+- at a whole read ([the skill's § Review nodes](./SKILL.md#review-nodes)),
+  checklist 6 over a split node's whole result,
+  `checklist 6, fresh (whole read after <n> groups; <SHAs>): …`, each group's
+  own line naming its group;
+- at a whole read over the documents a Phase-0 human gate puts to the human,
+  checklist 6: `checklist 6, fresh (whole read before the gate; <SHAs>): …`;
+- at a range-split full review's whole read, checklist 8 instead:
+  `checklist 8, fresh (whole read after <n> ranges): …`;
+- at a small path-B change's merged review, the checklists its delta and step-9
+  nodes run: `checklist 1–4, fresh (merged, <n> source lines; <SHAs>): …`;
+- at `batch-review: wave`, checklist 4 over each function of a wave batch
+  awaiting review when its reviewer spawns, one line per function:
+  `checklist 4, fresh (wave batch <id>): …`.
+
+The reviewer reads each here whole, with the section it cites. Each checklist
+starts from what the node's deterministic checks printed — its `signal:` lines
+and its bundle — and spends its reading on what no check can see. Where a spike
+ran, or [`phase-0` § Spike](../phase-0/SKILL.md#spike) requires one, a claim
+about how an outside tool behaves is checked against its facts list; one that no
+fact measures is a spike question, not a review round. Each cites the focus
+areas or the skill section it builds on rather than restating them, and adds
+only what its node needs. Each review is prepared as
 [the skill's § Before a review spawns](./SKILL.md#before-a-review-spawns) gives.
 Items marked for a `tests` level scale with that dial.
 
@@ -50,12 +55,8 @@ a twin; the lite path writes neither.
 ## 2. DOCS sketch, types and stubs
 
 At a Phase-0, delta or lite node, where the one-shot wrote or touched the
-sketch, the types or a stub, and at a slice, which writes its stubs' JSDoc. At a
-slice the sketch, the data flow and the types are read only as its stubs use
-them, and any README pointer it adds to a stub's rule is read here too; at a
-feature, whose stubs carry a one-line JSDoc and no tests yet, the opt-out and
-test-file bullet waits for the slice. And on a commit outside Phase 0 that
-changes a sketch or the types
+sketch, the types or a stub, a stub's JSDoc and any README pointer to its rule
+included. And on a commit outside Phase 0 that changes a sketch or the types
 ([the skill's § Review nodes](./SKILL.md#review-nodes)), over what it changed:
 the first four bullets apply there, and the stub, readings and test-file
 bullets, which read a Phase 0 one-shot's artifacts, do not.
@@ -72,18 +73,18 @@ bullets, which read a Phase 0 one-shot's artifacts, do not.
   each threat model whose paths the unit touches
   ([the skill's § Threat models](./SKILL.md#threat-models)) — where no DOCS is
   owed, the types' and stubs'.
-- At a feature or a delta at `ddd: on`, whether a DOCS is owed:
+- At a path-A node or a delta at `ddd: on`, whether a DOCS is owed:
   [`phase-0` § 0.3](../phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)'s
-  trigger read off the DAG of slices' in-module callees and the stubs — at a
-  delta, the imports too — a sketch where it is met, the README's no-DOCS line
-  where it is not; a DOCS the module already has stays (`phase-0` § 0.3).
+  trigger, read off the DAG's in-module callees and the stubs, and at a delta
+  the imports too. A sketch is owed where it is met, the README's no-DOCS line
+  where it is not. A DOCS the module already has stays (`phase-0` § 0.3).
 - The types follow
   [`conventions` § 2. Type Location Convention](../conventions/codebase-conventions.md#2-type-location-convention).
 - Each stub carries its JSDoc, its signature and its own types, and no body
   beyond a stub.
 - Every reading the one-shot listed about these files is named where the human
-  gate will see it — on the lite path and at a slice, which have no gate, there
-  is no reading to find: the one-shot or the slice waits for the answer, the
+  gate will see it. The lite path, and a mid-build delta that fires no gate,
+  have no gate and so no reading to find: the one-shot waits for the answer, the
   human's rule
   ([`phase-0` § Asks before the Phase-0 one-shot](../phase-0/SKILL.md#asks-before-the-phase-0-one-shot)).
 - One file per kind of test
@@ -97,11 +98,10 @@ bullets, which read a Phase 0 one-shot's artifacts, do not.
 ## 3. Skipped test files
 
 At a Phase-0, delta or lite node, where the one-shot wrote or touched a test
-file, and at a slice, which writes its functions' test files. And on a commit
-outside Phase 0 that brings a test live — a trivial fix's or a correction's
-([the skill's § Review nodes](./SKILL.md#review-nodes)): there the unit run
-shows the test live and passing and nothing else red, and in place of the four
-below the reviewer reads
+file. And on a commit outside Phase 0 that brings a test live — a trivial fix's
+or a correction's ([the skill's § Review nodes](./SKILL.md#review-nodes)): there
+the unit run shows the test live and passing and nothing else red, and in place
+of the four below the reviewer reads
 [the test strategy challenge's focus areas](./SKILL.md#test-strategy-challenge)
 whole.
 
@@ -110,6 +110,8 @@ whole.
   ([`conventions` testing.md](../conventions/testing.md#assertions-that-pass-without-asserting))
   — against the session's baseline: the new and changed tests are skipped, and
   nothing else went red.
+- Every reading the one-shot listed about these files is named where the human
+  gate will see it, as checklist 2 gives it.
 - Then only these four, and the boundaries below where a stub opts out of
   Stryker:
   - no test contradicts its stub's JSDoc or the README;
@@ -174,7 +176,7 @@ every bullet read per function
   that uses the code under test as its own oracle, no generator too narrow to
   reach the cases that matter. At `tests: examples` there are no property tests.
 - The stub's `@remarks No …` opt-outs are those of the stub at its Phase 0
-  commit — its slice or the lite one-shot — wherever the stub now lives: a
+  commit — the Phase-0 one-shot or a delta's — wherever the stub now lives: a
   worker never writes one.
 - A function grown into a folder keeps the signature its DOCS sketch — or, where
   none is owed, its stub — gives, at the folder's index file, and changes no

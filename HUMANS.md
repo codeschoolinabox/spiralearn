@@ -52,7 +52,7 @@ flowchart TD
         LQ["the asks: dials · the larger version · ambiguities · spike where required"] --> L0["ONE-SHOT the .ts artifacts only: types · stubs = JSDoc + signature + own types<br/>tests skipped: name.test.ts · name.property.test.ts or a JSDoc opt-out<br/>no README / DOCS / twins"]
         L0 --> L1[STATIC GATE]
         L1 -->|pass| L2[whole unit run vs baseline]
-        L2 -->|pass| L3{{"REVIEW · fresh · review dial<br/>properties have teeth · opt-out reasons valid"}}
+        L2 -->|pass| L3{{"REVIEW · fresh · review dial<br/>opt-out reasons valid"}}
         L3 -->|pass| L4[COMMIT]
         L1 & L2 & L3 -->|fail| LF{"fix or reroll? · the author decides"}
         LF -->|FIX| L1
@@ -61,12 +61,12 @@ flowchart TD
     end
 
     subgraph A["A · PHASE 0 · ⇉ across independent modules, one agent each"]
-        A0["the asks: dials · twin ask · the larger version · ambiguities<br/>spike where a contract rests on an outside tool"] --> A1["ONE-SHOT the feature<br/>README + glossary · twins owed · DOCS sketch where data crosses files, else the no-DOCS line<br/>types · stubs = signature + own types + one-line JSDoc + a body that throws<br/>DAG of slices + brief template"]
+        A0["the asks: dials · twin ask · the larger version · ambiguities<br/>spike where a contract rests on an outside tool"] --> A1["ONE-SHOT the feature<br/>README + glossary · twins owed · DOCS sketch where data crosses files, else the no-DOCS line<br/>types · stubs = signature + own types + JSDoc with exact rules and opt-outs + a body that throws<br/>tests skipped: name.test.ts · name.property.test.ts or a JSDoc opt-out<br/>DAG + brief template"]
         A1 --> A2[STATIC GATE]
         A2 -->|pass| A4[whole unit run vs baseline]
-        A4 -->|pass| A3{{"REVIEW · fresh · checklists 1 + 2<br/>first: your answer to a reading that could reverse the work"}}
+        A4 -->|pass| A3{{"REVIEW · fresh · checklists 1 + 2 + 3<br/>opt-out reasons valid<br/>first: your answer to a reading that could reverse the work"}}
         A3 -->|pass| A5[COMMIT Phase 0]
-        A5 --> A6{{"HUMAN GATE · artifacts · DAG of slices · brief template · readings"}}
+        A5 --> A6{{"HUMAN GATE · artifacts, rules and suites included · DAG · brief template · readings"}}
         A2 & A3 & A4 -->|fail| AF{"fix or reroll? · the author decides"}
         AF -->|FIX| A2
         AF -->|REROLL all artifacts| A1
@@ -86,28 +86,15 @@ flowchart TD
         BF -->|FIX| B1
         BF -->|REROLL| B0
         BF -->|HUMAN| BH[[human]]
-        B3 --> B4{"contract changed · a reading listed · a twin answer late · a slice changed the README, DOCS or types?"}
+        B3 --> B4{"contract changed · a reading listed · a twin answer late · a mid-build delta changed the README, DOCS or types?"}
         B4 -->|yes| B5{{HUMAN GATE}}
         B5 -->|changes asked| B0
     end
 
-    A7 --> SLC
-    B4 -->|no| SLC
-    B5 -->|approved| SLC
-    L4 --> P1
-
-    subgraph SL["SLICES · after the gate · one per function, or a group in DAG order"]
-        SLC["spike where required · the stub's exact rules in its JSDoc + its tests (ZOMBIES), skipped"] --> SLG["STATIC GATE + whole unit run vs baseline"]
-        SLG -->|pass| SLR{{"REVIEW · fresh · checklists 2 + 3<br/>properties have teeth · opt-out reasons valid"}}
-        SLR -->|pass| SLK[COMMIT slice]
-        SLG & SLR -->|fail| SLF{"fix or reroll? · the author decides"}
-        SLF -->|FIX| SLG
-        SLF -->|REROLL| SLC
-        SLF -->|HUMAN| SLX[[human]]
-    end
-    SLK -.->|"changes the README, DOCS or types"| B0
-
-    SLK --> P1["fanout skill: baselines measured · decomposition checked context-free · the build before the first worker"]
+    A7 --> P1
+    B4 -->|no| P1
+    B5 -->|approved| P1
+    L4 --> P1["fanout skill: baselines measured · decomposition checked context-free · the build before the first worker"]
     P1 --> PA{{"human approval of the DAG + brief template · at the gate, or in plan mode where none fired"}}
     PA -->|changes asked| P1
     PA -->|approved| SP["orchestrator spawns a FRESH tdd-worker per function (per wave batch at batch: wave; a reroll always per function), serial only along type edges<br/>brief: README + DOCS sections it touches + a twin section its JSDoc cites · types · its own and its callees' stubs · callees' tests on request · attempt digest, empty at first"]
@@ -131,6 +118,8 @@ flowchart TD
         WF -->|REROLL| RR["report REROLL + one digest line: approach tried, failing signals"]
         GR -.->|"user-visible · before step 9"| SB[["🔍 FLAG → orchestrator observes, records → resume · you first only where 🔍 human"]]
     end
+    FL -.->|"a mid-build delta"| B0
+    J -.->|"a mid-build delta"| B0
     RR --> TW{"tripwire on the digest · the orchestrator decides:<br/>same signal twice, or a sixth reroll?"}
     TW -->|no| SP
     TW -->|yes| WH[[human via orchestrator]]
@@ -212,21 +201,21 @@ flowchart TD
     classDef agent fill:#d6e6ff,stroke:#2f5fa7,color:#1a1a1a
     classDef review fill:#eadcfb,stroke:#6a3fa0,color:#1a1a1a
     classDef script fill:#d5f2d5,stroke:#2e7d32,color:#1a1a1a
-    class A6,B5,PA,LH,AH,BH,SLX,TH,CH,DH,FL,SB,WH,VS,PUSH human
-    class S,LQ,A0,B0,L0,A1,SLC,W1,W2,T1,C1,D1,A7,P1,SP,RR,J,UT,HO,VF,SX,FX,DCF agent
-    class ICE,L3,A3,B2,SLR,W9,C3,D4,T3,VR,SR1,SR2,SV,FR,FV review
-    class L1,L2,A2,A4,B1,BU,SLG,W3,W4,W5,W6,FZ,W8,C2,D2,D3,T2,V1,V2,DC,L4,A5,B3,SLK,W10,C4,D5,T4 script
+    class A6,B5,PA,LH,AH,BH,TH,CH,DH,FL,SB,WH,VS,PUSH human
+    class S,LQ,A0,B0,L0,A1,W1,W2,T1,C1,D1,A7,P1,SP,RR,J,UT,HO,VF,SX,FX,DCF agent
+    class ICE,L3,A3,B2,W9,C3,D4,T3,VR,SR1,SR2,SV,FR,FV review
+    class L1,L2,A2,A4,B1,BU,W3,W4,W5,W6,FZ,W8,C2,D2,D3,T2,V1,V2,DC,L4,A5,B3,W10,C4,D5,T4 script
 ```
 
 **Legend.** Colour says who spends what; shape says what kind of step it is.
 
-| Colour | Who                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Tokens?                    |
-| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| orange | you: a gate, a FLAG, a 🔍 checkpoint, a PAUSE, the push                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | your time, no agent tokens |
-| blue   | the agent working: asks, one-shots, fixes, the orchestrator, the handoff                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | yes                        |
-| purple | a fresh reviewer, on your `review` dial's model                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | yes — a spawn each         |
-| green  | a deterministic script or git: static gate, tests, coverage, Stryker, commits with their hooks and the security trigger                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | no                         |
-| grey   | a decision or a state, no work of its own. Each "fix or reroll?" is the call of the agent that ran the step: in the cluster, the worker's ([`one-shot` § Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll)); elsewhere, the author's ([`phase-0` § Fix or reroll](./.claude/skills/phase-0/SKILL.md#fix-or-reroll) for Phase 0 and slices; [DEV.md § Phase 1](./DEV.md#phase-1-tdd-implementation) step 7b outside Phase 0). A reviewer gives findings and a verdict; its PAUSE comes to you, and so do the tripwire (the orchestrator's call), every FLAG and the other stops in [What stops work until you answer](#what-is-yours) | no                         |
+| Colour | Who                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Tokens?                    |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| orange | you: a gate, a FLAG, a 🔍 checkpoint, a PAUSE, the push                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | your time, no agent tokens |
+| blue   | the agent working: asks, one-shots, fixes, the orchestrator, the handoff                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | yes                        |
+| purple | a fresh reviewer, on your `review` dial's model                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | yes — a spawn each         |
+| green  | a deterministic script or git: static gate, tests, coverage, Stryker, commits with their hooks and the security trigger                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | no                         |
+| grey   | a decision or a state, no work of its own. Each "fix or reroll?" is the call of the agent that ran the step: in the cluster, the worker's ([`one-shot` § Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll)); elsewhere, the author's ([`phase-0` § Fix or reroll](./.claude/skills/phase-0/SKILL.md#fix-or-reroll) for Phase 0; [DEV.md § Phase 1](./DEV.md#phase-1-tdd-implementation) step 7b outside Phase 0). A reviewer gives findings and a verdict; its PAUSE comes to you, and so do the tripwire (the orchestrator's call), every FLAG and the other stops in [What stops work until you answer](#what-is-yours) | no                         |
 
 | Shape                | Meaning                                                                  |
 | -------------------- | ------------------------------------------------------------------------ |
@@ -252,46 +241,44 @@ flowchart TD
 - **Steering loop:** workers copy their `signal:` lines into DONE; the
   orchestrator tallies them across functions and, when a signal recurs, proposes
   a new sensor (a lint rule, a test) first and a guide line last; you decide.
-- **Where each part binds:** session start —
-  [AGENTS.md § Session Start](./AGENTS.md#session-start); the kinds of work and
-  the paths —
-  [`phase-0` § Which path](./.claude/skills/phase-0/SKILL.md#which-path),
-  [§ Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot),
-  [§ Path A](./.claude/skills/phase-0/SKILL.md#path-a--a-new-module),
-  [§ Path B](./.claude/skills/phase-0/SKILL.md#path-b--a-delta-phase-0),
-  [§ The lite Phase 0](./.claude/skills/phase-0/SKILL.md#the-lite-phase-0),
-  [§ Slices](./.claude/skills/phase-0/SKILL.md#slices); the reviews —
-  [`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)
-  and [its checklists](./.claude/skills/adversarial-review/checklists.md); the
-  fan-out — [the `fanout` skill](./.claude/skills/fanout/SKILL.md); the cluster
-  and after it —
-  [`one-shot` § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster),
-  [§ After the last DONE](./.claude/skills/one-shot/SKILL.md#after-the-last-done);
-  transport and re-drafted sections —
-  [the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#scope);
-  security, the full review and the coverage check —
-  [`adversarial-review` § A pass per commit and a coverage check before a push](./.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push),
-  [§ Security review](./.claude/skills/adversarial-review/SKILL.md#security-review),
-  [§ The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review),
-  [scripts/README.md § Push coverage check](./scripts/README.md#push-coverage-check);
-  the handoff — [the `handoff` skill](./.claude/skills/handoff/SKILL.md); a
-  change outside Phase 0 —
-  [DEV.md § Phase 1: TDD Implementation](./DEV.md#phase-1-tdd-implementation);
-  worktrees, merging and pushing —
-  [AGENTS.md § Git Policy](./AGENTS.md#git-policy).
+- **Where each part binds:**
+  - session start — [AGENTS.md § Session Start](./AGENTS.md#session-start);
+  - the kinds of work and the paths —
+    [`phase-0` § Which path](./.claude/skills/phase-0/SKILL.md#which-path),
+    [§ Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot),
+    [§ Path A](./.claude/skills/phase-0/SKILL.md#path-a--a-new-module),
+    [§ Path B](./.claude/skills/phase-0/SKILL.md#path-b--a-delta-phase-0),
+    [§ The lite Phase 0](./.claude/skills/phase-0/SKILL.md#the-lite-phase-0);
+  - the reviews —
+    [`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)
+    and [its checklists](./.claude/skills/adversarial-review/checklists.md);
+  - the fan-out — [the `fanout` skill](./.claude/skills/fanout/SKILL.md);
+  - the cluster and after it —
+    [`one-shot` § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster),
+    [§ After the last DONE](./.claude/skills/one-shot/SKILL.md#after-the-last-done);
+  - transport and re-drafted sections —
+    [the `lossless-editing` skill](./.claude/skills/lossless-editing/SKILL.md#scope);
+  - security, the full review and the coverage check —
+    [`adversarial-review` § A pass per commit and a coverage check before a push](./.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push),
+    [§ Security review](./.claude/skills/adversarial-review/SKILL.md#security-review),
+    [§ The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review),
+    [scripts/README.md § Push coverage check](./scripts/README.md#push-coverage-check);
+  - the handoff — [the `handoff` skill](./.claude/skills/handoff/SKILL.md);
+  - a change outside Phase 0 —
+    [DEV.md § Phase 1: TDD Implementation](./DEV.md#phase-1-tdd-implementation);
+  - worktrees, merging and pushing —
+    [AGENTS.md § Git Policy](./AGENTS.md#git-policy).
 
 ---
 
 ## Words used here
 
 - **Phase 0** — before any code: the README with its glossary, the twin ask, the
-  types, a DOCS sketch where one is owed, each function's stub; reviewed and
-  committed, then your gate on path A, and on path B when its step 6 fires.
+  types, a DOCS sketch where one is owed, and each function's stub with its
+  exact rules and its tests, skipped. It is reviewed and committed, then your
+  gate follows on path A, and on path B when its step 6 fires.
 - **Path A, path B, lite** — Phase 0 for a new module, for a change to existing
-  code, and at `ddd: off` (types, stubs and tests only, no gate).
-- **Slice** — after the gate, or after a path-B delta that needs none, one
-  function's exact rules (its stub's JSDoc) and its tests, committed skipped for
-  its worker.
+  code, and at `ddd: off` (no README, DOCS or twins, no gate).
 - **The DAG** — the dependency graph the types define; it decides what runs in
   parallel.
 - **Fan-out, the cluster** — one fresh `tdd-worker` per function along the DAG
@@ -299,10 +286,10 @@ flowchart TD
   un-skip, one-shot, the deterministic checks cheapest first, the review, the
   commit.
 - **Wave batch** — at `batch: wave` or `batch-review: wave`, up to four
-  functions of one wave, slice and module, ready together, each through its own
-  gates to its own commit; at `batch: wave` one fresh worker one-shots them, and
-  at `batch-review: wave` one reviewer reads those awaiting review when it
-  spawns, one verdict each.
+  functions of one wave and module, ready together, each through its own gates
+  to its own commit. At `batch: wave` one fresh worker one-shots them; at
+  `batch-review: wave` one reviewer reads those awaiting review when it spawns,
+  one verdict each.
 - **Fix, reroll, tripwire** — a fix keeps the worker; a reroll starts a fresh
   one; the tripwire brings the function to you when one `signal:` line (a
   check's machine-named failure) repeats or a sixth reroll would start, a
@@ -361,30 +348,37 @@ flowchart TD
   one; silence takes the scoped version.
 - **Your gate** after Phase 0: always on path A; on path B when its step 6 fires
   ([`phase-0` § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite));
-  never on the lite path. You read the README, any DOCS, the types and stubs,
-  the DAG of slices and the brief template — approving the types is approving
-  what runs in parallel. Unless you have switched it off, where another session
-  started the one that wrote the Phase 0, that parent stands in for you at this
-  gate, on PROCEED or a CONSIDER resolved — but a gate carrying a reading of the
-  one-shot's left unanswered still comes to you
+  never on the lite path. You read the README, any DOCS, the types, the stubs
+  with their rules and opt-outs, the skipped suites, the DAG and the brief
+  template — approving the types is approving what runs in parallel. Unless you
+  have switched it off, where another session started the one that wrote the
+  Phase 0, that parent stands in for you at this gate, on PROCEED or a CONSIDER
+  resolved — but a gate carrying a reading of the one-shot's left unanswered
+  still comes to you
   ([AGENTS.md § Two-Tier Autonomy](./AGENTS.md#two-tier-autonomy)); "delegation
   off" brings it back to you.
-- **What stops work until you answer:** a reviewer's PAUSE; a FLAG — a
-  user-visible change you marked `🔍 human`, or whose observation the agent
-  cannot name, take, see or judge, or the plan never named, a test that adds to
-  the contract, an inter-file contract change, a twin divergence; the tripwire;
-  an ambiguity a slice finds, and every question put to you whose rule states no
-  default, for the work that depends on it
-  ([› DEV.md and AGENTS.md](#devmd-and-agentsmd)); a REROLL line whose failing
-  signals are not `signal:` lines or whose tests fall outside the function's
-  test files; an unproven or contested equivalent mutant; the 🔍 checkpoint when
-  the build after the last DONE changed a page; a file a reroll left that HEAD
-  lacks, for you to delete. The FLAGs' full list is
+- **What stops work until you answer:**
+  - a reviewer's PAUSE;
+  - a FLAG: a user-visible change you marked `🔍 human`, or whose observation
+    the agent cannot name, take, see or judge, or the plan never named; a test
+    that adds to the contract; an inter-file contract change; a twin divergence;
+  - the tripwire;
+  - an ambiguity the lite path's one-shot, or a mid-build delta that fires no
+    gate, finds, and every question put to you whose rule states no default, for
+    the work that depends on it ([› DEV.md and AGENTS.md](#devmd-and-agentsmd));
+  - a REROLL line whose failing signals are not `signal:` lines or whose tests
+    fall outside the function's test files;
+  - an unproven or contested equivalent mutant;
+  - the 🔍 checkpoint when the build after the last DONE changed a page;
+  - a file a reroll left that HEAD lacks, for you to delete.
+
+  The FLAGs' full list is
   [`one-shot` § Reports](./.claude/skills/one-shot/SKILL.md#reports); the
   REROLL-line check is
   [`fanout` § 6](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)'s,
   the 🔍 checkpoint
   [`one-shot` § After the last DONE](./.claude/skills/one-shot/SKILL.md#after-the-last-done)'s.
+
 - **What you may always ask for:** a full review round, at any time; the points
   a review declined, in the session plan; after checklist 4's PAUSE on an
   uncommitted change, discard-and-retry or a patch is your call; nothing
@@ -434,7 +428,7 @@ reinterpretations do not ("let's just go" is not "skip plan mode").
   nothing mechanical catches a skipped full review, so catch yourself (S4b-R549,
   under [› adversarial-review](#adversarial-review)).
 - **A dial phrase** — **"tests: examples this campaign, my call"**, **"review:
-  sonnet this increment, my call"**, **"batch: wave this slice, my call"**: a
+  sonnet this increment, my call"**, **"batch: wave this module, my call"**: a
   dial set leaner than its default, for a scope you name.
 - **"override and proceed"** — you acknowledge a flagged risk.
 - **"trivial fix mode"** — a typo, lint or format fix in one file with no
@@ -482,15 +476,15 @@ The agent claims; you verify.
 unanswered one look the same in the record, so you are the only check. Were you
 offered the larger version, where a learner is in its path? An offer never made
 reads as "none taken" in the reach trial. Then: the glossary is inside the
-README; a DOCS exists, or the README's no-DOCS line holds (no function in one of
-the module's files calls one in another); every twin the `twin-doc` value names
-exists, and the review that read the README was handed every one of them; the
-stubs throw and the suites arrive skipped in each slice; the review's line is in
-the session plan's ledger; the commit carries its settings line — amend is
-forbidden, so a missing one is missing forever. On a delta that touched a
-README, DOCS or twin, a cold-read line comes before the review's line. A reading
-that could reverse the delta was put to you before that review, not at your
-gate.
+README. A DOCS exists, or the README's no-DOCS line holds (no function in one of
+the module's files calls one in another). Every twin the `twin-doc` value names
+exists, and the review that read the README was handed every one of them. The
+stubs throw and carry their rules and opt-outs, and the suites arrive skipped in
+the Phase-0 commit. The review's line is in the session plan's ledger. The
+commit carries its settings line — amend is forbidden, so a missing one is
+missing forever. On a delta that touched a README, DOCS or twin, a cold-read
+line comes before the review's line. A reading that could reverse the delta was
+put to you before that review, not at your gate.
 
 **After an increment:** did the tests run (`npm run test path/to/test` is one
 command)? Is the diff only what was specified?
@@ -539,10 +533,11 @@ source; in the browser, you saw what the agent said you would.
 ## Session sizing rules
 
 - **One plan's Phase 0 work per session** — on trial, the session that wrote it
-  goes on, after your gate, to run its slices and workers, its RESUMPTION POINT
-  current at the gate; a new Phase 0 the approved plan did not list, surfacing
-  mid-build, goes to a fresh session, while a delta the plan lists stays in the
-  session; pushing through is your call.
+  goes on, after your gate, to run its workers, its RESUMPTION POINT current at
+  the gate. A new Phase 0 the approved plan did not list, surfacing mid-build,
+  goes to a fresh session, while a delta the plan lists stays in the session,
+  and so does a mid-build delta that fires no gate; pushing through is your
+  call.
 - **No size bound** — no context size is a reason to hand off: a session runs on
   through compaction, its RESUMPTION POINT kept current, and resumes after a
   summary without stopping to check with you; only the handoff tests (design
@@ -569,8 +564,8 @@ source; in the browser, you saw what the agent said you would.
 
 ## Model selection rules
 
-- **The strongest tier (Opus, or Fable) for design:** Phase 0, a slice's rules
-  and suite, plan authoring, hard or cross-cutting refactors.
+- **The strongest tier (Opus, or Fable) for design:** Phase 0, its rules and
+  suites included, plan authoring, hard or cross-cutting refactors.
 - **Sonnet for the workers** by default, the `tdd-worker` pin, and whatever your
   `worker` dial sets; their reviews run on your `review` dial's model, and the
   Plan-agent pass, the decomposition check and a brief's pre-review checkers on
@@ -834,13 +829,14 @@ owes it, a MINOR one logged in the plan or fixed with no re-verify, never
 re-reviewed — so a re-verify spends its tokens where a point can block
 ([§ Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules)):
 SCM-R31 "ok". A path-B change of 50 source lines or fewer — tests and docs not
-counted — gets one merged review at the worker's step 9 in place of its delta's,
-slices' and step 9's, the delta keeping its own where your step-6 gate fires,
-every check and the full review still run, since a fix that small does not repay
-three separate reviews beside its full review
-([§ Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)):
-audit-2026-11-16 #7 "[No preference]", then "Merge for small fixes"; GR-R9 "Keep
-delta review if gated (Recommended)"; GR-R10 "I'm ok with a line limit. would
+counted — gets one merged review at the worker's step 9 in place of its delta's
+and step 9's. Nothing is merged where your step-6 gate fires, and every check
+and the full review still run, since a fix that small does not repay separate
+reviews beside its full review
+([§ Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
+The merge: audit-2026-11-16 #7 "[No preference]", then "Merge for small fixes".
+The delta's own review where gated: GR-R9 "Keep delta review if gated
+(Recommended)". Every check still run: GR-R10 "I'm ok with a line limit. would
 this still call for full static & dynamic gates though?", then "Keep all checks
 (Recommended)". A base that moves again before the merge is re-reviewed only
 where its new range and the branch share a path, reading what the first pass
@@ -1018,13 +1014,15 @@ well without the README and DOCS as with them (its figures at
 change"; markdownlint is passed only the session's own `.md` files, since it
 lints any file it is given as markdown: GR-R1 "Hook runs the opener,Close the
 prettier gap,Stryker timeout,markdownlint on .md only". An ambiguity the lite
-path's one-shot or a slice finds waits for your answer
-([§ Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)):
-GR-R14 "yes, delegated approval.", to the proposal that every question wait,
-after your "wait, there's a timer on questions to me?! if you ask me something
-you wait for the answer". On trial, a Phase 0's plan in plan mode is short — the
-scope, the path, the asks, a DAG sketch and the risks, its workflow steps and
-its diagram named — since the one-shot writes the artifacts your gate reads
+path's one-shot, or a mid-build delta that fires no gate, finds waits for your
+answer
+([§ Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)).
+The ruling is GR-R14 "yes, delegated approval.", to the proposal that every
+question wait, after your "wait, there's a timer on questions to me?! if you ask
+me something you wait for the answer". On trial, a Phase 0's plan in plan mode
+is short — the scope, the path, the asks, a DAG sketch and the risks, its
+workflow steps and its diagram named — since the one-shot writes the artifacts
+your gate reads
 ([§ Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)):
 SCM-R36 "good idea", carried on as a trial: audit-2026-11-16 #3 "Trial into
 refactor (Recommended)". The static gate runs `npm run lint:prose`, a repository
@@ -1040,21 +1038,22 @@ comes to you before the review round, since two such rulings reversed reviewed
 work at the gate: GU-R8 "b2 direction before polish". The levels contract's
 README is the example of short, true prose, found by command: GU-R10 "d2 levels
 README as example", GU-R14 (its reading 10). On trial, the session that wrote a
-Phase 0 runs its slices after your gate, with no handoff, its RESUMPTION POINT
-current at the gate, since a handoff there costs a context-free validator and a
-card you have to start, and the trial measures what it would have bought
-([§ Path A](./.claude/skills/phase-0/SKILL.md#path-a--a-new-module), step 7):
-GR-R5 "Drop step 7's handoff", GR-R6 "that middle option requires me present. go
-ahead and write the update you propose (no handoff after phase 0, updated
-resumption points, etc.). we'll trial it with the refactor". Yours: the one
-batched ask; your gate. The rest stands as written — a data twin kept as a
-README section counts as present; the data twin's format stays unpinned, the
-module's own call, with more than one committed
-(`git ls-files | grep data-model.md`); a twin value is admitted only by
-twins.md's stated criterion; how curriculum work reaches the twin ask stays an
-open seam: GR-R12 "Rule all as written (Recommended)". A machine twin sits
-beside the module whose machine it models, and a package states where its own
-machine twins live in its README, so governance names no package's architecture
+Phase 0 runs its workers after your gate, with no handoff, its RESUMPTION POINT
+current at the gate
+([§ Path A](./.claude/skills/phase-0/SKILL.md#path-a--a-new-module), step 7). A
+handoff there costs a context-free validator and a card you have to start, and
+the trial measures what it would have bought: GR-R5 "Drop step 7's handoff".
+Your words, GR-R6: "that middle option requires me present. go ahead and write
+the update you propose (no handoff after phase 0, updated resumption points,
+etc.). we'll trial it with the refactor". Yours: the one batched ask; your gate.
+The rest stands as written — a data twin kept as a README section counts as
+present; the data twin's format stays unpinned, the module's own call, with more
+than one committed (`git ls-files | grep data-model.md`); a twin value is
+admitted only by twins.md's stated criterion; how curriculum work reaches the
+twin ask stays an open seam: GR-R12 "Rule all as written (Recommended)". A
+machine twin sits beside the module whose machine it models, and a package
+states where its own machine twins live in its README, so governance names no
+package's architecture
 ([twins.md § The machine twin](./.claude/skills/phase-0/twins.md#the-machine-twin)):
 SL-R22 "Yes, make it generic". Its file is `machine-twin.md`, so that nothing
 named "notional machine" describes a module's internals: a notional machine is
@@ -1062,6 +1061,21 @@ an evaluator's event vocabulary and the state it folds into, and its own
 document keeps the name `notional-machine.md` and is no twin: SL-R50 "Also
 rename the twin's file" and SL-R51 "machine-twin.md / notional-machine.md
 (Recommended)".
+
+At `ddd: on`, the Phase-0 one-shot writes each function's exact rules, opt-outs
+and skipped suites with the README, DOCS and types, as the lite path does
+([§ Path A](./.claude/skills/phase-0/SKILL.md#path-a--a-new-module), step 2).
+One context holds the whole contract and one review reads it, your reason being
+"to keep everything consistent in context and do fewer spins". The rulings:
+SL-R312 "Z one-shots now; gov change apart (Recommended)", OS-R2 "Retire them
+fully (Recommended)". Your gate therefore reads the suites and the
+`@remarks No …` opt-outs too, and changes asked there rewrite the suites with
+the rest. A delta found mid-build reaches your gate where it changes the README,
+DOCS or types: OS-R3 "Keep, reworded (Recommended)". One that changes only a
+stub's rules or a skipped suite is reviewed, not gated: OS-R6 "No gate, reviewed
+only (Recommended)". Such a delta stays in the session, with no handoff and no
+new plan mode, since it is the routine way a lesson from one function reaches
+another: OS-R7 "Exempt it, stay light (Recommended)".
 
 ### brainstorm
 
@@ -1122,18 +1136,18 @@ GR-R12 "Rule all as written (Recommended)".
 Everything the DAG allows runs in parallel, because serializing it wastes your
 wall-clock and saves no tokens — but at `batch: wave`, where you trade that
 wall-clock for tokens (unmeasured). A wave batch is up to four functions of one
-wave, slice and module, with no type edge or uncleared coupling among them and
-none user-visible: S4b-R479 "Cap 4, yours to raise (Recommended)"; every
-sentence names it "wave batch", since "batch" already names Batch-fix and the
-docs-commit batch: S4b-R482 "Keep `batch` (Recommended)". It is on trial: the
-first fan-out with four or more eligible functions in one wave runs them in two
-streams, per function and one wave batch: S4b-R480 "On trial (Recommended)" and
-S4b-R492 "≥4, two streams (Recommended)". A brief names exact skill sections,
-and of the module only the README's and DOCS' sections the function touches, a
-twin section its JSDoc cites — never a twin whole, which the orchestrator, the
-Phase-0 reviewer and step 9's reviewer read: GR-R7 "agreed!" — the types, the
-function's own stub and its callees' stubs, with the callees' tests on request,
-because a spawn pays for every word it reads
+wave and module, with no type edge or uncleared coupling among them and none
+user-visible: S4b-R479 "Cap 4, yours to raise (Recommended)". Every sentence
+names it "wave batch", since "batch" already names Batch-fix and the docs-commit
+batch: S4b-R482 "Keep `batch` (Recommended)". It is on trial: the first fan-out
+with four or more eligible functions in one wave runs them in two streams, per
+function and one wave batch: S4b-R480 "On trial (Recommended)" and S4b-R492 "≥4,
+two streams (Recommended)". A brief names exact skill sections, and of the
+module only the README's and DOCS' sections the function touches, a twin section
+its JSDoc cites — never a twin whole, which the orchestrator, the Phase-0
+reviewer and step 9's reviewer read: GR-R7 "agreed!" — the types, the function's
+own stub and its callees' stubs, with the callees' tests on request, because a
+spawn pays for every word it reads
 ([the `fanout` skill](./.claude/skills/fanout/SKILL.md)): S4b-R365 "trim away!
 whole md files, only own and imported jsdocs. access to dependency's tests upon
 request", and S4b-R425 "cut it" (the whole README and DOCS read). A later
@@ -1141,12 +1155,11 @@ worker's brief also carries, as a record in the orchestrator's own words, the
 lessons the earlier workers' reports and the orchestrator's re-runs gave — the
 commands that needed care, the hook refusals met: S4b-R459 "Own commit now", its
 benefit not yet measured. A wave batch is formed of functions ready together, in
-the DAG's order — on the lite path the plan's DAG standing for its slice — and
-its brief is the template's shared sections once and a block per function, with
-no new approval: S4b-R498 "Rule all as written (Recommended)". After a gated
-Phase 0 a wave goes straight to its baselines and decomposition check, with no
-plan mode or Plan-agent pass, since you approved its DAG and brief template at
-the gate
+the DAG's order, and its brief is the template's shared sections once and a
+block per function, with no new approval: S4b-R498 "Rule all as written
+(Recommended)". After a gated Phase 0 a wave goes straight to its baselines and
+decomposition check, with no plan mode or Plan-agent pass, since you approved
+its DAG and brief template at the gate
 ([§ 6](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)):
 SCM-R35 "they already have the "plan" in DDD artifacts", then "test it!", made a
 standing rule: audit-2026-11-16 #2 "Adopt for good (Recommended)". Once a
@@ -1350,15 +1363,17 @@ Yours: `/governance-audit`, with a window or none, and ruling its asks.
   (`tsconfig.json`'s `include`): S4b-R428 "Fix in S10r (Recommended)", with
   Phase 2's line by S4b-R434 "R428 reaches :1334 (Recommended)".
 - [the `one-shot` skill § Reports](./.claude/skills/one-shot/SKILL.md#reports),
-  with `fanout` § 5–6, `phase-0` § Slices and
+  with `fanout` § 5–6,
+  [`phase-0` § Path A](./.claude/skills/phase-0/SKILL.md#path-a--a-new-module)
+  and
   [DEV.md § Sandbox Checkpoints](./DEV.md#sandbox-checkpoints--user-observable-features):
-  a user-visible change is observed and recorded by the agent, put to you first
-  only where you mark it `🔍 human`, the plan never named it, or the agent
-  cannot name, take, see or judge the observation, and listed at your
-  checkpoints: S4b-R442 "make my change. this governance rewrite is to pass of
-  as much validation to automated checks as possible, optimize token use,
-  increase agent autonomy, etc. while giving humans pelnty of control to opt in
-  to".
+  the agent observes and records a user-visible change, and lists it at your
+  checkpoints. It puts the change to you first only where you mark it
+  `🔍 human`, the plan never named it, or the agent cannot name, take, see or
+  judge the observation. The ruling: S4b-R442 "make my change. this governance
+  rewrite is to pass of as much validation to automated checks as possible,
+  optimize token use, increase agent autonomy, etc. while giving humans pelnty
+  of control to opt in to".
 - [AGENTS.md § Communication](./AGENTS.md#communication): lean toward automated
   checks and the agent's autonomy, you opting in — one heuristic, no other rule
   changed: S4b-R443 "you can make this intent canon", "without changing
@@ -1525,17 +1540,21 @@ changes (after a hook change: restart sessions, run its live-fire probes and
 recurs three sessions running. Audit at ~400 lines.
 
 - **A workflow step changes shape** — renamed, renumbered, merged, reordered, or
-  gaining or losing a gate: re-read every place this file recites the workflow
-  against the changed step: [the map](#the-workflow-as-a-map) and the notes
-  under it; [§ Words used here](#words-used-here)' Phase 0, path, slice and the
-  cluster; [§ What is yours](#what-is-yours)' gate and "Before a push";
-  [§ Override grammar](#override-grammar)' batched ask;
-  [§ Verification rituals](#verification-rituals)' "After a Phase 0", the one
-  you run at the gate; [§ Session sizing rules](#session-sizing-rules)' one
-  plan's Phase 0 work per session; and
-  [§ Model selection rules](#model-selection-rules)' design bullet. A step that
-  keeps its number and changes its meaning is the dangerous case — nothing fails
-  loudly.
+  gaining or losing a gate. Re-read every place this file recites the workflow
+  against the changed step:
+  - [the map](#the-workflow-as-a-map) and the notes under it;
+  - [§ Words used here](#words-used-here)' Phase 0, path and the cluster;
+  - [§ What is yours](#what-is-yours)' gate and "Before a push";
+  - [§ Override grammar](#override-grammar)' batched ask;
+  - [§ Verification rituals](#verification-rituals)' "After a Phase 0", the one
+    you run at the gate;
+  - [§ Session sizing rules](#session-sizing-rules)' one plan's Phase 0 work per
+    session;
+  - [§ Model selection rules](#model-selection-rules)' design bullet.
+
+  A step that keeps its number and changes its meaning is the dangerous case —
+  nothing fails loudly.
+
 - **A closed value set gains or loses a value** — every heading and link
   survives and `npm run check:governance` stays clean, because no check reads a
   value set; only the prose that lists the set goes wrong. Grep for its values.

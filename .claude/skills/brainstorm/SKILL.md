@@ -25,8 +25,8 @@ is recommended and what silence takes; this skill holds how the offer is found.
   ([DEV.md § Software work and curriculum work](../../../DEV.md#software-work-and-curriculum-work)
   gives curriculum work's path).
 - **Whenever the human asks** for the larger version, on any work.
-- **Never per slice or increment**, and never for work with no learner in its
-  path unless the human asks.
+- **Never per increment**, and never for work with no learner in its path unless
+  the human asks.
 
 ## Inputs
 

@@ -2317,7 +2317,8 @@ The lint that holds new prose to a sentence length. It reads the Markdown files
 it is given and judges only the sentences they add. A sentence over 30 words
 warns; one over 45 words blocks. A sentence the base already holds is never
 judged, so an existing long sentence blocks only where the change edits it or a
-new neighbour joins it (§ Stated limits). Sketch:
+new neighbour joins it (§ Stated limits). The rule it holds:
+[DEV.md § Prose](../DEV.md#prose). Sketch:
 [DOCS.md § Prose lint](./DOCS.md#prose-lint).
 
 ### Ubiquitous language

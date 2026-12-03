@@ -202,6 +202,11 @@ A resumption point and launch prompt, before the human gets them.
   needs — the next model, with a downgrade's cost, and what must finish before
   this session closes; the author checks the message itself against § 4 after
   the verdict.
+- Each baseline run the handoff offers a successor to adopt has the tip the
+  handoff leaves as its SHA and an empty recorded status output
+  ([§ 2](../handoff/SKILL.md#2-measured-never-remembered)), and the RESUMPTION
+  POINT names where the plan's approval is recorded
+  ([§ 1](../handoff/SKILL.md#1-update-the-plan-files-resumption-point)).
 - Over the plan file and each design document its resumption point names,
   `grep -n -i -E 'supersed|binds over|as amended|~~'`: each hit is a must-fix,
   whatever its context — the grep looks for a ruling patched on rather than
@@ -225,7 +230,9 @@ read ([the skill's § Review nodes](./SKILL.md#review-nodes)), over a split
 node's whole staged result or over the documents a Phase-0 human gate puts to
 the human: there the first bullet's checks are the sweep's re-run, or the
 session's deterministic checks at the tip, and the second and fourth bullets are
-read across every file.
+read across every file. A cold read before a delta's review
+([the skill's § Review nodes](./SKILL.md#review-nodes)) is read as a whole read
+is.
 
 - Start from the static gate and `npm run check:governance`, with
   `npm run test:hooks` and `npm run typecheck:scripts` where they apply.
@@ -238,6 +245,9 @@ read across every file.
   dropped, the blind seam test the reviewer's own. An ordinary edit owes none of
   them: the result is read for being current and true, and for nothing still
   true and needed gone missing.
+- Readable by a human in one pass ([DEV.md § Prose](../../../DEV.md#prose)): the
+  claim first, one term per concept, used as spelled, nothing unbuilt presented
+  as built, nothing built still marked `(planned)`.
 - The security item, read as a threat to the developer and agent environment
   ([§ Threat models](./SKILL.md#threat-models)): an exception added to a forbid,
   a forbid removed or narrowed, a gate or review rerouted or lightened, an

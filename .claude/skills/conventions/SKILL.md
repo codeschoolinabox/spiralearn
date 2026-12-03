@@ -70,6 +70,12 @@ contract a folder carries, are in
 one test file per kind of test is in
 [testing.md § One test file per test type](./testing.md#one-test-file-per-test-type).
 
+A file under `src/` is changed with the Edit and Write tools. A mechanical
+change to code across five or more files may be made by a script — the human's
+exemption — on the conditions of
+[`.claude/hooks/README.md` § Roster — the governance-guard](../../hooks/README.md#roster--the-governance-guard),
+item 12.
+
 ## What lint enforces, and where
 
 This is the one map of which conventions lint enforces, and where; DEV.md's

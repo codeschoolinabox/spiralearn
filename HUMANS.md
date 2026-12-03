@@ -64,7 +64,7 @@ flowchart TD
         A0["the asks: dials · twin ask · the larger version · ambiguities<br/>spike where a contract rests on an outside tool"] --> A1["ONE-SHOT the feature<br/>README + glossary · twins owed · DOCS sketch where data crosses files, else the no-DOCS line<br/>types · stubs = signature + own types + one-line JSDoc + a body that throws<br/>DAG of slices + brief template"]
         A1 --> A2[STATIC GATE]
         A2 -->|pass| A4[whole unit run vs baseline]
-        A4 -->|pass| A3{{"REVIEW · fresh · checklists 1 + 2"}}
+        A4 -->|pass| A3{{"REVIEW · fresh · checklists 1 + 2<br/>first: your answer to a reading that could reverse the work"}}
         A3 -->|pass| A5[COMMIT Phase 0]
         A5 --> A6{{"HUMAN GATE · artifacts · DAG of slices · brief template · readings"}}
         A2 & A3 & A4 -->|fail| AF{"fix or reroll? · the author decides"}
@@ -80,7 +80,7 @@ flowchart TD
         B1 -->|pass| BR{"touched anything runnable?<br/>code · types · tests"}
         BR -->|yes| BU[whole unit run vs baseline]
         BU -->|pass| B2
-        BR -->|no| B2{{"REVIEW · fresh · the checklists of the kinds touched"}}
+        BR -->|no| B2{{"REVIEW · fresh · the checklists of the kinds touched<br/>first: a cold read of a touched README, DOCS or twin · your answer to a reading that could reverse the delta"}}
         B2 -->|pass| B3[COMMIT delta]
         B1 & BU & B2 -->|fail| BF{"fix or reroll? · the author decides"}
         BF -->|FIX| B1
@@ -241,8 +241,10 @@ flowchart TD
   — under `src/lib/study-lenses/**`, `npm run lint:fix:study-lenses -- <files>`
   → `npx prettier --write` on own files → `npx tsc --noEmit` (and
   `npm run typecheck:scripts` for a file under `scripts/`) → `npx eslint` →
-  `npx markdownlint-cli2 --no-globs <your .md files>` → `npm run lint:names` →
-  `npx prettier --check`.
+  `npx markdownlint-cli2 --no-globs <your .md files>` →
+  `npm run lint:prose -- <your .md files>` (an added sentence over 30 words
+  warns, over 45 blocks; [DEV.md § Prose](./DEV.md#prose)) →
+  `npm run lint:names` → `npx prettier --check`.
 - **Git hooks:** pre-commit and pre-merge-commit refuse a commit recording a
   file prettier would reformat or cannot parse, in the shared tree and in an
   agent worktree `worktree:make` made; no hook checks the commit message.
@@ -320,7 +322,12 @@ flowchart TD
   records every dial.
 - **Session plan, ledger** — the plan file under `~/.claude/plans/`; its ledger
   records SHAs, verdicts, trigger lines and, for a move or a re-drafted section,
-  what was dropped.
+  what was dropped. Under each verdict, each review point has a line of its own.
+- **Standing rulings** — your answers to asks that recur, kept in the plan and
+  carried into each new plan file. The agent reads them before it asks you
+  anything.
+- **`(planned)`** — the marker beside a member a README or DOCS describes but
+  that is not built yet, removed once the member is built.
 - **Seam** — where one function's output feeds another's.
 - **Property tests, Stryker** — tests over generated inputs of a stated
   property; mutation testing, which checks the tests fail when the code is
@@ -458,6 +465,12 @@ slots, stands as written, and reading out a dial's whole value set is a menu,
 only the twin ask's being exempt (S4b-R517 and S4b-R525, under
 [› DEV.md and AGENTS.md](#devmd-and-agentsmd)).
 
+**What the agent does not ask again:** an ask its plan's standing rulings
+already answer, but for the twin ask. A term it would coin comes to you once per
+campaign, after it searched for the domain's own word. It puts its asks with
+AskUserQuestion, their context in the message before
+([AGENTS.md § Two-Tier Autonomy](./AGENTS.md#two-tier-autonomy)).
+
 ---
 
 ## Verification rituals
@@ -473,7 +486,10 @@ the module's files calls one in another); every twin the `twin-doc` value names
 exists, and the review that read the README was handed every one of them; the
 stubs throw and the suites arrive skipped in each slice; the review's line is in
 the session plan's ledger; the commit carries its settings line — amend is
-forbidden, so a missing one is missing forever.
+forbidden, so a missing one is missing forever. On a delta that touched a
+README, DOCS or twin, a cold-read line comes before the review's line. A reading
+that could reverse the delta was put to you before that review, not at your
+gate.
 
 **After an increment:** did the tests run (`npm run test path/to/test` is one
 command)? Is the diff only what was specified?
@@ -514,6 +530,8 @@ source; in the browser, you saw what the agent said you would.
   one reviewer had already read all its documents together
   ([`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
   "each group was read whole" is not that.
+- Under each review line in the ledger, each point has its own short line.
+  "Points 1–19 applied" is the tell: nobody can check what such a line records.
 
 ---
 
@@ -688,7 +706,10 @@ back only by a fail-open hook; `.vscode/settings.json` keeps
 uncommitted edits, so a peer's hunks in the same file can go with them; the
 bounds on "its own" — this session's edit-tool calls, text it still holds, hunk
 by hunk — stand as written (S4b-R530, under
-[› DEV.md and AGENTS.md](#devmd-and-agentsmd)).
+[› DEV.md and AGENTS.md](#devmd-and-agentsmd)). A script of an agent's own may
+change code under `src/` unseen by the guard, on the scope and four conditions
+of the guard's item 12 (GU-R19, under
+[› adversarial-review](#adversarial-review)).
 
 ---
 
@@ -765,9 +786,11 @@ how can we scope that skill? define it's use case so agents don't reach for it
 so smally? and if the current governance calls for it here we should get rid of
 that", by narrower scopes, not a new dial: SCM-R32 "I think we can address these
 without adding knobs?". Sourced-claim tags with it narrow to plans, handoffs and
-review reports ([DEV.md § Sourced claims](./DEV.md#sourced-claims)). Yours: ask
-for the drop list, the task inventory, and whether a move's old mentions were
-re-pointed.
+review reports ([DEV.md § Sourced claims](./DEV.md#sourced-claims)). A paragraph
+may become a list where every sentence survives and the items are parallel,
+since structure keeps a long condition readable: GU-R14 "All as recommended
+(Recommended)" (its reading 12). Yours: ask for the drop list, the task
+inventory, and whether a move's old mentions were re-pointed.
 
 ### adversarial-review
 
@@ -854,13 +877,32 @@ across the node; invariant 9 points here
 WR-R1 "That should be in fkn governance. The number of times you shits do
 patchwork reviews after I remind you not to", WR-R3 "Also before multi-node
 gates", WR-R4 "Checklist 6 only (Recommended)", WR-R6 "All as written
-(Recommended)", and WR-R7, a plan approval, for the gate's wording. Yours: a
-PAUSE; the `review`, `security` and `batch-review` dials; asking whether a
-review was read whole or split. The rest stands as written — the trigger's lists
-of paths, keys, sinks and sources, and the gaps it leaves; the fix-round and
-fix-only boundaries; the review line's and the `signal:` line's forms; the
-sweep's other items beyond the five ruled; a split review's merge order:
-S4b-R517 "Rule all as written (Recommended)".
+(Recommended)", and WR-R7, a plan approval, for the gate's wording. Checklist 6
+asks whether a human reads the result in one pass, since long prose was the
+largest repeated read: GU-R1 "Rule + lint + checklist (Recommended)". A reviewer
+raises a MINOR only where it changes a meaning, in code too, since at least 240
+MINORs in five days changed no outcome: GU-R9 "c1 meaning-only MINORs", GU-R14
+"All as recommended (Recommended)" (its reading 13). The author's key-term
+search covers every tracked file, since four fixes were stale text outside the
+old scope. A fix lands by the edit tool and is seen in `git diff`, since a
+`sed -i` once failed silently. Each review point gets its own ledger line, since
+"points applied" lines could not be audited: GU-R7 "a1 whole-repo term search",
+"a2 edit tool + diff check", "a3 one line per review point". Under `src/`, a
+mechanical change to code across five or more files may instead be made by a
+script that asserts each file's counts, reads each file whole, prints what it
+changed and decodes no escape. A script asserting its counts is as safe as the
+edit tool there, at a fraction of the tokens. Your words, relayed: "Yes, send to
+node B"; then "Yes, in node B (Recommended)", "Rule only, hook unchanged
+(Recommended)", "Code only (Recommended)", "Five or more files (Recommended)",
+"Add it (Recommended)" (GU-R19). A delta touching a README, DOCS or twin gets a
+cold read before its review, since cold readers caught contradictions the node
+reviews missed: GU-R8 "b1 cold read first", its scope GU-R14 (its reading 6).
+Yours: a PAUSE; the `review`, `security` and `batch-review` dials; asking
+whether a review was read whole or split. The rest stands as written — the
+trigger's lists of paths, keys, sinks and sources, and the gaps it leaves; the
+fix-round and fix-only boundaries; the review line's and the `signal:` line's
+forms; the sweep's other items beyond the five ruled; a split review's merge
+order: S4b-R517 "Rule all as written (Recommended)".
 
 ### reviewer
 
@@ -980,10 +1022,21 @@ scope, the path, the asks, a DAG sketch and the risks, its workflow steps and
 its diagram named — since the one-shot writes the artifacts your gate reads
 ([§ Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)):
 SCM-R36 "good idea", carried on as a trial: audit-2026-11-16 #3 "Trial into
-refactor (Recommended)". On trial, the session that wrote a Phase 0 runs its
-slices after your gate, with no handoff, its RESUMPTION POINT current at the
-gate, since a handoff there costs a context-free validator and a card you have
-to start, and the trial measures what it would have bought
+refactor (Recommended)". The static gate runs `npm run lint:prose`, a repository
+script with no dependency: GU-R1 "Rule + lint + checklist (Recommended)", GU-R11
+"Repo script, no dependency (Recommended)", GU-R12
+`"Warn >30, block >45 (Recommended)"`. The asks read the standing rulings first:
+GU-R3 "Adopt (Recommended)", its form GU-R14 "All as recommended (Recommended)"
+(its reading 7). A coined term comes to you once per campaign after research,
+since one ask was put six times and about 45 asks were about coined names:
+GU-R3. A reading that could reverse the work comes to you before the review
+round, since two such rulings reversed reviewed work at the gate: GU-R8 "b2
+direction before polish". The levels contract's README is the example of short,
+true prose, found by command: GU-R10 "d2 levels README as example", GU-R14 (its
+reading 10). On trial, the session that wrote a Phase 0 runs its slices after
+your gate, with no handoff, its RESUMPTION POINT current at the gate, since a
+handoff there costs a context-free validator and a card you have to start, and
+the trial measures what it would have bought
 ([§ Path A](./.claude/skills/phase-0/SKILL.md#path-a--a-new-module), step 7):
 GR-R5 "Drop step 7's handoff", GR-R6 "that middle option requires me present. go
 ahead and write the update you propose (no handoff after phase 0, updated
@@ -1167,20 +1220,29 @@ carries the empty status output of its run, the adoptable runs are made at the
 tip the handoff leaves — so a handoff after a commit owes fresh runs there — the
 block names where the plan's approval is recorded, and your approval of a short
 plan is your own answer in that session, so that a successor finds a record it
-can adopt and an approval it can cite: HO-R7 "Yes, apply them". A handoff's
-check and message wait for the full review and any whole read, and its block
-cites their lines ([the `handoff` skill](./.claude/skills/handoff/SKILL.md)):
-WR-R2 "Something like that belongs in the handoff skill too, no?". Yours: the
-swap — `/clear` or a fresh session, the model, or starting the successor's card;
-answering those asks; approving a successor's short plan. The rest stands as
-written — the rule read as reaching only what a block carries forward; a closed
-item named by its ruling id, SHA or own label; a new plan file started when what
-it keeps of closed work outweighs what is still open; the old file still read by
-the checks that read the plans' ledgers and SHA lists; the handoff check reading
-the swap message too: S4b-R517 "Rule all as written (Recommended)". A done block
-leaves the plan, git and the ledger keeping what it did, and a session keeps no
-note of compaction slips, the no-size-bound rule being standing: GR-R16 "ok to
-1-10" (its reading 4).
+can adopt and an approval it can cite: HO-R7 "Yes, apply them". Your answer may
+also reach a successor relayed by its parent, quoted in your exact words, since
+relaying is not standing in. An adopted record's status output must be empty,
+and a handoff with no commit since its adopted record passes it on unchanged.
+Checklist 5 checks the record and the approval's place: GU-R18 "accept relayed
+words", "fix", "fix both", "add one bullet" (relayed), then "Add to node B
+(Recommended)". The standing rulings carry into each new plan file: GU-R3 "Adopt
+(Recommended)". A re-drafted plan section is checked for loss before it is
+accepted, since one rewrite deleted an earlier check's record: GU-R9 "c2 loss
+lens on plan rewrites". A handoff's check and message wait for the full review
+and any whole read, and its block cites their lines
+([the `handoff` skill](./.claude/skills/handoff/SKILL.md)): WR-R2 "Something
+like that belongs in the handoff skill too, no?". Yours: the swap — `/clear` or
+a fresh session, the model, or starting the successor's card; answering those
+asks; approving a successor's short plan. The rest stands as written — the rule
+read as reaching only what a block carries forward; a closed item named by its
+ruling id, SHA or own label; a new plan file started when what it keeps of
+closed work outweighs what is still open; the old file still read by the checks
+that read the plans' ledgers and SHA lists; the handoff check reading the swap
+message too: S4b-R517 "Rule all as written (Recommended)". A done block leaves
+the plan, git and the ledger keeping what it did, and a session keeps no note of
+compaction slips, the no-size-bound rule being standing: GR-R16 "ok to 1-10"
+(its reading 4).
 
 ### governance-audit
 
@@ -1213,8 +1275,11 @@ about the goal of the sessino, how later agents will use/read the code, etc. and
 decide if the ceremony and governance are productive or distracting, and prepare
 suggestions to adjust and optimize goverenance et al". Requests past 600k are
 reported as data, not as token waste, since no context size is a reason to hand
-off: audit-2026-11-16 #1 "Keep no bound (Recommended)". Yours:
-`/governance-audit`, with a window or none, and ruling its asks.
+off: audit-2026-11-16 #1 "Keep no bound (Recommended)". Its answers recipe
+counts a multi-select answer once, as recommended where any of its labels is,
+since an array answer broke the recipe on eight sessions: GU-R5 "Fix
+(Recommended)", GU-R14 "All as recommended (Recommended)" (its reading 9).
+Yours: `/governance-audit`, with a window or none, and ruling its asks.
 
 ### DEV.md and AGENTS.md
 
@@ -1366,22 +1431,25 @@ off: audit-2026-11-16 #1 "Keep no bound (Recommended)". Yours:
   there's a timer on questions to me?! if you ask me something you wait for the
   answer". Every gate, FLAG, PAUSE, check-in, confirmation and escalation stays
   yours with no default, but for the three a parent stands in at (below): GV-R1
-  "All of those (Recommended)". The ask is made without holding the turn: GV-R2
-  "Non-blocking + timer (Recommended)", its timer gone by GR-R14; a question
-  sent to the session that started it goes to you in one digest: GV-R5 "Yes,
-  same timer (Recommended)", its timer gone by GR-R14. A parent stands in for
-  you at three gates of the sessions it started — a plan after its Plan-agent
-  pass, a Phase-0 gate on PROCEED or a CONSIDER resolved, a DOCS or type edit
-  that makes a contract true to its code — on unless you switch it off, each
-  approval logged in both plans, everything else yours: audit-2026-11-16 #5
-  "what if I have to switch that off? and you ask me", then "On unless I switch
-  it off"; GR-R8 "Always on, closed list (Recommended)". A Phase-0 gate that
-  carries a reading of the one-shot's left unanswered still comes to you, since
-  your answer is what that gate asks: GR-R16 "ok to 1-10" (its reading 6). A
-  session started by another reports to it only on MERGED, BLOCKED or a question
-  for you, its progress in its own plan, since the relay cost the parent most of
-  its context: audit-2026-11-16 #10 "Yes, only those (Recommended)". Yours:
-  answering what is asked; "delegation off" where you want a gate back.
+  "All of those (Recommended)". The work that does not depend on an ask goes on
+  before it: GV-R2 "Non-blocking + timer (Recommended)", its timer gone by
+  GR-R14. A main session then puts its asks with AskUserQuestion, which holds
+  the turn, their context in the message before, since you chose that form each
+  time it was asked: GU-R15 "Amend the clause (Recommended)". A question sent to
+  the session that started it goes to you in one digest: GV-R5 "Yes, same timer
+  (Recommended)", its timer gone by GR-R14. A parent stands in for you at three
+  gates of the sessions it started — a plan after its Plan-agent pass, a Phase-0
+  gate on PROCEED or a CONSIDER resolved, a DOCS or type edit that makes a
+  contract true to its code — on unless you switch it off, each approval logged
+  in both plans, everything else yours: audit-2026-11-16 #5 "what if I have to
+  switch that off? and you ask me", then "On unless I switch it off"; GR-R8
+  "Always on, closed list (Recommended)". A Phase-0 gate that carries a reading
+  of the one-shot's left unanswered still comes to you, since your answer is
+  what that gate asks: GR-R16 "ok to 1-10" (its reading 6). A session started by
+  another reports to it only on MERGED, BLOCKED or a question for you, its
+  progress in its own plan, since the relay cost the parent most of its context:
+  audit-2026-11-16 #10 "Yes, only those (Recommended)". Yours: answering what is
+  asked; "delegation off" where you want a gate back.
 - [DEV.md § What goes in docs vs. plans vs. handoffs](./DEV.md#what-goes-in-docs-vs-plans-vs-handoffs),
   with
   [the `handoff` skill § 1](./.claude/skills/handoff/SKILL.md#1-update-the-plan-files-resumption-point):
@@ -1420,6 +1488,19 @@ off: audit-2026-11-16 #1 "Keep no bound (Recommended)". Yours:
   ([DEV.md § Updating boundaries](./DEV.md#updating-boundaries)): GV-R3 above,
   GV-R6 "clear out any campaign-specific governance that slipped through in the
   past too", GV-R7 "Drop the condition".
+- [DEV.md § Prose](./DEV.md#prose): module docs and governance are written to be
+  read in one pass, about 30 words a sentence with the claim first. Every
+  request and every reviewer re-reads long text: GU-R1 "Rule + lint + checklist
+  (Recommended)", GU-R6 "what you propose (1-5). ok!". Its home is DEV.md:
+  GU-R14 "All as recommended (Recommended)" (its reading 1). Length is set by
+  the rule, never by an effort dial: GU-R6. A member not yet built is marked
+  `(planned)`, since a README once described unbuilt parts as present: GU-R2
+  "Adopt (Recommended)", its form GU-R14 (its reading 2). A document meets the
+  rule where a change touches it, never in a bulk rewrite: GU-R4 "Rewrite on
+  touch (Recommended)". `AGENTS.md` takes only minimal insertions until its own
+  transport, which keeps your wording: GU-R16 "Minimal; splits wait
+  (Recommended)", GU-R10 "just be sure not to oversimplify and LLM enshitify
+  AGENTS.md! Iv'e already carefullly reworked it".
 
 ---
 

@@ -238,9 +238,10 @@ corrections in one round-trip:
     that rule's.
 
 12. **`src-shell-write`** — denies a shell write onto a file under this
-    repository's `src/` — the shared tree's or an agent worktree's: the Edit and
-    Write tools are how a file there changes, since they read the file first and
-    the governance-advisory reads what they wrote. The write shapes:
+    repository's `src/` — the shared tree's or an agent worktree's. The Edit and
+    Write tools are how a file there changes, but for the one exception at the
+    end of this item, since they read the file first and the governance-advisory
+    reads what they wrote. The write shapes:
     - a redirection — `>`, `>>`, `>|`, `&>` or `&>>`, an fd number before it
       included (`2>`) — whose target is such a file;
     - `sed` with in-place editing — `i`, or BSD's `I`, in a short cluster before
@@ -314,6 +315,40 @@ corrections in one round-trip:
       pinned: a heredoc body line holding `>` before a `src/` path, prose
       included, and a quoted `">"`, which the lexer gives back as the operator,
       in a read such as a `grep` for `">"` over a file under `src/`.
+    - **A script of one's own** — the one exception. A mechanical change to code
+      under `src/` may be made by a script across five or more files. Mechanical
+      means one pattern and one replacement, the same at every site, no site
+      judged on its own. Code means `.ts`, `.tsx`, `.js` and `.mjs` files,
+      source and tests; never a `.md` or `.mdx`, a fixture, an oracle or any
+      other file. The script is written to the session's scratchpad, never the
+      repository, and run from that file, which this rule does not see; in an
+      agent worktree it reads and writes `<wt>/<path>`. It holds four
+      conditions:
+      1. for each file, each pattern's count is measured read-only first
+         (`git grep -c`, which counts lines; a line holding the pattern twice is
+         counted with `git grep -o`), named in the script and asserted, and any
+         mismatch aborts the script before it writes any file;
+      2. it writes only files it first read whole, each written back with only
+         those replacements, and creates, deletes and renames none;
+      3. each file it writes has no uncommitted change before it runs
+         (`git diff --quiet HEAD -- <file>`); it prints the files it changed;
+         `git diff --name-only HEAD -- src` after it lists those files beside
+         only what it listed before it ran; and the review reads their diffs;
+      4. its replacement text holds no `\u`, `\x` or `\N{` escape, since the
+         governance-advisory never reads a script's writes.
+
+      It changes how a permitted edit is made, never what may be edited: never a
+      revert or a reroll's reset, which keep the edit tool
+      ([AGENTS.md § Git Policy](../../AGENTS.md#git-policy)), never another
+      function's files
+      ([`.claude/agents/tdd-worker.md`](../agents/tdd-worker.md)), never a
+      review fix beyond the lines the reviewer quoted. Nothing else changes a
+      file there by shell: no heredoc piped to an interpreter, no `bash -c`,
+      `xargs` or `find -exec`, whether or not this rule sees it. The static
+      gate's fixers stand as
+      [`phase-0` § The static gate](../skills/phase-0/SKILL.md#the-static-gate)
+      gives them. Module docs and governance files are never changed by a
+      script.
 
 13. **`commit-opener`** — denies a pathspec `git commit … -- <paths>` that no
     opener precedes in the same command. **The opener** is a `git … diff` (`-C`

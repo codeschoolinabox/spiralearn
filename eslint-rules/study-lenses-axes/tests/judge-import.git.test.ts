@@ -17,11 +17,11 @@ import toImportEdge from '../to-import-edge.mjs';
 // exceptions: the only check that sees the importers ESLint ignores. The tree
 // is read inside each test, so collecting a skipped suite runs no stub.
 describe("the package's tree", () => {
-	it.skip('reads more than 1000 imports inside the package', () => {
+	it('reads more than 1000 imports inside the package', () => {
 		expect(readPackageEdges().length).toBeGreaterThan(1000);
 	});
 
-	it.skip('refuses none of them', () => {
+	it('refuses none of them', () => {
 		expect(
 			readPackageEdges()
 				.filter(

@@ -23,7 +23,7 @@ const EXCEPTIONS = {
 
 describe('judgeImport', () => {
 	describe('out of scope', () => {
-		it.skip('an importer on evaluators-deprecated is allowed', () => {
+		it('an importer on evaluators-deprecated is allowed', () => {
 			expect(
 				judgeImport(
 					{
@@ -35,7 +35,7 @@ describe('judgeImport', () => {
 			).toEqual({ allowed: true });
 		});
 
-		it.skip('a target on evaluators-deprecated is allowed', () => {
+		it('a target on evaluators-deprecated is allowed', () => {
 			expect(
 				judgeImport(
 					{
@@ -47,7 +47,7 @@ describe('judgeImport', () => {
 			).toEqual({ allowed: true });
 		});
 
-		it.skip('an importer on orchestrate-deprecated is allowed', () => {
+		it('an importer on orchestrate-deprecated is allowed', () => {
 			expect(
 				judgeImport(
 					{
@@ -59,7 +59,7 @@ describe('judgeImport', () => {
 			).toEqual({ allowed: true });
 		});
 
-		it.skip('a target on orchestrate-deprecated from an axis is allowed', () => {
+		it('a target on orchestrate-deprecated from an axis is allowed', () => {
 			expect(
 				judgeImport(
 					{
@@ -71,7 +71,7 @@ describe('judgeImport', () => {
 			).toEqual({ allowed: true });
 		});
 
-		it.skip('a root that only begins with deprecated is in scope', () => {
+		it('a root that only begins with deprecated is in scope', () => {
 			expect(
 				judgeImport(
 					{
@@ -90,7 +90,7 @@ describe('judgeImport', () => {
 	});
 
 	describe('one evaluator, its own language', () => {
-		it.skip('a sibling evaluator of one language is allowed', () => {
+		it('a sibling evaluator of one language is allowed', () => {
 			expect(
 				judgeImport(
 					{
@@ -104,7 +104,7 @@ describe('judgeImport', () => {
 	});
 
 	describe('allowed on the axes', () => {
-		it.skip.each([
+		it.each([
 			['evaluators/javascript/index.ts', 'evaluators/minimal/total/index.js'],
 			[
 				'evaluators/javascript/index.ts',
@@ -117,6 +117,7 @@ describe('judgeImport', () => {
 			['evaluators/minimal/total/index.ts', 'evaluators/minimal/lib/sum.js'],
 			['evaluators/minimal/total/index.ts', 'contracts/evaluators/types.js'],
 			['evaluators/minimal/total/index.ts', 'lib/utils/deep-freeze.js'],
+			['evaluators/minimal/total/index.ts', 'lib'],
 			[
 				'embodiments/minimal/bare/build.ts',
 				'embodiments/minimal/catalogs/en.js',
@@ -152,7 +153,7 @@ describe('judgeImport', () => {
 	});
 
 	describe('refused for a shelf', () => {
-		it.skip.each([
+		it.each([
 			[
 				'evaluators/javascript/index.ts',
 				'evaluators/minimal/lib/sum.js',
@@ -208,7 +209,7 @@ describe('judgeImport', () => {
 	});
 
 	describe('shelves reached up', () => {
-		it.skip.each([
+		it.each([
 			['lenses/quiz/index.tsx', 'lenses/lib/js-keywords.js'],
 			[
 				'evaluators/minimal/total/running-total/index.ts',
@@ -223,7 +224,7 @@ describe('judgeImport', () => {
 	});
 
 	describe('the exceptions', () => {
-		it.skip('a dated exception lets its region through', () => {
+		it('a dated exception lets its region through', () => {
 			expect(
 				judgeImport(
 					{
@@ -235,7 +236,7 @@ describe('judgeImport', () => {
 			).toEqual({ allowed: true });
 		});
 
-		it.skip('a dated exception does not let another region through', () => {
+		it('a dated exception does not let another region through', () => {
 			expect(
 				judgeImport(
 					{
@@ -247,7 +248,19 @@ describe('judgeImport', () => {
 			).toEqual({ allowed: false, reason: 'shelf', shelf: 'languages/js/lib' });
 		});
 
-		it.skip('a listed edge lets its one file through', () => {
+		it('a directory specifier naming a shelf inside an excepted leaf is refused', () => {
+			expect(
+				judgeImport(
+					{
+						importer: 'orchestrate/derive-study.ts',
+						target: 'languages/js/lib/distilling/lib',
+					},
+					EXCEPTIONS,
+				),
+			).toEqual({ allowed: false, reason: 'shelf', shelf: 'languages/js/lib' });
+		});
+
+		it('a listed edge lets its one file through', () => {
 			expect(
 				judgeImport(
 					{
@@ -259,7 +272,28 @@ describe('judgeImport', () => {
 			).toEqual({ allowed: true });
 		});
 
-		it.skip('a listed edge does not let the file beside it through', () => {
+		it('any one of several listed edges lets its file through', () => {
+			expect(
+				judgeImport(
+					{
+						importer: 'languages/scm/embodiments/scm/index.ts',
+						target: 'languages/scm/lib/lib/lexing/scan.js',
+					},
+					{
+						...EXCEPTIONS,
+						listedEdges: [
+							{
+								importer: 'languages/other/embodiments/other',
+								target: 'languages/other/lib/x.js',
+							},
+							...EXCEPTIONS.listedEdges,
+						],
+					},
+				),
+			).toEqual({ allowed: true });
+		});
+
+		it('a listed edge does not let the file beside it through', () => {
 			expect(
 				judgeImport(
 					{
@@ -277,7 +311,7 @@ describe('judgeImport', () => {
 	});
 
 	describe('refused for an axis', () => {
-		it.skip.each([
+		it.each([
 			[
 				'evaluators/minimal/total/index.ts',
 				'embodiments/minimal/minimal/index.js',
@@ -307,6 +341,12 @@ describe('judgeImport', () => {
 				'languages/js/embodiments/js/index.js',
 				'evaluators',
 				'languages',
+			],
+			[
+				'embodiments/minimal/bare/build.ts',
+				'components',
+				'embodiments',
+				'components',
 			],
 			['evaluators/minimal/total/index.ts', 'README.md', 'evaluators', ''],
 			['embodiments/minimal/bare/build.ts', 'README.md', 'embodiments', ''],
@@ -366,7 +406,7 @@ describe('judgeImport', () => {
 	});
 
 	describe('no verdict off the axes', () => {
-		it.skip.each([
+		it.each([
 			[
 				'lenses/minimal/index.ts',
 				'evaluators/minimal/total/running-total/index.js',
@@ -387,7 +427,7 @@ describe('judgeImport', () => {
 	});
 
 	describe('order', () => {
-		it.skip('a shelf refusal comes before an axis refusal', () => {
+		it('a shelf refusal comes before an axis refusal', () => {
 			expect(
 				judgeImport(
 					{
@@ -405,7 +445,7 @@ describe('judgeImport', () => {
 	});
 
 	describe('interfaces', () => {
-		it.skip('the verdict is frozen', () => {
+		it('the verdict is frozen', () => {
 			expect(
 				Object.isFrozen(
 					judgeImport(

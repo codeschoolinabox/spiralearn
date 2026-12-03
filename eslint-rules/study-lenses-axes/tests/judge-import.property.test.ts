@@ -6,7 +6,7 @@ import judgeImport from '../judge-import.mjs';
 const NO_EXCEPTIONS = { regions: [], libExceptions: {}, listedEdges: [] };
 
 describe('judgeImport — properties', () => {
-	it.skip("a file in the importer's own folder is allowed, from any root", () => {
+	it("a file in the importer's own folder is allowed, from any root", () => {
 		const folder = fc
 			.stringMatching(/^[a-z][a-z0-9-]{0,8}$/)
 			.filter((name) => name !== 'lib' && name !== 'components');
@@ -36,7 +36,7 @@ describe('judgeImport — properties', () => {
 		);
 	});
 
-	it.skip('any evaluator imports any evaluator, at any depth, by a path with no shelf', () => {
+	it('any evaluator imports any evaluator, at any depth, by a path with no shelf', () => {
 		const folder = fc
 			.stringMatching(/^[a-z][a-z0-9-]{0,8}$/)
 			.filter((name) => name !== 'lib' && name !== 'components');
@@ -59,7 +59,7 @@ describe('judgeImport — properties', () => {
 		);
 	});
 
-	it.skip('any embodiment imports any embodiment or evaluator, by a path with no shelf', () => {
+	it('any embodiment imports any embodiment or evaluator, by a path with no shelf', () => {
 		const folder = fc
 			.stringMatching(/^[a-z][a-z0-9-]{0,8}$/)
 			.filter((name) => name !== 'lib' && name !== 'components');
@@ -83,7 +83,7 @@ describe('judgeImport — properties', () => {
 		);
 	});
 
-	it.skip('an importer off the axes and off languages/ is never refused for an axis', () => {
+	it('an importer off the axes and off languages/ is never refused for an axis', () => {
 		const folder = fc.stringMatching(/^[a-z][a-z0-9-]{0,8}$/);
 		fc.assert(
 			fc.property(

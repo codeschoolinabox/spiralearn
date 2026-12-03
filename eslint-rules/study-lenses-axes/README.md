@@ -104,7 +104,7 @@ axes' older, closed rules among them.
   `eslint.config.mjs` for `src/lib/study-lenses/**/*.{ts,tsx}`. Its one option
   object holds the package's directory as an absolute path and the exceptions:
   the regions they name, the dated exceptions and the listed edges.
-- **The tree test**, in
+- **The tree test** (planned), in
   [`tests/judge-import.test.ts`](./tests/judge-import.test.ts), judges every
   import of every tracked code file of the package with the same verdict. It and
   the shelf test are the only checks that see the files ESLint ignores; it alone

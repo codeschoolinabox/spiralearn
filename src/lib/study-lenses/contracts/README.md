@@ -73,9 +73,9 @@ it.
   language packaged as data and a pure judgement, consulted and never in charge;
   the three answers and the unworded report.
 - [`lenses/`](./lenses/README.md) — the lens kind: one pedagogical view of the
-  embodiment, a mount function listed by what it reads and draws and offered
-  where its applicability holds; the totality rule (refusal before mount) and
-  the rules every lens obeys.
+  embodiment, a mount function listed where what it reads and draws fits the
+  picked entry of the `pl` slot and its applicability holds; the totality rule
+  (refusal before mount) and the rules every lens obeys.
 
 ## The rule between contracts and languages
 

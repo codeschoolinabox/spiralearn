@@ -1086,10 +1086,9 @@ each member does; an entry here says what the word means.
   it asks that evaluator's applicability in a build. A module offers all of the
   evaluators it lists, some or none, and which may differ from one program to
   the next; an embodiment carries evaluations. Said of a lens, a human language,
-  a PL or a snippet, "offered" is the plain word for what the orchestrator lists
-  to a learner, after a lens's applicability holds — where a module offers an
-  evaluator before asking its applicability; said of a lens's settings, it is
-  what the lens lets a learner change inside it.
+  a PL or a snippet, "offered" is the plain word for **listed**: shown to a
+  learner in the row, a lens only once its applicability holds. Said of a lens's
+  settings, it is what the lens lets a learner change inside it.
 - **lists** — what an embodiment module does, as static data, with the
   evaluators it may offer: it names each one's id, the machine it emits and its
   names, in order. A build offers only among the listed. The first listed is the

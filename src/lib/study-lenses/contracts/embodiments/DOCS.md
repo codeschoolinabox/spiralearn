@@ -86,11 +86,12 @@ flowchart TD
 
 ## Structural constraints
 
-- **The courier rule.** The orchestrator reads an embodiment's envelope — its
-  snippet, its phases, its barring edge, its features, what it left untranslated
-  and, in development, its evaluator faults — and nothing of its `facts`:
-  `facts` is `unknown` on the envelope and opened only by the module's guard.
-  Every read that crosses a function boundary re-narrows.
+- **The courier rule.** The orchestrator reads an embodiment's envelope and
+  nothing of its `facts`: `facts` is `unknown` on the envelope and opened only
+  by the module's guard. Of the envelope it reads its snippet, its module id,
+  its phases, its barring edge, its features, what it left untranslated, the
+  evaluations it carries — by id, to fill the `pl` slot — and, in development,
+  its evaluator faults. Every read that crosses a function boundary re-narrows.
 - **Phases are the module's, accessibility the embodiment's.** The phase list is
   static per module — the same for every snippet — so no phase appears or
   vanishes between builds by one module; accessibility is one barring edge per

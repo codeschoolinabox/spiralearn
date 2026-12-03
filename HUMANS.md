@@ -988,9 +988,21 @@ level was used". A comment left in a test from a retired convention is an
 ordinary comment (your rule, S4b-R337 "Drop the guarantee" and S4b-R338 "retire
 pinned? its something you grew obsessed with and I think it sucked tokens and
 review spins and questions to me without actually adding much value. we're
-looking for fast and good enough"). Yours: convention findings surface in
-reviews. Not yet ruled: a plain shape bans only `Map`, `Set` and `Date`;
-migrating on touch per file; a property file's shape.
+looking for fast and good enough"). A folder's `types.ts` and the files of its
+`types/` are public with its `index.*`, by type-only import, since a module
+publishes its types that way
+([the index door](./.claude/skills/conventions/codebase-conventions.md#folder-signals-and-the-index-door)):
+SL-R340 "Widen the definition (Recommended)" and SL-R344 "R340 stands; amend
+conventions (Recommended)". A folder with its own `index.*` nested in another is
+entered by its own door: SL-R347 "Yes, and say so in the rule (Recommended)". A
+`types/` file's plain shape bans exactly `Map`, `Set` and `Date`, and an older
+`types.ts` outside `contracts/` migrates on touch, file by file
+([§ 2](./.claude/skills/conventions/codebase-conventions.md#2-type-location-convention)):
+SL-R348 and SL-R349, each "Confirm as written (Recommended)". A property-test
+file states one claim per property and one property per `it`
+([testing.md](./.claude/skills/conventions/testing.md#one-test-file-per-test-type)):
+SL-R350 "Confirm as written (Recommended)". Yours: convention findings surface
+in reviews.
 
 ### phase-0
 
@@ -1370,10 +1382,12 @@ Yours: `/governance-audit`, with a window or none, and ruling its asks.
   sentence saying so: SL-R298 "Keep it (Recommended)". A leaf another language
   needs moves to the package's `lib/` where it knows no language, and is
   published on its language's public surface where it knows one: SL-R294 "That
-  wording (Recommended)". A notation imported the language it produces, and
-  another notation only along a declared edge: SL-R136 "Along a declared edge".
-  The `embodiments/` axis then opened as `evaluators/` had. A notation, and what
-  a language's folder there shares, imports any notation, shared folder or
+  wording (Recommended)". A region's public surface is its `index.ts`, its
+  `types.ts` or a file of its `types/`: SL-R340 "Widen the definition
+  (Recommended)". A notation imported the language it produces, and another
+  notation only along a declared edge: SL-R136 "Along a declared edge". The
+  `embodiments/` axis then opened as `evaluators/` had. A notation, and what a
+  language's folder there shares, imports any notation, shared folder or
   evaluator of any language by its public surface, never a sibling's shelf. A
   notation that extends another's reading takes that one's pieces: SL-R302 "like
   evaluators, and they can import pieces. for exaple lykn may import tokenizer
@@ -1387,16 +1401,19 @@ Yours: `/governance-audit`, with a window or none, and ruling its asks.
   (Recommended)". Once wired, `import/no-cycle` runs on both axes: SL-R307 "Yes,
   import/no-cycle" and SL-R308 "evaluators/ and embodiments/ (Recommended)". A
   language imports no notation, a level living with its notation: SL-R137 "With
-  its notation (Recommended)". The axis holds no shelf, unbuilt notations are
-  listed ahead and a lens imports the notations it reads and the languages whose
-  machines it draws: SL-R143 "Yes to all three (Recommended)". A language's
-  directory is its full name — SL-R127 "Rename now (Recommended)", spelled as
-  SL-R140 "As listed (Recommended)" — and a notation's is one per module, inside
-  its language's folder: SL-R141 "One directory per module (Recommended)"; the
-  module's id is that directory's path, its folders joined by `:`: SL-R266 "Path
-  id + a learner label (Recommended)". Yours: until the axes rule is wired, a
-  new notation's path, languages and edges are an entry you can read in
-  `eslint.config.mjs`. After it, a new notation's folder is its whole record.
+  its notation (Recommended)". The axis holds no shelf and unbuilt notations are
+  listed ahead: SL-R143 "Yes to all three (Recommended)", whose third answer, on
+  a lens's imports, SL-R345 narrowed. A lens imports, of the two axes, only the
+  embodiment modules it reads or translates into and the notional machines it
+  draws, and no evaluator: SL-R345 "Narrow DEV.md to the package's form
+  (Recommended)". A language's directory is its full name — SL-R127 "Rename now
+  (Recommended)", spelled as SL-R140 "As listed (Recommended)" — and a
+  notation's is one per module, inside its language's folder: SL-R141 "One
+  directory per module (Recommended)"; the module's id is that directory's path,
+  its folders joined by `:`: SL-R266 "Path id + a learner label (Recommended)".
+  Yours: until the axes rule is wired, a new notation's path, languages and
+  edges are an entry you can read in `eslint.config.mjs`. After it, a new
+  notation's folder is its whole record.
 - [AGENTS.md § Non-Negotiable Invariants](./AGENTS.md#non-negotiable-invariants),
   invariant 6: a plan owes a data-flow diagram only for a code change crossing
   modules or layers — a hook's included — or a config change crossing them, such

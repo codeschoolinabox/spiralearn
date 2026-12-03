@@ -1713,18 +1713,18 @@ import in the package against the rule, reaches inside one region included, and
 `eslint-rules/tests/study-lenses-zones.test.ts` (the zone test) lints fixtures
 against the live zones.
 
-1. **A region may depend on a sibling's public surface (`index.ts`/`types.ts`)
-   but never reach into its `lib/` internals — nor into any `lib/` or
-   `components/` nested inside it, at any depth.** Generated as one
-   `import/no-restricted-paths` zone per (target, from) pair over the
-   `STUDY_LENSES_REGIONS` array in `eslint.config.mjs`, each zone's `from`
-   listing every shelf inside the region. The generic shelf `lib/` and the
-   package's `components/` are shelves at their top: their leaves are public by
-   definition to the regions that may import them, and only a member's own
-   nested shelf is private (the cross product also yields zones for a shelf a
-   region does not hold, `contracts/` for one — forward protection at no cost).
-   A language's `lib/` is that language's, so this tier is also what keeps it
-   private to its language — the only zone between two languages under
+1. **A region may depend on a sibling's public surface (its `index.ts`, its
+   `types.ts` or a file of its `types/`) but never reach into its `lib/`
+   internals — nor into any `lib/` or `components/` nested inside it, at any
+   depth.** Generated as one `import/no-restricted-paths` zone per (target,
+   from) pair over the `STUDY_LENSES_REGIONS` array in `eslint.config.mjs`, each
+   zone's `from` listing every shelf inside the region. The generic shelf `lib/`
+   and the package's `components/` are shelves at their top: their leaves are
+   public by definition to the regions that may import them, and only a member's
+   own nested shelf is private (the cross product also yields zones for a shelf
+   a region does not hold, `contracts/` for one — forward protection at no
+   cost). A language's `lib/` is that language's, so this tier is also what
+   keeps it private to its language — the only zone between two languages under
    `evaluators/` — and `languages/js/lib/**` private to `languages/js/`, with
    exceptions listed in `STUDY_LENSES_LIB_EXCEPTIONS`, keyed by leaf and naming
    the regions permitted to consume it; every other region is held to the rule
@@ -1755,9 +1755,11 @@ a `lib/` holds no React — and `components/` imports only `lib/` and
 `contracts/`, since a component the orchestrator and the lenses share knows no
 language and no lens.
 
-**One more edge** is a zone: a language under `evaluators/` never imports a lens
-— a lens of the `evaluators/` layout lives at the package root and imports the
-notations it reads and the languages whose machines it draws.
+**One more edge** is a zone: a language under `evaluators/` never imports a
+lens. A lens of the `evaluators/` layout lives under `lenses/`, at the package
+root. Of the two axes, it imports only the embodiment modules it reads or
+translates into and the notional machines it draws, and no evaluator — a clause
+no lint holds.
 
 **The notation edges** follow a program's data, from its text to its embodiment
 to the rest: what reads a text is a notation, and what a program means — its

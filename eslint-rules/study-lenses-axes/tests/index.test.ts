@@ -4,11 +4,10 @@ import { afterAll, describe, it } from 'vitest';
 import rule from '../index.mjs';
 
 // vitest.config has globals off, so RuleTester's default global hooks aren't
-// present — wire vitest's in so cases register as real tests. Its `it` is the
-// skipped one until the rule is written: every case registers skipped.
+// present — wire vitest's in so cases register as real tests.
 RuleTester.afterAll = afterAll;
 RuleTester.describe = describe;
-RuleTester.it = it.skip;
+RuleTester.it = it;
 
 // The rule reads no file: a case's filename need not exist, and the package
 // root is any absolute directory.
@@ -86,6 +85,16 @@ ruleTester.run('study-lenses-axes', rule as never, {
 		},
 		{
 			code: 'export const load = () => import(`../minimal/lib/x.js`);',
+			filename: EVALUATOR,
+			options: OPTIONS,
+		},
+		{
+			code: "const x = load('../minimal/lib/x.js');\nexport default x;",
+			filename: EVALUATOR,
+			options: OPTIONS,
+		},
+		{
+			code: "const x = loader.require('../minimal/lib/x.js');\nexport default x;",
 			filename: EVALUATOR,
 			options: OPTIONS,
 		},
@@ -168,10 +177,32 @@ ruleTester.run('study-lenses-axes', rule as never, {
 			],
 		},
 		{
+			name: 'reports on the specifier literal itself',
+			code: "import x from '../minimal/lib/x.js';\nexport default x;",
+			filename: EVALUATOR,
+			options: OPTIONS,
+			errors: [{ ...SHELF, line: 1, column: 15, endLine: 1, endColumn: 36 }],
+		},
+		{
 			code: "import a from '../minimal/lib/a.js';\nimport b from '../minimal/lib/b.js';\nexport default [a, b];",
 			filename: EVALUATOR,
 			options: OPTIONS,
 			errors: [SHELF, SHELF],
+		},
+	],
+});
+
+new RuleTester({
+	languageOptions: { parserOptions: { tsconfigRootDir: '/repo' } },
+}).run('study-lenses-axes, a relative filename', rule as never, {
+	valid: [],
+	invalid: [
+		{
+			name: 'resolves a relative filename against context.cwd',
+			code: "import x from '../minimal/lib/x.js';\nexport default x;",
+			filename: 'src/lib/study-lenses/evaluators/javascript/index.ts',
+			options: OPTIONS,
+			errors: [SHELF],
 		},
 	],
 });

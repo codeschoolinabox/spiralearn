@@ -16,6 +16,7 @@
 		"check:security-trigger": "node scripts/security-trigger.mjs",
 		"check:merge": "node scripts/check-merge.mjs",
 		"check:provenance": "node scripts/check-provenance.mjs",
+		"lint:prose": "node scripts/lint-prose.mjs",
 		"worktree:make": "node scripts/make-worktree.mjs",
 		"worktree:remove": "node scripts/remove-worktree.mjs",
 		"check:push-coverage": "node scripts/pre-push-coverage.mjs",

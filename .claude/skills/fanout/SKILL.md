@@ -243,6 +243,11 @@ orchestrator's duties are these:
   ([`adversarial-review` § Resolution Rules](../adversarial-review/SKILL.md#resolution-rules))
   — unless the fix grows, as that section defines it, and a PAUSE goes to the
   human (§ 5).
+- **The `(planned)` marker.** Once a member's last function is DONE, the
+  orchestrator removes the member's `(planned)` marker from the module's README
+  and DOCS in a docs commit of its own
+  ([DEV.md § Prose](../../../DEV.md#prose)); a DOCS edit is one that makes it
+  true to its code.
 - **The re-run.** After each DONE the orchestrator re-runs the cluster's
   commands as the brief gives them, filled with the brief's own paths — never
   the report's text, and a pasted command that differs from them in anything but

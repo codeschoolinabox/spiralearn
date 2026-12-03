@@ -238,7 +238,7 @@ checks it runs and the review it gets:
   and
   [its § Pivot, not summary](./.claude/skills/lossless-editing/SKILL.md#pivot-not-summary)
   only where the change is in its scope — a section re-drafted rather than
-  edited sentence by sentence. Checks: prettier, markdownlint and
+  edited sentence by sentence. Checks: prettier, markdownlint, `lint:prose` and
   `check:governance -- --packet` (the pre-review sweep), and `test:hooks` and
   `typecheck:scripts` where they apply
   ([checklist 6](./.claude/skills/adversarial-review/checklists.md#6-docs-and-governance));
@@ -313,14 +313,16 @@ check in.
 reading or an ambiguity of the agent's own — a wording, a grouping, a split, an
 ambiguity the lite path's one-shot or a slice finds
 ([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot),
-[§ Slices](./.claude/skills/phase-0/SKILL.md#slices)) — is put to the human, the
-session puts it with its recommendation in its turn's message or wrap-up, never
-AskUserQuestion, which holds the turn until answered; goes on with the work that
-does not depend on it; and holds the part that does until the human answers —
-nothing proceeds on a recommendation by default, but where a rule states what
-silence takes: a dial's default, the twin ask's and the larger version's, and,
-on paths A and B, a reading the one-shot answers with its recommended answer,
-which the human gate asks again
+[§ Slices](./.claude/skills/phase-0/SKILL.md#slices)) — is put to the human, a
+main session, or a started session with an urgent question, first goes on with
+the work that does not depend on it; then puts it with AskUserQuestion, its
+context and recommendation in the message before the call; and holds the part
+that does depend on it until the human answers — nothing proceeds on a
+recommendation by default, but where a rule states what silence takes: a dial's
+default, the twin ask's and the larger version's, and, on paths A and B, a
+reading the one-shot answers with its recommended answer, which the human gate
+asks again, but for a reading that could reverse the work, answered before the
+node's review round
 ([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)).
 A later answer that differs from what the work assumed is a change to the work,
 made as its kind owes. A session started by another session sends a question
@@ -345,16 +347,19 @@ twin ask, a `🔍 human` observation, every waiver and every harness permission
 prompt stay the human's. The parent logs each approval it gives, quoting this
 rule, in its own plan and the started session's; the started session acts only
 on that logged approval, never on its own `ExitPlanMode` result, which stays the
-harness's, and every harness prompt is answered by the human alone. Where a rule
-elsewhere says the human approves one of these three, a parent standing in
-satisfies it. The human's "delegation off", in any session, switches it off —
-said in a session another started, that session tells its parent at once, a
-report beside the three below; the parent records it, tells its sessions, each
-telling any it started, and sends those gates to the human — and "delegation on"
-switches it back. A session started by another reports to it only on MERGED, on
-BLOCKED, or with a question for the human — a gate its parent stands in at, a
-successor's start and its answer to the parent's own question count as one — and
-keeps its progress in its own plan.
+harness's, and every harness prompt is answered by the human alone. A parent may
+relay the human's answer to a successor's short plan, quoted in the human's
+exact words and logged in both plans; relaying is not standing in
+([the `handoff` skill § Cold-start handoffs](./.claude/skills/handoff/SKILL.md#cold-start-handoffs)).
+Where a rule elsewhere says the human approves one of these three, a parent
+standing in satisfies it. The human's "delegation off", in any session, switches
+it off — said in a session another started, that session tells its parent at
+once, a report beside the three below; the parent records it, tells its
+sessions, each telling any it started, and sends those gates to the human — and
+"delegation on" switches it back. A session started by another reports to it
+only on MERGED, on BLOCKED, or with a question for the human — a gate its parent
+stands in at, a successor's start and its answer to the parent's own question
+count as one — and keeps its progress in its own plan.
 
 ## Plan Constraints
 

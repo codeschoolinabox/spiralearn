@@ -185,15 +185,18 @@ fifth, which is a judgement, and it is the reviewer's to make blind.
    is not a new one, and this list's own lines are the licensed exception.
    Leverage, robust, ensures, comprehensive, crucial, holistic and "in order to"
    have honest senses in this repository and are read, not counted. By reading:
-   no prose paragraph turned into bullets; no heading that is a label with a
-   colon; no Overview or Summary heading the baseline lacked; no sentence
-   restating its neighbour; no table cell shortened, no two lists merged, no
-   section "tightened", no example generalised away, no quoted ruling or reason
-   paraphrased (a citation the task-reference rule or
-   [§ Ruling provenance](../../../DEV.md#ruling-provenance) removes goes whole,
-   but for the sign it keeps, and its reason stays in its own words); nothing
-   dropped as "redundant" — two documents read cold may say the same thing on
-   purpose.
+   - no prose paragraph turned into bullets, unless every sentence survives and
+     the items are parallel ([DEV.md § Prose](../../../DEV.md#prose));
+   - no heading that is a label with a colon;
+   - no Overview or Summary heading the baseline lacked;
+   - no sentence restating its neighbour;
+   - no table cell shortened, no two lists merged, no section "tightened", no
+     example generalised away;
+   - no quoted ruling or reason paraphrased (a citation the task-reference rule
+     or [§ Ruling provenance](../../../DEV.md#ruling-provenance) removes goes
+     whole, but for the sign it keeps, and its reason stays in its own words);
+   - nothing dropped as "redundant" — two documents read cold may say the same
+     thing on purpose.
 5. **Keep the voice, and let the reviewer test it blind.** Present tense; a
    concrete path, a present-tense reason or, in
    [HUMANS.md § Governance rationale](../../../HUMANS.md#governance-rationale),

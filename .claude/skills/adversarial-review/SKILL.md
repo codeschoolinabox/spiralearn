@@ -131,6 +131,20 @@ gives, not a score of the work.
   [`fanout` § 4](../fanout/SKILL.md#4-validate-the-decomposition-context-free-mandatory)'s
   — is one round, the human's rule: its must-fix points, BLOCKER and IMPORTANT,
   are applied, its MINORs logged in the plan file, and nothing is re-validated.
+- **A MINOR changes a meaning** — the human's rule. A reviewer raises a MINOR
+  point only where its fix changes what the text means; in code, what the code
+  does or a convention the `conventions` skill states
+  ([`.claude/agents/reviewer.md` § Report](../../agents/reviewer.md#report)).
+  Length alone is the lint's, and wording alone no review's: such a point is
+  declined in a word. Checklists 6's and 1's readability items
+  ([DEV.md § Prose](../../../DEV.md#prose)) are the places a review raises the
+  rest of the prose rule.
+- **A fix lands by the edit tool, and is seen landed.** A review's fix is
+  applied with the edit tool, never `sed -i` or a script — but for a mechanical
+  fix to code under `src/`, made by a script on the conditions of
+  [`.claude/hooks/README.md` § Roster — the governance-guard](../../hooks/README.md#roster--the-governance-guard),
+  item 12, the human's exemption. The author sees it in `git diff`, or
+  `git diff --staged` once staged, before the commit.
 - **A CONSIDER is a real consider** — the human's rule. At CONSIDER or PAUSE the
   reviewer gives each point a proposed fix: the exact replacement text, quoting
   the text it replaces, or a precise instruction
@@ -1014,7 +1028,24 @@ to the human — and each run is one review line in the plan's ledger (at
 `fresh`; a run of several checklists names them as a range,
 `checklist 1–3, fresh: PROCEED 90%`, a commit outside Phase 0 its added
 checklists after its node's own, as above, and a run that read the commit's pass
-adds the pass's line.
+adds the pass's line. Under its review line, each point the review raised gets
+one short line of its own: "changed X", "wording", or "declined: why". A line
+such as "points 1–19 applied" records nothing, and is not written.
+
+**A cold read before a delta's review.** On a path-B delta that writes or
+touches a module's README, DOCS or twin
+([the `phase-0` skill § Path B](../phase-0/SKILL.md#path-b--a-delta-phase-0)),
+one fresh registered `reviewer` reads those documents first. It runs
+[checklist 6](./checklists.md#6-docs-and-governance) on a whole read's inputs
+([`.claude/agents/reviewer.md` § Per review](../../agents/reviewer.md#per-review),
+checklist 6, item 5), after the pre-review sweep and before the node's review
+spawns. Where a small path-B change's merged review stands in, it runs before
+the delta's commit. Its verdict is resolved as
+[§ Resolution Rules](#resolution-rules) gives, a PAUSE put to the human, before
+that review spawns, and that review reads the result; the cold read owes no
+re-verify. Its line is
+`checklist 6, fresh (cold read before the node review): PROCEED 90%`. It adds a
+read and removes none: a split node's whole read below still follows.
 
 Where more than one reviewer reads one change — a large context split by
 function group, a large move of a governance document split by file group, a
@@ -1114,6 +1145,9 @@ translation rule (`git -C '<wt>' diff …`,
   `--check` again, where it fails) and
   `npx markdownlint-cli2 --no-globs "<file>"`, or `npx eslint "<file>"` for an
   `.mdx` file;
+- for a document's `.md` files that [DEV.md § Prose](../../../DEV.md#prose)
+  binds, `npm run lint:prose -- <their paths>`
+  ([DEV.md § Prose](../../../DEV.md#prose)), each block fixed;
 - `npm run check:governance -- --packet -- <the change's paths, each quoted>` —
   the `-- <paths>` keeps a peer's changed lines out of the author's sweep
   ([scripts/README.md § Governance checker](../../../scripts/README.md#governance-checker)):
@@ -1160,11 +1194,10 @@ reaches:
 
 - every claim is no wider than the command behind it — an "every", an "all" or a
   count covers only what the command measured;
-- the rule's key terms are searched for across the sibling skills, the agent
-  definitions and `AGENTS.md`
-  (`git grep -n -F -e "$term" -- .claude/skills .claude/agents 'AGENTS*.md'`,
-  the term held in a shell variable), and each hit is re-read for a sentence the
-  change contradicts or makes false;
+- the rule's key terms are searched for across every tracked file
+  (`git grep -n -F -e "$term"`, with no pathspec, the term held in a shell
+  variable), and each hit is re-read for a sentence the change contradicts or
+  makes false;
 - every reading of its own is put to the human as an ask
   ([DEV.md § Ruling provenance](../../../DEV.md#ruling-provenance));
 - where the change is in

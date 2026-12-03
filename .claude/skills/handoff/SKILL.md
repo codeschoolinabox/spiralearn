@@ -55,11 +55,21 @@ by its ruling id, SHA or own label, never transported whole into the next block.
 The plan's own sections — the ledger, the decisions, the standing rulings —
 stay. A done block — a block of the RESUMPTION POINT whose items have all closed
 — leaves the plan: git and the ledger keep what it did. The plan file moves
-forward too: when what it keeps of closed work — the ledger, the decisions, the
+forward too. When what it keeps of closed work — the ledger, the decisions, the
 standing rulings — outweighs what is still open, the next handoff starts a new
-campaign plan file holding only the RESUMPTION POINT and the open items, and the
-old file, given a forward pointer at its top, is read only where the new file
-cites it or where a check reads its ledgers and SHA lists.
+campaign plan file. The new file holds only the RESUMPTION POINT, the open items
+and the standing rulings, carried forward whole. The old file, given a forward
+pointer at its top, is read only where the new file cites it or where a check
+reads its ledgers and SHA lists.
+
+**A re-drafted plan is checked for loss.** Where a section of a plan or a
+handoff is rewritten rather than edited line by line, the author first saves a
+copy of the file. Before the re-draft is accepted, the author runs
+[`lossless-editing` § Pivot, not summary](../lossless-editing/SKILL.md#pivot-not-summary)'s
+mechanism 3 alone over that copy:
+`git diff --no-index --word-diff=porcelain -- <copy> <file>`. Each removed run
+is moved, reworded or dropped, and a run is dropped only where what it said has
+closed.
 
 **A ruling is written into the sentences it changes**, the human's rule: where a
 ruling changes the plan, or a design document the plan names, each sentence it
@@ -87,7 +97,9 @@ worktree it ran at, what
 `git -C '<wt>' --no-optional-locks status --porcelain --untracked-files=all`
 printed when it ran — nothing, for a run a successor may adopt — and what
 `node --version` and `shasum node_modules/.package-lock.json` printed there. A
-handoff written after a commit makes those runs again at its tip.
+handoff written after a commit made since its last baseline runs makes those
+runs again at its tip; one that adopted its record, with no commit since, passes
+that record on unchanged.
 
 ## 3. Validate context-free (mandatory)
 
@@ -223,23 +235,30 @@ session started from a handoff.
 Its plan, in plan mode, is short where the steps ahead are ones a plan the human
 already approved lists: it cites each step by that plan's file, heading and
 step, names where that plan's approval is recorded, and adds no step text of its
-own. Such a plan owes no Plan-agent pass, the approved plan having had its own;
-the human approves it, by the human's own answer in that session, no parent
-standing in. A step it words itself — a new one, or an approved one changed —
-takes a full plan, with its Plan-agent pass
+own. Such a plan owes no Plan-agent pass, the approved plan having had its own.
+The human approves it, no parent standing in — by the human's own answer in that
+session, or by the human's answer its parent relays. A relayed answer is quoted
+in the plan in the human's exact words, naming the parent session that relays
+it, and the parent logs it in its own plan; relaying is not standing in. A step
+it words itself — a new one, or an approved one changed — takes a full plan,
+with its Plan-agent pass
 ([AGENTS.md § Non-Negotiable Invariants](../../../AGENTS.md#non-negotiable-invariants)).
 
 It adopts its predecessor's baseline, and does not run it again, for a run made
 in the worktree `<wt>` it inherits — the unit project, `tsc`, `check:governance`
-— where all three hold: `git -C '<wt>' rev-parse HEAD` prints the SHA recorded
-beside the run;
-`git -C '<wt>' --no-optional-locks status --porcelain --untracked-files=all`
-prints nothing; and the plan's record of the run
-([§ 2](#2-measured-never-remembered)) is whole, `node --version` and
-`shasum node_modules/.package-lock.json`, run in `<wt>`, printing now what it
-recorded. Where any fails — a tip a commit or a base merge moved, a dirty tree,
-a record missing a part, a changed install — the run is made. An adopted number
-is tagged `[relayed:]`, naming the plan heading and the SHA
+— where all three hold:
+
+- `git -C '<wt>' rev-parse HEAD` prints the SHA recorded beside the run;
+- `git -C '<wt>' --no-optional-locks status --porcelain --untracked-files=all`
+  prints nothing;
+- and the plan's record of the run ([§ 2](#2-measured-never-remembered)) is
+  whole, its recorded status output empty, `node --version` and
+  `shasum node_modules/.package-lock.json`, run in `<wt>`, printing now what it
+  recorded.
+
+Where any fails — a tip a commit or a base merge moved, a dirty tree, a record
+missing a part, a changed install — the run is made. An adopted number is tagged
+`[relayed:]`, naming the plan heading and the SHA
 ([DEV.md § Sourced claims](../../../DEV.md#sourced-claims)), and its record
 stays adoptable while the three hold. What this does not see — ignored build
 output, a flaky or date-dependent test — is the human's accepted risk. The

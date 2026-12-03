@@ -10,26 +10,30 @@ session's `reviewer` and `tdd-worker` spawns too. A spawn carries the
 `CLAUDE.md` and `AGENTS.md` text its session held at launch, refreshed by the
 human's `/compact` for an `AGENTS.md` change. A brief or a review prompt
 therefore does not tell a registered spawn (a `reviewer`, a `tdd-worker`) to
-read this file — except in a session that changed `CLAUDE.md` since it launched,
-or `AGENTS.md` since it launched or the human's last `/compact`, whose spawns
-hold the older text: there the brief or prompt names the working-tree
-`AGENTS.md` to read. In a session working in its own agent worktree `<wt>`
-([§ Git Policy](#git-policy)), whose spawns load the shared tree's copies, the
-trigger is any governance file the branch changed — `AGENTS.md`, a skill, an
-agent definition, `DEV.md` — even where `CLAUDE.md` and `AGENTS.md` are
-unchanged: the brief or prompt names each at `<wt>/<file>` and says that the
-named text binds over the shared tree's copy, loaded at launch or read there.
+read this file, with two exceptions:
+
+- In a session that changed `CLAUDE.md` since it launched, or `AGENTS.md` since
+  it launched or the human's last `/compact`, its spawns hold the older text:
+  there the brief or prompt names the working-tree `AGENTS.md` to read.
+- In a session working in its own agent worktree `<wt>`
+  ([§ Git Policy](#git-policy)), whose spawns load the shared tree's copies, the
+  trigger is any governance file the branch changed — `AGENTS.md`, a skill, an
+  agent definition, `DEV.md` — even where `CLAUDE.md` and `AGENTS.md` are
+  unchanged. The brief or prompt names each at `<wt>/<file>`, and says that the
+  named text binds over the shared tree's copy, loaded at launch or read there.
+
 The other remedies (the human's `/compact`, a fresh session), why only naming
 the file carries a branch's own edit, and how the dispatcher knows which files
 the branch changed are in
 [the `fanout` skill § 3](./.claude/skills/fanout/SKILL.md#3-every-brief-is-a-cold-start).
+
 [`DEV.md`](./DEV.md) is the canonical reference for Fake It, sub-model dispatch
 and linting, read by section on demand. `HUMANS.md` is the human collaborator's
 manual; it contains no agent instructions.
 
 "Orchestrator" here is a _session role_: whichever session is currently fanning
-work out to worker subagents, which any agent can occupy for a small fan-out,
-and unrelated to this codebase's `orchestrate/` product module.
+work out to worker subagents, which any agent can occupy for a small fan-out. It
+is unrelated to this codebase's `orchestrate/` product module.
 
 - [Non-Negotiable Invariants](#non-negotiable-invariants)
 - [Session Start](#session-start)
@@ -58,33 +62,34 @@ encouragement. They cannot be overridden by momentum.
    session. The harness enforces this mechanically for tracked edits; it remains
    policy for every path around the tooling.
 2. **Phase 0 before Phase 1** — work through Phase 0 in the order its path gives
-   — path A for a new module, path B for a delta to existing code, the lite path
-   at `ddd: off`, which writes no README, DOCS or twins — before any Phase 1
-   code
+   before any Phase 1 code
    ([the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)).
-   The pull to skip this under time pressure is real for every agent generation.
-   Do not skip it. **What binds unconditionally is the artifact order**, even
-   where a step's deliverable is a recorded answer rather than a file; which
-   reviews fire is set by the path's review nodes
+   Its paths are path A for a new module, path B for a delta to existing code,
+   and the lite path at `ddd: off`, which writes no README, DOCS or twins. The
+   pull to skip this under time pressure is real for every agent generation. Do
+   not skip it. **What binds unconditionally is the artifact order**, even where
+   a step's deliverable is a recorded answer rather than a file. Which reviews
+   fire is set by the path's review nodes
    ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
    Reading a missing review — or a step that produced no file — as license to
    reorder or drop an artifact inverts this invariant.
 3. **Plan before implementing** — enter plan mode for anything beyond a trivial
-   fix. Exceptions: the user explicitly says "skip plan mode"; and a fan-out
-   wave after a gated Phase 0, whose DAG and brief template the human, or a
-   parent standing in ([§ Two-Tier Autonomy](#two-tier-autonomy)), approved at
-   that gate — the human's rule
-   ([the `fanout` skill § 6](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)).
+   fix. Exceptions:
+   - the user explicitly says "skip plan mode";
+   - a fan-out wave after a gated Phase 0, whose DAG and brief template the
+     human, or a parent standing in ([§ Two-Tier Autonomy](#two-tier-autonomy)),
+     approved at that gate — the human's rule
+     ([the `fanout` skill § 6](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)).
 4. **One increment at a time** — a function with a Phase 0 suite is implemented
    whole against it
-   ([the `one-shot` skill § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster)),
-   and a wave-batch worker holds its wave batch's functions open together, each
+   ([the `one-shot` skill § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster)).
+   A wave-batch worker holds its wave batch's functions open together, each
    through its own gates
-   ([§ The wave batch](./.claude/skills/one-shot/SKILL.md#the-wave-batch)); a
+   ([§ The wave batch](./.claude/skills/one-shot/SKILL.md#the-wave-batch)). A
    change outside Phase 0 completes Red → Green → Refactor → Lint before
    starting the next behavior.
 5. **Atomic commits, announced** — commit autonomously after each passing TDD
-   cycle and after completing Phase 0 artifacts; one behavior or milestone per
+   cycle and after completing Phase 0 artifacts. One behavior or milestone per
    commit, and a function with a Phase 0 suite committed once
    ([the `one-shot` skill § The cluster](./.claude/skills/one-shot/SKILL.md#the-cluster)).
    No per-commit approval prompt — announce each commit as it lands (SHA +
@@ -94,32 +99,36 @@ encouragement. They cannot be overridden by momentum.
    [the `phase-0` skill § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite)
    says. Under orchestrated fan-out
    ([§ Orchestrated delegation](#orchestrated-delegation)) each worker's commits
-   are still announced individually for audit (full SHA + message); the
+   are still announced individually for audit (full SHA + message). The
    orchestrator only orders the ledger per-subtree — presentation, not
    aggregation — and the safe revert unit is the subtree. Message format in
    [the `commit` skill](./.claude/skills/commit/SKILL.md#messages-and-bodies).
 6. **Plans are execution checklists, not references** — every plan document
-   explicitly lists every required workflow step: Phase 0 DDD steps, every
-   review node — with the checklists it adds outside Phase 0 — and the full
-   review, sandbox checkpoints, commit steps, and quality checks. "Follow
-   AGENTS.md" is not a plan step — an assumed-in-context rule is not a
+   explicitly lists every required workflow step:
+   - Phase 0 DDD steps;
+   - every review node — with the checklists it adds outside Phase 0 — and the
+     full review;
+   - sandbox checkpoints, commit steps, and quality checks.
+
+   "Follow AGENTS.md" is not a plan step — an assumed-in-context rule is not a
    substitute for an explicit step written where the work happens. A successor's
    short plan cites the approved plan's steps rather than listing them again —
    the human's rule
    ([the `handoff` skill § Cold-start handoffs](./.claude/skills/handoff/SKILL.md#cold-start-handoffs)).
-   Plans must also include at least one **Mermaid data-flow diagram** (or
-   sequence/state diagram) for any code change crossing modules or layers — a
-   hook's included — or a config change crossing them, such as a CI job that
-   runs the repository's scripts, making the before/after data path visually
-   obvious; a plan whose changes are prose only — documentation or governance
+   For any code change crossing modules or layers — a hook's included — or a
+   config change crossing them, such as a CI job that runs the repository's
+   scripts, plans must also include at least one **Mermaid data-flow diagram**
+   (or sequence/state diagram). It makes the before/after data path visually
+   obvious. A plan whose changes are prose only — documentation or governance
    text — has no data path to show and owes none, the human's rule.
+
 7. **Stop at the emergency brake** — the conditions in
    [§ Emergency Brake](#emergency-brake-and-redirects) stop work immediately and
    surface to the human.
 8. **No confident guessing** — when uncertain, say so and investigate rather
    than confirming assumptions. Quantify certainty on technical claims.
 9. **Read whole files, never split** — when reviewing, auditing, or comparing
-   files, read each file end-to-end yourself; if a file is too long for one
+   files, read each file end-to-end yourself. If a file is too long for one
    pass, paginate deliberately and cover every line. Instruct subagents to do
    the same — never assign one agent lines 1–100 and another lines 100–200.
    Summaries compress away exactly the anomalies an audit is looking for. A
@@ -130,20 +139,20 @@ encouragement. They cannot be overridden by momentum.
     before exiting to request approval, spawn a Plan subagent to design and
     adversarially validate the approach. Never skip it because the design feels
     templated; the independent pass catches honesty, scope, and architecture
-    gaps the implementing agent rationalizes away. Only the human can waive it,
-    and has for a fan-out wave after a gated Phase 0 (invariant 3) and for a
-    successor's short plan that words no step of its own, which the human
-    approves, no parent standing in
+    gaps the implementing agent rationalizes away. Only the human can waive it.
+    The human has waived it for a fan-out wave after a gated Phase 0 (invariant
+    3), and for a successor's short plan that words no step of its own, which
+    the human approves, no parent standing in
     ([the `handoff` skill § Cold-start handoffs](./.claude/skills/handoff/SKILL.md#cold-start-handoffs)).
 11. **Invoke the machinery by name** — adversarial reviews run on the registered
     `reviewer`, at the review nodes and the full review
-    ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
-    broad fan-out reads go to Explore subagents. Do not substitute in-context
+    ([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
+    Broad fan-out reads go to Explore subagents. Do not substitute in-context
     self-review for either. Current-generation agents under-reach for subagents
     by default; this line is the counterweight.
 12. **Validate every handoff with a context-free agent** — before handing off at
     any increment-cluster or phase boundary (and before any deliberate
-    cold-start), spawn a fresh subagent with NO session context, give it the
+    cold-start), spawn a fresh subagent with NO session context. Give it the
     RESUMPTION POINT plus the launch/handoff prompt, and have it report whether
     it could orient and execute the next step and exactly where it would
     stumble. It is one round, the human's rule: apply its must-fix findings
@@ -155,10 +164,11 @@ encouragement. They cannot be overridden by momentum.
     not skip it.** Only the human waives it. (Full protocol:
     [the `handoff` skill § 3](./.claude/skills/handoff/SKILL.md#3-validate-context-free-mandatory).)
 13. **Every repo-state claim in a plan, a handoff or a review report carries its
-    source** — the human's scope; a module's docs, the governance documents, a
-    commit body and chat owe no tags — a statement about what a file says, what
-    a command outputs, what was ruled, or what a subagent found is never made
-    bare. It carries `[measured: <command run this session>]`,
+    source** — the human's scope. A module's docs, the governance documents, a
+    commit body and chat owe no tags. In a plan, a handoff or a review report, a
+    statement about what a file says, what a command outputs, what was ruled, or
+    what a subagent found is never made bare. It carries
+    `[measured: <command run this session>]`,
     `[read: <file> § <heading> — "<quoted words>"]`, or
     `[relayed: <who said it>]`. **This fires regardless of felt certainty** — it
     exists for the confident repetition of something read once, relayed, or
@@ -216,9 +226,9 @@ checks it runs and the review it gets:
   ([`adversarial-review` § Before a review spawns](./.claude/skills/adversarial-review/SKILL.md#before-a-review-spawns))
   — for a function's code, the cluster's steps 3 to 8; `check:security-trigger`
   on every commit. Review: the Phase-0 node
-  ([`phase-0` § What the review checks at Phase 0](./.claude/skills/phase-0/SKILL.md#what-the-review-checks-at-phase-0)),
-  each slice's on paths A and B, and the cluster's step 9 — one merged review
-  for a path-B change of 50 source lines or fewer
+  ([`phase-0` § What the review checks at Phase 0](./.claude/skills/phase-0/SKILL.md#what-the-review-checks-at-phase-0))
+  and the cluster's step 9. A path-B change of 50 source lines or fewer gets one
+  merged review
   ([`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
 - **Change existing code, or reshape a module, contract or region.** The same —
   path B, or the lite path at `ddd: off`.
@@ -232,7 +242,7 @@ checks it runs and the review it gets:
   fresh, with the checklists its change owes
   ([`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes));
   a config-only commit gets this review alone.
-- **Edit docs, governance or prose.** Keep the document current and true; read
+- **Edit docs, governance or prose.** Keep the document current and true. Read
   first
   [the `lossless-editing` skill § Scope](./.claude/skills/lossless-editing/SKILL.md#scope),
   and
@@ -277,10 +287,12 @@ checks it runs and the review it gets:
 | pick a model, or name a downgrade            | [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch)                                                                                                                                                                                                                                                                                                                                             |
 | decide what kind of work a unit is           | [§ Work routing](#work-routing) below, and [DEV.md § Work routing and ceremony](./DEV.md#work-routing-and-ceremony)                                                                                                                                                                                                                                                                                    |
 
-Two testing rules have no other home: in-file helpers are tested **through the
-public export**, never directly — helper-level tests would re-couple what the
-within-file extraction freedom decouples; and tests import from `vitest`
-explicitly, never through globals.
+Two testing rules have no other home:
+
+- in-file helpers are tested **through the public export**, never directly —
+  helper-level tests would re-couple what the within-file extraction freedom
+  decouples;
+- tests import from `vitest` explicitly, never through globals.
 
 ## Two-Tier Autonomy
 
@@ -288,78 +300,96 @@ The refactor boundary is mechanical, not judgment:
 
 - **Intra-file** changes (internal phases of a single function, helper
   extraction within the file): autonomous.
-- **Inter-file** changes require a user check-in if ANY trigger fires: a file is
-  added to or removed from the data flow; a file's input/output shape changes; a
-  phase annotation changes (throws / pure / async); in a module that owes no
-  DOCS, a call from one of its files into another or into a nested module
-  ([the `phase-0` skill § 0.3](./.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)).
+- **Inter-file** changes require a user check-in if ANY trigger fires:
+  - a file is added to or removed from the data flow;
+  - a file's input/output shape changes;
+  - a phase annotation changes (throws / pure / async);
+  - in a module that owes no DOCS, a call from one of its files into another or
+    into a nested module
+    ([the `phase-0` skill § 0.3](./.claude/skills/phase-0/SKILL.md#03-the-types-the-docsmd-sketch-and-the-tests)).
+
   Extracting a helper to a new domain-related file IS a trigger; extracting to a
   domain-agnostic utility (freeze, merge, clone — invisible in data-flow
   diagrams) is NOT. Nor is a function grown into a folder of its own, as long as
   its entry keeps its signature
   ([the `one-shot` skill § Growth](./.claude/skills/one-shot/SKILL.md#growth)).
-- A `DOCS.md`, where one is owed, is an architectural contract; updating it, or
+
+- A `DOCS.md`, where one is owed, is an architectural contract. Updating it, or
   whether one is owed, requires user approval — but for an edit that makes it
   true to its code, where a parent stands in (below).
 
 The same shape applies to **conversational decision points**: pick reasonable
 defaults on naming, formatting, and mechanical choices — note them rather than
-asking — and reserve questions for scope changes, architecture, and destructive
+asking. Reserve questions for scope changes, architecture, and destructive
 actions. Edit boundaries and decision points are the two tiers of one autonomy
 rule: small and reversible → proceed and note; structural or irreversible →
 check in.
 
-**A question to the human waits for the answer** — the human's rule. Where a
-reading or an ambiguity of the agent's own — a wording, a grouping, a split, an
-ambiguity the lite path's one-shot or a slice finds
+**A question to the human waits for the answer** — the human's rule. Its order
+below applies where a reading or an ambiguity of the agent's own is put to the
+human. It may be a wording, a grouping, a split, or an ambiguity that the lite
+path's one-shot or a mid-build delta that fires no gate finds
 ([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot),
-[§ Slices](./.claude/skills/phase-0/SKILL.md#slices)) — is put to the human, a
-main session, or a started session with an urgent question, first goes on with
-the work that does not depend on it; then puts it with AskUserQuestion, its
-context and recommendation in the message before the call; and holds the part
-that does depend on it until the human answers — nothing proceeds on a
-recommendation by default, but where a rule states what silence takes: a dial's
-default, the twin ask's and the larger version's, and, on paths A and B, a
-reading the one-shot answers with its recommended answer, which the human gate
-asks again, but for a reading that could reverse the work, answered before the
-node's review round
-([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)).
+[§ Path B](./.claude/skills/phase-0/SKILL.md#path-b--a-delta-phase-0)). A main
+session, or a started session with an urgent question, handles it in this order:
+
+1. it first goes on with the work that does not depend on it;
+2. then puts it with AskUserQuestion, its context and recommendation in the
+   message before the call;
+3. and holds the part that does depend on it until the human answers.
+
+Nothing proceeds on a recommendation by default, but where a rule states what
+silence takes:
+
+- a dial's default;
+- the twin ask's and the larger version's;
+- on paths A and B, a reading the one-shot answers with its recommended answer,
+  which the human gate asks again — but for a reading that could reverse the
+  work, answered before the node's review round
+  ([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)).
+
 A later answer that differs from what the work assumed is a change to the work,
 made as its kind owes. A session started by another session sends a question
 that is not urgent, with its recommendation, to that session, which sends the
 human one digest at a time, and waits the same. Nothing else defaults: every
 gate, FLAG, PAUSE, check-in, confirmation and escalation a rule sends to the
-human — among them a Phase-0 human gate, a contract change, a new dependency, a
-change touching governance, a push, the emergency brake and whatever guards
-against lost work — waits for the human as its rule gives, but for the three
-gates a parent stands in at, below.
+human waits for the human as its rule gives, but for the three gates a parent
+stands in at, below. Among those a rule sends to the human are a Phase-0 human
+gate, a contract change, a new dependency, a change touching governance, a push,
+the emergency brake and whatever guards against lost work.
 
 **A parent stands in for the human at three gates** — the human's rule, on
 unless the human switches it off. A session that started others — their parent —
-approves, for those sessions only: a plan, once its Plan-agent pass ran and its
-must-fixes are applied; a Phase-0 human gate, on its review's PROCEED or a
-CONSIDER resolved, with no reading of the one-shot's left unanswered — a gate
-that carries one goes to the human, through the parent's digest; a DOCS or type
-edit that makes a contract true to its code. Nothing else: a push, an amend or
-any history rewrite, a new dependency, a governance edit, deleting or abandoning
-work, an uncleared PAUSE, the emergency brake, a scope change, the dials, the
-twin ask, a `🔍 human` observation, every waiver and every harness permission
-prompt stay the human's. The parent logs each approval it gives, quoting this
-rule, in its own plan and the started session's; the started session acts only
-on that logged approval, never on its own `ExitPlanMode` result, which stays the
-harness's, and every harness prompt is answered by the human alone. A parent may
-relay the human's answer to a successor's short plan, quoted in the human's
-exact words and logged in both plans; relaying is not standing in
+approves, for those sessions only:
+
+- a plan, once its Plan-agent pass ran and its must-fixes are applied;
+- a Phase-0 human gate, on its review's PROCEED or a CONSIDER resolved, with no
+  reading of the one-shot's left unanswered — a gate that carries one goes to
+  the human, through the parent's digest;
+- a DOCS or type edit that makes a contract true to its code.
+
+Nothing else: a push, an amend or any history rewrite, a new dependency, a
+governance edit, deleting or abandoning work and an uncleared PAUSE stay the
+human's. So do the emergency brake, a scope change, the dials, the twin ask, a
+`🔍 human` observation, every waiver and every harness permission prompt. The
+parent logs each approval it gives, quoting this rule, in its own plan and the
+started session's. The started session acts only on that logged approval, never
+on its own `ExitPlanMode` result, which stays the harness's. Every harness
+prompt is answered by the human alone. A parent may relay the human's answer to
+a successor's short plan, quoted in the human's exact words and logged in both
+plans; relaying is not standing in
 ([the `handoff` skill § Cold-start handoffs](./.claude/skills/handoff/SKILL.md#cold-start-handoffs)).
 Where a rule elsewhere says the human approves one of these three, a parent
-standing in satisfies it. The human's "delegation off", in any session, switches
-it off — said in a session another started, that session tells its parent at
-once, a report beside the three below; the parent records it, tells its
-sessions, each telling any it started, and sends those gates to the human — and
-"delegation on" switches it back. A session started by another reports to it
-only on MERGED, on BLOCKED, or with a question for the human — a gate its parent
-stands in at, a successor's start and its answer to the parent's own question
-count as one — and keeps its progress in its own plan.
+standing in satisfies it.
+
+The human's "delegation off", in any session, switches it off. Said in a session
+another started, that session tells its parent at once, a report beside the
+three below. The parent records it, tells its sessions, each telling any it
+started, and sends those gates to the human. "Delegation on" switches it back. A
+session started by another reports to it only on MERGED, on BLOCKED, or with a
+question for the human. A gate its parent stands in at, a successor's start and
+its answer to the parent's own question count as one. It keeps its progress in
+its own plan.
 
 ## Plan Constraints
 
@@ -383,37 +413,43 @@ count as one — and keeps its progress in its own plan.
 **Default workflow: each session commits on its own branch, in its own
 worktree.** Frequent atomic commits on that branch provide rollback points, and
 the branch reaches its base through the merge gate below, so agents work without
-the human merging each branch. A session that writes in the repository makes one
-agent worktree before its first edit — `npm run worktree:make -- <branch>`, run
-from the top level of the shared tree (the working checkout the session launched
-in), on a new branch from the shared tree's own branch, never from `origin` —
-and works in it, `<wt>` being the path make printed, under
+the human merging each branch.
+
+A session that writes in the repository makes one agent worktree before its
+first edit, and works in it. It runs `npm run worktree:make -- <branch>` from
+the top level of the shared tree (the working checkout the session launched in),
+on a new branch from the shared tree's own branch, never from `origin`. `<wt>`
+is the path make printed, worked in under
 [DEV.md § Shared-worktree git mechanics](./DEV.md#shared-worktree-git-mechanics)'s
 translation rule: git through `git -C '<wt>'`, npm and node in
 `(cd '<wt>' || exit 1; …)`. One worktree per session, never per worker: its
 spawns — workers, reviewers, validators — work in that same worktree, and never
-make, remove or merge a worktree or a branch, nor delete one; the session does.
+make, remove or merge a worktree or a branch, nor delete one. The session does.
 Agents create branches only through make, or where the human explicitly
 instructs a branch in the current conversation. No session commits on `main`, so
 an agent's commits reach `main` only through the merge gate's
-`git merge --no-ff`, the merge gate the session itself runs; the human's own
+`git merge --no-ff`, the merge gate the session itself runs. The human's own
 commits and merges on `main` are by hand. The governance guard is the backstop:
 it denies a `git commit` in this repository on `main`
 ([.claude/hooks/README.md § Roster — the governance-guard](./.claude/hooks/README.md#roster--the-governance-guard),
 item 11). A session the human's launch prompt places on the shared tree's branch
 is no exception: it makes its worktree before its first edit — the human's rule.
-Two things stop or bound worktree work: make's notice that the shared tree's
-`.claude/settings.local.json` lacks the governance exclude stops the session,
-which removes what it made (`npm run worktree:remove -- <branch>`, then
-`git branch -d <branch>`) and goes to the human
-([scripts/README.md § Agent worktrees](./scripts/README.md#agent-worktrees));
-and a file-tool edit to a governance file under `<wt>` asks the human, as the
-stated limits of scripts/README.md § Agent worktrees give — an agent edits one
-only on the human's instruction in the current conversation, as anywhere
-([§ Orchestrated delegation](#orchestrated-delegation), the governance surface).
+Two things stop or bound worktree work:
+
+- make's notice that the shared tree's `.claude/settings.local.json` lacks the
+  governance exclude stops the session, which removes what it made
+  (`npm run worktree:remove -- <branch>`, then `git branch -d <branch>`) and
+  goes to the human
+  ([scripts/README.md § Agent worktrees](./scripts/README.md#agent-worktrees));
+- a file-tool edit to a governance file under `<wt>` asks the human, as the
+  stated limits of scripts/README.md § Agent worktrees give. An agent edits one
+  only on the human's instruction in the current conversation, as anywhere
+  ([§ Orchestrated delegation](#orchestrated-delegation), the governance
+  surface).
+
 A handoff written mid-branch names `<wt>`, the branch, the base and the base tip
-make printed; its successor runs no make and inherits the merge and the cleanup
-— one started with the app's `start_session` gets `use_worktree: false`, so the
+make printed. Its successor runs no make and inherits the merge and the cleanup.
+One started with the app's `start_session` gets `use_worktree: false`, so the
 app makes no second worktree, and a brief naming `<wt>`
 ([the `handoff` skill § 4](./.claude/skills/handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off)).
 
@@ -423,10 +459,10 @@ app makes no second worktree, and a brief naming `<wt>`
    base merge: `git -C '<wt>' merge --no-ff 'refs/heads/<base>'`, only while
    `<wt>` is clean, at a wave boundary. On a conflict the session resolves only
    the paths whose resolution it can name in one sentence each (the `one-shot`
-   FIX test), stages them by explicit path (`git -C '<wt>' add -- <paths>`),
+   FIX test). It stages them by explicit path (`git -C '<wt>' add -- <paths>`),
    runs the static checks over them, and concludes with
-   `git -C '<wt>' merge --continue` in the form the human's hook passes — until
-   the hook passes it, it is denied and the session aborts; otherwise — a
+   `git -C '<wt>' merge --continue` in the form the human's hook passes. Until
+   the hook passes it, it is denied and the session aborts. Otherwise — a
    resolution it cannot name, a governance file it was not instructed to edit, a
    peer's contract — `git -C '<wt>' merge --abort`, and the human. Never
    `git commit -i`.
@@ -436,7 +472,7 @@ app makes no second worktree, and a brief naming `<wt>`
 3. **The review of the merged state**: the merging session's full review, its
    SHA list empty or not, reading the merged state as
    [the `adversarial-review` skill § The full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review)
-   gives; its points resolved as
+   gives. Its points are resolved as
    [that skill's § Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules)
    gives, then step 2 again; a base that moved again, step 1 again.
 4. **The merge gate**, in the shared tree, one invocation:
@@ -456,7 +492,7 @@ app makes no second worktree, and a brief naming `<wt>`
   `git grep`, `git symbolic-ref HEAD` (the one-argument read form),
   `git merge-base --is-ancestor`
 - Additive: `git add <specific-files>`, `git commit -m "..." -- <your paths>`
-  (new commits only), `git fetch` (without `--prune`); the two merges of
+  (new commits only), `git fetch` (without `--prune`). The two merges of
   **Merging and cleanup** — the base into one's own branch and one's own branch
   into its base, each `git merge --no-ff` — with `git merge --abort` where those
   steps give it
@@ -466,26 +502,30 @@ app makes no second worktree, and a brief naming `<wt>`
 - Cleanup of one's own merged branch: `npm run worktree:remove -- <branch>` and
   `git branch -d <branch>`
 - Abandoning one's own worktree and branch, unmerged or dirty — the session's,
-  never a spawn's, with no spawn running: first report the tip,
+  never a spawn's, with no spawn running. First report the tip,
   `git rev-parse 'refs/heads/<own>'`, so the human can restore it with
   `git branch <own> <sha>`, and paste
   `git -C '<wt>' --no-optional-locks status --porcelain --untracked-files=all`,
   whose paths, with the worktree's ignored files, the removal deletes beyond
-  recovery; then, from the shared tree, where make locked it
+  recovery. Then, from the shared tree, where make locked it
   ([scripts/README.md § Agent worktrees](./scripts/README.md#agent-worktrees)),
   `git worktree unlock .worktrees/<own>`, then
   `git worktree remove [--force] .worktrees/<own>` and `git branch -D <own>`.
   **One's own** worktree and branch are the ones make printed for this session,
   or its handoff names — never one found, or one with a similar name
 - Deleting one's own work — files the session's own unit created or is working
-  on, a worker's within the paths its brief names: a committed file whose
-  working copy matches HEAD with `git rm <explicit file paths>` — never
-  `-f`/`--force`, a glob or a whole-tree pathspec, a modified one committed
-  first — and the commit naming the removed paths after `--` but leaving them
-  out of `git add` and prettier; an untracked file under its own agent worktree
-  with `python3 ~/.claude/bin/clean-artifacts.py <paths>`, which moves it to the
-  Trash; a newly staged one unstaged with `git rm --cached <path>`, then as an
-  untracked one. Never a peer's file, a file a reroll left (the human's, as
+  on, a worker's within the paths its brief names:
+  - a committed file whose working copy matches HEAD with
+    `git rm <explicit file paths>` — never `-f`/`--force`, a glob or a
+    whole-tree pathspec, a modified one committed first — and the commit naming
+    the removed paths after `--` but leaving them out of `git add` and prettier;
+  - an untracked file under its own agent worktree with
+    `python3 ~/.claude/bin/clean-artifacts.py <paths>`, which moves it to the
+    Trash;
+  - a newly staged one unstaged with `git rm --cached <path>`, then as an
+    untracked one.
+
+  Never a peer's file, a file a reroll left (the human's, as
   [the `one-shot` skill § Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll)
   gives), an untracked or newly staged file in the shared tree (the human's), or
   history. "Own" is policy: no hook tells a session's file, worktree or branch
@@ -507,45 +547,32 @@ app makes no second worktree, and a brief naming `<wt>`
   instruction for a specific unstage
 - Publishing: `git push` (any form, including `--force`, `--force-with-lease`,
   `--tags`, `--delete`)
-- Destroying work: `git checkout [<commit>] [--] <path>` / `git restore <file>`,
-  `git clean -f`, `git rm -f`/`--force`, `git branch -D` (or `-d` with
-  `--force`/`-f`) and `git branch -d` on any branch but one's own as the Allowed
-  list gives, and `-r` on any (a remote branch: policy only, the hooks pass
-  `-r`), `git worktree remove` of any worktree but one's own as the Allowed list
-  gives — a merged, clean one only through the remove command —
-  `git worktree unlock` of any but one's own make lock (policy only, the hooks
-  pass it), `git tag -d`, `git fetch --prune` (deletes local remote-tracking
-  refs); another session's worktree or branch is never touched. Two exceptions.
-  First, a reroll's new worker — a `tdd-worker` whose brief carries a non-empty
-  attempt digest — resets the function's own paths its brief names to the last
-  commit by writing each file's `git show HEAD:<path>` content back with its
-  edit tool, as
-  [the `one-shot` skill § Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll)
-  gives, never by a git command or a shell redirect; the attempt it discards is
-  uncommitted by design, and the cases of its added tests survive in the digest.
-  A second: an agent may revert its own uncommitted edits — the hunks its own
-  edit-tool calls wrote in this session, whose text it still holds and
-  `git diff HEAD -- <path>` still lists, each edited back to the text it
-  replaced, hunk by hunk, with its edit tool only: never a file's HEAD content
-  or any whole copy written back, never a git command, a shell redirect or
-  another shell command, and never a hunk a subagent, a peer or an earlier
-  session wrote, or one something it read names as its own. A hunk whose text it
-  no longer finds goes to the human; a file it created it deletes as the Allowed
-  list's "Deleting one's own work" gives, and beyond that the human does; a hunk
-  it staged is edited back the same way and its path staged again; and a
-  `tdd-worker` reverts its own edits, and deletes a file it created, only inside
-  a FIX — trying a different approach is a REROLL, its attempt left in place
-  ([the `one-shot` skill § Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll)).
-  This is the human's accepted risk that a peer's hunks in the same file go with
-  them, since in a shared tree its own edits cannot be told from a peer's file
-  by file. Every other restore stays forbidden, by any means.
-- Shared-index hazards, denied by the governance-guard: `git stash` (any form,
-  `list` included), index sweeps (`git add -A`/`--all`/`-u`/`--update`, `.` or
-  `:/`), `git commit -i`/`--include`, `git merge --no-commit`, hook bypasses
-  (`git commit --no-verify`/`-n`, `git merge --no-verify`, setting `HUSKY` or
-  `SKIP_GOVERNANCE_HOOKS`, changing `core.hooksPath`), and a pathspec commit no
-  opener precedes in the same command — the git hooks judge only your commit's
-  own blobs and write nothing, so commit and merge through them
+- Destroying work:
+  - `git checkout [<commit>] [--] <path>` / `git restore <file>`,
+    `git clean -f`, `git rm -f`/`--force`;
+  - `git branch -D` (or `-d` with `--force`/`-f`) and `git branch -d` on any
+    branch but one's own as the Allowed list gives, and `-r` on any (a remote
+    branch: policy only, the hooks pass `-r`);
+  - `git worktree remove` of any worktree but one's own as the Allowed list
+    gives — a merged, clean one only through the remove command;
+  - `git worktree unlock` of any but one's own make lock (policy only, the hooks
+    pass it);
+  - `git tag -d`, `git fetch --prune` (deletes local remote-tracking refs).
+
+  Another session's worktree or branch is never touched. Two exceptions, in the
+  table below this list.
+
+- Shared-index hazards, denied by the governance-guard:
+  - `git stash` (any form, `list` included);
+  - index sweeps (`git add -A`/`--all`/`-u`/`--update`, `.` or `:/`);
+  - `git commit -i`/`--include`, `git merge --no-commit`;
+  - hook bypasses (`git commit --no-verify`/`-n`, `git merge --no-verify`,
+    setting `HUSKY` or `SKIP_GOVERNANCE_HOOKS`, changing `core.hooksPath`);
+  - a pathspec commit no opener precedes in the same command.
+
+  The git hooks judge only your commit's own blobs and write nothing, so commit
+  and merge through them
+
 - Undoing history: `git revert`, `git cherry-pick` — these are additive, but the
   agent does not unilaterally undo or replay history; prompt the human
 - Merging: `git merge` but the two merges of **Merging and cleanup** — beyond
@@ -553,6 +580,20 @@ app makes no second worktree, and a brief naming `<wt>`
   conflicted merge concluded other than by `git merge --continue` as step 1
   gives it
 - `--no-gpg-sign` unless the user explicitly requests it
+
+**The two exceptions to Destroying work:**
+
+|                | First: a reroll's reset                                                                                                                                                          | Second: reverting one's own edits                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Who            | a reroll's new worker — a `tdd-worker` whose brief carries a non-empty attempt digest                                                                                            | an agent                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| What           | resets the function's own paths its brief names to the last commit                                                                                                               | may revert its own uncommitted edits — the hunks its own edit-tool calls wrote in this session, whose text it still holds and `git diff HEAD -- <path>` still lists                                                                                                                                                                                                                                                                                                                                        |
+| How            | by writing each file's `git show HEAD:<path>` content back with its edit tool, as [the `one-shot` skill § Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll) gives | each edited back to the text it replaced, hunk by hunk, with its edit tool only                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Never          | by a git command or a shell redirect                                                                                                                                             | a file's HEAD content or any whole copy written back; a git command, a shell redirect or another shell command; a hunk a subagent, a peer or an earlier session wrote, or one something it read names as its own                                                                                                                                                                                                                                                                                           |
+| Limits and why | the attempt it discards is uncommitted by design, and the cases of its added tests survive in the digest                                                                         | a hunk whose text it no longer finds goes to the human; a file it created it deletes as the Allowed list's "Deleting one's own work" gives, and beyond that the human does; a hunk it staged is edited back the same way and its path staged again; a `tdd-worker` reverts its own edits, and deletes a file it created, only inside a FIX — trying a different approach is a REROLL, its attempt left in place ([the `one-shot` skill § Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll)) |
+
+The second exception is the human's accepted risk that a peer's hunks in the
+same file go with them, since in a shared tree its own edits cannot be told from
+a peer's file by file. Every other restore stays forbidden, by any means.
 
 **Rule of thumb**: if undoing the command would require a force-push or a reflog
 rescue, it is destructive — never run it, but for abandoning one's own worktree
@@ -627,10 +668,10 @@ immeasurable trust loss.
 
 ## Safety Guardrails
 
-These bind a session working without plan mode and a fresh reviewer — a tool
-outside Claude Code (Cursor, Copilot, a CLI agent with no registered subagents),
-or a session the human has told to skip plan mode — the human's rule. In a
-planned session, plan mode and the review nodes do their job
+These bind a session working without plan mode and a fresh reviewer — the
+human's rule. Such a session is a tool outside Claude Code (Cursor, Copilot, a
+CLI agent with no registered subagents), or a session the human has told to skip
+plan mode. In a planned session, plan mode and the review nodes do their job
 ([§ Emergency Brake](#emergency-brake-and-redirects)).
 
 Such an agent must actively protect the codebase — especially from its own worst
@@ -698,7 +739,7 @@ they are exactly what the workflow is for. They route through plan mode and
 incremental breakdown (invariants 3, 6, 10) rather than proceeding on momentum.
 
 When something breaks: stop. You may revert your own uncommitted edits as
-[§ Git Policy](#git-policy)'s second exception gives; any other restore of the
+[§ Git Policy](#git-policy)'s second exception gives. Any other restore of the
 last known working state is a human action under the git policy, but for its
 first exception, the reroll's reset — prompt the user about any other restore.
 When stuck, say "I'm stuck" — asking beats shipping broken code. Never edit a
@@ -741,11 +782,11 @@ The human may override to synchronous.
 - **A worker** is a fresh `tdd-worker` subagent owning one function and its
   Phase 0 suite — at `batch: wave`, the human's dial, each function of a wave
   batch of up to four
-  ([the `fanout` skill § 1](./.claude/skills/fanout/SKILL.md#1-decompose-from-the-type-defined-dag))
-  — running
+  ([the `fanout` skill § 1](./.claude/skills/fanout/SKILL.md#1-decompose-from-the-type-defined-dag)).
+  It runs
   [the `one-shot` skill's cluster](./.claude/skills/one-shot/SKILL.md#the-cluster)
-  and committing green — every gate, never split mid-cluster: a function's
-  cluster stays with one worker, and a REROLL restarts it. Parallelize only
+  and commits green — every gate, never split mid-cluster: a function's cluster
+  stays with one worker, and a REROLL restarts it. Parallelize only
   committed-and-covered subtrees that pass the guard, bottom-up
   ([§ Dependency-order coverage](./.claude/skills/conventions/testing.md#dependency-order-coverage)).
   Each worker is a mini cold-start
@@ -772,15 +813,19 @@ Gates are unchanged; the win is a permanently lean, coherent orchestrator — no
 throughput.
 
 **Registered instruments** (discoverable by name; each contract lives in its own
-file): the `tdd-worker` subagent (`.claude/agents/tdd-worker.md`) is the worker
-contract above, launched by `subagent_type` — its contract binds only when an
-orchestrator launches it by name; the `reviewer` subagent
-(`.claude/agents/reviewer.md`) runs every review an agent spawns; the
-`harness-probe` subagent measures the live subagent harness at harness/model
-upgrades; the `fanout` skill builds worker briefs around measured baselines
-(`scripts/repo-facts.mjs` output pasted, never retyped); the `handoff` skill
-builds and context-free-validates resumption points, ending in the human's
-last-mile instructions.
+file):
+
+- the `tdd-worker` subagent (`.claude/agents/tdd-worker.md`) is the worker
+  contract above, launched by `subagent_type` — its contract binds only when an
+  orchestrator launches it by name;
+- the `reviewer` subagent (`.claude/agents/reviewer.md`) runs every review an
+  agent spawns;
+- the `harness-probe` subagent measures the live subagent harness at
+  harness/model upgrades;
+- the `fanout` skill builds worker briefs around measured baselines
+  (`scripts/repo-facts.mjs` output pasted, never retyped);
+- the `handoff` skill builds and context-free-validates resumption points,
+  ending in the human's last-mile instructions.
 
 **Governance surface (invariant):** `CLAUDE.md`, `.claude/agents/*.md`,
 `.claude/skills/**`, `.claude/hooks/**`, `.claude/settings.json`, `DEV.md` and
@@ -798,22 +843,27 @@ in flight, reviewers read the working copy, not the baseline.
   answer when asked for one is no until it is. **This leaves ordinary fan-out
   untouched**: that stays your default, on your judgment, with the human
   overriding to synchronous. Five things are unmeasured, and the block is what
-  keeps them from being discovered in production: whether a script can set its
-  workers' agent type to `tdd-worker` at all — without that, nothing carries the
-  pathspec commit form into a shared index
-  ([the `commit` skill](./.claude/skills/commit/SKILL.md#shared-worktree-commit-form));
-  whether a script can deliver the brief `tdd-worker` requires, measured
-  foreign-debt baselines included, or every worker reports BLOCKED on arrival;
-  whether a script can spawn step 9's `reviewer` for a worker and resume the
-  worker with its verdict mid-script; whether pathspec commits and the
-  `index.lock` retry hold at a script's concurrency, having been sized for
-  hand-launched waves; and whether per-agent worktree isolation is usable at all
-  under [§ Git Policy](#git-policy)'s one worktree per session, its workers
-  sharing it. **`harness-probe` measures none of these** — closing the block
-  needs it _extended_, and the first script-driven launch is itself that probe:
-  no real work, human opt-in, scoped to measuring what a hand-launched session
-  cannot reach. Nothing mechanical enforces this; the guard hooks match command
-  shapes, not spawn modes.
+  keeps them from being discovered in production:
+  1. whether a script can set its workers' agent type to `tdd-worker` at all —
+     without that, nothing carries the pathspec commit form into a shared index
+     ([the `commit` skill](./.claude/skills/commit/SKILL.md#shared-worktree-commit-form));
+  2. whether a script can deliver the brief `tdd-worker` requires, measured
+     foreign-debt baselines included, or every worker reports BLOCKED on
+     arrival;
+  3. whether a script can spawn step 9's `reviewer` for a worker and resume the
+     worker with its verdict mid-script;
+  4. whether pathspec commits and the `index.lock` retry hold at a script's
+     concurrency, having been sized for hand-launched waves;
+  5. and whether per-agent worktree isolation is usable at all under
+     [§ Git Policy](#git-policy)'s one worktree per session, its workers sharing
+     it.
+
+  **`harness-probe` measures none of these** — closing the block needs it
+  _extended_, and the first script-driven launch is itself that probe: no real
+  work, human opt-in, scoped to measuring what a hand-launched session cannot
+  reach. Nothing mechanical enforces this; the guard hooks match command shapes,
+  not spawn modes.
+
 - **No agent-side lightening.** No piece of work is classified "mechanical" by
   its implementer to skip or thin its reviews: in practice the catch
   distribution is flat across mechanical-looking and novel increments, and
@@ -830,11 +880,11 @@ Each review runs at a node of
 [the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)
 — on the registered `reviewer`, on the `review` dial's model — with the
 checklist the node names and that checklist's inputs
-([`.claude/agents/reviewer.md` § Per review](./.claude/agents/reviewer.md#per-review));
-every session ends with the security review at the `security` dial's level and
+([`.claude/agents/reviewer.md` § Per review](./.claude/agents/reviewer.md#per-review)).
+Every session ends with the security review at the `security` dial's level and
 then
 [the full review](./.claude/skills/adversarial-review/SKILL.md#the-full-review),
-the last review over the session's SHA list; every commit runs the per-commit
+the last review over the session's SHA list. Every commit runs the per-commit
 security trigger, and a branch is called ready to push only after
 [the coverage check](./.claude/skills/adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push).
 When you dispatch a security review, read its
@@ -843,8 +893,8 @@ When you dispatch a security review, read its
 and
 [§ Fixes and record](./.claude/skills/adversarial-review/SKILL.md#fixes-and-record)
 yourself
-([the skill's § Security review](./.claude/skills/adversarial-review/SKILL.md#security-review));
-when you dispatch a review node, read
+([the skill's § Security review](./.claude/skills/adversarial-review/SKILL.md#security-review)).
+When you dispatch a review node, read
 [its § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)
 and the checklist the node names, with the focus areas or the skill section it
 cites.
@@ -901,19 +951,21 @@ Project-specific requirements:
   Propose it only where the answers earn it, and give them when you do. This
   weighs what you add; it never lowers a dial or skips a review or step the
   rules already owe ([§ Execution mechanics](#execution-mechanics), "No
-  agent-side lightening"), and a reviewer's point is not weighed this way: it is
+  agent-side lightening"). A reviewer's point is not weighed this way: it is
   resolved now — fixed, or its proposed fix applied or declined — as
   [the `adversarial-review` skill's Resolution Rules](./.claude/skills/adversarial-review/SKILL.md#resolution-rules)
   give — the general rule.
 - **Lean toward automated checks and your own autonomy, the human opting in**
-  (the human's heuristic: you tend to yak shave and nitpick): pass a validation
-  to an automated check wherever one can carry it, spend tokens only where they
-  buy accuracy, and go on without waiting wherever a check or a recorded
-  observation will do — the human keeps control through what they opt into: the
-  dials, a `🔍 human` mark, the checkpoints they name. Like the two questions,
-  it weighs what you add and how you ask; it never lowers a dial or skips a
-  review, step or human answer the rules owe
-  ([§ Execution mechanics](#execution-mechanics), "No agent-side lightening").
+  (the human's heuristic: you tend to yak shave and nitpick):
+  - pass a validation to an automated check wherever one can carry it;
+  - spend tokens only where they buy accuracy;
+  - go on without waiting wherever a check or a recorded observation will do.
+
+  The human keeps control through what they opt into: the dials, a `🔍 human`
+  mark, the checkpoints they name. Like the two questions, it weighs what you
+  add and how you ask; it never lowers a dial or skips a review, step or human
+  answer the rules owe ([§ Execution mechanics](#execution-mechanics), "No
+  agent-side lightening").
 
 ---
 
@@ -925,7 +977,7 @@ and **how heavily is it reviewed** — and they are answered in
 dials. Every commit records the human's dials, an unset one at its default, in
 the form
 [the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)
-gives; at Phase 0 you ask for each dial not set, and for `twin-doc` — **the twin
+gives. At Phase 0 you ask for each dial not set, and for `twin-doc` — **the twin
 ask** —
 ([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot),
 [§ 0.2](./.claude/skills/phase-0/SKILL.md#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed)).

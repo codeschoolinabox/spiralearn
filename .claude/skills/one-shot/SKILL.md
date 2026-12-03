@@ -17,13 +17,13 @@ existing contract — follows
 
 ## Who runs it
 
-The orchestrator never one-shots: it spawns one fresh `tdd-worker` per function
-— at `batch: wave`, one per wave batch (§ The wave batch) —, serially only along
-type edges and along any coupling [the `fanout` skill](../fanout/SKILL.md)'s
-sweep cannot clear, after the human approves the plan — its DAG of slices and
-the template of the worker briefs
-([`phase-0` § Slices](../phase-0/SKILL.md#slices)). Each brief carries the
-function's Phase 0 artifacts as
+The orchestrator never one-shots: it spawns one fresh `tdd-worker` per function,
+or at `batch: wave` one per wave batch (§ The wave batch). It spawns them
+serially only along type edges and along any coupling
+[the `fanout` skill](../fanout/SKILL.md)'s sweep cannot clear. It spawns none
+before the human approves the plan: its DAG and the template of the worker
+briefs ([`phase-0` § Path A](../phase-0/SKILL.md#path-a--a-new-module), step 2).
+Each brief carries the function's Phase 0 artifacts as
 [the `fanout` skill § 3](../fanout/SKILL.md#3-every-brief-is-a-cold-start)
 scopes them — the README's and DOCS' sections it touches, each whole, and a twin
 section its JSDoc cites, the types, its own and its callees' stubs, its callees'
@@ -87,20 +87,20 @@ any other value is the human's to set.
 8. **Stryker on the function's own file, where step 8 is owed** — at
    `tests: full`, for a function in the scope
    [`phase-0` § Test files and opt-outs at Phase 0](../phase-0/SKILL.md#test-files-and-opt-outs-at-phase-0)
-   names, whose stub, as Phase 0 committed it — its slice or the lite one-shot —
-   carries no `@remarks No Stryker: <reason>.`: every surviving or uncovered
-   mutant is killed by a test, except a mutant shown equivalent, named with its
-   reason. A worker never writes that opt-out; where Stryker exits non-zero
-   before mutating while step 4 is green, the worker reports a FLAG, which the
-   orchestrator routes to a path-B delta whose slice — or, at `ddd: off`, a lite
-   Phase 0 — either writes the opt-out or fixes what stops Stryker. Where the
-   function has a v8 ignore pair (step 5), Stryker also runs its browser test,
-   un-skipped for that run only, so the pair's mutants are killed there; until a
-   command for that run exists, the worker writes none, un-skips no browser test
-   and edits no Stryker or vitest config: it reports a FLAG naming the pair in
-   place of rerolling (§ What runs today).
+   names. It is not owed where the stub, as Phase 0 committed it in its one-shot
+   or a delta's, carries a `@remarks No Stryker: <reason>.` opt-out. Every
+   surviving or uncovered mutant is killed by a test, except a mutant shown
+   equivalent, named with its reason. A worker never writes that opt-out. Where
+   Stryker exits non-zero before mutating while step 4 is green, the worker
+   reports a FLAG. The orchestrator routes it to a path-B delta, or at
+   `ddd: off` a lite Phase 0, that either writes the opt-out or fixes what stops
+   Stryker. Where the function has a v8 ignore pair (step 5), Stryker also runs
+   its browser test, un-skipped for that run only, so the pair's mutants are
+   killed there; until a command for that run exists, the worker writes none,
+   un-skips no browser test and edits no Stryker or vitest config: it reports a
+   FLAG naming the pair in place of rerolling (§ What runs today).
 9. **The review.** For a small path-B change this is its one merged review, over
-   the delta's and slices' SHAs too
+   the delta's SHAs too
    ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).
    First the worker runs
    [checklist 4](../adversarial-review/checklists.md#4-code) on its own work —
@@ -332,16 +332,18 @@ wave batch each function's line follows it.
   the output verbatim in its plan's ledger with the commands that re-run it, and
   resumes the worker with it; an output that does not match the expected
   observation is a failure like any other, and the change is observed again
-  after its fix. It puts the change to the human first — with its dev server's
-  port, where there is one — the function waiting for an explicit confirmation,
-  only where the plan the human approves marks the function, its slice or its
-  wave `🔍 human`, or where it cannot name the observation to expect, cannot
-  take the action or observe its result, or cannot tell whether the output
-  matches, or where the change is one the worker found, not the plan's. Every
-  recorded observation, and any only a human eye can judge — layout, motion,
-  feel — goes to the human at the checkpoints the plan names, at the latest in
-  the session's last message to the human; a defect found there is fixed in a
-  commit of its own.
+  after its fix. It puts the change to the human first, with its dev server's
+  port where there is one, only in these cases, the function waiting for an
+  explicit confirmation:
+  - the plan the human approves marks the function or its wave `🔍 human`;
+  - it cannot name the observation to expect, cannot take the action or observe
+    its result, or cannot tell whether the output matches;
+  - the change is one the worker found, not the plan's.
+
+  Every recorded observation, and any only a human eye can judge — layout,
+  motion, feel — goes to the human at the checkpoints the plan names, at the
+  latest in the session's last message to the human; a defect found there is
+  fixed in a commit of its own.
 
 DONE | BLOCKED | FLAG are the only reports, and any change to the types or the
 DOCS sketch, or to whether one is owed, needs the human's approval.

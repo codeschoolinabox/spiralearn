@@ -280,7 +280,7 @@ fan-out already gives every worker a fresh context — this rule governs the
 orchestrator's own lifetime.
 
 **Continue through the work the approved plan covers** — the human's rule. A
-session carries that work through its deltas, slices and increments: none of
+session carries that work through its deltas, waves and increments: none of
 those boundaries calls a handoff, and neither does the end of the work by
 itself. Before the work ends, a session hands off only where a test below fires,
 or where it observes a slip — a lesson repeated, a ruling dropped, a step
@@ -296,7 +296,7 @@ on a token count ("No size bound", below).
 - a phase boundary coincides with a human gate — where a test below fires, the
   human is already paying attention there, so a handoff costs them least: prefer
   these points. A Phase-0 gate alone calls none: the session that wrote the
-  Phase 0 runs its slices, on trial
+  Phase 0 runs its workers, on trial
   ([the `phase-0` skill § Path A](../phase-0/SKILL.md#path-a--a-new-module),
   step 7).
 
@@ -306,8 +306,10 @@ on a token count ("No size bound", below).
   list, surfacing mid-execution, goes to a fresh session unconditionally: the
   author of the current shape is structurally anchored to it, and design wants
   the widest, cleanest attention — the same bias-correction the reviews apply to
-  code. A delta or increment the approved plan lists is not this test's — the
-  human's rule.
+  code. A delta or increment the approved plan lists is not this test's, nor is
+  a mid-build delta that fires no gate
+  ([the `phase-0` skill § Path B](../phase-0/SKILL.md#path-b--a-delta-phase-0),
+  step 6) — the human's rule.
 - **Two-to-three absorbed reconciliations → hand off at the next gate.** Held
   rulings accumulate linearly; reliability does not.
 - **A learned lesson repeats as an error → hand off at the next clean

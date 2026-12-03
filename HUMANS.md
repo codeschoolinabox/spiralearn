@@ -1001,8 +1001,12 @@ entered by its own door: SL-R347 "Yes, and say so in the rule (Recommended)". A
 SL-R348 and SL-R349, each "Confirm as written (Recommended)". A property-test
 file states one claim per property and one property per `it`
 ([testing.md](./.claude/skills/conventions/testing.md#one-test-file-per-test-type)):
-SL-R350 "Confirm as written (Recommended)". Yours: convention findings surface
-in reviews.
+SL-R350 "Confirm as written (Recommended)". A test that reads the repository
+through git sits in a `<name>.git.test.ts`, an environment split like a browser
+test, since Stryker's sandbox lacks `.git`
+([testing.md](./.claude/skills/conventions/testing.md#one-test-file-per-test-type)):
+SL-R371 "Add the sentence (Recommended)". Yours: convention findings surface in
+reviews.
 
 ### phase-0
 
@@ -1138,10 +1142,13 @@ S4b-R494 "REROLL it (Recommended)". The rest of
 written — its order, reports, commits, PAUSE, helpers, cross-calls and the
 `context:` digest line — and a context hand-off does not count toward the
 tripwire's five rerolls: S4b-R496 "As written; hand-off not counted
-(Recommended)". The rest of the cluster stands as written — a Stryker run that
-exits before mutating while step 4 is green is a FLAG; the reroll's reset keeps
-its path guards; a browser-only branch carries a v8 ignore pair; no step builds:
-GR-R12 "Rule all as written (Recommended)".
+(Recommended)". Step 4 runs a function's git test file and step 8 does not count
+it, since Stryker's sandbox has no `.git`
+([§ What runs today](./.claude/skills/one-shot/SKILL.md#what-runs-today)):
+SL-R373 "Add both sentences (Recommended)". The rest of the cluster stands as
+written — a Stryker run that exits before mutating while step 4 is green is a
+FLAG; the reroll's reset keeps its path guards; a browser-only branch carries a
+v8 ignore pair; no step builds: GR-R12 "Rule all as written (Recommended)".
 
 ### fanout
 

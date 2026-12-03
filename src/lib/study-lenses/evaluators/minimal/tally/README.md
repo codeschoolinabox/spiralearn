@@ -81,6 +81,7 @@ events arrive shown, and `fail` is on the wrapped handle as it is here.
 tally/
   README.md             this file
   index.ts              the evaluator object
+  catalogs/             its names, in English
   types/                its handle and its result
 ```
 

@@ -20,9 +20,9 @@ import type { BuildInput, EmbodimentModule } from '../types.js';
  * the module's guard must reject. `isBuilt` is the brand's guard, handed in
  * because a factory imports only contracts; `freezeExceptions` are the
  * objects the module holds but does not own, where the freeze stops.
- * `evaluators` are the evaluators the module may offer, by id, with
+ * `evaluators` are the evaluators the module lists, by id, with
  * whether each one's handle streams and the names of the members its handle
- * adds beside the kind's own — empty for a module that offers none.
+ * adds beside the kind's own — empty for a module that lists none.
  * `accepted` names, for each input, the evaluators whose evaluation its
  * embodiment must carry. `project`
  * is the function that projects a canonical span through a text map, handed
@@ -31,6 +31,14 @@ import type { BuildInput, EmbodimentModule } from '../types.js';
  * evaluator's applicability throws: for each, the embodiment carries no
  * evaluation of it and lists a fault, and every other input's embodiment
  * lists none — empty where the module offers no such evaluator.
+ *
+ * Rows the suite is to hold, once its body is written, against the module's
+ * own declarations: `names` has one
+ * entry for each folder of `id`, and each listed evaluator's `names` one for
+ * each folder of its id; the ids in `evaluators` here are exactly the ids the
+ * module lists; every carried evaluation and every fault names a listed
+ * evaluator; a carried evaluation's `nm` is its listed entry's; each names
+ * entry's label and description are in its English catalog.
  */
 type EmbodimentModuleCases = {
 	readonly directory: URL;

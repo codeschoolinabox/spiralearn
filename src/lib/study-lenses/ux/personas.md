@@ -275,8 +275,8 @@ what it then lists.
 - **Translating this package's own words in any order.** The orchestrator's
   frame, an embodiment module's phase labels, stage-cause framings and level
   reports — or its language's, where several modules word them alike — a
-  machine's event labels, a lens's text: each is a catalog with its own owner,
-  and none waits for the others.
+  machine's event labels, each folder's names, a lens's text. Each is a catalog
+  with its own owner, and none waits for the others.
 
 ## Who this instrument is not for
 

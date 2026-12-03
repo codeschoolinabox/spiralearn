@@ -46,8 +46,10 @@ documents itself.
 ```text
 evaluators/<language>/
   README.md         the language: what it is here, what it has, what it lacks
+  names.ts          the language's names on this axis — the label and the description a learner reads
+  catalogs/         the catalogs that word them
   types/            its own types — its program type
-  <evaluator>/      one of its evaluators, with the notional machine it emits — optional, a directory each
+  <evaluator>/      one of its evaluators, with its names and the notional machine it emits — optional, a directory each
   lib/              its private helpers — optional
 ```
 

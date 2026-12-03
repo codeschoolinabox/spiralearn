@@ -48,8 +48,9 @@ observed with learners.
   collaborating and developing; different notations afford different thinking
   too.
 - A notation and a machine can be paired in more than one way, for different
-  learners and purposes. The pairing is the developers': a learner switches
-  among the pairings made available and assembles none.
+  learners and purposes. Here a notation is paired with an evaluator, which
+  emits that machine where it emits one. The pairing is the developers': a
+  learner switches among the pairings made available and assembles none.
 - Keeping the linguistic representation apart from the model of computation
   supports learning design that adapts and progresses.
 
@@ -409,8 +410,8 @@ From base to top:
 1. Progress modelling (system-wide learner state) — LMS-owned
 2. Lenses & defaults — this package's lens kit
 3. Path generation — an automatic recommender's territory
-4. Manual recommendations (the lens a host opens the session on, and the host's
-   layers of lens configuration)
+4. Manual recommendations (the module, any evaluator beside it, and the lens a
+   host opens the session on, and the host's layers of lens configuration)
 5. Manually crafted paths — curricular scope, not snippet scope
 6. Monitored learning — LMS-owned
 

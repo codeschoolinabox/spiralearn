@@ -28,7 +28,7 @@ evaluators/
 
 ## The kind contract
 
-An evaluator is an importable object with four members:
+An evaluator is an importable object with these members:
 
 ```ts
 type Evaluator<
@@ -37,6 +37,7 @@ type Evaluator<
 	THandle extends ExecutionBase<unknown> = ExecutionBase<unknown>,
 > = {
 	readonly id: EvaluatorId;
+	readonly names: ReadonlyArray<FolderNames>;
 	readonly nm: NotionalMachineId | null;
 	readonly applicability: (program: TProgram) => boolean;
 	readonly main: (
@@ -55,6 +56,15 @@ type Evaluator<
   id. No test holds an id to its path yet: the evaluator conformance suite,
   written with the execution handle's move to the package's `lib/`, is where
   that check belongs.
+- **names** — what a learner reads for each folder of that path, in path order:
+  a label and a one-sentence description, each with the catalogs that word it
+  ([message](../message/README.md)). The last entry is the evaluator's own
+  folder's; a folder above it declares its entry once, and the evaluators
+  beneath it read that one. An embodiment module that lists the evaluator copies
+  its names into its list, which is where the orchestrator reads them: it
+  imports no evaluator. They are worded in the UI's human language. No test
+  holds the count to the id yet, as none holds the id to its path. The
+  embodiment conformance suite is to hold it for each evaluator a module lists.
 - **nm** — the id of the [notional machine](../nm/README.md) whose events its
   runs produce, or `null` for an evaluator whose runs produce no machine's
   events, and whose handle then only settles. It says nothing of how a machine's
@@ -258,7 +268,7 @@ The package glossary owns the shared meanings; these entries add the mechanics
 this kind owns, and resolve its homonyms.
 
 - **evaluator** — one strategy object satisfying the kind contract:
-  `{ id, nm, applicability, main }`.
+  `{ id, names, nm, applicability, main }`.
 - **evaluator id** — the id an evaluator declares: the path of its directory
   under `evaluators/`, its folders joined by `:`.
 - **the kind** — this shared contract. Distinct from the `kind` discriminant an

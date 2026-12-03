@@ -29,12 +29,18 @@ a message whose id frames it: the framing is translated, the machine's words are
 quoted.
 
 A **catalog** maps message ids to template text in one human language. Whoever
-owns the ids owns the catalogs: an embodiment module the labels of the phases it
-alone declares, its stage-cause framings and its levels' reports, and a
-programming language what several of its modules word alike; a notional machine
-its event labels; a lens its own text; the orchestrator its interface and
-guides. An owner's catalogs are enumerable by human language, so that what a
-session can be shown in is a question the catalogs answer.
+owns the ids owns the catalogs:
+
+- an embodiment module owns the labels of the phases it alone declares, its
+  stage-cause framings and its levels' reports;
+- a programming language owns what several of its modules word alike;
+- a folder that is a step of a module's or an evaluator's id owns its names;
+- a notional machine owns its event labels;
+- a lens owns its own text;
+- the orchestrator owns its interface and guides.
+
+An owner's catalogs are enumerable by human language, so that what a session can
+be shown in is a question the catalogs answer.
 
 A template marks a slot as `{name}`, `name` a key of the message's `slots`; a
 slot a template names and its message lacks, or the reverse, is a breach its
@@ -73,6 +79,13 @@ the lens. Either way a lens receives resolved messages and translates nothing
 but its own text. The function that resolves is a member of the package's
 `lib/`; this kind states only the shapes it takes and returns.
 
+One kind of message is about no program, and is resolved in neither place. A
+folder's **names** — the label and the description of one folder of a module's
+or an evaluator's id — name a choice a learner makes in the selector. The
+orchestrator words them, in the human language of its own frame, as it words a
+lens's label. They travel unresolved, each with the catalogs that word it, on
+the member that declares them.
+
 ## Glossary — the kind's terms
 
 - **message** — a message id and its slots: learner copy before it is worded.
@@ -86,12 +99,16 @@ but its own text. The function that resolves is a member of the package's
 - **resolving** — wording a message through its catalog, the pack and the text
   map.
 - **learner copy** — any text a learner reads about a program; always a message.
+- **names** (a folder's) — the label and the one-sentence description a learner
+  reads for one folder of a module's or an evaluator's id, with the catalogs
+  that word them.
 
 ## Navigation
 
 - Parent: [`../README.md`](../README.md).
 - [`types.ts`](./types.ts) — `MessageId`, `Slot`, `Message`, `ResolvedSlot`,
-  `ResolvedMessage`, `Catalog`.
+  `ResolvedMessage`, `Catalog`, `FolderNames`.
 - Carried by: [`../embodiments/`](../embodiments/README.md) (phase labels, stage
-  causes), [`../levels/`](../levels/README.md) (report entries),
+  causes, a module's names), [`../evaluators/`](../evaluators/README.md) (an
+  evaluator's names), [`../levels/`](../levels/README.md) (report entries),
   [`../nm/`](../nm/README.md) (event labels).

@@ -79,7 +79,8 @@ export type ResolvedMessage = {
  * Whoever owns the ids owns the catalogs: an embodiment module the labels of
  * the phases it alone declares, its stage-cause framings and its levels'
  * reports, and a programming language what several of its modules word alike;
- * a notional machine its event labels; a lens and the orchestrator their own
+ * a notional machine its event labels; a folder that is a step of a module's
+ * or an evaluator's id its names; a lens and the orchestrator their own
  * text. An owner's
  * catalogs are enumerable by human language. The English catalog is complete;
  * a message another catalog lacks is shown from the English one.
@@ -87,4 +88,23 @@ export type ResolvedMessage = {
 export type Catalog = {
 	readonly hl: HumanLanguageId;
 	readonly messages: Readonly<Record<MessageId, string>>;
+};
+
+/**
+ * What a learner reads for one folder of an embodiment module's or an
+ * evaluator's id: a label, one sentence of description, and the catalogs that
+ * word the two.
+ *
+ * @remarks
+ * The folder owns both messages and their catalogs, one per human language,
+ * the English one complete. Neither message has a slot that names a place.
+ * Both are worded in the human language of the orchestrator's own frame, by
+ * the orchestrator, never in a build: they name a choice a learner
+ * makes, and say nothing about one program. A label carries no machine
+ * vocabulary; the description says what choosing this folder's member shows.
+ */
+export type FolderNames = {
+	readonly label: Message;
+	readonly description: Message;
+	readonly catalogs: ReadonlyArray<Catalog>;
 };

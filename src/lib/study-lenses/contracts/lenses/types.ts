@@ -12,6 +12,7 @@
  */
 
 import type { Embodiment, ModuleId } from '../embodiments/types.js';
+import type { EvaluatorId } from '../evaluators/types.js';
 import type { Catalog, Message } from '../message/types.js';
 import type { NotionalMachineId } from '../nm/types.js';
 import type { Pack, TranslationsRoot } from '../pack/types.js';
@@ -57,12 +58,18 @@ export type LensConfig = Readonly<Record<string, SerializableValue>>;
 export type Raise = (embodiment: Embodiment) => void;
 
 /**
- * What a lens is told at mount — exactly six things, and nothing afterwards.
+ * What a lens is told at mount, and nothing afterwards.
  *
  * @remarks
  * `ui` is the human language of the orchestrator's own frame, which a lens
  * may follow or not for its own text. `embodiment` and `config` arrive
- * frozen; a lens never mutates either. `config` here is the RESOLVED record —
+ * frozen; a lens never mutates either. `evaluator` is the id of the evaluator
+ * picked beside the module — by the learner, or at open by the host or as the
+ * module's default — and names an evaluation `embodiment`
+ * carries; it is `null` where the embodiment carries none of the picked one.
+ * It says what the learner asked for, never that this lens can drive that
+ * evaluator: a lens runs the picked evaluation, copes, or runs another the
+ * embodiment carries. `config` here is the RESOLVED record —
  * the output of the lens's `config` factory (same word, two roles: the lens
  * object's member is the factory, this parameter is its result). `packs` are
  * the packs the orchestrator fetched for the lens: one for each module the
@@ -81,6 +88,7 @@ export type Raise = (embodiment: Embodiment) => void;
 export type LensParameters = {
 	readonly ui: HumanLanguageId;
 	readonly embodiment: Embodiment;
+	readonly evaluator: EvaluatorId | null;
 	readonly config: LensConfig;
 	readonly packs: ReadonlyArray<Pack>;
 	readonly translationsRoot: TranslationsRoot;
@@ -118,8 +126,10 @@ export type Mount = (
  * @remarks
  * Totality: `mount` may assume this lens's applicability held over the
  * embodiment it is given; mounting it otherwise is a consumer bug. For this
- * kind, refusal-as-data is realized at the gate — a lens that cannot serve
- * is never offered, so `mount` carries no refusal arm.
+ * kind, refusal-as-data is realized before mount — a lens whose gate rejects
+ * the embodiment, or whose `reads` and `draws` do not fit the picked entry of
+ * the `pl` slot — a pairing, or a module alone — is never offered — so
+ * `mount` carries no refusal arm.
  *
  * The members are readonly function properties, never methods.
  */
@@ -150,7 +160,9 @@ export type Lens = {
 	/**
 	 * The notional machines this lens draws, by id; empty for a lens that
 	 * draws none. A lens that reads modules of two languages names each
-	 * machine it draws once.
+	 * machine it draws once. A lens that draws machines is listed only for a
+	 * pairing whose evaluator emits one of them; the ids are compared as plain
+	 * strings.
 	 */
 	readonly draws: ReadonlyArray<NotionalMachineId>;
 	/**

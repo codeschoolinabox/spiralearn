@@ -77,6 +77,7 @@ whose written positions differ from its canonical ones.
 ledger/
   README.md             this file
   index.ts              the evaluator object
+  catalogs/             its names, in English
   types/                its handle and its result
 ```
 

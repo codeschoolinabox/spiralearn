@@ -13,6 +13,7 @@
  * construction seams.
  */
 
+import type { FolderNames } from '../message/types.js';
 import type { NotionalMachineId } from '../nm/types.js';
 
 /**
@@ -125,7 +126,10 @@ export type PendingInteraction<TRequest = unknown, TAnswer = unknown> = {
 /**
  * The kind envelope. The object itself is an evaluator's identity: its
  * language's embodiment module imports it directly, to offer it; `id` is the
- * path of its directory, as {@link EvaluatorId} says; `nm` names the
+ * path of its directory, as {@link EvaluatorId} says; `names` holds what a
+ * learner reads for each folder of that path, in path order — one entry per
+ * folder, the last its own, each folder's declared once and read by the
+ * members beneath it; `nm` names the
  * notional machine whose events it emits, or is `null` for an evaluator that emits none and only settles; `applicability`
  * is pure and
  * synchronous over the same program value `main` serves, and never runs the
@@ -151,6 +155,7 @@ export type Evaluator<
 	THandle extends ExecutionBase<unknown> = ExecutionBase<unknown>,
 > = {
 	readonly id: EvaluatorId;
+	readonly names: ReadonlyArray<FolderNames>;
 	readonly nm: NotionalMachineId | null;
 	readonly applicability: (program: TProgram) => boolean;
 	readonly main: (

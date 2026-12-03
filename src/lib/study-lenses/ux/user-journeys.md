@@ -342,10 +342,12 @@ through that model. They walk the model's terms rather than keep a clock.
 
 ### Journey 8 — an author curates a snippet
 
-An educator embeds a program on their site. They hand the study environment: the
-snippet — its source in the human language they wrote it in, its `extension`,
-its `hl`, a title; a lens to open on, one that runs (run first); per-lens
-configuration; a level to start with, at the default **warn** posture.
+An educator embeds a program on their site. They hand the study environment the
+snippet: its source in the human language they wrote it in, its `extension`, its
+`hl`, a title. With it they hand a lens to open on, one that runs (run first);
+where they care which, the module that reads the snippet and an evaluator beside
+it; per-lens configuration; and a level to start with, at the default **warn**
+posture.
 
 ```mermaid
 sequenceDiagram
@@ -486,8 +488,8 @@ the cause is true and useless: the text is not JavaScript.
 
 **0:10 — they change the programming language.** The same source is loaded again
 as a Python program. The lifecycle is Python's now — other phases, other labels
-— the list of lenses is the lenses that support Python, and the lens is mounted
-afresh.
+— the list of lenses is the lenses that read Python's module and apply to the
+program, and the lens is mounted afresh.
 
 **0:30 — they pick the wrong one on the way.** A slip in the list, and their
 Python is loaded as Scheme: errors again, a third lifecycle. Nothing was lost —
@@ -527,9 +529,10 @@ asked, and nothing marks it as an achievement.
 
 **0:20 — they go looking for the machine.** They choose a lens that steps the
 program and set it to show every event, where a year ago they would have drowned
-in them. Then, where that lens offers it, they take another machine, one an
-evaluation of the program names, because the one they had did not show the step
-they are curious about.
+in them. Then they take another machine, one an evaluation of the program names,
+because the one they had did not show the step they are curious about. They take
+it in the row, where each evaluator the program carries is an entry of its own,
+paired with the module, or inside that lens, where it offers one.
 
 **1:00 — they put the support back.** A construct they have never met. They take
 a small level again for ten minutes and nothing about the instrument treats that
@@ -611,8 +614,10 @@ watched under, and how many of that machine's events are shown.
 and **trace**.
 
 **What this journey asks of an arrangement:** that which machine a run is
-watched under and how many of its events are shown are two separate choices,
-each the learner's where the lens offers it, and neither drawn as a rank.
+watched under and how many of its events are shown are two separate choices, and
+neither drawn as a rank. The first is the learner's in the row, as a pairing,
+and inside a lens that offers it; the second inside the lens, where it offers
+it.
 
 ### Journey D — a script against a module
 
@@ -673,10 +678,11 @@ program again.
 
 Journey 8's author, with these terms in hand: "this exercise — blocks, in
 French, run only." (The package has no blocks notation, as in Journey A.) A
-notation, a human language, a lens with its settings — the model and the grain
-among them, where it offers them — and where it helps a level: nameable choices,
-each a default the learner may change. The educator is the one reader who needs
-the terms before the experience, to write the start and the words around it.
+notation with an evaluator, and so, where it emits one, a model; a human
+language; a lens with its settings — the grain among them, where it offers it —
+and where it helps a level: nameable choices, each a default the learner may
+change. The educator is the one reader who needs the terms before the
+experience, to write the start and the words around it.
 
 **Introduces:** no term of its own: the educator needs the terms of Journeys A
 to G before the learner meets them.

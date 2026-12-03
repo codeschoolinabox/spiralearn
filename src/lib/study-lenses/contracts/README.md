@@ -64,17 +64,18 @@ it.
   and the kind's machine twin
   ([`machine-twin.md`](./evaluators/machine-twin.md)).
 - [`embodiments/`](./embodiments/README.md) — the embodiment kind: what every
-  module publishes (an id, its language, the extensions it reads, phase specs, a
-  builder that never throws and never rejects, a guard) and what every consumer
-  may rely on — the build input, the embodiment, and the join contract every
-  language is held to; its data twin
-  ([`data-model.md`](./embodiments/data-model.md)).
+  module publishes — an id, its names, its language, the extensions it reads,
+  the evaluators it lists, phase specs, a builder that never throws and never
+  rejects, a guard. And what every consumer may rely on: the build input, the
+  embodiment, and the join contract every language is held to. Its data twin is
+  [`data-model.md`](./embodiments/data-model.md).
 - [`levels/`](./levels/README.md) — the level contract: a curated slice of a
   language packaged as data and a pure judgement, consulted and never in charge;
   the three answers and the unworded report.
 - [`lenses/`](./lenses/README.md) — the lens kind: one pedagogical view of the
-  embodiment, a mount function offered where its applicability holds; the
-  totality rule (the gate is the refusal) and the rules every lens obeys.
+  embodiment, a mount function listed by what it reads and draws and offered
+  where its applicability holds; the totality rule (refusal before mount) and
+  the rules every lens obeys.
 
 ## The rule between contracts and languages
 

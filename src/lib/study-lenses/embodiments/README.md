@@ -67,13 +67,14 @@ documents itself.
 ```text
 embodiments/<language>/
   README.md         the language's folder on this axis: its modules and what they share
+  names.ts          the language's names on this axis — the label and the description a learner reads
   types/            the language's snippet type — the fields it adds to a snippet — optional
-  catalogs/         its message catalogs — what several of its embodiment modules word alike — optional
+  catalogs/         its message catalogs — its names, and what several of its embodiment modules word alike
   <module>/         one module — named for the first extension it reads, or a test-only module's own name; its id is <language>:<module>
     README.md       the module: its lifecycle, what it builds, its guard
-    index.ts        the embodiment module (default export)
+    index.ts        the embodiment module (default export) — its own names and the evaluators it lists among its declarations
     types/          its own types — its facts
-    catalogs/       its message catalogs — the labels of the phases it alone declares, its stage causes' framings, its levels' reports — optional
+    catalogs/       its message catalogs — its names, the labels of the phases it alone declares, its stage causes' framings, its levels' reports
     levels/         the language levels that judge what it builds, each a subset of this notation — optional
     lib/            its private helpers — optional
 ```

@@ -31,6 +31,7 @@ machine's own tests build the events its document tabulates.
 total/
   README.md             this file
   index.ts              the evaluator object
+  catalogs/             its names, in English
   notional-machine.md   the running-total machine: its events and its state
   running-total/        the machine's module — its types, its functions, its catalogs
 ```

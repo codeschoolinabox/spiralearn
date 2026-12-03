@@ -39,18 +39,22 @@ word's place. Canonicalizing and totalling never fail.
   is its one stage key, present for every program, the empty one included.
 - **features** — `number` where the program has any number, then `negative`
   where one is below zero; empty for the empty program.
-- **evaluations** — it offers two of the language's three evaluators, and
-  carries one for each whose applicability accepted the program:
+- **evaluations** — it lists two of the language's three evaluators,
+  [`tally`](../../../evaluators/minimal/tally/README.md) first, its default,
+  then [`total`](../../../evaluators/minimal/total/README.md). It offers both,
+  and carries one for each whose applicability accepted the program. It carries
   [`total`](../../../evaluators/minimal/total/README.md) for every program,
-  barred or not, since its applicability accepts them all; and
+  barred or not, since its applicability accepts them all. It carries
   [`tally`](../../../evaluators/minimal/tally/README.md) where every word is a
-  number — not where it rejects, and not where its applicability throws, in
-  which case the build settles all the same and the embodiment's evaluator
-  faults name `minimal:tally` with the error's message. It does not offer
-  [`ledger`](../../../evaluators/minimal/ledger/README.md), so no embodiment it
-  builds carries an evaluation of it. Each stands beside an initial state whose
-  running sum is zero. A run of `tally` is wrapped so that its events, delivered
-  and in its result, arrive shown and its `fail` is carried through.
+  number — not where it rejects, and not where its applicability throws. In that
+  last case the build settles all the same, and the embodiment's evaluator
+  faults name `minimal:tally` with the error's message. So a program with a word
+  that is not a number carries `total` and not the module's default. It does not
+  list [`ledger`](../../../evaluators/minimal/ledger/README.md), so no
+  embodiment it builds carries an evaluation of it. Each stands beside an
+  initial state whose running sum is zero. A run of `tally` is wrapped so that
+  its events, delivered and in its result, arrive shown and its `fail` is
+  carried through.
 - **the rest of the envelope** as the contract states it: the snippet and the
   module id, `minimal:minimal`, the canonical source and the identity map, the
   three phases with their labels resolved, the pack and the posture as handed,
@@ -69,10 +73,11 @@ or `null`, and no other member — and rejects everything else, the `bare` and
 ## What sits beside it
 
 - [`types/`](./types/) — its facts' type.
-- [`catalogs/`](./catalogs/) — the labels of the `numbers` and `total` phases,
-  the reading stage's framing and its level's label and report, in English. The
-  `text` phase's labels are the language's, in [`../catalogs/`](../catalogs/),
-  since the `bare` and `commas` modules declare that phase too.
+- [`catalogs/`](./catalogs/) — its names, the labels of the `numbers` and
+  `total` phases, the reading stage's framing and its level's label and report,
+  in English. The `text` phase's labels are the language's, in
+  [`../catalogs/`](../catalogs/), since the `bare` and `commas` modules declare
+  that phase too.
 - [`levels/`](./levels/README.md) — the levels that judge what this module
   builds.
 

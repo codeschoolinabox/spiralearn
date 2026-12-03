@@ -109,7 +109,10 @@ moves state holds its own, made by the machine's functions from this one.
 evaluations are closures; they do not serialize, and a structured clone of an
 embodiment is not an embodiment — it has lost its evaluations and its brand.
 What crosses a boundary is always the ground: a snippet into history, a snippet
-and a module id through the public door, a program value into an evaluator.
+and a module id through the public door, a program value into an evaluator. The
+evaluator a learner picks beside a module is no ground: it changes no build. It
+is session state, an id that history stores and the door may be handed beside
+the ground.
 
 A resolved message on an embodiment — a phase's label, a cause's framing — is
 text in one human language, fixed at build. It is not a live binding to a

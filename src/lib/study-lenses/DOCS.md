@@ -17,16 +17,18 @@ orchestrator's. This document constrains only the package-level shape.
 
 1. **Open** (sync, never throws) — the public door reads the host's starting
    choices once. Each the package can judge by itself — the lens, the snippet's
-   extension, the embodiment module, the level — is checked against what is
-   supported, and one that is not is replaced by the nearest that is, the
-   replacement reported in the lifecycle display. Whether the opening lens
-   applies to the program can be known only once Build has made the embodiment,
-   a human language only once Fetch has read the indexes, and a program's
-   coverage only once Build has listed its features; which phase replaces or
-   reports any of these is the orchestrator's to state. Input: the host's props.
-   Output: a session's starting state — a snippet, a UI HL, a chosen level or
-   none, the untranslated posture, a lens, an embodiment module, the host's
-   configuration layers, a translations root.
+   extension, the embodiment module, an evaluator against that module's list,
+   the level — is checked against what is supported. One that is not is replaced
+   by the nearest that is, the replacement reported in the lifecycle display.
+   Whether the opening lens applies to the program, and whether the program
+   carries the named evaluator, can be known only once Build has made the
+   embodiment. A human language can be known only once Fetch has read the
+   indexes, and a program's coverage only once Build has listed its features.
+   Which phase replaces or reports any of these is the orchestrator's to state.
+   Input: the host's props. Output: a session's starting state — a snippet, a UI
+   HL, a chosen level or none, the untranslated posture, a lens, an embodiment
+   module, an evaluator or the module's default, the host's configuration
+   layers, a translations root.
 
 2. **Fetch** (async, graceful) — the orchestrator reads the indexes that fill
    the selector row, and, before each build it runs, the pack the building
@@ -57,30 +59,34 @@ orchestrator's. This document constrains only the package-level shape.
    level's verdict with its report — session state, never part of the
    embodiment.
 
-5. **Mount** (mechanical) — the selector lists are filled: human languages each
-   with the share of the program it covers, programming languages by the packs
-   that exist or by having nothing to translate, lenses by the notations they
-   read and by their applicability to the active embodiment. The lifecycle
-   display is drawn from the embodiment and the verdict, in the code HL, inside
-   a frame in the UI HL. The lens is mounted with the UI HL, the embodiment, its
-   resolved configuration, the packs fetched for it, the translations root and
-   the callback it raises through. Where the session is configured to block on a
-   level's "no" and the verdict is one, the study is held back until the code
-   conforms or the learner lifts the block. Input: the embodiment + the
-   verdict + the session's choices + the resolved configuration + the packs
-   fetched for the lens + the translations root. Output: the rendered session.
+5. **Mount** (mechanical) — the selector lists are filled. Human languages are
+   listed each with the share of the program it covers, and programming
+   languages by the packs that exist or by having nothing to translate. Pairings
+   are listed by the evaluations the active embodiment carries, and its module
+   alone where it carries none. Lenses are listed by the notations they read,
+   the machines they draw and their applicability to the active embodiment. The
+   lifecycle display is drawn from the embodiment and the verdict, in the code
+   HL, inside a frame in the UI HL. The lens is mounted with the UI HL, the
+   embodiment, the picked evaluator's id or none, its resolved configuration,
+   the packs fetched for it, the translations root and the callback it raises
+   through. Where the session is configured to block on a level's "no" and the
+   verdict is one, the study is held back until the code conforms or the learner
+   lifts the block. Input: the embodiment + the verdict + the session's
+   choices + the resolved configuration + the packs fetched for the lens + the
+   translations root. Output: the rendered session.
 
 6. **Interact** (async at the edges) — the learner and the mounted lens move the
    session, each re-entering its own phase. A raise is adopted and re-enters
    Judge, the selector lists and the display, the lens left mounted. An `hl` or
    `pl` change, a change of the untranslated posture, a history step and a
    selected snippet make a snippet or a build input and re-enter Fetch and Build
-   through the one load path, and the lens is mounted afresh. A change of lens
-   or of the UI HL re-enters Mount, after Fetch has the packs that lens
-   translates into, and rebuilds nothing; a change of level re-enters Judge and
-   the display, rebuilds nothing and remounts nothing. A lens runs an evaluation
-   the embodiment it was given carries: the run is lazy, its events are
-   translated into the code HL between the evaluator and the lens, and
+   through the one load path, and the lens is mounted afresh. A `pl` change is
+   such a change where it names another module. A change of lens, of the picked
+   evaluator alone or of the UI HL re-enters Mount, after Fetch has the packs
+   that lens translates into, and rebuilds nothing; a change of level re-enters
+   Judge and the display, rebuilds nothing and remounts nothing. A lens runs an
+   evaluation the embodiment it was given carries: the run is lazy, its events
+   are translated into the code HL between the evaluator and the lens, and
    unmounting the lens cancels it. Input: the rendered session + intent. Output:
    a new active embodiment, or a redraw.
 
@@ -93,7 +99,7 @@ flowchart TD
     SNP["snippet<br/>(source as written, extension, hl, title, the language's fields)"]
     EMB["frozen embodiment<br/>(snippet + module id · canonical source + text map · entwinement · phases + barring edge ·<br/>facts · lazy evaluations · evaluator faults · features · learner copy in the code HL · the pack and posture, and what it left untranslated)"]
     VER["the held level's verdict<br/>(with its report)"]
-    SES["session state<br/>(chosen level · untranslated posture · lens · UI HL · the host's configuration layers · the translations root · history)"]
+    SES["session state<br/>(chosen level · untranslated posture · the `pl` entry — module and picked evaluator · lens · UI HL · the host's configuration layers · the translations root · history)"]
     SUR["rendered session<br/>(selector row · UI HL toggle · lifecycle display · level control · untranslated-posture control · the mounted lens)"]
     EVT["evaluation events<br/>(canonical, then in the code HL)"]
     HST -->|"open — checked against what is supported, never throws"| SNP
@@ -105,12 +111,12 @@ flowchart TD
     SES -->|"names the level held"| VER
     EMB -->|"mount — the lifecycle display and the lens"| SUR
     VER -->|"warn, or block by configuration"| SUR
-    SES -->|"lens · UI HL · resolved configuration · the translations root"| SUR
+    SES -->|"lens · picked evaluator · UI HL · resolved configuration · the translations root"| SUR
     TRN -->|"hand a lens the packs for the modules it translates into, at mount"| SUR
     TRN -->|"filter the selector lists"| SUR
     SUR -->|"a lens raises an embodiment — adopted, the lens left mounted"| EMB
     SUR -->|"hl or pl change · history step · a selected snippet — a new snippet; an untranslated posture change — the snippet held, built again; each through the load path"| SNP
-    SUR -->|"level · lens · UI HL · untranslated posture changes"| SES
+    SUR -->|"level · lens · picked evaluator · UI HL · untranslated posture changes"| SES
     SUR -->|"a lens runs an evaluation the embodiment carries — lazy, async, refusal-as-data"| EVT
     EVT -->|"translated: labels through the catalog, slots through the pack; each span given its place in the source as written, through the text map"| SUR
 ```
@@ -146,7 +152,9 @@ flowchart TD
 - **Honesty lives at the lens gate.** A lens that draws a notional machine gates
   itself on what the program is — its features, its facts, the evaluations its
   embodiment carries — so no lens lies about a program beyond the machine it
-  draws. It never gates on a level.
+  draws. It never gates on a level. For the picked evaluator, honesty lives at
+  the declaration: a lens that draws machines is listed only for a pairing whose
+  evaluator emits one of them, and the gate never sees the pick.
 - **One immutability boundary.** Only an embodiment module's build creates an
   embodiment, and every one passes through the one function that deep-freezes
   and brands it, so whoever holds an embodiment can trust it.

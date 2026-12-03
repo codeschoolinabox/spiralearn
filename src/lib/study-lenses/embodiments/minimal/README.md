@@ -20,9 +20,11 @@ machinery of its own.
 - [`commas/`](./commas/README.md) — the module that reads the language's second
   notation, numbers separated by commas, lowered to the first before it is read;
   all three evaluators offered.
-- [`catalogs/`](./catalogs/) — the labels of the `text` phase, which all three
-  modules declare, in English. What one module alone words is in that module's
-  own catalog.
+- `names.ts` — the language's names on this axis: the label and the description
+  a learner reads for it, which each module carries first among its own.
+- [`catalogs/`](./catalogs/) — the language's names, and the labels of the
+  `text` phase, which all three modules declare, in English. What one module
+  alone words is in that module's own catalog.
 
 ## Navigation
 

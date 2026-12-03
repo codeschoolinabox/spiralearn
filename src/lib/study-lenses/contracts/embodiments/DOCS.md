@@ -40,11 +40,11 @@ build input, and the package sketch draws it.
    list, and the barring edge or none.
 
 3. **Offer** (the module's; sync, pure) — the module makes its language's
-   program value and offers evaluators of its language — all, some or none, its
-   own choice, build by build — by asking each its applicability; for each that
-   accepts, it closes an evaluation over the program and derives the state a run
-   starts from; one that rejects gets none; one that throws gets none and is
-   listed as an evaluator fault, with the error's message. No level is asked
+   program value and offers evaluators among those it lists — all, some or none,
+   its own choice, build by build — by asking each its applicability. For each
+   that accepts, it closes an evaluation over the program and derives the state
+   a run starts from. One that rejects gets none. One that throws gets none and
+   is named as an evaluator fault, with the error's message. No level is asked
    anything. A build whose canonicalizing failed asks no evaluator: there is no
    canonical text to run on. Input: the canonical source and the facts. Output:
    the evaluations and the evaluator faults.
@@ -95,6 +95,11 @@ flowchart TD
   static per module — the same for every snippet — so no phase appears or
   vanishes between builds by one module; accessibility is one barring edge per
   build, or none.
+- **Names and the list of evaluators are the module's, and static.** What a
+  learner reads for a module, and which evaluators it may offer with their
+  names, are declared on the module and are the same for every snippet. They are
+  read before any build and never ride an embodiment: a build offers among the
+  listed, and its evaluations name them by id.
 - **Phase names are the module's and scoped.** Names are unique within a module;
   an edge names a declared phase; the contract reserves no name.
 - **The count of phases has no domain.** No copy, count or type may assume one.
@@ -231,6 +236,8 @@ constraint above.
 - **The pending state, the standing for a build in flight, and the stale-build
   drop** — the orchestrator's; what it shows while a build is pending is its
   own.
+- **Wording a module's names and its listed evaluators'** — the orchestrator's,
+  in the UI's human language; no build resolves them.
 - **Fetching, coverage and the selector lists** — the orchestrator's, and a
   lens's for a pack it fetches itself, over the [pack kind](../pack/README.md)'s
   shapes.

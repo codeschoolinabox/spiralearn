@@ -10,15 +10,15 @@ kind, at its root abstraction. Each lens's own directory zooms into that lens.
 > Written Phase 0, before implementation. Each function's implementation is held
 > against this document — not what the code does, but what shape it takes.
 
-**Inbound contract.** A lens comes alive already gated and already mounted: its
+**Inbound contract.** A lens comes alive already gated and already mounted. Its
 applicability ran over the UI's human language and the embodiment — the lens
-supplies only the predicate — and the orchestrator called its mount function
-with the element, the UI's human language, the frozen embodiment, its resolved
-configuration, the packs fetched for the modules it translates into, the
-session's translations root and the callback it raises through. The orchestrator
-hands it nothing else, at mount or after; what reaches a lens later it pulls
-itself — an evaluation's events, learner intent, a pack it fetches from that
-root.
+supplies only the predicate. The orchestrator then called its mount function
+with the element, the UI's human language, the frozen embodiment, the picked
+evaluator's id or none, its resolved configuration, the packs fetched for the
+modules it translates into, the session's translations root and the callback it
+raises through. The orchestrator hands it nothing else, at mount or after; what
+reaches a lens later it pulls itself — an evaluation's events, learner intent, a
+pack it fetches from that root.
 
 ## Execution phases
 
@@ -62,7 +62,7 @@ root.
 
 ```mermaid
 flowchart TD
-    INP["mount parameters<br/>(UI language · frozen embodiment · resolved config · handed packs · translations root)"]
+    INP["mount parameters<br/>(UI language · frozen embodiment · picked evaluator or none · resolved config · handed packs · translations root)"]
     LOC["lens-local working state<br/>(disposable, mount-scoped)"]
     VM["derived view-model<br/>(pure core output, per render)"]
     VIEW["rendered lens view<br/>(inside the element it was given)"]
@@ -95,8 +95,10 @@ flowchart TD
   into a mounted lens, and a raise is answered with nothing.
 - **One root.** A lens fetches a pack from the translations root it was told and
   from nowhere else, and hands that root on whole: it builds no address from it.
-- **Totality at mount.** The gate is the kind's refusal channel; `mount` assumes
-  the gate held. No defensive re-checking inside a view.
+- **Totality at mount.** A lens refuses before mount: by its declarations, which
+  the selector lists it by, and by its gate over the embodiment. `mount` assumes
+  both held. No defensive re-checking inside a view. The picked evaluator is
+  outside this: a lens is told it as a name, and copes where it cannot drive it.
 - **Core-first.** Every non-trivial derivation lives in the lens core — pure
   functions of the embodiment and the configuration; the view renders what the
   core derives.

@@ -19,7 +19,11 @@ import type {
 } from '../evaluators/types.js';
 import type { FeatureId, Features } from '../features/types.js';
 import type { Entwinement, Placed, TextMap, Unplaced } from '../map/types.js';
-import type { Message, ResolvedMessage } from '../message/types.js';
+import type {
+	FolderNames,
+	Message,
+	ResolvedMessage,
+} from '../message/types.js';
 import type { NotionalMachineId } from '../nm/types.js';
 import type { Pack } from '../pack/types.js';
 import type { FileExtension, LanguageId, Snippet } from '../snippet/types.js';
@@ -241,8 +245,8 @@ export type EvaluatorFault = {
  * opens it only through the module's guard, re-narrowing on every read that
  * crosses a function boundary. `evaluations` holds one entry per evaluator
  * the module offered that accepted the program — none for one whose
- * applicability rejected it or threw, and none for an evaluator of its
- * language the module did not offer. `evaluatorFaults` names each offered
+ * applicability rejected it or threw, and none for a listed evaluator the
+ * module did not offer; every entry's evaluator is one the module lists. `evaluatorFaults` names each offered
  * evaluator whose applicability threw, and is empty for nearly every build.
  * `features` is the program's features list.
  *
@@ -279,6 +283,21 @@ export type Embodiment<Facts = unknown, TSnippet extends Snippet = Snippet> = {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
+ * One evaluator as an embodiment module lists it: data only, so that whoever
+ * holds a module can name the evaluators it may offer without importing one.
+ *
+ * @remarks
+ * `id`, `nm` and `names` are the listed evaluator's own, copied from its
+ * members. The entry holds no function: an evaluator is run only through an
+ * evaluation an embodiment carries.
+ */
+export type ListedEvaluator = {
+	readonly id: EvaluatorId;
+	readonly nm: NotionalMachineId | null;
+	readonly names: ReadonlyArray<FolderNames>;
+};
+
+/**
  * What every module directory under `embodiments/` exports: a passive
  * object — data and pure functions, never an actor. The module's public
  * surface is this object and the module's own types; importing an implementer
@@ -286,7 +305,14 @@ export type Embodiment<Facts = unknown, TSnippet extends Snippet = Snippet> = {
  *
  * @remarks
  * `id` is the path of the module's directory, as {@link ModuleId} says.
+ * `names` holds what a learner reads for each folder of that path, in path
+ * order — one entry per folder, the last the module's own, each folder's
+ * declared once and read by the modules beneath it.
  * `language` names the language whose programs the module produces.
+ * `evaluators` lists the evaluators the module may offer, as data, in order:
+ * a build offers only among them, and the first is the module's default
+ * evaluator — what naming the module alone stands for. It is empty for a
+ * module with no evaluator to list.
  * `extensions` are the file extensions the module reads, at least one: a snippet may be built by a module that
  * declares its extension, and by no other. There is no default module — where
  * one module declares a snippet's extension it builds it, where several do
@@ -313,8 +339,10 @@ export type EmbodimentModule<
 	TSnippet extends Snippet = Snippet,
 > = {
 	readonly id: ModuleId;
+	readonly names: ReadonlyArray<FolderNames>;
 	readonly language: LanguageId;
 	readonly extensions: ReadonlyArray<FileExtension>;
+	readonly evaluators: ReadonlyArray<ListedEvaluator>;
 	readonly phases: ReadonlyArray<PhaseSpec>;
 	readonly build: (
 		input: BuildInput,

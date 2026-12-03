@@ -74,13 +74,14 @@ lowered text and, beside it, where the learner wrote it. Totalling never fails.
   canonical source. `reading` is its one stage key, present for every program.
 - **features** — `number` where the program has any number, then `negative`
   where one is below zero: the language's two ids, which its modules share.
-- **evaluations** — it offers all three of the language's evaluators, and
+- **evaluations** — it lists all three of the language's evaluators — `tally`
+  first, its default, then `ledger`, then `total` — and offers them all. It
   carries one for each whose applicability accepted the program value, which is
-  the canonical source alone:
-  [`total`](../../../evaluators/minimal/total/README.md) for every program;
-  [`tally`](../../../evaluators/minimal/tally/README.md) where it accepts — not
-  where it rejects, and not where its applicability throws, in which case the
-  embodiment's evaluator faults name it; and
+  the canonical source alone. It carries
+  [`total`](../../../evaluators/minimal/total/README.md) for every program. It
+  carries [`tally`](../../../evaluators/minimal/tally/README.md) where it
+  accepts — not where it rejects, and not where its applicability throws, in
+  which case the embodiment's evaluator faults name it. It carries
   [`ledger`](../../../evaluators/minimal/ledger/README.md) where every word is a
   number. Each stands beside an initial state whose running sum is zero. The
   events a run of `tally` delivers, and its result's events, arrive with each
@@ -104,9 +105,9 @@ else, the `minimal` and `bare` modules' facts among it.
 ## What sits beside it
 
 - [`types/`](./types/) — its facts' type.
-- [`catalogs/`](./catalogs/) — the labels of its `numbers` and `total` phases
-  and its reading stage's framing, in English. The `text` phase's labels are the
-  language's, in [`../catalogs/`](../catalogs/).
+- [`catalogs/`](./catalogs/) — its names, the labels of its `numbers` and
+  `total` phases and its reading stage's framing, in English. The `text` phase's
+  labels are the language's, in [`../catalogs/`](../catalogs/).
 
 It has no level: the language's one level sits with the `minimal` module, and
 answers that it cannot judge an embodiment this module built.

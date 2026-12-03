@@ -39,10 +39,11 @@ keep the rest of the boundary
   reaches down into a sibling's shelf (the package README's glossary). The
   existing pure function in
   [`../study-lenses-shelves.mjs`](../study-lenses-shelves.mjs) judges it.
-- **public surface** — a directory's `index.ts` or `types.ts`, as the package
-  README's glossary gives it. The conventions' index door adds that a folder
-  with an `index.*` is entered only through it. This rule refuses only shelves
-  (§ Limits).
+- **public surface** — a directory's `index.ts`, its `types.ts` or a file of its
+  `types/`, as the package README's glossary gives it. The conventions' index
+  door says the same of a folder with an `index.*`: an outside file enters it
+  through that file, or takes its types. This rule refuses only shelves (§
+  Limits).
 - **import edge** — one import between two files of the package: the importer's
   package path and the target's, as its specifier names it.
 - **verdict** — what the rule says of an edge: allowed, refused for a shelf, or
@@ -85,8 +86,9 @@ A lint error on the import's specifier, from `npm run lint` and the editor, in a
 file ESLint lints under `src/lib/study-lenses/`:
 
 - `shelf` — "`<importer>` reaches down into `<shelf>/`, a shelf private to the
-  directory that holds it. Import that directory's public surface (its index.ts
-  or types.ts), or move what both need to a shelf both reach (up-or-across)."
+  directory that holds it. Import that directory's public surface (its index.ts,
+  its types.ts or a file of its types/), or move what both need to a shelf both
+  reach (up-or-across)."
 - `axis` — "A file on `<root>/` never imports from `<root>/` (or the package's
   top): evaluators/ imports only evaluators/, contracts/ and lib/; embodiments/
   also embodiments/; languages/ imports neither."
@@ -120,9 +122,8 @@ axes' older, closed rules among them.
 ## Limits
 
 - **Public surface is not linted.** The rule refuses shelves. An import of a
-  sibling's file that is neither its `index.ts` nor its `types.ts`, and in no
-  shelf, passes: `evaluators/minimal/ledger/index.ts` takes
-  `../total/running-total/types/running-total-filter.js` today.
+  sibling's file that is outside its public surface, and in no shelf, passes: a
+  sibling's `build.ts`, say.
 - **An evaluator and a notional machine look alike by shape**: both are folders
   with an `index.ts` under `evaluators/`. "A lens imports a machine, never an
   evaluator" is not held here.

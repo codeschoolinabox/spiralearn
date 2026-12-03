@@ -36,9 +36,8 @@ import type { BuildInput, EmbodimentModule } from '../types.js';
  * own declarations: `names` has one
  * entry for each folder of `id`, and each listed evaluator's `names` one for
  * each folder of its id; the ids in `evaluators` here are exactly the ids the
- * module lists; each listed entry's own keys are exactly `id`, `nm` and
- * `names`, so no function rides the list; every carried evaluation and every fault names a listed
- * evaluator; a carried evaluation's `nm` is its listed entry's; each names
+ * module lists; every carried evaluation and every fault names a listed
+ * evaluator; a carried evaluation's `nm` is its listed evaluator's; each names
  * entry's label and description are in its English catalog.
  */
 type EmbodimentModuleCases = {

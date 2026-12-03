@@ -1089,13 +1089,15 @@ each member does; an entry here says what the word means.
   a PL or a snippet, "offered" is the plain word for **listed**: shown to a
   learner in the row, a lens only once its applicability holds. Said of a lens's
   settings, it is what the lens lets a learner change inside it.
-- **lists** — what an embodiment module does, as static data, with the
-  evaluators it may offer: it names each one's id, the machine it emits and its
-  names, in order. A build offers only among the listed. The first listed is the
-  module's **default evaluator**: what naming the module alone stands for. Said
-  of the orchestrator's selectors — an HL, a PL, an entry of the `pl` slot or a
-  lens listed in the row — "listed" is the plain word for what a learner is
-  shown.
+- **lists** — what an embodiment module does with the evaluators it may offer:
+  it holds them, the evaluator objects themselves, in order, the same for every
+  snippet. Whoever holds the module reads each one's id, the machine it emits
+  and its names there, and runs none through the list: a lens runs one through
+  an evaluation its embodiment carries. A build offers only among the listed.
+  The first listed is the module's **default evaluator**: what naming the module
+  alone stands for. Said of the orchestrator's selectors — an HL, a PL, an entry
+  of the `pl` slot or a lens listed in the row — "listed" is the plain word for
+  what a learner is shown.
 - **names** — what a learner reads for one folder of a module's or an
   evaluator's id: a label and a one-sentence description, with the catalogs that
   word them. Each such folder declares its own, and a member carries one for
@@ -1215,25 +1217,25 @@ each member does; an entry here says what the word means.
 - **up-or-across** (shelf placement) — where a shelf's members may sit and who
   may import them. Any directory may hold a shelf except an axis, `evaluators/`
   or `embodiments/`. An importer takes from its own directory's shelves and
-  every enclosing directory's, or from its own module's files (up), or from a
-  sibling's public surface — its `index.ts` or `types.ts` (across) — and never
-  from a sibling's shelf (down); a shelf member taking another member of its
-  shelf is going up, and a test file is an importer like any other. A shared
-  thing may sit on any shelf every importer reaches that way; the lowest is not
-  required. When a new importer cannot reach a leaf, who it is decides: another
-  language does not reach it where it sits, so a leaf that knows no language
-  moves to the package's `lib/`, and one that knows its language is published on
-  that language's public surface and taken across; the orchestrator or a
-  contract does not reach into a language's shelf, since a contract knows no
-  language and the orchestrator reaches a language only through its embodiment
-  modules and levels; and React the orchestrator and the lenses share goes to
-  the package's `components/`, because what the orchestrator and the lenses may
-  share is components, not leaves. Two narrower rules sit on top: `contracts/`
-  imports only `contracts/`, and a leaf on the package's `lib/` or a language's
-  `lib/` reaches a contract only for structural fact-types, type-only, when that
-  structure is its own subject (`lib/README.md`); a kind directory's shelf
-  imports its own kind's contract types, and a region's own shelf is that
-  region's machinery. The boundaries are
+  every enclosing directory's, or from its own module's files (up). It takes
+  from a sibling's public surface — its `index.ts`, its `types.ts` or a file of
+  its `types/` (across) — and never from a sibling's shelf (down). A shelf
+  member taking another member of its shelf is going up, and a test file is an
+  importer like any other. A shared thing may sit on any shelf every importer
+  reaches that way; the lowest is not required. When a new importer cannot reach
+  a leaf, who it is decides: another language does not reach it where it sits,
+  so a leaf that knows no language moves to the package's `lib/`, and one that
+  knows its language is published on that language's public surface and taken
+  across; the orchestrator or a contract does not reach into a language's shelf,
+  since a contract knows no language and the orchestrator reaches a language
+  only through its embodiment modules and levels; and React the orchestrator and
+  the lenses share goes to the package's `components/`, because what the
+  orchestrator and the lenses may share is components, not leaves. Two narrower
+  rules sit on top: `contracts/` imports only `contracts/`, and a leaf on the
+  package's `lib/` or a language's `lib/` reaches a contract only for structural
+  fact-types, type-only, when that structure is its own subject
+  (`lib/README.md`); a kind directory's shelf imports its own kind's contract
+  types, and a region's own shelf is that region's machinery. The boundaries are
   [DEV.md § Module Boundaries](../../../DEV.md#module-boundaries).
 - **container directory** — a directory that holds modules and no machinery of
   its own (`contracts/`, `lenses/`, `embodiments/`, `evaluators/`, a language's

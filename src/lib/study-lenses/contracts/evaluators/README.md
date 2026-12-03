@@ -60,11 +60,11 @@ type Evaluator<
   a label and a one-sentence description, each with the catalogs that word it
   ([message](../message/README.md)). The last entry is the evaluator's own
   folder's; a folder above it declares its entry once, and the evaluators
-  beneath it read that one. An embodiment module that lists the evaluator copies
-  its names into its list, which is where the orchestrator reads them: it
-  imports no evaluator. They are worded in the UI's human language. No test
-  holds the count to the id yet, as none holds the id to its path. The
-  embodiment conformance suite is to hold it for each evaluator a module lists.
+  beneath it read that one. An embodiment module that lists the evaluator holds
+  it in its list, which is where the orchestrator reads its names: it imports no
+  evaluator. They are worded in the UI's human language. No test holds the count
+  to the id yet, as none holds the id to its path. The embodiment conformance
+  suite is to hold it for each evaluator a module lists.
 - **nm** — the id of the [notional machine](../nm/README.md) whose events its
   runs produce, or `null` for an evaluator whose runs produce no machine's
   events, and whose handle then only settles. It says nothing of how a machine's

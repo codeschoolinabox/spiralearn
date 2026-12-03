@@ -21,10 +21,7 @@ const minimal: EmbodimentModule<MinimalFacts> = {
 	],
 	language: 'minimal',
 	extensions: ['minimal'],
-	evaluators: [
-		{ id: tally.id, nm: tally.nm, names: tally.names },
-		{ id: total.id, nm: total.nm, names: total.names },
-	],
+	evaluators: [tally, total],
 	phases: [
 		{
 			name: 'text',

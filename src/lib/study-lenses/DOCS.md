@@ -175,10 +175,10 @@ flowchart TD
   itself instigates. Nothing a lens started outlives its mount: unmounting it
   cancels whatever it was running, an evaluation or a generation alike.
 - **The embodiment knows no consumers.** An embodiment module imports its own
-  PL's evaluators, to offer them, the notional machines they emit, to word their
-  events, and its program type; it imports no lens, no level and nothing of the
-  orchestrator. A lens takes evaluations from the embodiment it was given, and
-  imports no evaluator.
+  PL's evaluators, to list and to offer them, the notional machines they emit,
+  to word their events, and its program type; it imports no lens, no level and
+  nothing of the orchestrator. A lens takes evaluations from the embodiment it
+  was given, and imports no evaluator.
 - **Props start a session; they do not drive it.** The door reads its props once
   at mount, as a lens receives its parameters once at mount; a host that wants a
   fresh start unmounts and mounts again.

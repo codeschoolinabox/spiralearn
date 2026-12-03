@@ -13,6 +13,7 @@
  */
 
 import type {
+	Evaluator,
 	EvaluatorId,
 	EvaluatorRefusal,
 	ExecutionBase,
@@ -283,27 +284,10 @@ export type Embodiment<Facts = unknown, TSnippet extends Snippet = Snippet> = {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * One evaluator as an embodiment module lists it: data only, so that whoever
- * holds a module can name the evaluators it may offer without importing one.
- *
- * @remarks
- * `id`, `nm` and `names` are the listed evaluator's own, copied from its
- * members. The entry holds no function: an evaluator is run only through an
- * evaluation an embodiment carries. The compiler does not refuse a whole
- * evaluator placed in the list — a value's extra members pass where an object
- * literal's would not — so the conformance suite holds it.
- */
-export type ListedEvaluator = {
-	readonly id: EvaluatorId;
-	readonly nm: NotionalMachineId | null;
-	readonly names: ReadonlyArray<FolderNames>;
-};
-
-/**
  * What every module directory under `embodiments/` exports: a passive
  * object — data and pure functions, never an actor. The module's public
- * surface is this object and the module's own types; importing an implementer
- * beside them is outside the contract.
+ * surface is this object, at its directory's `index.ts`, and the files of its
+ * `types/`; importing an implementer beside them is outside the contract.
  *
  * @remarks
  * `id` is the path of the module's directory, as {@link ModuleId} says.
@@ -311,10 +295,17 @@ export type ListedEvaluator = {
  * order — one entry per folder, the last the module's own, each folder's
  * declared once and read by the modules beneath it.
  * `language` names the language whose programs the module produces.
- * `evaluators` lists the evaluators the module may offer, as data, in order:
- * a build offers only among them, and the first is the module's default
- * evaluator — what naming the module alone stands for. It is empty for a
- * module with no evaluator to list.
+ * `evaluators` lists the evaluators the module may offer — the evaluator
+ * objects themselves, in order. A build offers only among them, and the first
+ * is the module's default evaluator: what naming the module alone stands for.
+ * It is empty for a module with no evaluator to list. Whoever holds a module
+ * reads each one's `id`, `nm` and `names` off the list. A lens, and whoever
+ * else holds the list, runs a listed evaluator only through an evaluation an
+ * embodiment carries: only a build makes a program value from a snippet, and
+ * only the module's wrapper shows a run's events. A module's own build asks
+ * each applicability and closes each evaluation over `main`, through its own
+ * imports, and an evaluator may wrap another. The list is typed by the bare `Evaluator`, so
+ * the compiler refuses a typed call of an entry's `main` or `applicability`.
  * `extensions` are the file extensions the module reads, at least one: a snippet may be built by a module that
  * declares its extension, and by no other. There is no default module — where
  * one module declares a snippet's extension it builds it, where several do
@@ -344,7 +335,7 @@ export type EmbodimentModule<
 	readonly names: ReadonlyArray<FolderNames>;
 	readonly language: LanguageId;
 	readonly extensions: ReadonlyArray<FileExtension>;
-	readonly evaluators: ReadonlyArray<ListedEvaluator>;
+	readonly evaluators: ReadonlyArray<Evaluator>;
 	readonly phases: ReadonlyArray<PhaseSpec>;
 	readonly build: (
 		input: BuildInput,

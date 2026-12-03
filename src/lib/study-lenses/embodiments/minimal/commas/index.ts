@@ -22,11 +22,7 @@ const commas: EmbodimentModule<CommasFacts> = {
 	],
 	language: 'minimal',
 	extensions: ['commas'],
-	evaluators: [
-		{ id: tally.id, nm: tally.nm, names: tally.names },
-		{ id: ledger.id, nm: ledger.nm, names: ledger.names },
-		{ id: total.id, nm: total.nm, names: total.names },
-	],
+	evaluators: [tally, ledger, total],
 	phases: [
 		{
 			name: 'text',

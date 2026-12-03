@@ -68,8 +68,8 @@ flowchart TD
   the package `components/` edges, the two languages left under `languages/`
   kept apart.
 - Import cycles: `import/no-cycle`, configured beside the rule.
-- Whether an import enters a folder by its `index.ts` (the index door), or tells
-  an evaluator from a notional machine.
+- Whether an import enters a folder by its public surface (the index door), or
+  tells an evaluator from a notional machine.
 - Package specifiers, and files outside the package.
 - An import into or out of a deprecated tree — a top-level folder whose name
   ends in `-deprecated`.

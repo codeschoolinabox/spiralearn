@@ -147,7 +147,8 @@ const keepsBugCatchers = (plugin, prefix, recommended) =>
 
 // The study-lenses package's regions (DEV.md § Module Boundaries). Tier 1 of
 // the boundary rule: a region may depend on a sibling's public surface
-// (index.ts / types.ts) and never on its lib/ internals — nor on any shelf
+// (index.ts, types.ts or a file of its types/) and never on its lib/
+// internals — nor on any shelf
 // inside it, a lib/ or a components/ at any depth (up-or-across, the package
 // README's glossary; the human's rule). The generic shelf lib/ and the
 // package's components/ are shelves themselves: their leaves are public by
@@ -736,8 +737,9 @@ export default tseslint.config(
 	// =========================================================================
 	// Zone 2c: study-lenses region boundaries — three tiers
 	// =========================================================================
-	// Tier 1: a region may depend on a sibling's public surface (index.ts /
-	// types.ts) but never reach into its lib/ internals, nor into any lib/ or
+	// Tier 1: a region may depend on a sibling's public surface (index.ts,
+	// types.ts or a file of its types/) but never reach into its lib/
+	// internals, nor into any lib/ or
 	// components/ nested inside it. Tier 2: a language left under languages/
 	// never imports another language, nor another it; two languages under
 	// evaluators/ are held by tier 1 alone, so an evaluator imports any
@@ -804,7 +806,7 @@ export default tseslint.config(
 									target: `./src/lib/study-lenses/${target}/**/*`,
 									from: studyLensesShelfGlobs(from),
 									...(exceptions.length > 0 ? { except: exceptions } : {}),
-									message: `Import ${from}'s public surface (index.ts/types.ts), not a lib/ or components/ shelf inside it, from ${target}/ (up-or-across).`,
+									message: `Import ${from}'s public surface (index.ts, types.ts or a file of its types/), not a lib/ or components/ shelf inside it, from ${target}/ (up-or-across).`,
 								};
 							}),
 						),
@@ -842,13 +844,13 @@ export default tseslint.config(
 							target: './src/lib/study-lenses/evaluators/**/*',
 							from: './src/lib/study-lenses/lenses/**/*',
 							message:
-								'A language never imports a lens — every lens lives at the package root and imports the notations it reads and the languages whose machines it draws.',
+								'A language never imports a lens — every lens lives at the package root and imports, of the two axes, only the embodiment modules it reads or translates into and the notional machines it draws, and no evaluator.',
 						},
 						{
 							target: './src/lib/study-lenses/embodiments/**/*',
 							from: './src/lib/study-lenses/lenses/**/*',
 							message:
-								'A notation never imports a lens — every lens lives at the package root and imports the notations it reads and the languages whose machines it draws.',
+								'A notation never imports a lens — every lens lives at the package root and imports, of the two axes, only the embodiment modules it reads or translates into and the notional machines it draws, and no evaluator.',
 						},
 						{
 							target: './src/lib/study-lenses/evaluators/**/*',

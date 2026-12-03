@@ -125,7 +125,7 @@ export type PendingInteraction<TRequest = unknown, TAnswer = unknown> = {
 
 /**
  * The kind envelope. The object itself is an evaluator's identity: its
- * language's embodiment module imports it directly, to offer it; `id` is the
+ * language's embodiment module imports it directly, to list and to offer it; `id` is the
  * path of its directory, as {@link EvaluatorId} says; `names` holds what a
  * learner reads for each folder of that path, in path order — one entry per
  * folder, the last its own, each folder's declared once and read by the

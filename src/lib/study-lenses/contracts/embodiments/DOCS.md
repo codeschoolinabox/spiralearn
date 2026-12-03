@@ -101,6 +101,12 @@ flowchart TD
   names, are declared on the module and are the same for every snippet. They are
   read before any build and never ride an embodiment: a build offers among the
   listed, and its evaluations name them by id.
+- **A listed evaluator is run through an evaluation.** The list holds the
+  evaluator objects themselves. A lens, and whoever else holds the list, runs
+  none through it: only a build makes a program value from a snippet, and only
+  the module's wrapper shows a run's events. The module's own build asks and
+  runs them through its own imports of those evaluators. The list's type refuses
+  a typed call of an entry.
 - **Phase names are the module's and scoped.** Names are unique within a module;
   an edge names a declared phase; the contract reserves no name.
 - **The count of phases has no domain.** No copy, count or type may assume one.

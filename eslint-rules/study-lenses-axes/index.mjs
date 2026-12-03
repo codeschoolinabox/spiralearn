@@ -74,7 +74,7 @@ const STUDY_LENSES_AXES = {
 		],
 		messages: {
 			shelf:
-				"{{importer}} reaches down into {{shelf}}/, a shelf private to the directory that holds it. Import that directory's public surface (its index.ts or types.ts), or move what both need to a shelf both reach (up-or-across).",
+				"{{importer}} reaches down into {{shelf}}/, a shelf private to the directory that holds it. Import that directory's public surface (its index.ts, its types.ts or a file of its types/), or move what both need to a shelf both reach (up-or-across).",
 			axis: 'A file on {{importerRoot}}/ never imports from {{targetRoot}}: evaluators/ imports only evaluators/, contracts/ and lib/; embodiments/ also embodiments/; languages/ imports neither.',
 		},
 	},

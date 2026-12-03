@@ -385,9 +385,11 @@ step 4's coverage run deletes its reports directory before it writes — and
   The banner prints `Running tests with seed "<n>"`; the second run repeats the
   test files with `--sequence.shuffle --sequence.seed=<another n>` and no
   coverage. Name only the test files the function has — no property file where
-  its JSDoc opts out or at `tests: examples`. A path that matches nothing fails
-  silently here, so check: the `Test Files` line counts every test file named,
-  and `coverage/<dir>/<name>/lcov.info` has an `SF:` line for each of the
+  its JSDoc opts out or at `tests: examples`. Add
+  `<dir>/tests/<name>.git.test.ts` where the function has one; it runs in the
+  unit project, only Stryker's sandbox lacks git. A path that matches nothing
+  fails silently here, so check: the `Test Files` line counts every test file
+  named, and `coverage/<dir>/<name>/lcov.info` has an `SF:` line for each of the
   function's source files. Read the `Test Files` and `Tests` lines, and an
   `Errors` line, which appears only when there are errors.
 - **Step 5** — the text report's `Uncovered Line #s` for the function's files,
@@ -419,12 +421,14 @@ step 4's coverage run deletes its reports directory before it writes — and
 - **Step 8** — `MUTATE_TESTS=<dir>/tests/<name>.test.ts npm run test:mutate`. It
   mutates `<dir>/<name>.*` and runs only that test file, so the property tests
   do not count toward the score until Stryker accepts property test files there;
-  given one, it stops with "has no source file … to mutate". For a function with
-  a v8 ignore pair, Stryker also runs `<dir>/tests/<name>.browser.test.ts` on
-  the browser project; no command for that exists yet and none has been run
-  here; until one is measured, the worker reports a FLAG naming the pair's file
-  and line. It exits 0 with survivors, so read the `# survived` and `# no cov`
-  columns and each `[Survived]` or `[NoCoverage]` mutant it prints.
+  given one, it stops with "has no source file … to mutate". A
+  `<name>.git.test.ts` does not count either, since Stryker's sandbox has no
+  `.git`. For a function with a v8 ignore pair, Stryker also runs
+  `<dir>/tests/<name>.browser.test.ts` on the browser project; no command for
+  that exists yet and none has been run here; until one is measured, the worker
+  reports a FLAG naming the pair's file and line. It exits 0 with survivors, so
+  read the `# survived` and `# no cov` columns and each `[Survived]` or
+  `[NoCoverage]` mutant it prints.
 
 These commands were run on `src/lib/utils/is-plain-object.ts`, a flat function
 with an example test file; re-measure on it. A property test file and a grown

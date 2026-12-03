@@ -1264,9 +1264,10 @@ off: audit-2026-11-16 #1 "Keep no bound (Recommended)". Yours:
   Lykn record's D3 and D5) and SL-R263 "All three nested (Recommended)". What a
   language's folder under `embodiments/` shares among its modules is that
   language's, and a language imports nothing under `embodiments/`, its own
-  shared catalog included: SL-R285 "Accept all four"; the shared folder imports
-  no language but its own, said so directly once languages under `evaluators/`
-  import one another: SL-R295 "Stay closed; reword the reason (Recommended)". A
+  shared catalog included: SL-R285 "Accept all four", its first clause opened by
+  SL-R306 below; the shared folder imports no language but its own, said so
+  directly once languages under `evaluators/` import one another: SL-R295 "Stay
+  closed; reword the reason (Recommended)", reversed by SL-R306 below. A
   language left under `languages/` imports no other language, nor another it,
   while two under `evaluators/` are held by the shelf rule alone — an evaluator
   imports any evaluator, of any language and at any depth, and never a shelf
@@ -1281,19 +1282,33 @@ off: audit-2026-11-16 #1 "Keep no bound (Recommended)". Yours:
   sentence saying so: SL-R298 "Keep it (Recommended)". A leaf another language
   needs moves to the package's `lib/` where it knows no language, and is
   published on its language's public surface where it knows one: SL-R294 "That
-  wording (Recommended)". A notation imports the language it produces and
+  wording (Recommended)". A notation imported the language it produces and
   another notation only along a listed edge — SL-R136 "Along a declared edge" —
-  and a language imports no notation, a level living with its notation: SL-R137
-  "With its notation (Recommended)". The axis holds no shelf, unbuilt notations
-  are listed ahead and a lens imports the notations it reads and the languages
-  whose machines it draws: SL-R143 "Yes to all three (Recommended)". A
-  language's directory is its full name — SL-R127 "Rename now (Recommended)",
-  spelled as SL-R140 "As listed (Recommended)" — and a notation's is one per
-  module, inside its language's folder: SL-R141 "One directory per module
-  (Recommended)"; the module's id is that directory's path, its folders joined
-  by `:`: SL-R266 "Path id + a learner label (Recommended)". Yours: a new
-  notation's path, languages and edges are an entry you can read in
-  `eslint.config.mjs`.
+  until the `embodiments/` axis opened as `evaluators/` had: a notation, and
+  what a language's folder there shares, imports any notation, shared folder or
+  evaluator of any language by its public surface, never a sibling's shelf,
+  because a notation that extends another's reading takes that one's pieces —
+  SL-R302 "like evaluators, and they can import pieces. for exaple lykn may
+  import tokenizer and ast from js to fill out the embodiment past the generated
+  JS", SL-R305 "Public pieces; lib/ private (Recommended)", SL-R306 "Everything,
+  like evaluators (Recommended)". The lint is to hold it by folder shape in one
+  rule, once wired, `eslint-rules/study-lenses-axes/`: an importer on an axis is
+  refused what its axis's rule does not allow, SL-R303 "Refuse by default
+  (Recommended)"; the shelf rule is judged on every linted import, SL-R304
+  "Every linted import (Recommended)"; and `import/no-cycle` runs on both axes,
+  SL-R307 "Yes, import/no-cycle" and SL-R308 "evaluators/ and embodiments/
+  (Recommended)". A language imports no notation, a level living with its
+  notation: SL-R137 "With its notation (Recommended)". The axis holds no shelf,
+  unbuilt notations are listed ahead and a lens imports the notations it reads
+  and the languages whose machines it draws: SL-R143 "Yes to all three
+  (Recommended)". A language's directory is its full name — SL-R127 "Rename now
+  (Recommended)", spelled as SL-R140 "As listed (Recommended)" — and a
+  notation's is one per module, inside its language's folder: SL-R141 "One
+  directory per module (Recommended)"; the module's id is that directory's path,
+  its folders joined by `:`: SL-R266 "Path id + a learner label (Recommended)".
+  Yours: a new notation's path, languages and edges are an entry you can read in
+  `eslint.config.mjs` until the axes rule is wired; after it, a new notation's
+  folder is its whole record.
 - [AGENTS.md § Non-Negotiable Invariants](./AGENTS.md#non-negotiable-invariants),
   invariant 6: a plan owes a data-flow diagram only for a code change crossing
   modules or layers — a hook's included — or a config change crossing them, such

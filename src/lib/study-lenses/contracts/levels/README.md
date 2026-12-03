@@ -146,10 +146,12 @@ embodiments/<language>/<module>/levels/<level id>/
   …              its judgement, its catalogs, its types — the level's business
 ```
 
-A level imports the embodiment module it sits with, for its guard and types, and
-nothing of another language, a lens or the orchestrator — and of another module
-only what its own module reaches along an edge `eslint.config.mjs` declares. It
-is listed in the orchestrator's registry by the orchestrator; a host adds none.
+A level imports the embodiment module it sits with, for its guard and types. It
+sits under `embodiments/`, so that axis's rule
+([`embodiments/`](../../embodiments/README.md)) is its rule: any embodiment
+module or evaluator, of any language, by its public surface, never a sibling's
+shelf, and no lens or the orchestrator. It is listed in the orchestrator's
+registry by the orchestrator; a host adds none.
 
 ## Glossary — the kind's terms
 

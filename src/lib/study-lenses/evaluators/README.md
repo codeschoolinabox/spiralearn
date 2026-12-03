@@ -29,8 +29,8 @@ documents itself.
   type, under its `types/` — and never a shelf inside another language: a leaf
   two languages need lives in [`../lib/`](../lib/README.md) where it knows no
   language, on its language's public surface where it knows one, or is a
-  contract. An embodiment module imports the language it produces, never the
-  other way round: nothing here imports anything under
+  contract. An embodiment module imports any language's evaluators, by their
+  public surface, never the other way round: nothing here imports anything under
   [`../embodiments/`](../embodiments/README.md), the catalogs a language's
   modules share included. A language holds no lenses — every lens lives at the
   package root, whatever it reads — and no packs: translation data is fetched.

@@ -1694,22 +1694,29 @@ notations it reads and the languages whose machines it draws.
 **The notation edges** follow a program's data, from its text to its embodiment
 to the rest: what reads a text is a notation, and what a program means — its
 program type, its analysis, its evaluators and their machines — is its
-language's. Each notation is listed in `STUDY_LENSES_NOTATIONS` with its
-module's id, its path under `embodiments/` — its language's folder, then its own
-— the languages under `evaluators/` whose programs it produces and, by id, the
-notations it has a declared edge to. A notation imports those and no other
-language under `evaluators/` or notation — one zone per refused pair; a language
+language's. A notation, and what a language's folder under `embodiments/` shares
+among its modules — its `types/` and its `catalogs/` — imports any notation,
+shared folder or language under `evaluators/`, of any language and at any depth,
+by its public surface, and never a sibling's shelf (up-or-across); a language
 under `evaluators/` never imports a notation, nor anything else under
-`embodiments/`, and a notation never imports a lens, a zone each. What a
-language's folder under `embodiments/` shares among its modules — its `types/`
-and its `catalogs/`, the names listed in `STUDY_LENSES_LANGUAGE_FOLDER_SHARED` —
-is that language's: no other language's notation imports it, and no language
-left under `languages/`. It imports no language but its own, no notation and no
-shelf inside another region. So a notation that extends another's reading
-imports it by a listed edge, and nothing else crosses between two notations.
-Tier 1 holds between a notation and every other region, its language included. A
-language left under `languages/` joins none of the notation edges; tier 1 alone
-holds between it and a notation. No zone sits on `contracts/pack/`: a pack's
+`embodiments/`; a notation never imports a lens; and a language left under
+`languages/` imports nothing on either axis. So a notation that extends
+another's reading imports the pieces that notation publishes on its public
+surface. The rule names no language or notation:
+`eslint-rules/study-lenses-axes/` judges an import by the first folder of each
+of its two paths and by the shelf rule, refusing what an axis's rule does not
+allow, and `import/no-cycle` runs on both axes, once that rule is wired. Until
+then the older, closed rule holds, as zones: each notation is listed in
+`STUDY_LENSES_NOTATIONS` with its module's id, its path under `embodiments/` —
+its language's folder, then its own — the languages under `evaluators/` whose
+programs it produces and, by id, the notations it has a declared edge to, and
+imports those and no other language under `evaluators/` or notation — one zone
+per refused pair; what a folder shares, the names listed in
+`STUDY_LENSES_LANGUAGE_FOLDER_SHARED`, no other language's notation imports, and
+it imports no language but its own, no notation and no shelf inside another
+region; and a language under `evaluators/` refusing `embodiments/`, and either
+axis refusing a lens, are a zone each. Tier 1 holds between a notation and every
+other region, its language included. No zone sits on `contracts/pack/`: a pack's
 seam is who reads inside a pack, which an import zone cannot state.
 
 A region may be listed before its directory holds a file: the zone test holds
@@ -1724,7 +1731,9 @@ When the region list changes:
    language, in `STUDY_LENSES_LANGUAGES`; a new notation is an entry of
    `STUDY_LENSES_NOTATIONS`, with its path, its languages and its declared
    edges, and is a region by that entry) in `eslint.config.mjs` — those arrays
-   are the source of truth, not restated here
+   are the source of truth, not restated here. Once
+   `eslint-rules/study-lenses-axes/` is wired, a language or a notation added
+   under `evaluators/` or `embodiments/` needs no entry: its folder is its place
 2. Add or remove a leaf in `STUDY_LENSES_LIB_EXCEPTIONS`; a new top-level
    directory of the package joins `STUDY_LENSES_OUTSIDE_CONTRACTS`
 3. A change to the package `components/` edges goes in

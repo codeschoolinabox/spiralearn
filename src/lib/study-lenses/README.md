@@ -674,11 +674,11 @@ the one the host names or the learner chooses, where there are several; where
 none does, the snippet is not offered. A language holds **no lenses** and no
 packs. A language imports another only by its public surface — an evaluator any
 evaluator, at any depth, never a shelf inside another language — and never
-imports a notation or a lens; an embodiment module imports the language it
-produces, and another module only along an edge `eslint.config.mjs` declares.
-The human languages a module's programs can be written in are the packs Legesher
-has for it; a module with nothing to translate — plain text's, Markdown's — is
-listed for every human language.
+imports a notation or a lens; an embodiment module imports any embodiment module
+or evaluator, of any language and at any depth, by its public surface, and never
+a shelf inside it. The human languages a module's programs can be written in are
+the packs Legesher has for it; a module with nothing to translate — plain
+text's, Markdown's — is listed for every human language.
 
 ### Lens
 
@@ -1303,9 +1303,11 @@ study-lenses/
   (`embodiments/<language>/<module>/` — a language may have more than one, and
   none is a default), each holding its facts' types, the catalog of what it
   alone words, its tokenizing, its lexicon and its mapping to Legesher's name
-  and version, and the levels that judge what it builds. A module imports the
-  language it produces, and another module only along an edge
-  `eslint.config.mjs` declares.
+  and version, and the levels that judge what it builds. A module imports any
+  embodiment module or evaluator, of any language — what another language's
+  folder here shares among its modules included — by its public surface, and
+  never a shelf inside it: a piece another language's module needs is published
+  on its module's public surface, or moves to `lib/` where it knows no language.
 - [`evaluators/`](./evaluators/README.md) is the other: one folder per
   programming language, named in full, each holding its program type, its
   evaluators and their NMs and its private `lib/`. A language's evaluators
@@ -1322,8 +1324,8 @@ study-lenses/
   `lenses/components/` for the lenses alone, the package's own `components/`
   when the orchestrator imports it too (**up-or-across**, in the glossary). A
   `lib/` holds plain TypeScript and no React. The package's own `components/` is
-  a shelf every region but `contracts/` and `lib/` may import and that itself
-  imports only `lib/` and `contracts/`: those edges are encoded in
+  a shelf every region but `contracts/`, `lib/` and the two axes may import and
+  that itself imports only `lib/` and `contracts/`: those edges are encoded in
   `eslint.config.mjs` and held by the zone test beside it
   (`eslint-rules/tests/study-lenses-zones.test.ts`).
 - [`orchestrate/`](./orchestrate/README.md) is the orchestrator — the session's
@@ -1358,14 +1360,19 @@ study-lenses/
 imports a lens, anything under `embodiments/` or a shelf inside another language
 — another's evaluators it may, by their public surface — and a language left
 under `languages/` imports no other language, nor another it; a notation imports
-the language it produces, another notation only along a declared edge, and no
-lens; evaluators import neither embodiment modules nor lenses; a lens imports,
-of the two axes, only the embodiment modules it reads or translates into and the
-notional machines it draws, and no evaluator; only `build` creates an embodiment
-— these are each kind's rule, held by its contract. No embodiment module imports
-a level — `build` runs none — and the orchestrator does. An evaluator and its
-PL's embodiment module both import the PL's program type: the module hands a
-program value to the evaluators it offers, and no evaluator imports the module.
+any notation, shared folder or evaluator of any language by its public surface,
+never a sibling's shelf, and no lens; evaluators import neither embodiment
+modules nor lenses; a lens imports, of the two axes, only the embodiment modules
+it reads or translates into and the notional machines it draws, and no
+evaluator; only `build` creates an embodiment — these are each kind's rule, held
+by its contract. No embodiment module imports a level — `build` runs none — and
+the orchestrator does. An evaluator and its PL's embodiment module both import
+the PL's program type: the module hands a program value to the evaluators it
+offers, and no evaluator imports the module. The lint holds the shelf rule and
+the two axes' rules by folder shape, naming no language or module —
+[`eslint-rules/study-lenses-axes/`](../../../eslint-rules/study-lenses-axes/README.md),
+with `import/no-cycle` on the axes — once that rule is wired; until then
+`eslint.config.mjs`'s generated zones hold the axes to the older, closed rule.
 
 **Where machine twins and NM documents live.** This README is the rule that
 places them, and it keeps two things apart.

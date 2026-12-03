@@ -26,13 +26,19 @@ documents itself.
   [`../evaluators/`](../evaluators/README.md). So two modules of one language
   are two directories in its folder here and one folder there.
 - **A module is a directory, never a registry entry.** A module joins the
-  package by adding its directory to its language's folder here, and
-  [`eslint.config.mjs`](../../../../eslint.config.mjs) lists it with its path
-  and the languages it produces.
-- **A module imports the language it produces and what its language's folder
-  here shares, and nothing else of the two axes** — but another notation along
-  an edge that list declares, as a module that extends another's reading does. A
-  language imports no notation, and no notation imports a lens
+  package by adding its directory to its language's folder here; the lint judges
+  its imports by where it sits, naming no module
+  ([`eslint-rules/study-lenses-axes/`](../../../../eslint-rules/study-lenses-axes/README.md)).
+  Until that rule is wired, [`eslint.config.mjs`](../../../../eslint.config.mjs)
+  lists each module with its path and the languages it produces, and holds it to
+  the older, closed rule.
+- **A module imports any module or evaluator, of any language, by its public
+  surface, and never a shelf inside it** — what another language's folder here
+  shares among its modules included. A module that extends another's reading, in
+  its own language or another's, takes the pieces it needs from that module's
+  public surface: a tokenizer or a syntax tree another module reuses is
+  published there, or moves to the package's `lib/` where it knows no language.
+  A language imports no notation, and no notation imports a lens
   ([DEV.md § Module Boundaries](../../../../DEV.md#module-boundaries)).
 - **A module declares the file extensions it reads, and there is no default
   module.** A snippet carries its extension, and a module that declares it may

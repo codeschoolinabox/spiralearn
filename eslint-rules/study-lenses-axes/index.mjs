@@ -31,6 +31,11 @@
  * @typedef {import('./types.mjs').RuleOptions} RuleOptions
  */
 
+import path from 'node:path';
+
+import judgeImport from './judge-import.mjs';
+import toImportEdge from './to-import-edge.mjs';
+
 /** @type {import('eslint').Rule.RuleModule} */
 const STUDY_LENSES_AXES = {
 	meta: {
@@ -78,8 +83,67 @@ const STUDY_LENSES_AXES = {
 			axis: 'A file on {{importerRoot}}/ never imports from {{targetRoot}}: evaluators/ imports only evaluators/, contracts/ and lib/; embodiments/ also embodiments/; languages/ imports neither.',
 		},
 	},
-	create(_context) {
-		throw new Error('studyLensesAxes: not implemented');
+	create(context) {
+		const { packageRoot, regions, libExceptions, listedEdges } =
+			/** @type {RuleOptions} */ (context.options[0]);
+		const exceptions = { regions, libExceptions, listedEdges };
+		const filename = path.resolve(context.cwd, context.filename);
+
+		/** @param {unknown} node A node that may be a string literal specifier. */
+		function check(node) {
+			const literal =
+				/** @type {{ type?: string, value?: unknown } | null | undefined} */ (
+					node
+				);
+			if (literal?.type !== 'Literal' || typeof literal.value !== 'string') {
+				return;
+			}
+			const edge = toImportEdge(filename, literal.value, packageRoot);
+			if (edge === null) return;
+			const verdict = judgeImport(edge, exceptions);
+			if (verdict.allowed) return;
+			const reportNode = /** @type {import('estree').Node} */ (node);
+			if (verdict.reason === 'shelf') {
+				context.report({
+					node: reportNode,
+					messageId: 'shelf',
+					data: { importer: edge.importer, shelf: verdict.shelf },
+				});
+				return;
+			}
+			context.report({
+				node: reportNode,
+				messageId: 'axis',
+				data: {
+					importerRoot: verdict.importerRoot,
+					targetRoot:
+						verdict.targetRoot === ''
+							? "the package's top"
+							: `${verdict.targetRoot}/`,
+				},
+			});
+		}
+
+		return {
+			/** @param {{ source?: unknown }} node */
+			ImportDeclaration: (node) => check(node.source),
+			/** @param {{ source?: unknown }} node */
+			ExportNamedDeclaration: (node) => check(node.source),
+			/** @param {{ source?: unknown }} node */
+			ExportAllDeclaration: (node) => check(node.source),
+			/** @param {{ source?: unknown }} node */
+			ImportExpression: (node) => check(node.source),
+			/** @param {{ source?: unknown }} node */
+			TSImportType: (node) => check(node.source),
+			/** @param {{ expression?: unknown }} node */
+			TSExternalModuleReference: (node) => check(node.expression),
+			/** @param {{ callee?: { type?: string, name?: string }, arguments?: unknown[] }} node */
+			CallExpression(node) {
+				if (node.callee?.type !== 'Identifier') return;
+				if (node.callee.name !== 'require') return;
+				check(node.arguments?.[0]);
+			},
+		};
 	},
 };
 

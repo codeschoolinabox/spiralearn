@@ -98,11 +98,10 @@ fix and no suggestion is offered: where a file belongs is a design decision.
 
 ## How it runs
 
-A function marked `(planned)` under § Files is a stub until it is implemented.
 Until the rule is wired, the lint config's generated zones and their hand-kept
 lists hold the boundary, the axes' older, closed rules among them.
 
-- **The rule** (planned), [`index.mjs`](./index.mjs), is to be wired in
+- **The rule**, [`index.mjs`](./index.mjs), is to be wired in
   `eslint.config.mjs` for `src/lib/study-lenses/**/*.{ts,tsx}`. Its one option
   object holds the package's directory as an absolute path and the exceptions:
   the regions they name, the dated exceptions and the listed edges.
@@ -148,6 +147,6 @@ lists hold the boundary, the axes' older, closed rules among them.
 
 - [`to-import-edge.mjs`](./to-import-edge.mjs) locates an import;
 - [`judge-import.mjs`](./judge-import.mjs) judges it;
-- [`index.mjs`](./index.mjs) is the rule (planned).
+- [`index.mjs`](./index.mjs) is the rule.
 
 `npm run typecheck:scripts` checks the JSDoc types.

@@ -6,19 +6,19 @@ const ROOT = '/repo/src/lib/study-lenses';
 
 describe('toImportEdge', () => {
 	describe('zero', () => {
-		it.skip('a package specifier → null', () => {
+		it('a package specifier → null', () => {
 			expect(
 				toImportEdge(`${ROOT}/evaluators/minimal/index.ts`, 'acorn', ROOT),
 			).toBeNull();
 		});
 
-		it.skip('an empty specifier → null', () => {
+		it('an empty specifier → null', () => {
 			expect(
 				toImportEdge(`${ROOT}/evaluators/minimal/index.ts`, '', ROOT),
 			).toBeNull();
 		});
 
-		it.skip('a node: specifier → null', () => {
+		it('a node: specifier → null', () => {
 			expect(
 				toImportEdge(`${ROOT}/evaluators/minimal/index.ts`, 'node:path', ROOT),
 			).toBeNull();
@@ -26,7 +26,7 @@ describe('toImportEdge', () => {
 	});
 
 	describe('one', () => {
-		it.skip('a sibling file → both paths inside the package', () => {
+		it('a sibling file → both paths inside the package', () => {
 			expect(
 				toImportEdge(`${ROOT}/evaluators/minimal/index.ts`, './a.js', ROOT),
 			).toEqual({
@@ -37,7 +37,7 @@ describe('toImportEdge', () => {
 	});
 
 	describe('many', () => {
-		it.skip('two folders up and across → the target under lib/', () => {
+		it('two folders up and across → the target under lib/', () => {
 			expect(
 				toImportEdge(
 					`${ROOT}/evaluators/minimal/total/index.ts`,
@@ -50,7 +50,7 @@ describe('toImportEdge', () => {
 			});
 		});
 
-		it.skip('across languages on the embodiments axis', () => {
+		it('across languages on the embodiments axis', () => {
 			expect(
 				toImportEdge(
 					`${ROOT}/embodiments/lykn/lykn/index.ts`,
@@ -63,7 +63,7 @@ describe('toImportEdge', () => {
 			});
 		});
 
-		it.skip('a type-only specifier is located like any other', () => {
+		it('a type-only specifier is located like any other', () => {
 			expect(
 				toImportEdge(
 					`${ROOT}/evaluators/minimal/ledger/index.ts`,
@@ -79,7 +79,7 @@ describe('toImportEdge', () => {
 	});
 
 	describe('boundaries', () => {
-		it.skip('a ?query is dropped', () => {
+		it('a ?query is dropped', () => {
 			expect(
 				toImportEdge(
 					`${ROOT}/evaluators/minimal/total/index.ts`,
@@ -92,7 +92,7 @@ describe('toImportEdge', () => {
 			});
 		});
 
-		it.skip('a directory specifier stays the directory', () => {
+		it('a directory specifier stays the directory', () => {
 			expect(
 				toImportEdge(`${ROOT}/evaluators/minimal/index.ts`, './total', ROOT),
 			).toEqual({
@@ -101,7 +101,7 @@ describe('toImportEdge', () => {
 			});
 		});
 
-		it.skip('a specifier that goes down and back up is normalized', () => {
+		it('a specifier that goes down and back up is normalized', () => {
 			expect(
 				toImportEdge(
 					`${ROOT}/evaluators/minimal/index.ts`,
@@ -114,7 +114,7 @@ describe('toImportEdge', () => {
 			});
 		});
 
-		it.skip('a target outside the package → null', () => {
+		it('a target outside the package → null', () => {
 			expect(
 				toImportEdge(
 					`${ROOT}/evaluators/minimal/index.ts`,
@@ -124,13 +124,32 @@ describe('toImportEdge', () => {
 			).toBeNull();
 		});
 
-		it.skip("a target that is the package's directory itself → null", () => {
+		it("a target that is the package's parent directory → null", () => {
+			expect(
+				toImportEdge(`${ROOT}/evaluators/minimal/index.ts`, '../../..', ROOT),
+			).toBeNull();
+		});
+
+		it('a target whose folder name only begins with .. stays in the package', () => {
+			expect(
+				toImportEdge(
+					`${ROOT}/evaluators/minimal/index.ts`,
+					'../../..foo/x.js',
+					ROOT,
+				),
+			).toEqual({
+				importer: 'evaluators/minimal/index.ts',
+				target: '..foo/x.js',
+			});
+		});
+
+		it("a target that is the package's directory itself → null", () => {
 			expect(
 				toImportEdge(`${ROOT}/evaluators/minimal/index.ts`, '../..', ROOT),
 			).toBeNull();
 		});
 
-		it.skip('an importer outside the package → null', () => {
+		it('an importer outside the package → null', () => {
 			expect(
 				toImportEdge(
 					'/repo/src/lib/utils/x.ts',
@@ -140,7 +159,7 @@ describe('toImportEdge', () => {
 			).toBeNull();
 		});
 
-		it.skip('an importer in a folder whose name only begins with the package → null', () => {
+		it('an importer in a folder whose name only begins with the package → null', () => {
 			expect(
 				toImportEdge(
 					'/repo/src/lib/study-lenses-extra/x.ts',
@@ -150,7 +169,7 @@ describe('toImportEdge', () => {
 			).toBeNull();
 		});
 
-		it.skip('a file at the package top → a path with no folder', () => {
+		it('a file at the package top → a path with no folder', () => {
 			expect(
 				toImportEdge(
 					`${ROOT}/evaluators/minimal/index.ts`,
@@ -165,7 +184,7 @@ describe('toImportEdge', () => {
 	});
 
 	describe('interfaces', () => {
-		it.skip('the edge is frozen', () => {
+		it('the edge is frozen', () => {
 			expect(
 				Object.isFrozen(
 					toImportEdge(`${ROOT}/evaluators/minimal/index.ts`, './a.js', ROOT),
@@ -175,19 +194,19 @@ describe('toImportEdge', () => {
 	});
 
 	describe('exceptions', () => {
-		it.skip('a relative filename throws a TypeError', () => {
+		it('a relative filename throws a TypeError', () => {
 			expect(() =>
 				toImportEdge('src/lib/study-lenses/evaluators/x.ts', './a.js', ROOT),
 			).toThrow(TypeError);
 		});
 
-		it.skip('the error names the filename parameter', () => {
+		it('the error names the filename parameter', () => {
 			expect(() =>
 				toImportEdge('src/lib/study-lenses/evaluators/x.ts', './a.js', ROOT),
 			).toThrow('filename');
 		});
 
-		it.skip('a relative packageRoot throws a TypeError', () => {
+		it('a relative packageRoot throws a TypeError', () => {
 			expect(() =>
 				toImportEdge(
 					`${ROOT}/evaluators/x.ts`,
@@ -197,7 +216,7 @@ describe('toImportEdge', () => {
 			).toThrow(TypeError);
 		});
 
-		it.skip('the error names the packageRoot parameter', () => {
+		it('the error names the packageRoot parameter', () => {
 			expect(() =>
 				toImportEdge(
 					`${ROOT}/evaluators/x.ts`,

@@ -1,3 +1,5 @@
+import path from 'node:path';
+
 /**
  * The Locate phase (DOCS.md § Execution phases): an import, as the importing
  * file's path and the specifier it writes, becomes an edge between two package
@@ -25,11 +27,33 @@
  */
 
 /**
- * @param {string} _filename The importing file, absolute.
- * @param {string} _specifier The module specifier as written.
- * @param {string} _packageRoot The package's directory, absolute.
+ * @param {string} filename The importing file, absolute.
+ * @param {string} specifier The module specifier as written.
+ * @param {string} packageRoot The package's directory, absolute.
  * @returns {ImportEdge | null}
  */
-export default function toImportEdge(_filename, _specifier, _packageRoot) {
-	throw new Error('toImportEdge: not implemented');
+export default function toImportEdge(filename, specifier, packageRoot) {
+	if (!path.posix.isAbsolute(filename)) {
+		throw new TypeError(`toImportEdge: filename must be absolute: ${filename}`);
+	}
+	if (!path.posix.isAbsolute(packageRoot)) {
+		throw new TypeError(
+			`toImportEdge: packageRoot must be absolute: ${packageRoot}`,
+		);
+	}
+	if (!specifier.startsWith('./') && !specifier.startsWith('../')) return null;
+
+	const queryAt = specifier.indexOf('?');
+	const bare = queryAt === -1 ? specifier : specifier.slice(0, queryAt);
+	const targetAbsolute = path.posix.join(path.posix.dirname(filename), bare);
+
+	const importer = path.posix.relative(packageRoot, filename);
+	const target = path.posix.relative(packageRoot, targetAbsolute);
+	if (isOutside(importer) || isOutside(target)) return null;
+	return Object.freeze({ importer, target });
+}
+
+/** @param {string} relative A path relative to the package's directory. */
+function isOutside(relative) {
+	return relative === '' || relative === '..' || relative.startsWith('../');
 }

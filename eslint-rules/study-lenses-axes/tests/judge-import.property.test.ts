@@ -6,7 +6,7 @@ import judgeImport from '../judge-import.mjs';
 const NO_EXCEPTIONS = { regions: [], libExceptions: {}, listedEdges: [] };
 
 describe('judgeImport — properties', () => {
-	it.skip("a file in the importer's own folder is allowed, from any root", () => {
+	it("a file in the importer's own folder is allowed, from any root", () => {
 		const folder = fc
 			.stringMatching(/^[a-z][a-z0-9-]{0,8}$/)
 			.filter((name) => name !== 'lib' && name !== 'components');
@@ -21,7 +21,7 @@ describe('judgeImport — properties', () => {
 				),
 				fc.array(folder, { maxLength: 4 }),
 				folder,
-				(root, folders, name) =>
+				(root, folders, name) => {
 					expect(
 						judgeImport(
 							{
@@ -30,12 +30,13 @@ describe('judgeImport — properties', () => {
 							},
 							NO_EXCEPTIONS,
 						),
-					).toEqual({ allowed: true }),
+					).toEqual({ allowed: true });
+				},
 			),
 		);
 	});
 
-	it.skip('any evaluator imports any evaluator, at any depth, by a path with no shelf', () => {
+	it('any evaluator imports any evaluator, at any depth, by a path with no shelf', () => {
 		const folder = fc
 			.stringMatching(/^[a-z][a-z0-9-]{0,8}$/)
 			.filter((name) => name !== 'lib' && name !== 'components');
@@ -43,7 +44,7 @@ describe('judgeImport — properties', () => {
 			fc.property(
 				fc.array(folder, { minLength: 1, maxLength: 4 }),
 				fc.array(folder, { minLength: 1, maxLength: 4 }),
-				(from, to) =>
+				(from, to) => {
 					expect(
 						judgeImport(
 							{
@@ -52,12 +53,13 @@ describe('judgeImport — properties', () => {
 							},
 							NO_EXCEPTIONS,
 						),
-					).toEqual({ allowed: true }),
+					).toEqual({ allowed: true });
+				},
 			),
 		);
 	});
 
-	it.skip('any embodiment imports any embodiment or evaluator, by a path with no shelf', () => {
+	it('any embodiment imports any embodiment or evaluator, by a path with no shelf', () => {
 		const folder = fc
 			.stringMatching(/^[a-z][a-z0-9-]{0,8}$/)
 			.filter((name) => name !== 'lib' && name !== 'components');
@@ -66,7 +68,7 @@ describe('judgeImport — properties', () => {
 				fc.array(folder, { minLength: 1, maxLength: 4 }),
 				fc.constantFrom('embodiments', 'evaluators'),
 				fc.array(folder, { minLength: 1, maxLength: 4 }),
-				(from, axis, to) =>
+				(from, axis, to) => {
 					expect(
 						judgeImport(
 							{
@@ -75,12 +77,13 @@ describe('judgeImport — properties', () => {
 							},
 							NO_EXCEPTIONS,
 						),
-					).toEqual({ allowed: true }),
+					).toEqual({ allowed: true });
+				},
 			),
 		);
 	});
 
-	it.skip('an importer off the axes and off languages/ is never refused for an axis', () => {
+	it('an importer off the axes and off languages/ is never refused for an axis', () => {
 		const folder = fc.stringMatching(/^[a-z][a-z0-9-]{0,8}$/);
 		fc.assert(
 			fc.property(
@@ -93,7 +96,7 @@ describe('judgeImport — properties', () => {
 				),
 				fc.array(folder, { minLength: 1, maxLength: 4 }),
 				fc.array(folder, { minLength: 1, maxLength: 5 }),
-				(root, from, to) =>
+				(root, from, to) => {
 					expect(
 						judgeImport(
 							{
@@ -102,7 +105,8 @@ describe('judgeImport — properties', () => {
 							},
 							NO_EXCEPTIONS,
 						),
-					).not.toMatchObject({ reason: 'axis' }),
+					).not.toMatchObject({ reason: 'axis' });
+				},
 			),
 		);
 	});

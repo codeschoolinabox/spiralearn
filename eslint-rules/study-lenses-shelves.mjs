@@ -1,6 +1,6 @@
 /**
  * study-lenses-shelves — the study-lenses package's shelf rule, **up-or-across**
- * (src/lib/study-lenses/README.md § Glossary; human rulings 2026-09-23), as
+ * (src/lib/study-lenses/README.md § Glossary; the human's rule), as
  * pure functions over import edges. The shelf test beside this file runs them
  * over every import in the package; the eslint zones in eslint.config.mjs
  * (Zone 2c) catch the same reaches between regions, and only those.

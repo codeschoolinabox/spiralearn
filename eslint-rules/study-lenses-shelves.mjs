@@ -102,10 +102,20 @@ export function relativeSpecifiers(sourceText) {
 
 const SHELVES = new Set(['lib', 'components']);
 
+/**
+ * @param {readonly string[]} holder
+ * @param {readonly string[]} directory
+ * @returns {boolean}
+ */
 function encloses(holder, directory) {
 	return holder.every((segment, index) => directory[index] === segment);
 }
 
+/**
+ * @param {string} file
+ * @param {readonly string[]} regions
+ * @returns {string | undefined}
+ */
 function regionOf(file, regions) {
 	return [...regions]
 		.sort((a, b) => b.length - a.length)

@@ -66,14 +66,20 @@ the tests that need a browser, beside the file of their kind. A
 `<name>.git.test.ts` is an environment split the same way: it holds the tests
 that read the repository through git, which Stryker's sandbox lacks.
 
-A property test file follows the rest of this file, read for fast-check: one
-claim per property and one property per `it`
-([§ One Assertion Per Test](#one-assertion-per-test)); the property's
-arbitraries built inside that `it` ([§ Test Data](#test-data)); and in its
-predicate only the claim, returned or asserted with `expect`, with a
-precondition in the arbitrary or in `fc.pre`, never in an `if`
-([§ Minimal Logic in Tests](#minimal-logic-in-tests)) — a predicate that neither
-returns nor asserts passes whatever it states.
+A property test file follows the rest of this file, read for fast-check:
+
+- one claim per property and one property per `it`
+  ([§ One Assertion Per Test](#one-assertion-per-test));
+- the property's arbitraries built inside that `it` ([§ Test Data](#test-data));
+- in its predicate only the claim, returned as a boolean or asserted with
+  `expect` in a block body
+  ([§ Minimal Logic in Tests](#minimal-logic-in-tests));
+- a precondition in the arbitrary or in `fc.pre`, never in an `if`
+  ([§ Minimal Logic in Tests](#minimal-logic-in-tests)).
+
+A predicate that neither returns nor asserts passes whatever it states. An
+`expect` returned from an expression body is an object, which fast-check reads
+as a failure.
 
 ## Testing Conventions
 

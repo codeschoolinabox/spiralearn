@@ -62,7 +62,9 @@ the function's file and kept in the nearest `tests/` folder:
   settled when the fuzz step lands, on the first real harness.
 
 A `<name>.browser.test.ts` is an environment split, not a kind of test: it holds
-the tests that need a browser, beside the file of their kind.
+the tests that need a browser, beside the file of their kind. A
+`<name>.git.test.ts` is an environment split the same way: it holds the tests
+that read the repository through git, which Stryker's sandbox lacks.
 
 A property test file follows the rest of this file, read for fast-check: one
 claim per property and one property per `it`

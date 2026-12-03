@@ -1,13 +1,14 @@
 # embodiments
 
 The notation axis of the study-lenses package: one directory per language, named
-in full, holding that language's embodiment modules — one directory per module,
-named for the first file extension it reads, or a test-only module's own name. A
-module's id is its directory's path here, its folders joined by `:` —
-`minimal:bare`. A **notation** is one way of writing a language's programs: the
-marks and their grammar, never the editor that makes them. An embodiment module
-reads a notation and builds the embodiment every consumer works from; what the
-language whose programs it produces means lives beside this axis, under
+in full, holding that language's embodiment modules, one directory per module. A
+module's directory is named for the first file extension it reads, or has a name
+of its own where several modules read one, as a test-only module has. A module's
+id is its directory's path here, its folders joined by `:` — `minimal:bare`. A
+**notation** is one way of writing a language's programs: the marks and their
+grammar, never the editor that makes them. An embodiment module reads a notation
+and builds the embodiment every consumer works from; what the language whose
+programs it produces means lives beside this axis, under
 [`../evaluators/`](../evaluators/README.md). A keyword translation of a notation
 is a notation of the same language too, and has no directory here: a module
 reads it at build, through a pack. A module's directory is one module, not one
@@ -42,9 +43,10 @@ documents itself.
   A language imports no notation, and no notation imports a lens
   ([DEV.md § Module Boundaries](../../../../DEV.md#module-boundaries)).
 - **A module declares the file extensions it reads, and there is no default
-  module.** A snippet carries its extension, and a module that declares it may
-  build the snippet: where one does it is used, where several do the host names
-  one or the learner chooses, and where none does the snippet is not offered. A
+  module.** A snippet carries its extension, and every module that declares it
+  builds the snippet; where none does the snippet is not offered. A version or a
+  mode of one extension is another module, or a field its language adds to the
+  snippet, and what a learner sees of several modules is the orchestrator's. A
   module may read more than one extension, and two modules that read one
   extension are two directories. A language may so have several modules — each
   builds the same kind of thing from a snippet, by its own reading of the
@@ -70,7 +72,7 @@ embodiments/<language>/
   names.ts          the language's names on this axis — the label and the description a learner reads
   types/            the language's snippet type — the fields it adds to a snippet — optional
   catalogs/         its message catalogs — its names, and what several of its embodiment modules word alike
-  <module>/         one module — named for the first extension it reads, or a test-only module's own name; its id is <language>:<module>
+  <module>/         one module — named for the first extension it reads, or by a name of its own where several read one or it is test-only; its id is <language>:<module>
     README.md       the module: its lifecycle, what it builds, its guard
     index.ts        the embodiment module (default export) — its own names and the evaluators it lists among its declarations
     types/          its own types — its facts
@@ -85,11 +87,10 @@ One language folder, [`minimal/`](./minimal/README.md). All three of its modules
 are modules of the contracts' test-only language,
 [`minimal`](../evaluators/minimal/README.md), which has several so that the
 embodiment contract's conformance suite is proven against the shapes a module
-can take: one that offers some of its language's evaluators, one that offers
-none, and one that reads a second notation of the language, lowers it to the
-first and offers them all. Two declare the one extension `minimal`, so a
-`minimal` snippet is one two modules may build, and whoever loads it names
-which; the third declares `commas`, and a `commas` snippet is built by it alone.
+can take. One lists some of its language's evaluators, one lists none, and one
+reads a second notation of the language, lowers it to the first and lists them
+all. Two declare the one extension `minimal`, so a `minimal` snippet is one both
+build; the third declares `commas`, and a `commas` snippet is built by it alone.
 
 - [`minimal/minimal/`](./minimal/minimal/README.md) — three phases, a reading
   stage that fails on a word that is not a number, the features list, and the
@@ -100,7 +101,7 @@ which; the third declares `commas`, and a `commas` snippet is built by it alone.
 - [`minimal/commas/`](./minimal/commas/README.md) — a second notation of the
   language, numbers separated by commas, lowered to the first before it is read:
   the one module here whose canonical source is not its source as written, and
-  the one that offers all three of the language's evaluators.
+  the one that lists all three of the language's evaluators.
 
 Each module's facts are its own, and each module's guard rejects the others': a
 consumer that reads `minimal`'s facts reads nothing of an embodiment `bare` or

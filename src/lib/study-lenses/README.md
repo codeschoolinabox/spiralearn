@@ -57,7 +57,7 @@ flowchart LR
 | snippet               | the program as written — its source, the extension naming its notation, its human language                     | [The model](#the-model)                               |
 | notations             | the ways a language's programs are written; each embodiment module, under `embodiments/`, reads one or several | [Two kinds of language](#two-kinds-of-language)       |
 | embodiment            | the frozen study data an embodiment module builds from a snippet                                               | [The model](#the-model)                               |
-| lifecycle             | the phases the program's embodiment module declares, shown to the learner                                      | [How a program is studied](#how-a-program-is-studied) |
+| lifecycle             | the phases the module that built an embodiment declares, shown to the learner                                  | [How a program is studied](#how-a-program-is-studied) |
 | programming languages | semantics, under `evaluators/`: each with its evaluators, the runtimes that run its programs                   | [Two kinds of language](#two-kinds-of-language)       |
 | notional machines     | the event vocabularies evaluators emit and the state they fold into — the machine a lens shows                 | [Notional machine (NM)](#notional-machine-nm)         |
 | study lenses          | pedagogical views, offered where they apply                                                                    | [Why lenses?](#why-lenses)                            |
@@ -152,26 +152,29 @@ A learner defines a study by three choices, which the orchestrator shows as one
 row of selectors: **`[hl | pl | lens]`** — the code HL, the PL as it is read and
 run, the lens. Each list holds only what works with the others, in reading order
 — left to right, or right to left in a right-to-left UI — so a learner defines
-their study step by step. An entry of the `pl` slot is a **pairing**: an
-embodiment module with one evaluator the built program carries an evaluation of.
-Where the program carries none, the entry is the module alone, under its own
-name. Each choice narrows the next: an HL, then the `pl` entries of the PLs that
-have it, then the lenses that fit the entry and apply to the program. The first
-is a field of the snippet. The second follows from the module that built the
-program and the evaluations it carries, each named from that module's list. The
-third picks the lens. Which of the three comes first in the row is the
-orchestrator's to settle.
+their study step by step. The `pl` slot lists file extensions — with a version
+or a mode where a language has one — and no evaluator: a learner never chooses
+there among a language's embodiment modules or its evaluators. The orchestrator
+builds every module that reads the snippet's extension, and a lens says whether
+it can study the program. Each choice narrows the next: an HL, then the
+extensions whose modules have it, then the lenses that apply to the program. The
+code HL and the extension are fields of the snippet; a version or a mode beside
+an extension is a field its language adds to the snippet, or another module that
+reads that extension. The third picks the lens. What the `pl` slot shows and how
+its entries are labelled, which of the three comes first, and whether they sit
+in one row, are the orchestrator's to settle.
 
 The learner writes in the editor, which is itself a lens. Each time it hands up
 a new program — already embodied, read and analyzed into study data, by the lens
-that raised it — that program's **lifecycle** is shown: the journey its
-embodiment module declares, from raw text onward — two phases for plain text,
-more for a language that is parsed and run.
+that raised it — a **lifecycle** of that program is shown. Which one, where
+several modules built it, is the orchestrator's to state. It is the journey the
+module that built that embodiment declares, from raw text onward — two phases
+for plain text, more for a language that is parsed and run.
 
 ```mermaid
 flowchart LR
     write["✍️ any program<br/>written or pasted"]
-    phases["the program's lifecycle<br/>the phases its embodiment module declares"]
+    phases["the program's lifecycle<br/>the phases an embodiment's module declares"]
     study["🔬 one study lens at a time<br/>read · annotate · exercise · run"]
     levels["🧭 a language level — an opt-in guide<br/>one held at a time, or none"]
     write -->|"each new program: embodied"| phases
@@ -198,11 +201,11 @@ one pass that lists those features serves both.
 
 One line divides the package, and it is the line to reason from:
 
-|                | Inside the seam                                                                                                                                                    | Outside the seam                                                                                                              |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| What           | the snippet, the embodiment, the lens                                                                                                                              | the orchestrator's selectors, guides and frame                                                                                |
-| HL             | the code HL (`snippet.hl`)                                                                                                                                         | the UI HL                                                                                                                     |
-| A change means | a new snippet and its embodiment: one the orchestrator instigates is built and the lens remounted; one a lens raises is adopted and the raising lens stays mounted | nothing is rebuilt; a UI HL change, or a change of evaluator alone, remounts the active lens; a level change remounts nothing |
+|                | Inside the seam                                                                                                                                                     | Outside the seam                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| What           | the snippet, its embodiments, the lens                                                                                                                              | the orchestrator's selectors, guides and frame                                               |
+| HL             | the code HL (`snippet.hl`)                                                                                                                                          | the UI HL                                                                                    |
+| A change means | a new snippet and its embodiments: one the orchestrator instigates is built and the lens remounted; one a lens raises is adopted and the raising lens stays mounted | nothing is rebuilt; a UI HL change remounts the active lens; a level change remounts nothing |
 
 The guides and frame may therefore speak one language while the code and what is
 shown about it speak another; that dissonance is accepted for the flexibility it
@@ -210,9 +213,9 @@ buys.
 
 Inside the seam, who instigates a change decides whether the lens is remounted:
 the orchestrator's own changes — a load, a history step, an `hl` selector
-change, a `pl` selector change to another module — remount it; a raise does not.
-The lens is remounted too, with nothing rebuilt, when the UI HL changes, or the
-picked evaluator alone, outside the seam: each is one of the things a lens was
+change, a `pl` selector change, a change of which embodiments the lens is handed
+— remount it; a raise does not. The lens is remounted too, with nothing rebuilt,
+when the UI HL changes, outside the seam: it is one of the things a lens was
 told at mount. Nothing is ever sent into a mounted lens;
 [`machine-twin.md`](./machine-twin.md) § A lens's life has the whole rule.
 
@@ -264,14 +267,14 @@ this package owns the **snippet scope** (one mounted instance), the embedding
 LMS owns the **curricular scope** (which snippets, in what order, with what
 configuration).
 
-| Pyramid layer          | Snippet scope (this package)                                                                                               | Curricular scope (the LMS)      |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| Progress modelling     | —                                                                                                                          | learner state, knowledge graph  |
-| Lenses & defaults      | the lens kit, each lens offered where it applies                                                                           | _(subsumed)_                    |
-| Path generation        | —                                                                                                                          | sequencing snippets into a path |
-| Manual recommendations | the module, any evaluator beside it, and the lens a host opens the session on, and the host's layers of lens configuration | the LMS picks the snippet       |
-| Crafted paths          | —                                                                                                                          | the full curriculum             |
-| Monitored learning     | —                                                                                                                          | grading, reports, integrity     |
+| Pyramid layer          | Snippet scope (this package)                                                      | Curricular scope (the LMS)      |
+| ---------------------- | --------------------------------------------------------------------------------- | ------------------------------- |
+| Progress modelling     | —                                                                                 | learner state, knowledge graph  |
+| Lenses & defaults      | the lens kit, each lens offered where it applies                                  | _(subsumed)_                    |
+| Path generation        | —                                                                                 | sequencing snippets into a path |
+| Manual recommendations | the lens a host opens the session on, and the host's layers of lens configuration | the LMS picks the snippet       |
+| Crafted paths          | —                                                                                 | the full curriculum             |
+| Monitored learning     | —                                                                                 | grading, reports, integrity     |
 
 Three of the paper's principles are load-bearing, here in this package's own
 applied rendering:
@@ -337,9 +340,9 @@ faster, not so that they skip building it.
   stepping stone; the embedding LMS arranges the path.
 - **Monitored learning** — grading, reporting, LMS integration, cheating
   detection.
-- **Running a program its embodiment module cannot read** — by design, a failed
-  stage bars the phases after it. What can still be studied is what the stages
-  before it produced; a lens that needs only the text serves any text.
+- **Running a program a module cannot read** — by design, a failed stage bars
+  the phases after it. What can still be studied is what the stages before it
+  produced; a lens that needs only the text serves any text.
 - **Translation data, and Legesher's code** — the mapping of a language's
   keywords and builtins between English and another human language is
   Legesher's, fetched as JSON. This package stores none of it and runs none of
@@ -355,21 +358,23 @@ when the public door opens:
 - the UI HL to start in, the snippet's `hl` where none is named;
 - the level the session starts with, where the host names one;
 - the lens to open on, the editor where none is named;
-- the embodiment module, where several read the snippet's extension, and an
-  evaluator beside it, the module's default where none is named;
 - the host's layers of lens configuration (layers of a cascade the orchestrator
   resolves per lens, over the lens's own defaults);
 - the translations root, Legesher's API where none is named.
 
-The UI HL, the snippet's `extension` and `hl`, the level, the module and any
-evaluator beside it, and the lens a host starts with are defaults, not locks:
-the learner can change each, and the level's posture and the untranslated
-posture, for their session. A lens's configuration is not among them: what
-happens inside a mounted lens is opaque to the orchestrator, what it lets a
-learner change inside it is the lens's own choice, and a value it offers no
-setting for stays as the host set it. A starting choice that is not supported is
-not offered, as anywhere — the door opens on the nearest supported one and says
-so in its lifecycle display, never throwing.
+A host names no embodiment module and no evaluator: every module that reads the
+snippet's extension builds it. Whether a host may say which of several
+embodiments a session shows first is the orchestrator's to state.
+
+The UI HL, the snippet's `extension` and `hl`, the level and the lens a host
+starts with are defaults, not locks: the learner can change each, and the
+level's posture and the untranslated posture, for their session. A lens's
+configuration is not among them: what happens inside a mounted lens is opaque to
+the orchestrator, what it lets a learner change inside it is the lens's own
+choice, and a value it offers no setting for stays as the host set it. A
+starting choice that is not supported is not offered, as anywhere — the door
+opens on the nearest supported one and says so in its lifecycle display, never
+throwing.
 
 **Out** — a rendered study environment, and the function that unmounts it.
 Nothing else comes out: no host consumes its events, and no learner telemetry
@@ -389,7 +394,7 @@ are what the package's own members are held to.
 A snippet is a program as written. Every snippet has **`source`, `extension` and
 `hl`** — the file extension that names its notation, and the code HL — and an
 optional **`title`**, the name it goes by in a list of snippets. It names no
-language: its language is the one the embodiment module that builds it produces.
+language: its language is the one an embodiment module that builds it produces.
 Each language adds the fields it defines — JavaScript adds `sourceType`
 (`script | module`); a language that needs nothing adds nothing. A version
 selects the translation data for a program, and it is the embodiment module's:
@@ -463,20 +468,23 @@ documents. **What it receives** is the canonical source and its PL's own
 configuration — JavaScript's `sourceType`, say — as one program value, of the
 program type its PL declares, and beside it an **event-filtering configuration**
 that says which events to emit and which to omit: its NM types that
-configuration, and the lens that runs the evaluation supplies it. An evaluator
-has an applicability function over the program value — cheap, synchronous, never
-running the program — which an embodiment module that offers the evaluator asks
-at build: an embodiment carries an evaluation of it only when it supports that
-program (the substitution model refuses `set!`). An evaluator's id is its
-directory's path under `evaluators/`, its folders joined by `:` —
-`minimal:tally` — as a module's is under `embodiments/`. It declares its
-**names**: a label and a one-sentence description for each folder of that path,
-which a learner reads where the evaluator is listed. Evaluators are level-blind,
-run on canonical source, and import neither embodiment modules nor lenses. An
-evaluator may wrap another, of its PL or of another, importing it and consuming
-its events — JavaScript's syntax tracer over its semantics tracer, Lykn's
-evaluator over JavaScript's: it imports any evaluator, at any depth, by its
-public surface, and never a shelf inside another language.
+configuration, and the lens that runs the evaluation supplies it. A PL's program
+value may carry more of what is known before a run — its parsed tree, a static
+failure, a statically built environment — and an evaluator is handed no
+embodiment. An evaluator has an applicability function over the program value —
+cheap, synchronous, never running the program — which every embodiment module
+that lists the evaluator asks at each build whose canonicalizing succeeded. An
+embodiment carries an evaluation of it only when it supports that program (the
+substitution model refuses `set!`). An evaluator's id is its directory's path
+under `evaluators/`, its folders joined by `:` — `minimal:tally` — as a module's
+is under `embodiments/`. It declares its **names**: a label and a one-sentence
+description for each folder of that path; where a learner reads them is the
+orchestrator's to state. Evaluators are level-blind, run on canonical source,
+and import neither embodiment modules nor lenses. An evaluator may wrap another,
+of its PL or of another, importing it and consuming its events — JavaScript's
+syntax tracer over its semantics tracer, Lykn's evaluator over JavaScript's: it
+imports any evaluator, at any depth, by its public surface, and never a shelf
+inside another language.
 
 What an evaluator hands back is an **execution handle** — one wrapper that can
 be awaited for the result, cancelled and, where the evaluator streams, stepped
@@ -569,18 +577,19 @@ they make — each stage's data to the other stages' and to the text, as deeply 
 the language allows — and the module publishes the entities they derive indexed
 by id and by canonical offset, so that a published entity is reached in one
 step, without walking a tree: the **entwinement** every language is encouraged
-to, how deep being the language's own. The module then runs the applicability of
-each evaluator it offers, keeping as data any that threw. It offers all of those
-it lists, some or none: its own choice, and free to differ from one program to
-the next. `build` runs no level, a level being the orchestrator's to run over
-the finished embodiment. It then passes the result through the one function that
-deep-freezes and brands it. Because the builder freezes what it built, source
-and facts are bound at creation; whoever holds an embodiment can trust it.
-`build` is pure and always settles, so evaluation is **lazy**: the embodiment
-carries evaluations closed over the program, run on demand, with the loop guard
-inside the run. A language may have several embodiment modules (Scheme's
-interpreters with and without macros); each embodiment names the one that built
-it.
+to, how deep being the language's own. The module then makes its PL's program
+value and runs the applicability of every evaluator it lists, keeping as data
+any that threw. Which of them accept is each evaluator's own answer, and free to
+differ from one program to the next. `build` runs no level, a level being the
+orchestrator's to run over the finished embodiment. It then passes the result
+through the one function that deep-freezes and brands it. Because the builder
+freezes what it built, source and facts are bound at creation; whoever holds an
+embodiment can trust it. `build` is pure and always settles, so evaluation is
+**lazy**: the embodiment carries evaluations closed over the program, run on
+demand, with the loop guard inside the run. A language may have several
+embodiment modules (Scheme's interpreters with and without macros); every module
+that declares a snippet's extension builds it, and each embodiment names the one
+that built it.
 
 **All translation is finished before a lens sees anything.** An embodiment
 trusts no lens, and nobody else, to translate: its learner copy is resolved into
@@ -620,10 +629,10 @@ An embodiment carries:
   a failed stage bars.
 - **The facts** — the module's own truth about the program, opened only through
   the module's guard.
-- **The evaluations** — one for each evaluator its module offered whose
+- **The evaluations** — one for each evaluator its module lists whose
   applicability accepted the program, lazy, each beside the state a run of its
   NM starts from, which the language derives.
-- **The evaluator faults** — each offered evaluator whose applicability threw,
+- **The evaluator faults** — each listed evaluator whose applicability threw,
   with the error's message: none for nearly every program, and there so that the
   orchestrator can report the defect in development.
 - **The pack and the posture it was built with**, and what it left untranslated,
@@ -643,25 +652,26 @@ embodiment module — it only subsets, and changes nothing of what a program
 means; the spans in its report project onto what the learner wrote through the
 text map. It carries no events and no machine. Levels and evaluators are
 independent axes, many to many: a host or a curriculum may pair a level with the
-evaluator whose applicability covers it, and the package ties neither to the
-other. A level is its notation's pure judgement over **a whole embodiment** —
-the features list, the canonical source, its module's facts through the guard —
-so it can check more than which features appear (a function defined below the
-top level, say); **the orchestrator runs it**, over the embodiment `build`
-returned, never `build` itself, and its verdict is not on the embodiment. A
-verdict is never a lifecycle stage, never a build input, never the barring of a
-phase — a program that breaks the learner's level is still built whole: it
-reads, and its evaluations are carried. A notation may present its levels as a
-progression (as SICP's do), and a learner may hold themselves to one of them at
-a time, or to none. The orchestrator runs the one level the learner holds — over
-each embodiment as it becomes the active one, and again when another level is
-chosen — and no other: no verdict is kept for a level not held, and with no
-level held no judgement runs. Nothing guarantees a notation's levels nest, so
-the verdict speaks for the level held and for no other, never as a "lowest
-admitting level". Lens and evaluator applicabilities never see a verdict or the
-chosen level — they gate on features and facts — and the orchestrator warns or
-blocks on a verdict by configuration: a brake over the `[hl | pl | lens]`
-choice.
+evaluator whose applicability covers it — by the lens it opens on, since it
+names no evaluator — and the package ties neither to the other. A level is its
+notation's pure judgement over **a whole embodiment** — the features list, the
+canonical source, its module's facts through the guard — so it can check more
+than which features appear (a function defined below the top level, say); **the
+orchestrator runs it**, over the embodiment `build` returned, never `build`
+itself, and its verdict is not on the embodiment. A verdict is never a lifecycle
+stage, never a build input, never the barring of a phase — a program that breaks
+the learner's level is still built whole: it reads, and its evaluations are
+carried. A notation may present its levels as a progression (as SICP's do), and
+a learner may hold themselves to one of them at a time, or to none. The
+orchestrator runs the one level the learner holds — over the embodiment its own
+module built of each program as it becomes the active one, and again when
+another level is chosen — and no other. No verdict is kept for a level not held,
+and with no level held no judgement runs. Nothing guarantees a notation's levels
+nest, so the verdict speaks for the level held and for no other, never as a
+"lowest admitting level". Lens and evaluator applicabilities never see a verdict
+or the chosen level — they gate on features and facts — and the orchestrator
+warns or blocks on a verdict by configuration: a brake over the
+`[hl | pl | lens]` choice.
 
 A judgement returns **a verdict with a report**, and the report may be empty; on
 a "no" the orchestrator warns by default. The verdict is one of three answers —
@@ -677,30 +687,34 @@ A programming language is a semantics, and its directory,
 `evaluators/scheme/` — holds what knows what that language's programs mean: its
 program type — what its evaluators receive — its evaluators and their NMs, each
 NM with the evaluator that emits it or, where several share one, in a
-`notional-machines/` directory of the language, and its private helpers. Its
-embodiment modules live beside it, in the language's folder under `embodiments/`
-— `embodiments/python/` — which holds its snippet type, where its language adds
-fields to a snippet, and the catalogs several of its modules share: each module
-a directory there named for the first file extension it reads, or a test-only
-module's own name — its id that directory's path, its folders joined by `:`,
-`minimal:bare` — and holding the module's facts, the catalog of what it alone
-words, the levels that judge what it builds, and what translating it needs: how
-the source it reads is split into tokens, its lexicon — the English word of each
-feature a pack may translate — and its mapping to Legesher's name and version.
-Each folder that is a step of a module's or an evaluator's id declares its
-names, a label and a description a learner reads. A module lists the evaluators
-it may offer, in order, and the first is its default. Each module declares the
-extensions it reads, and none is a default: a snippet is built by a module that
-declares its extension — the one, where there is one; the one the host names or
-the learner chooses, where there are several; where none does, the snippet is
-not offered. A language holds **no lenses** and no packs. A language imports
-another only by its public surface: an evaluator imports any evaluator, at any
-depth, never a shelf inside another language. A language never imports a
-notation or a lens. An embodiment module imports any embodiment module or
-evaluator, of any language and at any depth, by its public surface, never a
-shelf inside it. The human languages a module's programs can be written in are
-the packs Legesher has for it; a module with nothing to translate — plain
-text's, Markdown's — is listed for every human language.
+`notional-machines/` directory of the language, and its private helpers. Where
+its program value carries more than the source — a parsed tree, a static
+environment — the code that makes one may be published on the folder's public
+surface, for its embodiment modules' builds to call. Its embodiment modules live
+beside it, in the language's folder under `embodiments/` — `embodiments/python/`
+— which holds its snippet type, where its language adds fields to a snippet, and
+the catalogs several of its modules share. Each module is a directory there,
+named for the first file extension it reads, or with a name of its own where
+several modules read one, as a test-only module has. Its id is that directory's
+path, its folders joined by `:` — `minimal:bare`. The directory holds the
+module's facts, the catalog of what it alone words, the levels that judge what
+it builds, and what translating it needs. That last is how the source it reads
+is split into tokens, its lexicon — the English word of each feature a pack may
+translate — and its mapping to Legesher's name and version. Each folder that is
+a step of a module's or an evaluator's id declares its names, a label and a
+description a learner reads. A module lists its evaluators, in no order and with
+no default, and its build asks every one. Each module declares the extensions it
+reads, and none is a default: a snippet is built by every module that declares
+its extension; where none does, the snippet is not offered. A version or a mode
+of one extension is another module, or a field the language adds to the snippet.
+A language holds **no lenses** and no packs. A language imports another only by
+its public surface: an evaluator imports any evaluator, at any depth, never a
+shelf inside another language. A language never imports a notation or a lens. An
+embodiment module imports any embodiment module or evaluator, of any language
+and at any depth, by its public surface, never a shelf inside it. The human
+languages a module's programs can be written in are the packs Legesher has for
+it; a module with nothing to translate — plain text's, Markdown's — is listed
+for every human language.
 
 ### Lens
 
@@ -709,7 +723,7 @@ read. A lens is a view into a program and its NMs. It exports a **mount
 function**, `mount(element, parameters) → unmount`, never a framework's
 component; one adapter turns a React component into a mount function, for a lens
 written in React. At mount it receives, as those parameters, **the UI HL, the
-embodiment, the picked evaluator's id or none, its resolved configuration, the
+embodiments it is handed — one or several — its resolved configuration, the
 packs fetched for the modules it translates into and the session's translations
 root**, and does with them what it will. It **may raise an embodiment**, through
 a `raise` callback that is also among those parameters. A raise replaces the
@@ -726,15 +740,22 @@ into a mounted lens.
   capability a lens declares statically.
 - A lens's **applicability** reads the UI HL and the whole embodiment — snippet,
   phases, barring, facts, evaluations, features — and uses as much as it wants.
-  It reads no level verdict and no chosen level: a lens gates on features and
-  facts, never on levels. Phases and the barring edge are clues for a lens,
-  never a placement: no lens sits under a lifecycle phase.
-- A lens **consumes evaluations from the embodiment** it was given, never by
+  It is asked of one embodiment at a time, however many modules built the
+  program. It reads no level verdict and no chosen level: a lens gates on
+  features and facts, never on levels. Phases and the barring edge are clues for
+  a lens, never a placement: no lens sits under a lifecycle phase.
+- A lens **consumes evaluations from the embodiments** it was given, never by
   import, supplies each run's event-filtering configuration, and draws NM events
-  through the NM's types; the events arrive already in the code HL. It is told
-  which evaluator the learner picked, and may run that evaluation or another the
-  embodiment carries. It shows state only through the NM's own functions. It
-  reads facts through the guard of a module it reads, one guard per module.
+  through the NM's types; the events arrive already in the code HL. No evaluator
+  is named to it: it runs a carried evaluation whose NM it draws, and where
+  several emit one, which it runs is its own choice. It shows state only through
+  the NM's own functions. It reads facts through the guard of a module it reads,
+  one guard per module.
+- A lens is handed **one embodiment, or several**: of those built from the
+  active program, only ones a module it reads built and its applicability
+  accepts. How many, and which comes first, the orchestrator decides. A lens
+  that shows one shows the first, and a lens that compares two readings of a
+  program is handed both.
 - A lens declares the notations it **reads** — the embodiment modules whose
   embodiments it shows — and the notional machines it **draws**, and may
   **translate** a program into another module's notation (a lens that shows a
@@ -746,7 +767,7 @@ into a mounted lens.
 - A lens **builds through the embodiment modules it reads or translates into**,
   both to raise and to work on program variants. Its internal embodiments are a
   world inside a world that it orchestrates itself; only what it raises reaches
-  the orchestrator. The pack and the posture its build takes are the ones the
+  the orchestrator. The pack and the posture its build takes are the ones an
   embodiment it was given carries — or, through a module it translates into, the
   pack it was handed at mount for that module. A lens may still fetch a pack
   itself, for any module it builds through, from the translations root it was
@@ -768,7 +789,8 @@ statement model are not SICP's environment model.
 
 ### Orchestrator
 
-The orchestrator holds the active embodiment and the session around it:
+The orchestrator holds the active program, the embodiments built from it, and
+the session around them:
 
 - **The session is one state machine.** The package's machine twin,
   [`machine-twin.md`](./machine-twin.md), models the part of it a host and a
@@ -781,65 +803,66 @@ The orchestrator holds the active embodiment and the session around it:
   contract depends on it.
 - **One active lens at a time.** The orchestrator mounts and unmounts lenses: it
   calls a lens's mount function and, later, the unmount it returned. It passes
-  the UI HL, the active embodiment, the picked evaluator's id or none, the
-  lens's configuration, the packs it fetched for the modules that lens
-  translates into, the translations root and the `raise` callback **only at
-  mount**.
+  the UI HL, the embodiments it hands that lens, the lens's configuration, the
+  packs it fetched for the modules that lens translates into, the translations
+  root and the `raise` callback **only at mount**.
 - **A one-way event listener.** Lenses raise embodiments, through the `raise`
   callback they were handed at mount; the orchestrator listens and **always
   adopts** what is raised. It never sends events into a lens. There is no echo
   and no push/pull protocol. After a raise it updates its own UI and does not
-  remount the raising lens; it remounts a lens only on a change it instigates
-  itself — a load, a history step, a selector change or the UI HL toggle
+  remount the raising lens. It remounts a lens only on a change it instigates
+  itself — a load, a history step, a selector change, a change of which of the
+  program's embodiments it hands that lens, or the UI HL toggle
   ([`machine-twin.md`](./machine-twin.md) § A lens's life).
 - **Shows the lifecycle to the learner** — phases, barring, the stage cause, the
-  chosen level's verdict and its report. Its content comes from the embodiment —
-  the verdict and its report from the level it ran over that embodiment — in the
-  code HL; its frame is in the UI HL. This display is the feedback channel after
-  a raise, and after a snippet fails to load, so a lens owes no diagnostics of
-  its own; inline diagnostics are a lens's option, from its own previews.
-- **Loading a snippet** is one path: it builds the snippet's embodiment, resets
-  what was settled from the previous program, and mounts the lens afresh (the
-  old one unmounted, a mount function called anew). Opening the public door is a
-  load; so is a history step; so is a PL switch, which reloads the same source
-  as a new snippet in that PL; so is an HL switch, and a change of the
-  untranslated posture; so is a selection from a list of snippets. One snippet,
-  loaded once, goes through the same path as any later one. A change of
-  evaluator alone is no load: the embodiment stands.
+  chosen level's verdict and its report. Its content comes from an embodiment —
+  which, where several modules built the program, is the orchestrator's to state
+  — and the verdict and its report from the level it ran over that embodiment,
+  in the code HL; its frame is in the UI HL. This display is the feedback
+  channel after a raise, and after a snippet fails to load, so a lens owes no
+  diagnostics of its own; inline diagnostics are a lens's option, from its own
+  previews.
+- **Loading a snippet** is one path: it builds the snippet's embodiments, one by
+  each module that declares its extension, resets what was settled from the
+  previous program, and mounts the lens afresh (the old one unmounted, a mount
+  function called anew). Opening the public door is a load; so is a history
+  step; so is a PL switch, which reloads the same source as a new snippet in
+  that PL; so is an HL switch, and a change of the untranslated posture; so is a
+  selection from a list of snippets. One snippet, loaded once, goes through the
+  same path as any later one.
 - **The selector row is `[hl | pl | lens]`**, filled from Legesher's indexes and
   from what the members declare. An HL is listed for a program with the share of
-  the program's features its translation covers beside it. A PL is listed for an
-  HL when a pack exists or the PL has nothing to translate, and the PL of the
-  snippet's extension is never dropped because the program fails to parse. A
-  lens is listed when it reads the module of the picked entry of the `pl` slot —
-  a pairing, or a module alone — and, where it draws machines, draws the one
-  that entry's evaluator emits. So no lens that draws machines is listed for a
-  module alone. The lens list is filtered further by applicability to the active
-  embodiment. A change of `hl`, or of the module in the `pl` slot, is the
-  orchestrator's own: it builds the embodiment again — of a new snippet, or of
-  the same one by another module — and remounts the lens.
-  - **The `pl` slot holds pairings, and modules alone.** For the active
-    embodiment it holds one entry for each evaluation the embodiment carries —
-    its module with that evaluator — and one entry under the module's name where
-    it carries none. Each entry is named from the names its module and its
-    evaluator declare, worded in the UI HL, as a lens's label is. A module lists
-    the evaluators it may offer, in order, and the first is its **default
-    evaluator**: naming a module alone means that pairing, where the program
-    carries it. What the slot shows for a module that has not built the program,
-    and what becomes of a pick the program stops carrying, are the
-    orchestrator's to state.
-  - **Switching the evaluator alone** rebuilds nothing: the embodiment stands,
-    and the lens is mounted afresh, told the new pick.
+  the program's features its translation covers beside it. An entry of the `pl`
+  slot is listed for an HL when a pack exists or its modules have nothing to
+  translate, and the entry of the snippet's own extension is never dropped
+  because the program fails to parse. A lens is listed when a module it reads
+  built the program and its applicability accepts that embodiment: the lens says
+  whether it can study the program, and nothing else lists it. A change of `hl`,
+  or of the extension in the `pl` slot, is the orchestrator's own: it makes a
+  new snippet, builds it, and remounts the lens. What choosing another version
+  or mode of the same extension does, where it is another module that already
+  built the program, is the orchestrator's to state.
+  - **The `pl` slot lists file extensions, and no evaluator.** It lists them
+    with a version or a mode where a language has one. The orchestrator builds
+    every module that declares the snippet's extension, and a learner never
+    chooses there among a language's modules or its evaluators. What the slot
+    shows and how each entry is labelled, what a learner sees where several
+    modules built one program, what is done with the names a module and an
+    evaluator declare, and where the controls sit, are the orchestrator's to
+    state.
+  - **Another machine for the same program** is a lens, or a setting inside one.
+    Nothing in the selectors names an evaluator, so no change there switches
+    one.
   - **Switching the HL**, the orchestrator has the program translated by the
-    translator in `lib/`, with the module's tokenizing and lexicon — never by a
-    lens — and builds the snippet it returns. Where that build cannot
+    translator in `lib/`, with a module's tokenizing and lexicon — which
+    module's, where several built the program, is the orchestrator's to state —
+    never by a lens — and builds the snippet it returns. Where the builds cannot
     canonicalize, the switch behaves as a PL switch does: the new program is
     adopted with its stage causes, which the lifecycle display shows, and
     history keeps the one it replaced.
-  - **Switching the PL** — choosing an entry of another PL's module — reloads
-    the same source as a new snippet in that PL. What the build makes of it
-    shows as stage causes, and history keeps the program it replaced. Choosing
-    another module of the same PL is a load as well.
+  - **Switching the PL** — choosing another extension in the `pl` slot — reloads
+    the same source as a new snippet with that extension. What the builds make
+    of it shows as stage causes, and history keeps the program it replaced.
   - **A lens that raises an embodiment in another PL** moves the row too: the
     orchestrator adopts it, the lists re-filter, and the lens stays mounted.
 
@@ -863,27 +886,30 @@ The orchestrator holds the active embodiment and the session around it:
 - **The chosen level** is session state, not a field of the snippet — chosen by
   the learner, or by the host at the public door, one at a time — shown in a
   control of its own, outside the row. The orchestrator runs that one level over
-  each embodiment as it becomes the active one, and again when another level is
-  chosen, and keeps no verdict for a level not held; no lens and no evaluator
-  sees the level or its verdict. What the orchestrator does on a "no" — nothing,
-  a warning, a block — is its configuration, and by default a warning; whether a
-  host may seed that posture is the orchestrator's to state. Changing the chosen
-  level rebuilds nothing and remounts nothing.
+  the embodiment its own module built of each program as it becomes the active
+  one, and again when another level is chosen, and keeps no verdict for a level
+  not held. No lens and no evaluator sees the level or its verdict. What the
+  orchestrator does on a "no" — nothing, a warning, a block — is its
+  configuration, and by default a warning; whether a host may seed that posture
+  is the orchestrator's to state. Changing the chosen level rebuilds nothing and
+  remounts nothing.
 - **Configuration cascades**: a lens's defaults, then the host's layers. The
   lens receives the result at mount. A setting a learner changes inside a lens
   is that lens's own: the orchestrator never sees it, and it is gone at the next
   remount — a lens is disposable study, and remounting resets it.
 - **Navigation history** stores inputs, never embodiments (their closures don't
   serialise, and they rebuild from the same inputs): the snippet — with its
-  `extension` and `hl` — the module id, the picked evaluator's id, the lens, the
-  UI HL and the chosen level, as whole snapshots. A PL switch replaces the
-  active program and history keeps the one it replaced, and so for an HL switch
-  whose build cannot canonicalize; selecting another snippet does the same, so
-  stepping back recovers unsaved work.
+  `extension` and `hl` — the lens, the UI HL and the chosen level, as whole
+  snapshots. What else a snapshot keeps is the orchestrator's to state. A PL
+  switch replaces the active program and history keeps the one it replaced, and
+  so for an HL switch whose build cannot canonicalize; selecting another snippet
+  does the same, so stepping back recovers unsaved work.
 - **The orchestrator builds an embodiment itself** only from inputs it holds — a
   history step, the opening snippet, the snippet an `hl` or `pl` change makes, a
-  selected one — through the load path, by the module that reads its extension,
-  the named one where several do. Every other embodiment comes from a lens.
+  selected one — through the load path, by every module that reads its
+  extension. Every other embodiment comes from a lens, but for any it builds of
+  a raised program by the other modules that read its extension — whether, and
+  when, it does is its own to state.
 
 No lens recommends a next lens: a recommendation, where there is one, is the
 orchestrator's, and proposes a next lens, never a next snippet. A host adds no
@@ -898,7 +924,7 @@ lifecycle display, the active lens. The package is used standalone, so the door
 assumes no React host; a React wrapper of the door serves a React site.
 
 - **Props start a session; they don't drive it.** The door reads them once at
-  mount, as the orchestrator hands a lens its embodiment only at mount: from
+  mount, as the orchestrator hands a lens its embodiments only at mount: from
   then on the learner's choices and the lenses' raises move the session, and a
   prop changing afterwards is not seen. A host that wants a fresh start unmounts
   and mounts again.
@@ -907,7 +933,8 @@ assumes no React host; a React wrapper of the door serves a React site.
   time.
 - **The snippet is one typed object**, never loose fields, so a list of snippets
   can sit beside it with no change to what is already there.
-- **The first embodiment** comes through the load path, as any later load will.
+- **The first embodiments** come through the load path, as any later load's
+  will.
 - **The translations root is replaceable.** A host that must work offline, or
   wants its translations pinned, may serve a snapshot of the indexes and packs
   it needs and pass that URL. A snapshot is also what pins a course to one
@@ -928,7 +955,7 @@ each member does; an entry here says what the word means.
   written in notations, extended by surface languages, modelled by notional
   machines and made causal by a runtime, and it is named in full — Scheme,
   JavaScript, Python. A snippet names none: it carries a file extension (`scm`,
-  `js`, `py`), which names a notation, and its PL is the one the embodiment
+  `js`, `py`), which names a notation, and its PL is the one an embodiment
   module that builds it produces. "Language" alone means a PL.
 - **semantics** — a programming language's defined meaning. What its programs do
   when they run is what makes two languages two, and a mode inside one semantics
@@ -1003,15 +1030,13 @@ each member does; an entry here says what the word means.
   file extensions it reads, its names, the evaluators it lists, its phases, a
   `build` that never throws and always settles, and the guard that recognises
   its own facts. A language may have several, and none is a default: a snippet
-  is built by a module that declares its extension.
+  is built by every module that declares its extension.
 - **`build`** — an embodiment module's pure function from a snippet, its pack
   and the untranslated posture to an embodiment; the only thing that creates
   one.
 - **untranslated posture** — what a build does with a code element its pack
   leaves untranslated: `error`, the default, `warn` or `pass-through`. The
   learner's to choose; a change of it is a load.
-- **active embodiment** — the one embodiment the orchestrator holds and shows:
-  the last it built from a load, or the last a lens raised.
 - **`facts`** — the member every embodiment carries: the module's own truth
   about the program, opaque to the orchestrator and read by a consumer only
   through that module's guard.
@@ -1019,12 +1044,13 @@ each member does; an entry here says what the word means.
   through which a lens that reads that module, or one of its levels, reads them.
 - **features** — the list of language features a program uses, carried by its
   embodiment; what the coverage check reads, and part of what a level reads.
-- **lifecycle** — the phases a program moves through, as its embodiment module
-  declares them: two for plain text, more for a language that is parsed and run.
-  The phases are peers, named in the module's own vocabulary and ordered so that
-  none precedes one it depends on. Phase names are data; each phase carries its
-  own learner-facing display copy, published by the embodiment module that
-  declares it — the orchestrator draws it and never authors it.
+- **lifecycle** — the phases a program moves through, as the module that built
+  one of its embodiments declares them, each embodiment having its own: two for
+  plain text, more for a language that is parsed and run. The phases are peers,
+  named in the module's own vocabulary and ordered so that none precedes one it
+  depends on. Phase names are data; each phase carries its own learner-facing
+  display copy, published by the embodiment module that declares it — the
+  orchestrator draws it and never authors it.
 - **phase accessibility** — a property of each lifecycle phase, read off the
   embodiment's **barring edge**: a phase is **barred** from the first phase a
   failed stage it depends on could not reach, every phase after it with it, and
@@ -1056,12 +1082,12 @@ each member does; an entry here says what the word means.
 - **applicability** — the gating predicate a lens and an evaluator each declare:
   a pure, synchronous function answering "does this apply to this input?". Its
   internals are its owner's own business — no consumer knows or cares how it
-  decides. For a lens the input is the UI HL and the whole embodiment; for an
-  evaluator, the program value.
+  decides. For a lens the input is the UI HL and one whole embodiment at a time;
+  for an evaluator, the program value.
 - **lens** — a pedagogical view of a program and its NMs: a mount function with
   its declarations — the notations it reads, the machines it draws, the modules
   it translates into, whether it raises, an applicability, its text, its
-  configuration defaults. A lens never mutates the embodiment it was given.
+  configuration defaults. A lens never mutates an embodiment it was given.
 - **mount function** — `mount(element, parameters) → unmount`: what a lens and
   the public door each export, in place of a framework's component.
 - **raises** — what a lens does when it hands the orchestrator a new embodiment
@@ -1070,53 +1096,49 @@ each member does; an entry here says what the word means.
 - **reads / draws / translates** — what a lens declares: the embodiment modules
   whose embodiments it can show, the notional machines it draws, and the modules
   it can turn a program into. Reading and translating are separate capabilities.
-  What a lens reads and draws is also what the selector lists it by.
+  A lens is handed only embodiments the modules it reads built, and runs a
+  carried evaluation whose machine it draws; nothing lists a lens by what it
+  draws.
 - **evaluator** — a headless runner: it emits one NM's events for a program, or
   none, and hands back an execution handle; its id the path of its directory
   under `evaluators/`, its folders joined by `:`, with its names for each folder
   of that path. Evaluators are consumed by lenses, from the embodiment, and
   never rendered themselves; a lens is never an evaluator.
-- **evaluation** — what an embodiment carries for one evaluator its module
-  offered whose applicability accepted the program: the run, closed over the
-  program and not yet started, beside the state a run of its NM starts from.
-- **evaluator fault** — an offered evaluator whose applicability threw, kept on
+- **evaluation** — what an embodiment carries for one evaluator its module lists
+  whose applicability accepted the program: the run, closed over the program and
+  not yet started, beside the state a run of its NM starts from.
+- **evaluator fault** — a listed evaluator whose applicability threw, kept on
   the embodiment with the error's message; the orchestrator reports it in
   development.
-- **offers** — what an embodiment module does with an evaluator of its language:
-  it asks that evaluator's applicability in a build. A module offers all of the
-  evaluators it lists, some or none, and which may differ from one program to
-  the next; an embodiment carries evaluations. Said of a lens, a human language,
-  a PL or a snippet, "offered" is the plain word for **listed**: shown to a
-  learner in the row, a lens only once its applicability holds. Said of a lens's
-  settings, it is what the lens lets a learner change inside it.
-- **lists** — what an embodiment module does with the evaluators it may offer:
-  it holds them, the evaluator objects themselves, in order, the same for every
-  snippet. Whoever holds the module reads each one's id, the machine it emits
-  and its names there, and runs none through the list: a lens runs one through
-  an evaluation its embodiment carries. A build offers only among the listed.
-  The first listed is the module's **default evaluator**: what naming the module
-  alone stands for. Said of the orchestrator's selectors — an HL, a PL, an entry
-  of the `pl` slot or a lens listed in the row — "listed" is the plain word for
-  what a learner is shown.
+- **offered** — the plain word for **listed**, said of a lens, a human language,
+  a PL or a snippet: shown to a learner by the orchestrator's selectors, a lens
+  only once its applicability holds. Said of a lens's settings, it is what the
+  lens lets a learner change inside it. It is not said of an evaluator: a module
+  lists its evaluators, and a build asks every one.
+- **lists** — what an embodiment module does with its evaluators: it holds them,
+  the evaluator objects themselves, the same for every snippet, in no order and
+  with no default. Whoever holds the module reads each one's id, the machine it
+  emits and its names there, and runs none through the list: a lens runs one
+  through an evaluation an embodiment carries. A build asks every listed
+  evaluator its applicability. Said of the orchestrator's selectors — an HL, an
+  entry of the `pl` slot or a lens — "listed" is the plain word for what a
+  learner is shown.
 - **names** — what a learner reads for one folder of a module's or an
   evaluator's id: a label and a one-sentence description, with the catalogs that
   word them. Each such folder declares its own, and a member carries one for
-  each folder of its id, in order. The orchestrator words them in the UI HL. A
-  language's two folders, one on each axis, each declare the language's names,
-  and nothing checks that they agree. Not the names a learner chooses in a
-  program, which keep the plain word.
-- **picked evaluator** — the evaluator of the pairing chosen in the `pl` slot —
-  at open the host's, or the module's default, until the learner chooses
-  another: session state of the orchestrator. A lens is told its id at mount
-  where the embodiment it is handed carries an evaluation of it, and none
-  otherwise. What becomes of a pick the program stops carrying is the
-  orchestrator's to state.
+  each folder of its id, in order. The orchestrator words them in the UI HL, and
+  where a learner reads them is its own to state. A language's two folders, one
+  on each axis, each declare the language's names, and nothing checks that they
+  agree. Not the names a learner chooses in a program, which keep the plain
+  word.
 - **emits** — what an evaluator does with an NM's events.
 - **execution handle** — what an evaluator hands back: one wrapper that can be
   awaited for the result, cancelled and, where the evaluator streams, stepped
   through event by event.
 - **program type** — the type a PL declares for what its evaluators receive: the
-  source and that PL's own configuration. A **program value** is one of them.
+  source, that PL's own configuration, and whatever else the PL carries on it —
+  a parsed tree, a static failure, a statically built environment. A **program
+  value** is one of them.
 - **event-filtering configuration** — what an evaluator receives beside the
   program value: which events to emit and which to omit. It is what sets a run's
   grain.
@@ -1136,13 +1158,6 @@ each member does; an entry here says what the word means.
   event-filtering configuration sets it.
 - **trace** — the events one run emits, in step order. Not a tracer:
   JavaScript's syntax tracer and semantics tracer are evaluators.
-- **pairing** — a notation with an evaluator of the same language: an embodiment
-  module and one of the evaluators it lists. The row's `pl` slot holds those the
-  active program carries an evaluation of. A module shown alone, where its
-  program carries no evaluation, is an entry of that slot and no pairing. The
-  package's developers make pairings; a learner switches among the ones made
-  available and assembles none. A host or a curriculum that pairs a level with
-  an evaluator ([§ Level (LL)](#level-ll)) makes no pairing in this sense.
 - **closeness of mapping** — how close a notation sits to a machine, a degree:
   the field's term (Green & Blackwell 1998), the domain here being the machine.
 - **collapsing** — the extreme of closeness of mapping: a language whose
@@ -1177,21 +1192,24 @@ each member does; an entry here says what the word means.
 - **sourceType** — JavaScript's own snippet field, `script | module`: whether
   the program is read as a script or a module. It is part of the program — which
   grammar its text is read by — and no notional machine of its own.
-- **orchestrator** — what holds the active embodiment and the session around it:
-  the selectors, the lifecycle display, the chosen level, the untranslated
-  posture, the UI HL, history, fetching, and the one mounted lens.
+- **orchestrator** — what holds the active program, the embodiments built from
+  it and the session around them: the selectors, the lifecycle display, the
+  chosen level, the untranslated posture, the UI HL, history, fetching, and the
+  one mounted lens.
 - **session** — one opening of the public door, from mount to unmount: one state
   machine, the orchestrator's; the package's machine twin describes its mounting
   lifecycle.
-- **load** — the one path by which the orchestrator builds an embodiment from a
-  snippet it holds and mounts the lens afresh.
+- **load** — the one path by which the orchestrator builds a snippet it holds,
+  by every module that declares its extension, and mounts the lens afresh.
+  Whether it also builds a raised program by the other modules, with no remount,
+  is its own to state; such a build is not a load.
 - **snippet list** — the snippets a learner may select from, shown by title;
   selecting one is a load, and it opens in the editor. Where its snippets come
   from is the orchestrator's to state.
-- **the seam** — the line between the snippet, its embodiment and the lens over
+- **the seam** — the line between the snippet, its embodiments and the lens over
   it, and the orchestrator's selectors, guides and frame: a change inside it
-  makes a new snippet and embodiment, and a change outside it rebuilds nothing.
-  Which changes remount the lens is § How a program is studied's.
+  makes a new snippet and its embodiments, and a change outside it rebuilds
+  nothing. Which changes remount the lens is § How a program is studied's.
 - **public door** — the package's one entry: a mount function wrapping the
   orchestrator, whose props start a session.
 - **configuration cascade** — how a lens's configuration is resolved: the lens's
@@ -1199,8 +1217,8 @@ each member does; an entry here says what the word means.
   how it was assembled; a setting a learner changes inside a lens is that lens's
   own and no part of the cascade.
 - **navigation history** — the session's stored inputs, as whole snapshots: the
-  snippet, the module id, the picked evaluator's id, the lens, the UI HL and the
-  chosen level. Never an embodiment.
+  snippet, the lens, the UI HL and the chosen level, and what else the
+  orchestrator states. Never an embodiment.
 - **shared component** — a React component more than one importer uses, stateful
   or not, the orchestrator among the importers it may serve; its core logic is
   plain TypeScript, tested apart from its React view, and it lives in a
@@ -1272,16 +1290,17 @@ each member does; an entry here says what the word means.
   each optional, evaluators with their NMs and the program type they receive;
   and a folder of the same name under `embodiments/`. That second folder holds a
   snippet type, where its language adds fields to a snippet, and an embodiment
-  module, in a folder of its own named for the first extension it reads, or a
-  test-only module's own name. The module passes the contract's conformance
-  suite. It declares the extensions it reads, its names and the evaluators it
-  lists, with its tokenizing, its lexicon and its mapping to Legesher's name and
-  version. Its stages' data are tied to one another and to the text as deeply as
-  the language allows — the entwinement every language is encouraged to, which
-  no suite measures. Its levels are each optional. Each of the two folders
-  declares the language's names. A markup language, or plain text, has its
-  embodiment module under `embodiments/` the same way, and no evaluator. The
-  embodiment module comes first, then the evaluators.
+  module in a folder of its own. That folder is named for the first extension
+  the module reads, or has a name of its own where several modules read one, as
+  a test-only module has. The module passes the contract's conformance suite. It
+  declares the extensions it reads, its names and the evaluators it lists, with
+  its tokenizing, its lexicon and its mapping to Legesher's name and version.
+  Its stages' data are tied to one another and to the text as deeply as the
+  language allows — the entwinement every language is encouraged to, which no
+  suite measures. Its levels are each optional. Each of the two folders declares
+  the language's names. A markup language, or plain text, has its embodiment
+  module under `embodiments/` the same way, and no evaluator. The embodiment
+  module comes first, then the evaluators.
 - **A level**: under the embodiment module whose embodiments it judges
   (`embodiments/<language>/<module>/levels/`) — a pure judgement over a whole
   embodiment, run by the orchestrator, returning a verdict with a report that
@@ -1292,9 +1311,9 @@ each member does; an entry here says what the word means.
   `notional-machine.md` documents its events and the state they fold into (a
   document of the evaluator's own internals is a machine twin,
   `machine-twin.md`). Its README states how its run's events arrive — stepped,
-  listed on its result, or both. It is listed by each embodiment module of its
-  language that may offer it, and offered in each build that asks it. It is held
-  to the evaluator conformance suite and to its own tests against a fixture
+  listed on its result, or both. Each embodiment module of its language that
+  lists it asks it at every build whose canonicalizing succeeded. It is held to
+  the evaluator conformance suite and to its own tests against a fixture
   program.
 - **A lens**: a folder under `lenses/` exporting a mount function — a lens
   written in React through the adapter in `components/` — and declaring the
@@ -1321,10 +1340,10 @@ flowchart TD
     levels["language levels 🧭 —<br/>pure judgements, JEJ first"]
     host -->|"opens the public door: snippet + starting choices"| orch
     orch -->|"builds on a load"| emb
-    orch -->|"mounts, with the embodiment"| lenses
+    orch -->|"mounts, with its embodiments"| lenses
     lenses -->|"raise an embodiment"| orch
     lenses -->|"build through"| emb
-    emb -->|"offer at build — ask each applicability; carry the accepted runs, lazily"| evaluators
+    emb -->|"at build — ask every listed evaluator's applicability; carry the accepted runs, lazily"| evaluators
     lenses -.->|"run, from the embodiment"| evaluators
     orch -->|"runs the one held"| levels
     levels -.->|"read the embodiment — its features, its canonical source, the module's facts through its guard"| emb
@@ -1333,7 +1352,7 @@ flowchart TD
 | Role                      | What it is                                                                                                                                                                                              |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **orchestrator**          | the session behind the public door: the selector row, the lifecycle display, the chosen level, the untranslated posture, the UI HL, history, fetching, and the one mounted lens                         |
-| **lenses**                | mount functions — views of an embodiment, each offered where it applies                                                                                                                                 |
+| **lenses**                | mount functions — views of a program's embodiments, each offered where it applies                                                                                                                       |
 | **evaluators**            | headless runners — each emits one NM's events and hands back an execution handle, run by a lens from the embodiment                                                                                     |
 | **language levels**       | pure judgements over a whole embodiment, each its notation's own; JEJ is JavaScript's first                                                                                                             |
 | **embodiment modules**    | turn a snippet, its pack and the untranslated posture into the frozen embodiment, level-blind                                                                                                           |
@@ -1350,7 +1369,7 @@ study-lenses/
   machine-twin.md                     the package's machine twin: the door's and a lens's mounting lifecycle
   ux/            the package's user twin — personas and user journeys
   contracts/     what each kind is — language-agnostic by rule
-  embodiments/   one folder per programming language, named in full, holding one folder per embodiment module, named for the first file extension it reads, or a test-only module's own name; a module's id is its path here, joined by `:`
+  embodiments/   one folder per programming language, named in full, holding one folder per embodiment module, named for the first file extension it reads, or by a name of its own where several read one or it is test-only; a module's id is its path here, joined by `:`
   evaluators/    one folder per programming language, named in full
   lenses/        every lens, each a mount function
   orchestrate/   the orchestrator, behind the package's one public door
@@ -1445,7 +1464,7 @@ study-lenses/
 
 No embodiment module imports a level — `build` runs none — and the orchestrator
 does. An evaluator and its PL's embodiment module both import the PL's program
-type: the module hands a program value to the evaluators it offers, and no
+type: the module hands a program value to the evaluators it lists, and no
 evaluator imports the module.
 
 The lint is to hold the shelf rule and the two axes' rules by folder shape,

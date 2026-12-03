@@ -29,9 +29,10 @@ the build was barred. It does not apply to an embodiment the `bare` or the
 
 ## What it shows, and what it raises
 
-Mounted, it renders into the element it was given:
+It reads one module, so it is mounted with one embodiment. Mounted, it renders
+into the element it was given:
 
-- the numbers the embodiment's facts hold, one per line, in order;
+- the numbers that embodiment's facts hold, one per line, in order;
 - where the embodiment has a barring edge, the cause's framing beneath them;
 - one button, labelled from the lens's own catalog: **negate every number**.
 

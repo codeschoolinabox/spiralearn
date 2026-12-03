@@ -91,17 +91,18 @@ export type Catalog = {
 };
 
 /**
- * What a learner reads for one folder of an embodiment module's or an
- * evaluator's id: a label, one sentence of description, and the catalogs that
- * word the two.
+ * The learner copy of one folder of an embodiment module's or an evaluator's
+ * id: a label, one sentence of description, and the catalogs that word the
+ * two.
  *
  * @remarks
  * The folder owns both messages and their catalogs, one per human language,
  * the English one complete. Neither message has a slot that names a place.
  * Both are worded in the human language of the orchestrator's own frame, by
- * the orchestrator, never in a build: they name a choice a learner
- * makes, and say nothing about one program. A label carries no machine
- * vocabulary; the description says what choosing this folder's member shows.
+ * the orchestrator, never in a build: they say nothing about one program.
+ * Where a learner reads them is the orchestrator's to state. A label carries
+ * no machine vocabulary; the description says what this folder's member
+ * shows.
  */
 export type FolderNames = {
 	readonly label: Message;

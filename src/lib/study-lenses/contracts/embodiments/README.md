@@ -20,26 +20,24 @@ language: the kind is language-blind by construction.
 The orchestrator is a courier, not a reader. On a load it makes four moves, and
 the kind's shapes are exactly what those moves need:
 
-1. **Fetch.** The pack the building module's builds take, in the snippet's `hl`,
-   is fetched before the build, never inside it; English, and a module with
-   nothing to translate, have none. Which pack that is belongs to the module
-   that will build; where the choice of module is recorded, so that the fetch
-   can follow it, is open.
-2. **Build.** A module that declares the snippet's `extension` — the one the
-   load names, where several do — builds the **active embodiment** from the
-   snippet, the pack and the untranslated posture, directly or behind a promise;
-   the build never throws and never rejects, and a load overtaken by a later one
-   before its build completes never becomes active.
-3. **Read.** From the embodiment's phases and its barring edge the orchestrator
+1. **Fetch.** The pack each building module's builds take, in the snippet's
+   `hl`, is fetched before its build, never inside it; English, and a module
+   with nothing to translate, have none. Which pack that is belongs to the
+   module that will build.
+2. **Build.** Every module that declares the snippet's `extension` builds an
+   embodiment from the snippet, its pack and the untranslated posture, directly
+   or behind a promise; the build never throws and never rejects, and what a
+   load overtaken by a later one built is never shown.
+3. **Read.** From an embodiment's phases and its barring edge the orchestrator
    knows which phases exist, in what order, with what display copy, and which of
    them are open. From its features and what it left untranslated, it knows what
-   the selectors and the lifecycle display say. From its evaluations, with the
-   names its module declares and lists, it knows which entries the selector
-   lists in the `pl` slot — a pairing for each evaluation, or the module alone.
-   In development it reads its evaluator faults. What it draws from that is its
-   own, in its own documents.
-4. **Hand on.** The mounted lens receives the embodiment whole; the level the
-   learner holds is run over it; a lens drives the evaluations it carries.
+   the selectors and the lifecycle display say. In development it reads its
+   evaluator faults. What it draws from that, which of a program's embodiments
+   it shows, and what it does with the names their modules and evaluators
+   declare, is its own, in its own documents.
+4. **Hand on.** A mounted lens receives whole each embodiment it is handed; the
+   level the learner holds is run over the embodiment its own module built; a
+   lens drives the evaluations its embodiments carry.
 
 The orchestrator never reads `facts`. It carries them, sealed, from the module
 that built them to the consumers that know how to open them. What a lens builds
@@ -69,12 +67,13 @@ nothing of its own — it has no runtime.
 **Out** — the contract: the types every module implements and every consumer
 imports, and the conformance suite every module's own tests register.
 
-**Not owned** — which module builds where several declare a snippet's extension;
-fetching; rendering, and the copy the orchestrator authors for its own frame;
-level judgement (a level's, over the finished embodiment, behind the module's
-guard); any language's facts, its freeze set, its readers and parsers — those
-are the module's, under its own directory, with its own documents and tests; the
-snippet ([`../snippet/`](../snippet/README.md)), the features list
+**Not owned** — what is shown of a program several modules built, where several
+declare a snippet's extension; fetching; rendering, and the copy the
+orchestrator authors for its own frame; level judgement (a level's, over the
+finished embodiment, behind the module's guard). Nor any language's facts, its
+freeze set, its readers and parsers — those are the module's, under its own
+directory, with its own documents and tests. Nor the snippet
+([`../snippet/`](../snippet/README.md)), the features list
 ([`../features/`](../features/README.md)), the text map and the static entity
 ([`../map/`](../map/README.md)), learner copy
 ([`../message/`](../message/README.md)), the pack
@@ -99,23 +98,24 @@ actor:
 | `names`      | what a learner reads for each folder of that path, in order: a label and a one-sentence description, with the catalogs that word them                  |
 | `language`   | the id of the language whose programs it produces, named in full                                                                                       |
 | `extensions` | the file extensions it reads, at least one; a snippet is built only by a module that declares its extension                                            |
-| `evaluators` | the evaluators it may offer — the evaluator objects themselves, in order; the first is its default; empty for a module with no evaluator to list       |
+| `evaluators` | its evaluators — the evaluator objects themselves, in no order and with no default; a build asks every one; empty for a module with none               |
 | `phases`     | the phase specs, in order — static: the same for every snippet                                                                                         |
 | `build`      | the builder: a build input in, frozen embodiment out — directly or behind a promise; never throws, never rejects — a failure is data on the embodiment |
 | `guard`      | the type guard that recognises the module's own `facts`; the one way a consumer narrows the opaque member                                              |
 
 A language may have several modules — two interpreters of one language, say —
 and each embodiment names the one that built it. **There is no default module.**
-Where one module declares a snippet's extension, it builds the snippet; where
-several do, the host names one or the learner chooses; where none does, the
-snippet is not offered. A module may declare several extensions, and an empty
-list is a module defect. What must be known before a build — the phase list,
-which pack is fetched, the names a learner reads and the evaluators that may be
-picked beside the module — is a module's. A setting of the program's own that
-only a build reads is a field its language adds to the snippet. A module's
-public surface is this object, at its directory's `index.ts`, and the files of
-its `types/`. Any other file there is an implementer, and importing one is
-outside the contract.
+Every module that declares a snippet's extension fits the snippet and builds it;
+where none does, the snippet is not offered. A version or a mode of one
+extension is another module, or a field its language adds to the snippet, as
+that language decides. What a learner sees of several modules is the
+orchestrator's. A module may declare several extensions, and an empty list is a
+module defect. What must be known before a build — the phase list, which pack is
+fetched, the module's names and its evaluators — is a module's. A setting of the
+program's own that only a build reads is a field its language adds to the
+snippet. A module's public surface is this object, at its directory's
+`index.ts`, and the files of its `types/`. Any other file there is an
+implementer, and importing one is outside the contract.
 
 The phase list is the module's declaration, not the embodiment's: the lifecycle
 never changes shape while one module builds what a learner types, and a phase
@@ -128,17 +128,19 @@ phase that shows the text as written included: plain text has two phases, a
 language that is parsed and run has more, and the contract reserves no phase
 name. A module declares at least one phase; an empty list is a module defect.
 
-A module's **names** are what a learner reads where the module is listed: one
-entry for each folder of its id, in path order, each a label and a one-sentence
-description with the catalogs that word them ([message](../message/README.md)).
-Each folder declares its own entry once — a language's folder in a file of its
-own, a module's in the module — and the modules beneath a folder read that one.
-A language has a folder on each axis, and each declares the language's names;
+A module's **names** are what a learner reads for the module: one entry for each
+folder of its id, in path order, each a label and a one-sentence description
+with the catalogs that word them ([message](../message/README.md)). Each folder
+declares its own entry once — a language's folder in a file of its own, a
+module's in the module — and the modules beneath a folder read that one. A
+language has a folder on each axis, and each declares the language's names;
 nothing checks that the two agree. The orchestrator words a module's names, in
-the UI's human language; a build never does.
+the UI's human language; a build never does. Where a learner reads them is the
+orchestrator's to state.
 
-A module **lists** the evaluators it may offer: its `evaluators` holds the
-evaluator objects themselves, in order. Whoever holds a module reads each one's
+A module **lists** its evaluators: its `evaluators` holds the evaluator objects
+themselves, possibly none, and nothing else is declared of them. Their order
+means nothing, and none is a default. Whoever holds a module reads each one's
 id, its machine and its names off the list. A lens, and whoever else holds the
 list, runs a listed evaluator only through an evaluation an embodiment carries:
 only a build makes a program value from a snippet, and only the module's wrapper
@@ -147,10 +149,9 @@ refuses a typed call of an entry's `main` or `applicability`. A module's own
 build asks each applicability and closes each evaluation over `main`, through
 its own imports of those evaluators, and an evaluator may wrap another
 ([the evaluator kind](../evaluators/README.md#rules-every-evaluator-obeys)). The
-list is static; which of the listed a build offers is still the build's own,
-program by program. The first listed is the module's **default evaluator**: what
-naming the module alone stands for. Whether a given program carries it is known
-only once that program is built.
+list is static, and a build asks every evaluator on it. Which of them a given
+program carries an evaluation of is each evaluator's own answer, known only once
+that program is built.
 
 ## What a build takes
 
@@ -243,13 +244,13 @@ nothing else:
   module's guard, and re-narrowed on every read that crosses a function
   boundary. A guard is per module: two modules of one language recognise their
   own facts and reject each other's;
-- **the evaluations** — one for each evaluator the module offers whose
+- **the evaluations** — one for each evaluator the module lists whose
   applicability accepted the program, lazy (below);
 - **the evaluator faults** (`evaluatorFaults`) — one entry for each evaluator
-  the module offered whose applicability threw: the evaluator's id and the
-  error's message. Empty for nearly every build; it is there because a build is
-  pure and reports nothing, so a defect it met is kept on the data for whoever
-  holds the embodiment to show or log;
+  the module lists whose applicability threw: the evaluator's id and the error's
+  message. Empty for nearly every build; it is there because a build is pure and
+  reports nothing, so a defect it met is kept on the data for whoever holds the
+  embodiment to show or log;
 - **the features** — the [features list](../features/README.md) of the program:
   what a coverage check reads, and part of what a level's judgement reads;
 - **the pack and the posture it was built with, and what it left untranslated**
@@ -281,7 +282,7 @@ machine vocabulary.
 ## Evaluations
 
 `build` is pure and always settles, so evaluation is **lazy**: for each
-evaluator the module offers whose applicability accepted the program, the
+evaluator the module lists whose applicability accepted the program, the
 embodiment carries an **evaluation** — the run, closed over the program, not yet
 started. An evaluation names its evaluator and the
 [notional machine](../nm/README.md) that evaluator emits, and carries two
@@ -305,25 +306,28 @@ things:
 - **`initialState`** — the state a run of that machine starts from, for the
   machine's `apply` and `revert` to move. The language derives it as it sees
   fit: from its static stages where it has them, structure holding no values;
-  empty where it has none. It is `null` where the evaluation names no machine.
+  empty where it has none. A statically built environment may ride it. It is
+  `null` where the evaluation names no machine.
 
-A module **offers** an evaluator by asking it: in a build it calls that
-evaluator's applicability once, over the program value its language declares.
-Which of the evaluators it lists a module offers is the module's own — all of
-them, some or none — and may differ from one program to the next. The embodiment
-carries an evaluation for each offered evaluator that accepted, and for no
-other: one that rejected the program gets none, and one whose applicability
-threw gets none and is named among the embodiment's evaluator faults, with the
-error's message — the build still settles. A module that offers no evaluator
-conforms — it lists none, or offers none of those it lists: its embodiments
-carry no evaluation and name no machine. How an evaluation's events arrive —
-streamed, listed on its result, or both — is its evaluator's, stated in that
-evaluator's own documents
-([the evaluator kind](../evaluators/README.md#the-handles)). An evaluation's
-types beyond this envelope are its machine's and its evaluator's; a lens that
-draws a machine checks the machine the evaluation names and asserts the
-evaluation to that machine's types — the one type assertion the contract leaves
-to a consumer, since no type ties a machine id to its types.
+A build asks every evaluator its module lists: it calls each one's applicability
+once, over the program value its language declares. That value is the
+language's: the canonical source, the language's own configuration, and whatever
+else its language carries on it — its parsed tree, a static failure, a
+statically built environment
+([the evaluator kind](../evaluators/README.md#what-an-evaluator-receives)).
+Which evaluators accept is each one's own answer, and may differ from one
+program to the next. The embodiment carries an evaluation for each listed
+evaluator that accepted, and for no other: one that rejected the program gets
+none, and one whose applicability threw gets none and is named among the
+embodiment's evaluator faults, with the error's message — the build still
+settles. A module that lists no evaluator conforms: its embodiments carry no
+evaluation and name no machine. How an evaluation's events arrive — streamed,
+listed on its result, or both — is its evaluator's, stated in that evaluator's
+own documents ([the evaluator kind](../evaluators/README.md#the-handles)). An
+evaluation's types beyond this envelope are its machine's and its evaluator's; a
+lens that draws a machine checks the machine the evaluation names and asserts
+the evaluation to that machine's types — the one type assertion the contract
+leaves to a consumer, since no type ties a machine id to its types.
 
 ## The join contract
 
@@ -376,23 +380,24 @@ What every language's module is held to, in the present tense:
     embodiment's map; a span a module keeps in its facts beyond the entity
     header is promised no `written` — a lens that draws one projects it through
     the embodiment's map.
-11. **Evaluations are the accepted ones, and inert.** A build offers only
-    evaluators its module lists, and an evaluation's `nm` is its listed
-    evaluator's. An evaluation is carried for exactly the evaluators the module
-    offered in that build whose applicability accepted the program: one whose
-    applicability rejected it gets none; one whose applicability threw gets none
-    and an entry among the evaluator faults, naming it with the error's message;
-    and the build settles either way. None runs before its handle is consumed.
-    The handle `run` answers with has an iterator exactly where the evaluator's
-    has one; the events it delivers, where it streams, and those its result
-    lists under `events`, are shown events, resolved in the snippet's `hl`, each
-    span with its `written` beside it; what the evaluator's handle adds beside
-    the kind's own handle is on the handle `run` answers with; each evaluation
-    carries its machine's initial state.
+11. **Evaluations are the accepted ones, and inert.** A build whose
+    canonicalizing succeeded asks every evaluator its module lists, and no
+    other, and an evaluation's `nm` is its listed evaluator's. An evaluation is
+    carried for exactly the listed evaluators whose applicability accepted the
+    program. One whose applicability rejected it gets none; one whose
+    applicability threw gets none and an entry among the evaluator faults,
+    naming it with the error's message; and the build settles either way. None
+    runs before its handle is consumed. The handle `run` answers with has an
+    iterator exactly where the evaluator's has one; the events it delivers,
+    where it streams, and those its result lists under `events`, are shown
+    events, resolved in the snippet's `hl`, each span with its `written` beside
+    it; what the evaluator's handle adds beside the kind's own handle is on the
+    handle `run` answers with; each evaluation carries its machine's initial
+    state.
 12. **Level-blind, and consumer-blind.** A module imports its own language's
-    evaluators, to list and to offer them, the notional machines those
-    evaluators emit, to word their events, and that language's program type; it
-    imports no lens, no level and nothing of the orchestrator.
+    evaluators, to list and to ask them, the notional machines those evaluators
+    emit, to word their events, and that language's program type; it imports no
+    lens, no level and nothing of the orchestrator.
 13. **The entwinement indexes what the module published.** Every key of `byId`
     is its entity's `id`, and every entity's place obeys clause 10. The keys of
     `byOffset` are the same for every program of a module, a barred one
@@ -413,15 +418,16 @@ What every language's module is held to, in the present tense:
 Stated here at contract level; the intake that enforces them is the
 orchestrator's, and it names the asserting site in its own documents.
 
-- A build's embodiment arrives when the build completes; a load overtaken by a
-  later one before then never becomes active, and what the orchestrator shows
-  while a build is pending is its own.
+- A build's embodiment arrives when the build completes; what a load overtaken
+  by a later one built is never shown, and what the orchestrator shows while a
+  build is pending is its own.
 - A throwing or rejecting `build` is a defect, never a program state: a loud
   development-mode report names the module, and no second build is attempted for
   that load.
 - An evaluator fault is a defect of that evaluator, never a program state: in
-  development, each fault an active embodiment lists is reported, naming the
-  evaluator and the message, and the session goes on without that evaluation.
+  development, each fault an embodiment the orchestrator holds lists is
+  reported, naming the evaluator and the message, and the session goes on
+  without that evaluation.
 - Phase names are scoped to the module. A duplicate name, or an edge naming an
   undeclared phase, is a module defect. The number of phases has no domain — no
   copy, count or type may assume one.
@@ -437,7 +443,7 @@ supplies, which carries no `.test.ts` suffix so the unit project never collects
 it on its own — registered by every module's own tests, so a clause that one
 language satisfies and another does not fails the second language's run and no
 other. The factory awaits `build`, so one body serves a direct and a promised
-build alike. It has a case for a module that offers no evaluator. A factory
+build alike. It has a case for a module that lists no evaluator. A factory
 imports only contracts, so a module's tests hand it what only the member
 reaches:
 
@@ -448,29 +454,34 @@ reaches:
 - the function that projects a span, with which the suite checks that each
   `written` is its `span` projected;
 - the evaluators the module lists, each with whether its handle streams and what
-  its handle adds, none for a module that lists none;
-- for each input, the evaluators whose evaluation its embodiment carries,
-  against which clause 11 is checked, a run on the channel its handle has;
-- where the module offers an evaluator whose applicability throws, the inputs it
-  throws on, for which the suite expects a fault and no evaluation.
+  its handle adds, none for a module that lists none.
 
-Against the module's own declarations the suite holds four things more. Its
+No test names which input an evaluator accepts or throws on. The suite reads
+what each input's embodiment carries, and checks clause 11 over every evaluation
+it finds there, a run on the channel its handle has.
+
+Against the module's own declarations the suite holds five things more. Its
 names, and each listed evaluator's, are one entry for each folder of the id. The
 evaluators its tests name are exactly the ones it lists. Every carried
 evaluation and every fault names a listed evaluator, an evaluation's machine
-being that evaluator's. And each names entry's label and description are in its
-English catalog.
+being that evaluator's, and none is named twice among them. No input the tests
+hand it yields a fault: a thrown applicability is proven by the own tests of a
+module that lists such an evaluator. And each names entry's label and
+description are in its English catalog.
 
-What the suite cannot check is said so here: the phase order's monotonicity;
-that published copy carries no machine vocabulary; that nothing in the facts or
-the entwinement names a step, a step being a number like any other; and, against
-a module with nothing to translate, the clauses on the posture and on a pack —
-those are proven by the first module that has a pack. That the ids a running
-evaluator names resolve in the embodiment of a module that offers it, for every
-stage that ran to its end, is proven the same way, by the first language whose
-evaluator runs. Every other clause is a case of the factory. The kind's own
-suite, `tests/type-contracts.test.ts`, pins the contract's type-level claims —
-what the compiler can be made to refuse, and the limits it cannot.
+What the suite cannot check is said so here. It cannot check that a build asked
+every listed evaluator, a rejection leaving nothing to read: a module's own
+tests prove it, each listed evaluator over a program it accepts. Nor can it
+check the phase order's monotonicity; that published copy carries no machine
+vocabulary; or that nothing in the facts or the entwinement names a step, a step
+being a number like any other. And, against a module with nothing to translate,
+it cannot check the clauses on the posture and on a pack — those are proven by
+the first module that has a pack. That the ids a running evaluator names resolve
+in the embodiment of a module that lists it, for every stage that ran to its
+end, is proven the same way, by the first language whose evaluator runs. Every
+other clause is a case of the factory. The kind's own suite,
+`tests/type-contracts.test.ts`, pins the contract's type-level claims — what the
+compiler can be made to refuse, and the limits it cannot.
 
 ## What lives here
 
@@ -495,9 +506,10 @@ the kind owns.
   build: it produces what every consumer reads.
 - **module id** — a module's identity among the package's modules: the path of
   its directory under `embodiments/`, its folders joined by `:` — its language's
-  folder, then each folder down to its own, which is named for the first file
-  extension it reads, or a test-only module's own name. The conformance suite
-  holds it to that path.
+  folder, then each folder down to its own. Its own folder is named for the
+  first file extension it reads, or has a name of its own where several modules
+  read one, as a test-only module has. The conformance suite holds the id to
+  that path.
 - **build input** — what `build` takes: the snippet, the pack or `null`, and the
   untranslated posture.
 - **builder** — the module's `build`: a build input in, frozen embodiment out,
@@ -537,19 +549,15 @@ the kind owns.
   machine message; required on every cause.
 - **facts** — the module's own truth about the program, opaque on the envelope
   and opened by the guard.
-- **offer** — what a module does with an evaluator of its language: it asks that
-  evaluator's applicability in a build. Said of a module and an evaluator, never
-  of an evaluation, which an embodiment carries.
-- **list** — what a module does with the evaluators it may offer: it holds them,
-  the evaluator objects themselves, in order, the same for every snippet. A
-  build offers only among the listed, and the first listed is the module's
-  default evaluator.
+- **list** — what a module does with its evaluators: it holds them, the
+  evaluator objects themselves, the same for every snippet and in no order. A
+  build asks every listed evaluator its applicability, and none is a default.
 - **names** — a module's, or a listed evaluator's: one label and one description
   for each folder of its id, with the catalogs that word them.
 - **evaluation** — what an embodiment carries for one accepted evaluator: the
   run, closed over the program, not yet started, beside its machine's initial
   state.
-- **evaluator fault** — an offered evaluator's applicability that threw, as the
+- **evaluator fault** — a listed evaluator's applicability that threw, as the
   embodiment records it: the evaluator's id and the error's message.
 - **consumer** — a lens or a language level: anything that reads what a module
   built.

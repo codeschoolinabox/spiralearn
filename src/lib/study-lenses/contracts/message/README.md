@@ -81,10 +81,10 @@ but its own text. The function that resolves is a member of the package's
 
 One kind of message is about no program, and is resolved in neither place. A
 folder's **names** — the label and the description of one folder of a module's
-or an evaluator's id — name a choice a learner makes in the selector. The
-orchestrator words them, in the human language of its own frame, as it words a
-lens's label. They travel unresolved, each with the catalogs that word it, on
-the member that declares them.
+or an evaluator's id — say what that folder's member is. The orchestrator words
+them, in the human language of its own frame, as it words a lens's label, and
+where a learner reads them is its own to state. They travel unresolved, each
+with the catalogs that word it, on the member that declares them.
 
 ## Glossary — the kind's terms
 

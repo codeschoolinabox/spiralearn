@@ -22,22 +22,22 @@ import type { BuildInput, EmbodimentModule } from '../types.js';
  * objects the module holds but does not own, where the freeze stops.
  * `evaluators` are the evaluators the module lists, by id, with
  * whether each one's handle streams and the names of the members its handle
- * adds beside the kind's own — empty for a module that lists none.
- * `accepted` names, for each input, the evaluators whose evaluation its
- * embodiment must carry. `project`
+ * adds beside the kind's own — empty for a module that lists none. `project`
  * is the function that projects a canonical span through a text map, handed
  * in for the same reason, so that each `written` is checked against its
- * `span`. `throwing` is the complete list of inputs on which a named
- * evaluator's applicability throws: for each, the embodiment carries no
- * evaluation of it and lists a fault, and every other input's embodiment
- * lists none — empty where the module offers no such evaluator.
+ * `span`. No case says which input an evaluator accepts or throws on: a
+ * build asks every listed evaluator, and the suite reads what each
+ * embodiment carries. No input here is one a listed evaluator's
+ * applicability throws on; a module's own tests prove that path.
  *
  * Rows the suite is to hold, once its body is written, against the module's
  * own declarations: `names` has one
  * entry for each folder of `id`, and each listed evaluator's `names` one for
  * each folder of its id; the ids in `evaluators` here are exactly the ids the
  * module lists; every carried evaluation and every fault names a listed
- * evaluator; a carried evaluation's `nm` is its listed evaluator's; each names
+ * evaluator; no evaluator is named twice among an embodiment's evaluations
+ * and faults; a carried evaluation's `nm` is its listed evaluator's; no
+ * input's embodiment lists a fault; each names
  * entry's label and description are in its English catalog.
  */
 type EmbodimentModuleCases = {
@@ -52,15 +52,7 @@ type EmbodimentModuleCases = {
 		readonly streams: boolean;
 		readonly adds: ReadonlyArray<string>;
 	}>;
-	readonly accepted: ReadonlyArray<{
-		readonly input: BuildInput;
-		readonly evaluators: ReadonlyArray<EvaluatorId>;
-	}>;
 	readonly project: (map: TextMap, span: Span) => Span;
-	readonly throwing: ReadonlyArray<{
-		readonly input: BuildInput;
-		readonly evaluator: EvaluatorId;
-	}>;
 };
 
 /**

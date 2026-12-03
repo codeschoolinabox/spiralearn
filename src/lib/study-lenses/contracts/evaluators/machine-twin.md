@@ -25,14 +25,14 @@ lenses choose what to teach. The contract is accuracy.
 ## The machine at a glance
 
 An evaluator is a **running machine**: it takes a program value — the canonical
-source and its language's own configuration — and runs the learner's program to
-answer with data. Ahead of the machine sits a pure gate: `applicability`, an
-offering answer with no cause, which runs nothing. It is not a total pre-check —
-a true answer followed by a refusal at `main` is legal. `main` itself answers
-exactly two ways: an **inert handle**, or a **structured refusal** — data, never
-a throw at the learner (a typed boundary throw stays kind-legal, for an
-evaluator that says so). One handle is one run's whole life: created inert,
-touched into running, settled exactly once.
+source, its language's own configuration and whatever else its language carries
+on it — and runs the learner's program to answer with data. Ahead of the machine
+sits a pure gate: `applicability`, a yes or a no with no cause, which runs
+nothing. It is not a total pre-check — a true answer followed by a refusal at
+`main` is legal. `main` itself answers exactly two ways: an **inert handle**, or
+a **structured refusal** — data, never a throw at the learner (a typed boundary
+throw stays kind-legal, for an evaluator that says so). One handle is one run's
+whole life: created inert, touched into running, settled exactly once.
 
 ## States and transitions
 

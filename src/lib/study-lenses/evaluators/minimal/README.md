@@ -43,9 +43,9 @@ It is available in every human language.
 | its types                      | [`types/`](./types/)                                                                                                | its program type; it adds no field to the snippet                                                                                                                             |
 | its names                      | `names.ts`, worded in [`catalogs/`](./catalogs/)                                                                    | the label and the description a learner reads for the language, which each evaluator carries first among its own; worded again on the notation axis, and nothing ties the two |
 | its catalogs                   | [`catalogs/`](./catalogs/), and [`../../embodiments/minimal/catalogs/`](../../embodiments/minimal/catalogs/)        | its names on each axis, and the labels of the `text` phase, which all of its modules declare, in English                                                                      |
-| a module (planned)             | [`../../embodiments/minimal/minimal/`](../../embodiments/minimal/minimal/README.md)                                 | three phases, a reading stage that can fail, each number an entity, two of the three evaluators offered                                                                       |
-| a second module (planned)      | [`../../embodiments/minimal/bare/`](../../embodiments/minimal/bare/README.md)                                       | one phase, nothing that can fail, no entity, no evaluator offered                                                                                                             |
-| a third module (planned)       | [`../../embodiments/minimal/commas/`](../../embodiments/minimal/commas/README.md)                                   | the second notation, lowered to the first: a text map that is not the identity; all three evaluators offered                                                                  |
+| a module (planned)             | [`../../embodiments/minimal/minimal/`](../../embodiments/minimal/minimal/README.md)                                 | three phases, a reading stage that can fail, each number an entity, two of the three evaluators listed                                                                        |
+| a second module (planned)      | [`../../embodiments/minimal/bare/`](../../embodiments/minimal/bare/README.md)                                       | one phase, nothing that can fail, no entity, no evaluator listed                                                                                                              |
+| a third module (planned)       | [`../../embodiments/minimal/commas/`](../../embodiments/minimal/commas/README.md)                                   | the second notation, lowered to the first: a text map that is not the identity; all three evaluators listed                                                                   |
 | an evaluator (planned)         | [`total/`](./total/README.md)                                                                                       | accepts every program and refuses to run any; names the `running-total` machine                                                                                               |
 | a second evaluator (planned)   | [`tally/`](./tally/README.md)                                                                                       | runs and streams: adds the numbers in turn and emits the `running-total` machine's events                                                                                     |
 | a third evaluator (planned)    | [`ledger/`](./ledger/README.md)                                                                                     | runs and only settles: adds the numbers at once and lists that machine's events on its result                                                                                 |
@@ -89,17 +89,16 @@ way.
   is not the identity, so that a place's two spans differ.
 - **An evaluator that names no machine, and a machine of its own for each
   evaluator.** All three of its evaluators name `running-total`.
-- **A module whose offered evaluators vary from one program to the next, and a
-  settle-only evaluator whose result has no `events`.** Each of its modules
-  offers the same evaluators for every program, and `ledger`, its one
-  settle-only evaluator, lists its events: a module whose offers vary, and a
-  handle handed on unwrapped for having nothing to show, are proven by the first
-  member that has them.
+- **A settle-only evaluator whose result has no `events`.** `ledger`, its one
+  settle-only evaluator, lists its events: a handle handed on unwrapped for
+  having nothing to show is proven by the first member that has one.
 - **A real machinery.** `tally` and `ledger` run in the page, each on a handle
   built by hand in its own `main`; nothing here crosses a worker boundary.
 - **A lens of its own.** A language holds no lens; the test-only lens that reads
   its `minimal` module is
-  [`../../lenses/minimal/`](../../lenses/minimal/README.md).
+  [`../../lenses/minimal/`](../../lenses/minimal/README.md). That lens reads one
+  module, so it is mounted with one embodiment: a lens handed two is proven by
+  the first lens that reads two modules of one extension.
 
 ## Navigation
 

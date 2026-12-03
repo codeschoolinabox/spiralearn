@@ -42,7 +42,7 @@ export type HumanLanguageId = string;
  * language `hl` names, never pre-translated. `extension` names the notation
  * the program is written in and `hl` the human language its keywords and
  * builtins are written in; both are required, since nothing downstream
- * guesses either. Which language the program is in follows from the
+ * guesses either. Which language the program is in follows from an
  * embodiment module that builds it. `title` is the name the
  * snippet goes by in a list of snippets.
  *

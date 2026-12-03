@@ -15,17 +15,17 @@ and the untranslated posture — and which module builds. Nothing else is. Every
 other member of an embodiment is **derived** from the input by that module's
 `build`, and can be derived again:
 
-| member                             | standing                                                   |
-| ---------------------------------- | ---------------------------------------------------------- |
-| `snippet`, `pack`, `posture`       | ground — the input, carried as handed                      |
-| `module`                           | ground — which module built it                             |
-| `canonicalSource`, `map`           | derived — from the snippet's source and the pack           |
-| `phases`                           | derived — the module's phase specs, worded in `hl`         |
-| `barringEdge`, `facts`, `features` | derived — by the module's stages                           |
-| `entwinement`                      | derived — indexes over the entities the stages made        |
-| `untranslated`                     | derived — by canonicalizing, under the posture             |
-| `evaluations`                      | derived — closed over the program; never serializable      |
-| `evaluatorFaults`                  | derived — the offered evaluators whose applicability threw |
+| member                             | standing                                                  |
+| ---------------------------------- | --------------------------------------------------------- |
+| `snippet`, `pack`, `posture`       | ground — the input, carried as handed                     |
+| `module`                           | ground — which module built it                            |
+| `canonicalSource`, `map`           | derived — from the snippet's source and the pack          |
+| `phases`                           | derived — the module's phase specs, worded in `hl`        |
+| `barringEdge`, `facts`, `features` | derived — by the module's stages                          |
+| `entwinement`                      | derived — indexes over the entities the stages made       |
+| `untranslated`                     | derived — by canonicalizing, under the posture            |
+| `evaluations`                      | derived — closed over the program; never serializable     |
+| `evaluatorFaults`                  | derived — the listed evaluators whose applicability threw |
 
 Because the build is pure, the four ground values determine the rest. That is
 why anything that must outlive a session stores inputs and never an embodiment;
@@ -41,9 +41,9 @@ none; the same posture; the same module. Nothing compares the derived members �
 they follow.
 
 Two embodiments are never the same **object**: every build returns a new one,
-and nothing caches. A holder that needs to know whether its embodiment is still
-the active one compares references; a holder that needs to know whether a
-program changed compares snippets.
+and nothing caches. A holder that needs to know whether two embodiments are one
+build compares references; a holder that needs to know whether a program changed
+compares snippets.
 
 A **static entity** has two identities, and they answer different questions. Its
 `id` is a function of the program: every build of one program mints it again,
@@ -68,10 +68,12 @@ say.
 Nobody owns an embodiment after it is built — it is frozen, so every holder
 holds it read-only and none can spoil another's copy.
 
-- **The orchestrator** holds exactly one, the active embodiment: the last one it
-  built on a load, or the last one a lens raised. It reads the envelope and
-  never opens the facts.
-- **A mounted lens** holds the one it was handed at mount, for as long as it is
+- **The orchestrator** holds the embodiments built from the active program: one
+  for each module that declares its extension, built on a load, or, after a
+  raise, the one the lens raised and whatever others of that program it builds,
+  which is its own to state. Which of them it shows, and how long it keeps each,
+  is its own to state. It reads the envelope and never opens the facts.
+- **A mounted lens** holds those it was handed at mount, for as long as it is
   mounted, and is never handed another: a raise it makes changes what the
   orchestrator holds, not what the lens was given.
 - **A lens that builds** holds the embodiments it built — its previews, its
@@ -93,8 +95,8 @@ passes its result through the freezing function — and is never changed after.
 There is no update: an edit, a change of human language, a change of posture and
 a change of module each make a new snippet or a new input, and a new embodiment.
 
-It ends when its last holder lets go. The orchestrator lets go of the active one
-when a load or a raise replaces it; a lens lets go at unmount.
+It ends when its last holder lets go. The orchestrator lets go of those it holds
+when a load or a raise replaces the active program; a lens lets go at unmount.
 
 An **evaluation's handle** has a shorter life than the embodiment that carries
 its evaluation. `run` may be called any number of times, each call a new inert
@@ -109,10 +111,8 @@ moves state holds its own, made by the machine's functions from this one.
 evaluations are closures; they do not serialize, and a structured clone of an
 embodiment is not an embodiment — it has lost its evaluations and its brand.
 What crosses a boundary is always the ground: a snippet into history, a snippet
-and a module id through the public door, a program value into an evaluator. The
-evaluator a learner picks beside a module is no ground: it changes no build. It
-is session state, an id that history stores and the door may be handed beside
-the ground.
+through the public door, a program value into an evaluator. Which module builds
+crosses none: every module that declares the snippet's extension does.
 
 A resolved message on an embodiment — a phase's label, a cause's framing — is
 text in one human language, fixed at build. It is not a live binding to a
@@ -155,13 +155,15 @@ obligation.
   without re-reading the source.
 - **The evaluations are this program's.** Each is closed over the program value
   the module made from this snippet's canonical source, and each `initialState`
-  is the state a run of that program starts from. (Checked: of the evaluators
-  the module offered, exactly those that accepted carry one, and exactly those
-  whose applicability threw are listed in `evaluatorFaults`.)
+  is the state a run of that program starts from. (Checked: every evaluation and
+  every entry of `evaluatorFaults` names an evaluator the module lists, and none
+  is named twice. Not checked: that the build asked every listed evaluator,
+  since a rejection leaves nothing to read: a module's own tests prove it, each
+  listed evaluator over a program it accepts.)
 - **A verdict is beside an embodiment, never on it.** What a level answered
   about an embodiment is the orchestrator's session state, held with the
-  reference of the embodiment it was answered for, and stale the moment another
-  becomes active.
+  reference of the embodiment it was answered for, and stale the moment that
+  embodiment is let go.
 
 ## States left representable
 

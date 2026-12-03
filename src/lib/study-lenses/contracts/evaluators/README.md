@@ -62,20 +62,21 @@ type Evaluator<
   folder's; a folder above it declares its entry once, and the evaluators
   beneath it read that one. An embodiment module that lists the evaluator holds
   it in its list, which is where the orchestrator reads its names: it imports no
-  evaluator. They are worded in the UI's human language. No test holds the count
-  to the id yet, as none holds the id to its path. The embodiment conformance
-  suite is to hold it for each evaluator a module lists.
+  evaluator. They are worded in the UI's human language, and where a learner
+  reads them is the orchestrator's to state. No test holds the count to the id
+  yet, as none holds the id to its path. The embodiment conformance suite is to
+  hold it for each evaluator a module lists.
 - **nm** — the id of the [notional machine](../nm/README.md) whose events its
   runs produce, or `null` for an evaluator whose runs produce no machine's
   events, and whose handle then only settles. It says nothing of how a machine's
   events arrive: whether a handle streams is the evaluator's own (§ The
   handles). Several evaluators may name one machine.
 - **applicability** — pure and synchronous over the same program value main
-  serves, and it never runs the program; a module that offers the evaluator
-  calls it at build, and carries an evaluation of it only where it accepted. It
-  never throws: a throw is a defect of the evaluator, which the module that
-  offered it keeps on its embodiment as an evaluator fault
-  ([embodiments](../embodiments/README.md)).
+  serves, and it never runs the program; a module that lists the evaluator calls
+  it at every build whose canonicalizing succeeded, and carries an evaluation of
+  it only where it accepted. It never throws: a throw is a defect of the
+  evaluator, which the module that asked it keeps on its embodiment as an
+  evaluator fault ([embodiments](../embodiments/README.md)).
 - **main** — given the program value and a filtering configuration, returns the
   evaluator's handle — or a structured refusal, never a throw at the learner. A
   typed synchronous boundary throw and creation-error-as-data remain legal
@@ -92,10 +93,16 @@ and under them a misplaced program type is accepted silently.
   own configuration — how a JavaScript program is read, as a script or a module,
   say. An evaluator is generic over it. The kind names no language's program
   type, and no embodiment module's facts: an evaluator imports neither an
-  embodiment module nor a lens, and the embodiment module that offers it hands
-  it the program value. The kind asks one thing of a program type — that it
-  carries the canonical `source`; what else a language's program value carries
-  is that language's. Where an event names a static entity of the program, the
+  embodiment module nor a lens, and the embodiment module that lists it hands it
+  the program value. The kind asks one thing of a program type — that it carries
+  the canonical `source`; what else a language's program value carries is that
+  language's: its parsed tree, a static failure, a statically built environment,
+  where the language has them. An evaluator is handed no embodiment, so what it
+  needs of a program's static reading rides the program value. The code that
+  makes a program value is the language's too. A language may publish it on a
+  public surface of its folder under `evaluators/`, for its embodiment modules'
+  builds to call, and a part of it that knows no language may sit on the
+  package's `lib/`. Where an event names a static entity of the program, the
   evaluator derives that entity's id from the program value alone, as its
   language's modules derive it at build ([map](../map/README.md)).
 - **The event-filtering configuration** — which of its machine's events to emit
@@ -113,7 +120,7 @@ judgement reaches one.
 
 ## The caller protocol
 
-The embodiment module that offers an evaluator calls applicability first — at
+The embodiment module that lists an evaluator calls applicability first — at
 build, to decide whether the embodiment carries an evaluation of it — and a lens
 drives main later, through that evaluation. Every handle answers `await handle`
 (or `handle.result`), which drains internally and resolves with the complete
@@ -137,9 +144,9 @@ Edge cases every evaluator answers the same way:
 - **A second iteration of a settled streaming handle is unsupported** — the
   one-shot rule; where the evaluator lists its events on its result, the
   result's `events` array is the record.
-- **applicability true, then a refusal at main, is legal** — the answer is an
-  offering answer, not a total pre-check; an environment or a budget can make a
-  program unservable after it.
+- **applicability true, then a refusal at main, is legal** — the answer says
+  whether an evaluation is carried, and is no total pre-check; an environment or
+  a budget can make a program unservable after it.
 
 ## The handles
 
@@ -160,10 +167,10 @@ Three layers, each a widening of the last:
 - **Per-evaluator widenings.** Each evaluator names its own handle as an
   intersection with the base or the streaming handle, adding its eager echoes
   and its own controls. Eager-versus-deferred is per evaluator. What a widening
-  adds reaches a lens: the embodiment module that offers the evaluator wraps its
+  adds reaches a lens: the embodiment module that lists the evaluator wraps its
   handle so that its events arrive shown — the ones it delivers, the ones its
   result lists, or both — and carries the additions through as the evaluator
-  made them; a handle with nothing to show — an evaluator's that names no
+  made them. A handle with nothing to show — an evaluator's that names no
   machine, or a settle-only one whose result has no `events` — is handed on as
   the evaluator made it ([embodiments](../embodiments/README.md#evaluations)).
 
@@ -274,8 +281,9 @@ this kind owns, and resolve its homonyms.
 - **the kind** — this shared contract. Distinct from the `kind` discriminant an
   event or an error taxonomy carries.
 - **program type / program value** — the type a programming language declares
-  for what its evaluators receive, and one value of it: the canonical source and
-  that language's own configuration.
+  for what its evaluators receive, and one value of it: the canonical source,
+  that language's own configuration, and whatever else the language carries on
+  it.
 - **event-filtering configuration** — which of a notional machine's events an
   evaluator emits; typed by the machine, supplied by the lens that runs the
   evaluation.
@@ -342,5 +350,5 @@ this kind owns, and resolve its homonyms.
 - The contract in types: [`types.ts`](./types.ts) — `Evaluator`, `EvaluatorId`,
   `ExecutionBase`, `Execution`, `EvaluationOutcome`, `EvaluatorRefusal`,
   `PendingInteraction`
-- What an evaluator emits: [`../nm/`](../nm/README.md). What offers it:
+- What an evaluator emits: [`../nm/`](../nm/README.md). What lists it:
   [`../embodiments/`](../embodiments/README.md)

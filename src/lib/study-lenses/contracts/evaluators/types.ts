@@ -125,18 +125,22 @@ export type PendingInteraction<TRequest = unknown, TAnswer = unknown> = {
 
 /**
  * The kind envelope. The object itself is an evaluator's identity: its
- * language's embodiment module imports it directly, to list and to offer it; `id` is the
- * path of its directory, as {@link EvaluatorId} says; `names` holds what a
- * learner reads for each folder of that path, in path order — one entry per
- * folder, the last its own, each folder's declared once and read by the
- * members beneath it; `nm` names the
+ * language's embodiment module imports it directly, to list it and to ask it; `id` is the
+ * path of its directory, as {@link EvaluatorId} says; `names` holds a label
+ * and a description for each folder of that path, in path order — one entry
+ * per folder, the last its own, each folder's declared once and read by the
+ * members beneath it — and where a learner reads them is the orchestrator's to
+ * state; `nm` names the
  * notional machine whose events it emits, or is `null` for an evaluator that emits none and only settles; `applicability`
  * is pure and
  * synchronous over the same program value `main` serves, and never runs the
  * program.
  *
- * `TProgram` is the program type its language declares: the canonical `source` and that language's own configuration, as one value. The kind names no
- * language's program type and no embodiment module's facts. `TFilter` is the
+ * `TProgram` is the program type its language declares: the canonical `source` and that language's own configuration, as one value. A language's
+ * program value may carry more of what is known before a run — its parsed
+ * tree, a static failure, a statically built environment — and the kind asks
+ * only for `source`. No embodiment is among what an evaluator is handed. The
+ * kind names no language's program type and no embodiment module's facts. `TFilter` is the
  * event-filtering configuration of the evaluator's notional machine; an
  * absent one emits everything.
  *

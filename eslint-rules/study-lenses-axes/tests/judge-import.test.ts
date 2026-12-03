@@ -71,7 +71,7 @@ describe('judgeImport', () => {
 			).toEqual({ allowed: true });
 		});
 
-		it.skip("a directory specifier naming a deprecated tree's folder is allowed", () => {
+		it("a directory specifier naming a deprecated tree's folder is allowed", () => {
 			expect(
 				judgeImport(
 					{
@@ -367,6 +367,12 @@ describe('judgeImport', () => {
 				'evaluators-extra/x.js',
 				'evaluators',
 				'evaluators-extra',
+			],
+			[
+				'evaluators/minimal/total/index.ts',
+				'lenses/old-deprecated',
+				'evaluators',
+				'lenses',
 			],
 			[
 				'embodiments/minimal/bare/build.ts',

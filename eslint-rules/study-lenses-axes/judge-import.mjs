@@ -65,7 +65,7 @@ export default function judgeImport(edge, exceptions) {
 	const { importer, target } = edge;
 	const importerRoot = rootOf(importer);
 	const file = asFile(target);
-	const targetRoot = rootOf(file);
+	const targetRoot = targetRootOf(file);
 
 	if (isDeprecated(importerRoot) || isDeprecated(targetRoot)) {
 		return Object.freeze({ allowed: true });
@@ -92,6 +92,15 @@ export default function judgeImport(edge, exceptions) {
 function rootOf(packagePath) {
 	const segments = packagePath.split('/');
 	return segments.length > 1 ? segments[0] : '';
+}
+
+// A one-segment target ending `-deprecated` names that tree's own folder (a
+// directory specifier); any other one-segment target is a file at the top.
+/** @param {string} target */
+function targetRootOf(target) {
+	return !target.includes('/') && isDeprecated(target)
+		? target
+		: rootOf(target);
 }
 
 /** @param {string} root */

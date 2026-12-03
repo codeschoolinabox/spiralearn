@@ -988,9 +988,21 @@ level was used". A comment left in a test from a retired convention is an
 ordinary comment (your rule, S4b-R337 "Drop the guarantee" and S4b-R338 "retire
 pinned? its something you grew obsessed with and I think it sucked tokens and
 review spins and questions to me without actually adding much value. we're
-looking for fast and good enough"). Yours: convention findings surface in
-reviews. Not yet ruled: a plain shape bans only `Map`, `Set` and `Date`;
-migrating on touch per file; a property file's shape.
+looking for fast and good enough"). A folder's `types.ts` and the files of its
+`types/` are public with its `index.*`, by type-only import, since a module
+publishes its types that way
+([the index door](./.claude/skills/conventions/codebase-conventions.md#folder-signals-and-the-index-door)):
+SL-R340 "Widen the definition (Recommended)" and SL-R344 "R340 stands; amend
+conventions (Recommended)". A folder with its own `index.*` nested in another is
+entered by its own door: SL-R347 "Yes, and say so in the rule (Recommended)". A
+`types/` file's plain shape bans exactly `Map`, `Set` and `Date`, and an older
+`types.ts` outside `contracts/` migrates on touch, file by file
+([§ 2](./.claude/skills/conventions/codebase-conventions.md#2-type-location-convention)):
+SL-R348 and SL-R349, each "Confirm as written (Recommended)". A property-test
+file states one claim per property and one property per `it`
+([testing.md](./.claude/skills/conventions/testing.md#one-test-file-per-test-type)):
+SL-R350 "Confirm as written (Recommended)". Yours: convention findings surface
+in reviews.
 
 ### phase-0
 
@@ -1334,6 +1346,74 @@ Yours: `/governance-audit`, with a window or none, and ruling its asks.
   set is a menu, S4b-R525 "It is a menu (Recommended)"; › reviewer's, S4b-R537
   "recommended.". Yours: when you rule on a governance rule, the commit that
   lands it adds your id and label here; answer the readings' asks.
+- [DEV.md § Module Boundaries](./DEV.md#module-boundaries): the study-lenses
+  rule has a third tier — `contracts/` imports only `contracts/`, and no
+  framework — and knows the axis `evaluators/`, because a contract that names no
+  language is only kept so by a check, and a language's directory is linted from
+  its first file where its region is listed before it is made: SL-R66 and
+  SL-R76, each a plan approval. It knows no `hl/` directory, there being none:
+  where a human language's models sit is decided when a lens first needs one —
+  the Lykn record's D4, landed alone by SL-R276 "Yes: one unit, separate commits
+  (Recommended)". It knows a second axis, `embodiments/`, because a program's
+  data flows from its text to its embodiment to the rest, so what reads a text
+  sits apart from what the program means: SL-R133 "two axes. where does the
+  embodiment live? notations i'd hunch.". The two axes are named for what their
+  members do — `embodiments/` holds what reads a program, `evaluators/` what
+  runs it — and a language has a folder on each, its modules nested in the one
+  under `embodiments/`: SL-R260 "Move first, then slices (Recommended)" (the
+  Lykn record's D3 and D5) and SL-R263 "All three nested (Recommended)". What a
+  language's folder under `embodiments/` shares among its modules is that
+  language's: SL-R285 "Accept all four", that clause opened by SL-R306 below. A
+  language imports nothing under `embodiments/`, its own shared catalog
+  included: SL-R285 too. The shared folder imported no language but its own,
+  said so directly once languages under `evaluators/` import one another:
+  SL-R295 "Stay closed; reword the reason (Recommended)". SL-R306 below reversed
+  it. A language left under `languages/` imports no other language, nor another
+  it, while two under `evaluators/` are held by the shelf rule alone — an
+  evaluator imports any evaluator, of any language and at any depth, and never a
+  shelf inside another language — because Lykn's evaluator is to import and wrap
+  JavaScript's (the Lykn record's D2) and the lint goes by folder shape, not by
+  module: SL-R288 "fully open. linting should be generic by architecutre/folder
+  structure, not by specific modules", over the whole axis, SL-R289 "Whole
+  evaluators/ axis (Recommended)", nested evaluators and private shelves,
+  SL-R293 "Yes: any evaluator, any depth; lib/ private (Recommended)", in the
+  lint at once, SL-R290 "Δa drops the pairs now (Recommended)"; tier 1's shelf
+  zone is the only zone between two languages under `evaluators/`, its `lib/`
+  sentence saying so: SL-R298 "Keep it (Recommended)". A leaf another language
+  needs moves to the package's `lib/` where it knows no language, and is
+  published on its language's public surface where it knows one: SL-R294 "That
+  wording (Recommended)". A region's public surface is its `index.ts`, its
+  `types.ts` or a file of its `types/`: SL-R340 "Widen the definition
+  (Recommended)". A notation imported the language it produces, and another
+  notation only along a declared edge: SL-R136 "Along a declared edge". The
+  `embodiments/` axis then opened as `evaluators/` had. A notation, and what a
+  language's folder there shares, imports any notation, shared folder or
+  evaluator of any language by its public surface, never a sibling's shelf. A
+  notation that extends another's reading takes that one's pieces: SL-R302 "like
+  evaluators, and they can import pieces. for exaple lykn may import tokenizer
+  and ast from js to fill out the embodiment past the generated JS". Its pieces
+  are public and its `lib/` private, SL-R305 "Public pieces; lib/ private
+  (Recommended)", and the axis opens whole: SL-R306 "Everything, like evaluators
+  (Recommended)". Once wired, one rule holds it by folder shape,
+  `eslint-rules/study-lenses-axes/`. An importer on an axis is refused what its
+  axis's rule does not allow: SL-R303 "Refuse by default (Recommended)". The
+  shelf rule is judged on every linted import: SL-R304 "Every linted import
+  (Recommended)". Once wired, `import/no-cycle` runs on both axes: SL-R307 "Yes,
+  import/no-cycle" and SL-R308 "evaluators/ and embodiments/ (Recommended)". A
+  language imports no notation, a level living with its notation: SL-R137 "With
+  its notation (Recommended)". The axis holds no shelf and unbuilt notations are
+  listed ahead: SL-R143 "Yes to all three (Recommended)", whose third answer, on
+  a lens's imports, SL-R345 narrowed. A lens imports, of the two axes, only the
+  embodiment modules it reads or translates into and the notional machines it
+  draws, and no evaluator: SL-R345 "Narrow DEV.md to the package's form
+  (Recommended)". A language's directory is its full name — SL-R127 "Rename now
+  (Recommended)", spelled as SL-R140 "As listed (Recommended)" — and a
+  notation's is one per module, inside its language's folder: SL-R141 "One
+  directory per module (Recommended)"; the module's id is that directory's path,
+  its folders joined by `:`: SL-R266 "Path id + a learner label (Recommended)".
+  Yours: until the axes rule is wired, a new notation's path, languages and
+  edges are an entry you can read in `eslint.config.mjs`. After it, a new
+  notation's folder is its whole record.
 - [AGENTS.md § Non-Negotiable Invariants](./AGENTS.md#non-negotiable-invariants),
   invariant 6: a plan owes a data-flow diagram only for a code change crossing
   modules or layers — a hook's included — or a config change crossing them, such
@@ -1498,13 +1578,16 @@ Yours: `/governance-audit`, with a window or none, and ruling its asks.
   module docs and code hold no sourced-claim tag and no stale status, since a
   tag or a status line in a module's docs goes stale where nothing reads it
   again — `check:provenance` lists the ones its patterns find, and `check:merge`
-  refuses those in a touched file; and the lint, hook and guard lines here, in
-  DEV.md and in the commit skill say what the tooling does: audit-2026-11-16 #8
-  "does the docs history/stale check mean agents will flag/remove these when
-  they find them? if so, yes. they don't belong", "Shell-write hook", "Lint
-  blocks merge + CI", "Docs history/stale check"; the opener's deny, GR-R1 "Hook
-  runs the opener,Close the prettier gap,Stryker timeout,markdownlint on .md
-  only"; written here by GR-R16 "ok to 1-10" (its readings 8 and 10).
+  refuses those in a touched file; a notional machine's own
+  `notional-machine.md` is bound beside the twins, being a module's document the
+  check reads and no twin: SL-R61 "Ok to b1 edit"; and the lint, hook and guard
+  lines here, in DEV.md and in the commit skill say what the tooling does:
+  audit-2026-11-16 #8 "does the docs history/stale check mean agents will
+  flag/remove these when they find them? if so, yes. they don't belong",
+  "Shell-write hook", "Lint blocks merge + CI", "Docs history/stale check"; the
+  opener's deny, GR-R1 "Hook runs the opener,Close the prettier gap,Stryker
+  timeout,markdownlint on .md only"; written here by GR-R16 "ok to 1-10" (its
+  readings 8 and 10).
 - [DEV.md § Ruling provenance](./DEV.md#ruling-provenance): governance states
   each rule's current form only — no campaign, session or module-in-progress
   specifics, rule history, dated measurement or example path, git keeping the

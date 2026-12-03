@@ -61,7 +61,8 @@ kind of type it is decides where it lives:
   in kebab-case. It is default-exported the way a constant file is:
   `type Thing = …;`, then `export default Thing;` at the bottom — imported, for
   example, as `import type Thing from './types/thing.js';`. A `types/` folder
-  inside a door folder is behind its door
+  inside a door folder is public with its door: a file outside the folder
+  imports its types, type-only
   ([§ Folder signals and the index door](#folder-signals-and-the-index-door)).
 - A `types/` file holds a plain shape — never a `Map`, `Set` or `Date`
   ([§ 13. Deep Freeze Return Values](#13-deep-freeze-return-values)).
@@ -530,8 +531,11 @@ What a folder's `README.md` and `DOCS.md` hold, where it has them, is
 - **Beyond the shelf rule, only `index.*` carries a contract — the index door.**
   A folder with an `index.*` keeps its main function there, and the folder's
   name names that function. A source file outside the folder enters it only
-  through its `index.*`. Tests are exempt, and so are the deprecated trees:
-  `src/lib/embody--deprecated/`,
+  through its `index.*`, or takes its types: a type-only import of its
+  `types.ts`, or of a file of its `types/`, passes the door. A door folder
+  nested in another is entered by its own door, past the enclosing folder's,
+  unless a shelf the importer cannot reach holds it (the shelf rule). Tests are
+  exempt, and so are the deprecated trees: `src/lib/embody--deprecated/`,
   `src/lib/study-lenses--deprecated-architecture/` and
   `src/lib/study-lenses/evaluators-deprecated/`. An `index.*` that only
   re-exports is a barrel, and refused

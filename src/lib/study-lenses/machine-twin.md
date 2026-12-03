@@ -15,10 +15,10 @@ does. Everything the orchestrator does between those moments is the
 orchestrator's own machine and belongs to its twin, beside its README: how the
 selector row narrows, when translations are fetched and what an unreachable root
 does, when the chosen level is judged and what a block holds back, what history
-stores and how a step moves through it. A lens never sees a level, a verdict, a
-fetch or a history step — it sees a mount — so none of them is modelled here.
-What each member is, is the [README](./README.md)'s; what shape the data takes
-on its way through is [DOCS.md](./DOCS.md)'s.
+stores and how a step moves through it. A lens never sees a level, a verdict,
+the orchestrator's fetch or a history step — it sees a mount — so none of them
+is modelled here. What each member is, is the [README](./README.md)'s; what
+shape the data takes on its way through is [DOCS.md](./DOCS.md)'s.
 
 ## The machine at a glance
 
@@ -61,18 +61,20 @@ stateDiagram-v2
     mounted --> [*]: the orchestrator calls unmount
 ```
 
-- **Mounted.** A lens is mounted with the UI HL, the active embodiment, its
-  resolved configuration and the `raise` callback, and receives nothing
-  afterwards: whatever it needs to know later, it learns by being mounted again.
+- **Mounted.** A lens is mounted with the UI HL, the active embodiment, the
+  picked evaluator's id or none, its resolved configuration, the packs fetched
+  for the modules it translates into, the session's translations root and the
+  `raise` callback. It receives nothing afterwards: whatever it needs to know
+  later, it learns by being mounted again.
 - **A raise.** The lens calls `raise` with an embodiment it built. The
   orchestrator always adopts it as the active one, and does not remount the lens
   that raised.
 - **A remount.** The orchestrator unmounts the lens and mounts it — or another —
   afresh whenever one of the things a lens is told at mount changes by the
-  orchestrator's own doing: a load replaces the embodiment, the learner chooses
-  another lens, or the UI HL changes. On nothing else: a setting a learner
-  changes inside a lens is the lens's own, never seen by the orchestrator, and
-  gone at the next remount.
+  orchestrator's own doing. That is: a load replaces the embodiment, the learner
+  chooses another lens or another evaluator, or the UI HL changes. On nothing
+  else: a setting a learner changes inside a lens is the lens's own, never seen
+  by the orchestrator, and gone at the next remount.
 - **Unmounted.** Nothing a lens started outlives its mount: an evaluation or a
   generation in flight is cancelled.
 
@@ -83,6 +85,8 @@ stateDiagram-v2
 - It never declines a raise, and never answers one: there is no echo.
 - It never mounts two lenses at once, and never holds two active embodiments.
 - It never remounts a lens because of something the lens was not told at mount.
+- It never tells two mounts of one session different translations roots: the
+  root is settled when the door opens, and is never a reason for a remount.
 - It never reads a prop twice, never reports to its host, and never throws at
   it.
 - It never enters an error state: what went wrong is shown inside the door, over
@@ -98,15 +102,17 @@ stateDiagram-v2
   whatever view state it kept is gone.
 - **A learner switches the UI HL.** Nothing is rebuilt, and the lens is still
   mounted afresh, because the UI HL is one of the things it was told at mount.
+- **A learner picks another evaluator for the same program.** Nothing is
+  rebuilt, and the lens is mounted afresh, told the new pick — the editor too,
+  and whatever view state it kept is gone.
 - **A learner chooses another lens.** The one they were in is unmounted and what
   it was running is cancelled; the new one is mounted over the same embodiment.
 - **A lens raises a program in another programming language.** It stays mounted,
   even where it would no longer be offered for the new program.
 - **A host changes a prop after mount.** Nothing happens. A host that wants a
   fresh start unmounts and mounts again.
-- **A host opens the door on a lens that does not support the snippet's
-  language.** The door opens on that language's editor and says which choice it
-  replaced.
+- **A host opens the door on a lens that does not read the snippet's notation.**
+  The door opens on the editor and says which choice it replaced.
 
 ## Navigation
 

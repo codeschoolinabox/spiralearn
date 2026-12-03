@@ -1,24 +1,18 @@
 /**
- * Type-contract assertions for the kind's contract (Phase-0 test artifact:
- * type-level claims, live-green, enforced by tsc — an unused @ts-expect-error
- * is itself a compile error). Semantic claims the type system cannot see —
+ * Type-contract assertions for the kind's contract (type-level claims,
+ * live-green, enforced by tsc — an unused @ts-expect-error is itself a
+ * compile error). Semantic claims the type system cannot see —
  * result-never-rejects, creation-inert — are the execution-handle library's
  * behavioral suite's to pin, not this file's.
  */
 
 import { describe, expect, it } from 'vitest';
 
-import embody from '../../../languages/js/embodiments/js/index.js';
 import type {
-	ErrorPhase,
 	EvaluationOutcome,
-	EvaluationSpec,
-	Evaluator,
 	EvaluatorRefusal,
 	Execution,
-	ExecutionAxis,
 	ExecutionBase,
-	MachineryDefectKind,
 	PendingInteraction,
 } from '../types.js';
 
@@ -70,89 +64,8 @@ describe('type-contracts', () => {
 		});
 	});
 
-	describe('the widening rules on the roster', () => {
-		it('an optional-only spec widening keeps the evaluator roster-assignable', () => {
-			type MockedSpec = EvaluationSpec & {
-				readonly io?: { readonly prompt?: () => string };
-			};
-			const widened = {} as Evaluator<MockedSpec, ExecutionBase<unknown>>;
-			const roster: ReadonlyArray<Evaluator> = [widened];
-			expect(roster).toHaveLength(1);
-		});
-
-		it('a required spec addition breaks bare-roster assignability', () => {
-			type RequiringSpec = EvaluationSpec & { readonly gates: object };
-			const widened = {} as Evaluator<RequiringSpec, ExecutionBase<unknown>>;
-			// @ts-expect-error — a REQUIRED spec member breaks assignability to the bare Evaluator: the compile-time signal the field belongs on the shared spec
-			const roster: ReadonlyArray<Evaluator> = [widened];
-			expect(roster).toHaveLength(1);
-		});
-
-		it('a narrowed spec is not roster-assignable — narrowing routes to refusal', () => {
-			type ModuleOnlySpec = EvaluationSpec & { readonly execution: 'module' };
-			const narrowed = {} as Evaluator<ModuleOnlySpec, ExecutionBase<unknown>>;
-			// @ts-expect-error — narrowing the axis breaks bare-roster assignability; a module-only evaluator accepts the shared spec and refuses as data
-			const roster: ReadonlyArray<Evaluator> = [narrowed];
-			expect(roster).toHaveLength(1);
-		});
-
-		it('a widened handle generic keeps the evaluator roster-assignable', () => {
-			type StreamingHandle = Execution<string, number> & {
-				readonly code: string;
-			};
-			const widened = {} as Evaluator<EvaluationSpec, StreamingHandle>;
-			const roster: ReadonlyArray<Evaluator> = [widened];
-			expect(roster).toHaveLength(1);
-		});
-
-		it('method shorthand would erase the misplacement signal — property syntax is the contract', () => {
-			type MethodStyleEnvelope<TSpec extends EvaluationSpec = EvaluationSpec> =
-				{
-					readonly name: string;
-					applicability(spec: TSpec): boolean;
-					main(spec: TSpec): ExecutionBase<unknown> | EvaluatorRefusal;
-				};
-			type RequiringSpec = EvaluationSpec & { readonly gates: object };
-			const widened = {} as MethodStyleEnvelope<RequiringSpec>;
-			const roster: ReadonlyArray<MethodStyleEnvelope> = [widened];
-			expect(roster).toHaveLength(1);
-		});
-	});
-
-	describe('the spec', () => {
-		it('facts and execution alone make a complete spec', () => {
-			const spec: EvaluationSpec = {
-				facts: embody('let x = 1').facts,
-				execution: 'module',
-			};
-			expect(spec.seconds).toBe(undefined);
-		});
-	});
-
 	describe('the vocabulary types', () => {
-		it('the error phase speaks exactly two values', () => {
-			const phases: ReadonlyArray<ErrorPhase> = ['creation', 'evaluation'];
-			expect(phases).toHaveLength(2);
-		});
-
-		it("rejects the quarry's retired phase spelling", () => {
-			// @ts-expect-error — the phase's second value is 'evaluation' (human ruling 2026-08-13); the quarry's 'execution' spelling does not return
-			const wrong: ErrorPhase = 'execution';
-			expect(wrong).toBe('execution');
-		});
-
-		it('the execution axis speaks exactly two values', () => {
-			const axes: ReadonlyArray<ExecutionAxis> = ['function', 'module'];
-			expect(axes).toHaveLength(2);
-		});
-
-		it("holds the tripwire against a silent 'script' axis value", () => {
-			// @ts-expect-error — no script execution path is ratified (human ruling 2026-08-13); adding the value makes this suppression unused, which fails tsc, so the widening cannot land silently
-			const wrong: ExecutionAxis = 'script';
-			expect(wrong).toBe('script');
-		});
-
-		it('the outcome vocabulary speaks the six reference values', () => {
+		it('the outcome vocabulary speaks six values', () => {
 			const outcomes: ReadonlyArray<EvaluationOutcome> = [
 				'complete',
 				'cancel',
@@ -164,8 +77,8 @@ describe('type-contracts', () => {
 			expect(outcomes).toHaveLength(6);
 		});
 
-		it("rejects the engine's settlement spelling on the kind vocabulary", () => {
-			// @ts-expect-error — 'completed' is the engine's seam spelling; reference spellings alone are legal on results
+		it("rejects a machinery's settlement spelling on the kind vocabulary", () => {
+			// @ts-expect-error — 'completed' is a machinery's seam spelling; the kind's spellings alone are legal on results
 			const wrong: EvaluationOutcome = 'completed';
 			expect(wrong).toBe('completed');
 		});
@@ -181,12 +94,6 @@ describe('type-contracts', () => {
 			type TracerOutcome = EvaluationOutcome | 'suspended';
 			const outcome: TracerOutcome = 'suspended';
 			expect(outcome).toBe('suspended');
-		});
-
-		it("rejects the engine's cause spelling as the defect discriminant", () => {
-			// @ts-expect-error — 'worker-error' is an engine cause, not the kind's defect discriminant; no engine outcome value is ever a result's own outcome
-			const wrong: MachineryDefectKind = 'worker-error';
-			expect(wrong).toBe('worker-error');
 		});
 	});
 

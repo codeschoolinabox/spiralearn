@@ -13,7 +13,13 @@
 		"skipLibCheck": true,
 		"types": ["node", "vitest/globals"]
 	},
-	"include": ["scripts/**/*.mjs", "scripts/**/*.ts"],
+	// eslint-rules/study-lenses-axes/ is the one rule folder whose JSDoc types
+	// are checked; the .mjs files it imports are checked with it.
+	"include": [
+		"scripts/**/*.mjs",
+		"scripts/**/*.ts",
+		"eslint-rules/study-lenses-axes/**/*.mjs"
+	],
 	"exclude": [
 		// lint-all.mjs predates checkJs and carries one implicit-any parameter;
 		// fixing a legacy script is outside the governance-mechanisation

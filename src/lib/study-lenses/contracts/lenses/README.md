@@ -1,277 +1,312 @@
 # lenses
 
-The component kind of study utility. A lens renders one pedagogical view of the
-embodiment — an exercise, an annotation surface, a visualization, a way to run
-the program and interrogate what happened. This region owns the lens kind's
-contract. The lenses themselves live with what they read — a text lens under
-[`../../lenses/`](../../lenses/README.md), a machine lens under its language's
-[`../../languages/<id>/lenses/`](../../languages/README.md) — and every one
-satisfies this contract.
+The lens kind. A lens renders one pedagogical view of the embodiment — an
+exercise, an annotation surface, a visualization, a way to run the program and
+interrogate what happened. This directory owns the lens kind's contract. The
+lenses themselves live on one shelf at the package root,
+[`../../lenses/`](../../lenses/README.md), whatever notations they read — and
+every one satisfies this contract.
 
-The package [README](../../README.md) owns what lens, fit, and phase mean; this
-document owns the kind contract's mechanics.
+The package [README](../../README.md) owns what lens, applicability, raises and
+mount function mean; this document owns the kind contract's mechanics.
 
 ## What lives here
 
 ```text
 lenses/
   README.md       this file — the kind's mechanics + navigation
-  DOCS.md         the region's architectural sketch
-  types.ts        the lens-kind contract, in its two forms
-  tests/          the generic form's type-level claims
+  DOCS.md         the kind's architectural sketch
+  types.ts        the lens-kind contract
+  tests/          the kind's type-level claims, and the conformance suite
+                  every lens's own tests register
 ```
 
-The editor is not a lens — it belongs to the orchestrator, which owns the one
-edit intake the program's source changes through.
+The editor is a lens like any other: it shows and edits the source as written,
+raises what the learner types, and is the lens every snippet opens in where no
+other is named.
 
 ## The kind contract
 
-Every lens has a name, an applicability, optionally declared phase(s), and the
-component kind's fields; in the JavaScript form the first three are the
-structural contract embody gates on, over the Facts (§ Two forms gives the
-other):
+Every lens is one object: an identity, its declarations, an applicability, and a
+mount function.
 
-- **main** — the React component. In the JavaScript form it receives exactly two
-  things: the frozen embodiment and the lens's own resolved configuration; in
-  the generic form, three: the embodiment and the snippet resolved beside it —
-  or `undefined` and the snippet as listed — and the configuration. Everything
-  the lens shows derives from those inputs.
-- **config** (optional) — a pure factory: given the merged overrides the
-  composition root resolved from the cascade, it returns the lens's complete
-  configuration, defaults included. A lens without a factory gets the shared
-  merge applied to the cascade directly.
-- **recommend** (optional) — given the embodiment, propose next study steps:
-  which lens (usually a self-reference), with what configuration, how relevant,
-  under what label. Proposing is the lens's; ranking and rendering the proposals
-  is the orchestrator's, and rendering passes through the enforcement mask.
-
-A lens's name is its identity within the kind — two lenses with the same name is
-a loud composition error, never a silent override.
+- **id** — the lens's identity within the kind. Two lenses with the same id is a
+  loud composition error, never a silent override.
+- **label** — what a learner reads where the lens is offered, as a
+  [message](../message/README.md) of the lens's own, worded in the UI's human
+  language. Required, because `id` is machine vocabulary and no surface may draw
+  it: a learner reads _rebuild the order_, never `parsons`. One test governs it:
+  would a learner who never read this package's glossary understand it?
+- **catalogs** — the wording of the label and of the lens's own text, one
+  catalog per human language, the English one complete. A lens owns its text.
+- **reads** — the notations it reads: the ids of the embodiment modules whose
+  embodiments it can show.
+- **draws** — the notional machines it draws, by id; empty for a lens that draws
+  none. It is also what the selector lists a lens by: a lens that draws machines
+  is listed only for a pairing whose evaluator emits one of them. The ids are
+  compared as plain strings, though a machine's id is unique only within its
+  language.
+- **translates** — the embodiment modules it builds a program through beside
+  those it reads: what it can turn a program into. Empty for most. Reading and
+  translating are separate capabilities.
+- **raises** — whether it ever hands the orchestrator a new embodiment. A
+  capability declared statically.
+- **applicability** — pure and synchronous: the UI's human language and a whole
+  embodiment in, a boolean out.
+- **config** (optional) — a pure factory: given the overrides resolved from the
+  configuration cascade, it returns the lens's complete configuration, defaults
+  included. A lens without a factory gets the cascade's result as it stands.
+- **mount** — the mount function, `mount(element, parameters) → unmount`. It
+  receives the element to render into, and its parameters. They are the UI's
+  human language, the frozen embodiment, the picked evaluator's id or none, the
+  lens's own resolved configuration, the packs the orchestrator fetched for the
+  modules it translates into, the session's translations root, and the `raise`
+  callback. Everything the lens is told is among those inputs; what it fetches
+  or runs for itself afterwards — a pack, from that root, among it — it pulls,
+  and is never sent.
 
 The shape, compactly (the full contract with its doc-comments is
 [`types.ts`](./types.ts)):
 
 ```ts
-type Lens = Gateable & {
-	main: ComponentType<LensProperties>; // { embodiment, config }
+type Lens = {
+	id: LensId;
+	label: Message;
+	catalogs: ReadonlyArray<Catalog>;
+	reads: ReadonlyArray<ModuleId>;
+	draws: ReadonlyArray<NotionalMachineId>;
+	translates: ReadonlyArray<ModuleId>;
+	raises: boolean;
+	applicability: (ui: HumanLanguageId, embodiment: Embodiment) => boolean;
 	config?: (overrides?: Partial<LensConfig>) => LensConfig;
-	recommend?: (embodiment: Embodiment) => ReadonlyArray<Recommendation>;
+	mount: (element: HTMLElement, parameters: LensParameters) => Unmount;
+};
+type LensParameters = {
+	ui: HumanLanguageId;
+	embodiment: Embodiment;
+	evaluator: EvaluatorId | null;
+	config: LensConfig;
+	packs: ReadonlyArray<Pack>;
+	translationsRoot: TranslationsRoot;
+	raise: (embodiment: Embodiment) => void;
 };
 ```
 
-### Two forms
+**A lens is a mount function, never a framework's component.** The contract
+imports no framework, so a lens may be written in any, or in none. One adapter,
+a member of the package's `components/`, turns a React component that takes the
+mount parameters as props into a mount function, for a lens written in React.
 
-The kind has two forms, one per kind of embodiment a lens reads.
+### What a lens is told, and when
 
-- **The JavaScript form**, `Lens` above — its gate reads the JavaScript
-  embodiment's Facts, its main receives that embodiment. The live orchestrator
-  mounts this form, and only this form.
-- **The generic form**, `GenericLens` — a lens over the embodiment spine's
-  generic embodiment ([`../embodiments/`](../embodiments/README.md)): its gate
-  is the spine's consumer applicability, over the snippet and the active
-  embodiment where a module built one, and its main receives the pair with its
-  configuration. The generic embodiment is minimal — a barring edge and opaque
-  facts — and each language extends it through its own facts, which a lens opens
-  only through that language module's guard. A phase name is the active
-  module's, or `source`.
+Everything a lens will ever be told arrives at mount, and nothing is sent into a
+mounted lens. Whatever it needs to know later, it learns by being mounted again.
+The package's [machine twin](../../machine-twin.md), § A lens's life, says when
+a lens is remounted, and that a raise never remounts it.
 
-```ts
-type GenericLens = {
-	name: string;
-	label: string;
-	applicability: Applicability; // (snippet, embodiment?) => boolean
-	phase?: PhaseName | ReadonlyArray<PhaseName>;
-	main: ComponentType<GenericLensProperties>; // { snippet, embodiment, config }
-	config?: (overrides?: Partial<LensConfig>) => LensConfig;
-};
-```
+The translations root a lens is told is the session's — the one the host named,
+or the default where it named none — and the same at every mount of that
+session: it is never a reason a lens is mounted again.
 
-The generic form carries no `recommend`: a recommendation names a lens of the
-JavaScript form, and ranking proposals across both forms belongs to an
-orchestrator that mounts both. Until one does, a generic-form lens is mounted by
-its **host** — a page that settles a snippet, asks the language's module, builds
-the embodiment and hands the lens the pair. The host takes on the intake's
-duties for the lenses it mounts: it resolves the snippet's goal beside an
-embodiment, runs the lens's applicability over the pair and mounts the lens only
-where it held — reading a throwing gate as no — mounts it only where its
-declared phase is open, and hands it frozen props.
+What a lens offers the learner inside itself is its own choice. No rule obliges
+it to offer a setting, and what a learner changes inside a mounted lens is that
+lens's own: nothing outside it sees the change, and it is gone at the next
+mount. Where a lens offers no setting for a value, the value it was mounted with
+stands.
 
-### The line: text lens, machine lens
+### What a lens reads
 
-What a lens **reads** decides where it lives and what it takes. A **text lens**
-reads characters — lines, words, whitespace — and takes the snippet alone; it
-still works when the program is broken. A **machine lens** reads a structure the
-language defines — a nesting, a token stream, a tree, scopes — however shallow,
-and takes the embodiment. The operational test and its examples are in
-[`../../lenses/README.md` § The line](../../lenses/README.md#the-line-text-lens-machine-lens).
+- **The embodiment, whole.** Its snippet, phases, barring edge, features and
+  evaluations as the envelope types them; its `facts` only through the guard of
+  a module it reads, one guard per module. Phases and the barring edge are clues
+  for a lens, never a placement: no lens sits under a lifecycle phase.
+- **No level.** A lens reads no verdict and no chosen level, at its gate or
+  after it: a lens gates on features and facts, never on levels.
+- **The picked evaluator, as a name.** A lens is told the id of the evaluator
+  the learner picked beside the module, or none where the embodiment carries no
+  evaluation of it. The pick says what the learner asked for. It is no promise
+  that this lens can drive that evaluator: two evaluators may emit one machine
+  and deliver its events differently. A lens runs the picked evaluation, copes
+  where it cannot, or runs another the embodiment carries.
+- **Evaluations from the embodiment, never by import.** A lens that runs the
+  program takes an evaluation the embodiment carries, supplies the run's
+  event-filtering configuration — which the [notional machine](../nm/README.md)
+  types — and receives shown events, already in the code's human language. How
+  they arrive is the evaluator's — streamed by the handle, listed on its result,
+  or both, as that evaluator's own documents say — and a lens is written against
+  the evaluators it drives: it may step a handle that has an iterator, and reads
+  the result's `events` where the evaluator lists them there. It shows state
+  only by moving the evaluation's initial state with the machine's own `apply`
+  and `revert`, never by deriving state for itself. An event's `at` names static
+  entities by id, which a lens resolves through the embodiment's
+  `entwinement.byId`, reading own keys only: an id no entity answers to has no
+  place in that embodiment and is drawn nowhere.
+- **Places, already in both texts.** Whatever the embodiment or a run hands a
+  lens that has a place — a shown event, a static entity, a stage cause, an
+  element left untranslated, a span slot of a resolved message — carries `span`,
+  in the canonical source, and `written`, the same place in what the learner
+  wrote ([map](../map/README.md)). A lens draws `written` and converts none of
+  them. A span a module keeps in its own facts beyond the entity header is
+  promised no `written`: a lens that draws one projects it through the
+  embodiment's map, with the package's `lib/`. Going the other way — from a
+  learner's cursor to the entity under it — it reads the text map through the
+  package's `lib/`, then the embodiment's `byOffset`.
+
+### What a lens may do
+
+- **Raise.** A lens that declares `raises` may call `raise` with an embodiment
+  it built. The orchestrator always adopts it, and the lens stays mounted. A
+  lens that does not declare it never calls it.
+- **Build.** A lens builds through the embodiment modules it reads or translates
+  into — to raise, and to work on variants of the program — with the pack and
+  the posture the embodiment it was given carries, or, through a module it
+  translates into, the pack it was handed at mount for that module. Those are
+  not the only sources of a pack: a lens may still fetch one itself. It fetches
+  that pack from the translations root it was told at mount and from nowhere
+  else, handing the root whole to the package's fetching members, on its `lib/`
+  ([the pack kind](../pack/README.md)'s seam), so that a host's pinned or
+  offline root holds for a lens as it does for the orchestrator; where the root
+  gives it no pack, its build is a build with no pack, as the pack kind states
+  it. The embodiments it builds and does not raise are a world inside the lens
+  that it orchestrates itself. A lens that translates a program builds through
+  the module it translates into, and reading what it raises is its own business.
+- **Translate its own text, and nothing else.** A lens handles an embodiment in
+  whatever human language it is given, and by default follows the code's human
+  language for its own text; what it does where a translation is missing is its
+  own business. Translating a program between human languages is never a lens's.
+- **Keep its own map private.** A lens with a surface of its own — a block, a
+  flowchart box — keeps its map from that surface to source to itself. The text
+  map between the source as written and the canonical source is the
+  embodiment's.
 
 ## Anatomy of a lens
 
-Each lens directory exports a single lens object, of one form — the object is
-the lens's identity: the composition root imports it by reference and keys it by
-`name`. Inside, every lens is a two-layer module:
+Each lens directory exports a single lens object — the object is the lens's
+identity: the orchestrator's registry imports it by reference and keys it by
+`id`. Inside, every lens is a two-layer module:
 
 1. **The pure core** — display derivation, validation, scoring: pure functions
-   of the facts and the configuration, narrowing what they read — the tagged
-   fact stages in the JavaScript form, the facts behind the module's guard in
-   the generic form. Testable without a DOM.
-2. **The thin component** — the `main` wrapper: it calls the core, renders what
-   the core derived, and holds the lens's local working state. Tested with a
-   DOM.
+   of the embodiment and the configuration, narrowing what they read — the facts
+   behind the module's guard. Testable without a DOM.
+2. **The thin view** — what `mount` renders: it calls the core, renders what the
+   core derived, and holds the lens's local working state. Tested with a DOM.
 
 A lens directory's shape:
 
 ```text
-<name>/          under lenses/ or languages/<id>/lenses/
+lenses/<id>/
   README.md      what this lens is, for whom
-  DOCS.md        why this lens — decisions + its own data flow
-  index.tsx      the lens object (default export), of either form
-  core.ts        the pure core
-  types.ts       per-lens types — its config shape, its internal state
-  tests/         core tests (no DOM) · component tests (DOM)
+  DOCS.md        why this lens — decisions + its own data flow, where one is owed
+  index.ts       the lens object (default export)
+  …              its mount function, its pure core, its catalogs, its types
+  tests/         core tests (no DOM) · view tests (DOM)
 ```
 
-**Purity rule:** a lens never imports runtime values from embody or from the
-orchestrator — the embodiment arrives via props, and embody is a type-only
-import. Among the package's regions, language levels and evaluators are the only
-sanctioned runtime imports, and both stay lens-internal; shared leaf libraries
-and external dependencies are ordinary imports. A generic-form lens adds one:
-its language module's guard, read from the module object that module's directory
-exports — a language-bound consumer opens the opaque facts only through it.
+**Purity rule:** a lens imports nothing of the orchestrator, and no evaluator.
+It imports the embodiment modules it reads or translates into — to build, and
+for their guards — and the notional machines it draws, for their types and
+functions; shared leaves, shared components and external dependencies are
+ordinary imports.
 
-## Totality — the gate is the refusal
+## Totality — refusal before mount
 
-A lens's applicability is its whole refusal channel: a lens that cannot serve
-the current facts is simply never offered. Once mounted, main may assume its
-gate held — mounting a lens whose applicability did not hold is a consumer bug,
-not a case main defends against. For the component kind, refusal-as-data is
-realized at the gate, before any component exists.
-
-## What a phase declaration means
-
-A declared phase is the pedagogical target — which lifecycle phase the lens
-teaches understanding of — not which facts the lens reads: a source-phase
-exercise may well consume the syntax tree. Declaring a phase also subjects the
-lens to that phase's accessibility: an evaluation-phase lens is simply absent
-while its phase is barred. A multi-phase lens declares an array; the
-error-interpreting lens declares both parse phases. Absent means panel-excluded:
-the lens mounts only by explicit request.
-
-Neither main nor applicability receives a phase discriminator: a multi-phase
-lens attaches to every declared accessible phase uniformly and derives what to
-show from what it receives alone. Whether any lens needs a column-aware seam is
-a question owned by the orchestrator's mounting contract and that lens's own
-design — not by the kind contract here.
+A lens refuses before it is mounted, in two ways. Its declarations are the
+static one: a lens is listed only where it reads the module of the picked entry
+of the `pl` slot — a pairing, or a module alone — and, where it draws machines,
+draws the one that entry's evaluator emits. Its applicability is the other, over
+the embodiment: a lens that cannot serve the current embodiment is simply never
+offered. Once mounted, `mount` may assume its gate held — mounting a lens whose
+applicability did not hold is a consumer bug, not a case the lens defends
+against. For this kind, refusal-as-data is realized before mount — by the
+declarations and by the gate — before anything is rendered. One case is not the
+lens's to refuse: a lens that raised a program its own gate would reject stays
+mounted over what it was mounted with.
 
 ## Rules every lens obeys
 
 - **Read-only views.** A lens never mutates the embodiment or its configuration
-  — both arrive frozen, and in the generic form the snippet too. A lens's
-  working state (an answer in progress) is local and disposable: nothing
-  persists across mount cycles.
-- **Gates are cheap and pure.** Applicability is synchronous and budgeted to the
-  Facts it reads — no derived-model construction inside a gate. Heavy derivation
-  belongs in the lens core, at render, from the facts and the configuration.
-
-  **One exception stands, it is narrow, and it is to the budget alone:** a gate
-  may **exceed its Facts budget and walk the whole program** where **admission
-  to a language level is itself a whole-program property**, so that no cheaper
-  predicate answers the same question. ⚠ **The ban on derived-model construction
-  is untouched and absolute** — the excepted case consults a level and keeps
-  nothing, and no lens may cite this exception to build a model in a gate.
-
-  Two conditions bound it, and both are conditions rather than reassurances. The
-  first is the whole-program-property test above — a gate wanting a walk for its
-  own convenience is the case this rule still refuses. The second is that the
-  lens **declares a phase**, so embody asks its gate exactly once per settled
-  program; a panel-excluded lens's applicability runs at mount and again on the
-  reachability judgment, which is computed per render while the lens is open, so
-  nothing bounds how often and the exception does not reach it. `quiz` takes
-  this exception; see
-  [quiz/README.md § The gate, and why it costs what it costs](../../languages/js/lenses/quiz/README.md#the-gate-and-why-it-costs-what-it-costs).
-
-- **Consultation is private.** A lens may import a language level's validator,
-  documentation, or model builders; evaluation-phase lenses import and drive
-  evaluators behind refusal-as-data. Both stay internal — no contract field
-  names a level or an evaluator.
-- **The module surface is synchronous.** Async setup lives inside the component;
+  — both arrive frozen. A lens's working state (an answer in progress) is local
+  and disposable: nothing persists across mount cycles.
+- **Gates are cheap and pure.** Applicability is synchronous and budgeted to
+  what it reads off the embodiment — no derived-model construction inside a
+  gate. Heavy derivation belongs in the lens core, at render, from the
+  embodiment and the configuration. A gate that throws is a defect, read as "no"
+  and reported in development.
+- **The module surface is synchronous.** Async setup lives inside the view;
   teardown is unmounting — no dispose anywhere. An unmount cancels whatever the
-  lens was driving.
+  lens was driving, an evaluation or a generation alike, and leaves the element
+  it was given empty.
 - **Configuration stays flat.** Primitives and primitive arrays only —
   deterministic hashes, no schema drift, no functions smuggled through config.
+- **Plain text on the page.** A resolved message's text, a learner's names and a
+  machine's words are shown as text, never as markup.
 
-## The roster
+## Conformance
 
-Lenses such as annotate, blanks, parsons, writeme, quiz, and socratize serve the
-`source` phase; spellme and scanme serve the `tokens` phase — spellme putting
-the learner where the scanner stands, scanme walking them through what the
-scanner did; the error-interpreting lens speaks the parser's voice across both
-parse phases; the run lens staffs the `evaluation` phase, driving the
-evaluators. Each lens documents itself in its own directory.
+What no type holds is checked by the lens conformance suite, a registering
+factory under `tests/` that every lens's own tests call with the lens and
+embodiments the modules it reads built. The suite mounts the lens with the mount
+parameters. The pick is, in turn, each evaluation the embodiment carries that
+the lens would be listed for, and then none. The lens's own tests supply the two
+parameters the suite cannot invent. One is a translations root no request can
+reach, so that a lens under test never reaches a real one. The other is the
+packs for the modules it translates into — none for a lens that translates into
+nothing.
 
-**The parse phases are not only an error channel.** The package's phase table
-glosses `tokens` by what goes wrong there, which was true while the
-error-interpreting lens was the only candidate. spellme is the first lens of
-those phases that is not about an error, and the family it opens — the
-goal-symbol question, the scanner's stopping point, one-character sabotage — is
-not either.
+What the suite holds:
 
-**Two `source`-phase lenses ask about the same program, and the line between
-them is who judges the answer.**
-[`quiz/`](../../languages/js/lenses/quiz/README.md) asks what kind of element
-something is and grades the answer against a key;
-[`socratize/`](../../languages/js/lenses/socratize/README.md) asks why the code
-is written the way it is, and has no key at all — the answer is reflection, a
-human judges it, and escalating reveals another question rather than a solution.
-A learner moving between them is meant to.
+- applicability is synchronous, answers the same twice and leaves its inputs
+  untouched;
+- `mount` returns a function and renders only inside the element it was given;
+- unmounting leaves that element empty and may be called twice;
+- the lens's label and every id its catalogs word are in its English catalog;
+- a lens that does not declare `raises` never calls `raise`, and one that does
+  raises only embodiments a build made;
+- the mount and unmount rows above hold under every pick the suite mounts with,
+  none among them.
 
-**The family's two members ask and show the same sequence.**
-[`spellme/`](../../languages/js/lenses/spellme/README.md) asks the learner to
-claim each input element before the machine confirms it;
-[`scanme/`](../../languages/js/lenses/scanme/README.md) asks nothing and draws
-what became of each one, in place, as the learner steps forward and back. Both
-explain a tokenization that stopped early, and the boundary between them is the
-**trigger** — scanme on passive arrival, spellme only if and after a learner
-mispredicts.
+One rule the suite does not hold: that a lens fetches a pack from the root it
+was told and from nowhere else. The suite cannot tell a lens's requests for a
+pack from its other requests, so each lens that fetches a pack states, in its
+own tests, how that is checked.
 
-## Glossary — region terms
+## Glossary — the kind's terms
 
 The package glossary owns the shared meanings; these entries add the mechanics
-this region owns.
+this kind owns.
 
-- **lens core** — the pure functions behind a lens's component, taking the facts
-  and the configuration and narrowing what they read; the component is a thin
-  wrapper around them.
+- **lens id** — a lens's identity within the kind; what the orchestrator's
+  registry keys it by.
+- **mount parameters** — what a lens is told at mount: the UI's human language,
+  the embodiment, the picked evaluator's id or none, its resolved configuration,
+  the packs fetched for the modules it translates into, the translations root,
+  and `raise`.
+- **unmount** — the function `mount` returns; calling it is the whole of a
+  lens's teardown.
+- **lens core** — the pure functions behind a lens's view, taking the embodiment
+  and the configuration and narrowing what they read; the view is a thin wrapper
+  around them.
 - **LensConfig** — the flat, serializable configuration record a lens receives:
   primitives and primitive arrays only.
-- **JavaScript form / generic form** — the kind's two forms: `Lens`, over the
-  JavaScript embodiment, which the live orchestrator mounts; `GenericLens`, over
-  the embodiment spine's embodiment — the generic one, a barring edge and opaque
-  facts, which each language extends with its own facts — mounted by its host
-  until an orchestrator mounts both.
-- **host** — the page or component that mounts the study for a snippet. Until an
-  orchestrator mounts the generic form, the host stands in for it for a
-  generic-form lens: it settles the snippet, asks the modules, builds the
-  embodiment, runs the lens's gate and hands the lens the pair.
 - **resolved config** — what a mounted lens actually gets: the cascade's merged
-  overrides passed through the lens's own factory, or through the shared merge
-  when it declares none. One word, two roles: the envelope's `config` is the
-  factory; the props' `config` is that factory's resolved output.
-- **Recommendation** — a lens's proposal of a next study step: the lens (usually
-  a self-reference), configuration overrides the proposal opens with (they enter
-  the target's cascade — the learner's tweaks stay the final layer), a relevance
-  normalized to the 0–1 range (higher ranks first — the shared scale that makes
-  cross-lens ranking meaningful), and a label (the proposal's own display copy).
-  Proposed here, ranked and rendered by the orchestrator.
+  overrides — the lens's defaults, then the host's layers — passed through the
+  lens's own factory, or as they stand when it declares none. One word, two
+  roles: the lens object's `config` is the factory; the mount parameters'
+  `config` is that factory's resolved output.
+- **adapter** — the one function that turns a React component into a mount
+  function; a member of the package's `components/`.
 
 ## Navigation
 
 - Package root: [`../../README.md`](../../README.md) — the domain model and the
   package glossary.
-- [`DOCS.md`](./DOCS.md) — this region's architectural sketch.
-- [`types.ts`](./types.ts) — the lens-kind contract: `Lens`, `LensProperties`,
-  `LensConfig`, `Recommendation`, and the generic form's `GenericLens` and
-  `GenericLensProperties`.
-- `tests/type-contracts.test.ts` — the generic form's type-level claims,
-  live-green.
+- [`../../machine-twin.md`](../../machine-twin.md) — a lens's life: mounted,
+  raising, remounted, unmounted.
+- [`DOCS.md`](./DOCS.md) — this kind's architectural sketch.
+- [`types.ts`](./types.ts) — the lens-kind contract: `Lens`, `LensId`,
+  `LensParameters`, `Mount`, `Unmount`, `Raise`, `LensConfig`.
+- What a lens is handed: [`../embodiments/`](../embodiments/README.md). What it
+  draws: [`../nm/`](../nm/README.md). What it runs:
+  [`../evaluators/`](../evaluators/README.md). Where a pack it fetches comes
+  from: [`../pack/`](../pack/README.md).
 - Each lens's own directory documents that lens.

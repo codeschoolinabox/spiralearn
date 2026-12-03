@@ -1,122 +1,171 @@
 # lenses — Architecture & Decisions
 
-Region-level architecture for the component kind described in
-[README.md](./README.md). The package sketch ([../../DOCS.md](../../DOCS.md))
-owns the package-level shape; this document constrains only this region, at its
-root abstraction. Each lens's own directory zooms into that lens.
+Kind-level architecture for the lens kind described in [README.md](./README.md).
+The package sketch ([../../DOCS.md](../../DOCS.md)) owns the package-level shape
+— its Mount and Interact phases among it; this document constrains only this
+kind, at its root abstraction. Each lens's own directory zooms into that lens.
 
 ## Architectural sketch
 
-> Written Phase 0, before implementation. The Refactor step is held against this
-> document — not what the code does, but what shape it takes.
+> Written Phase 0, before implementation. Each function's implementation is held
+> against this document — not what the code does, but what shape it takes.
 
-**Inbound contract.** A lens comes alive already gated and already mounted: its
-applicability ran over the Facts — embody's gate for an attached lens, the
-orchestrator's mount-time gate for a panel-excluded one; the lens supplies only
-the predicate — and the orchestrator mounted it with the frozen embodiment and
-its resolved configuration. Nothing else ever crosses into a lens. A lens of the
-generic form comes alive the same way over the pair instead: its applicability
-ran over the snippet and the active embodiment where a module built one, and its
-host mounted it with that embodiment and the snippet resolved beside it — or
-with `undefined` and the snippet as listed — and its resolved configuration.
+**Inbound contract.** A lens comes alive already gated and already mounted. Its
+applicability ran over the UI's human language and the embodiment — the lens
+supplies only the predicate. The orchestrator then called its mount function
+with the element, the UI's human language, the frozen embodiment, the picked
+evaluator's id or none, its resolved configuration, the packs fetched for the
+modules it translates into, the session's translations root and the callback it
+raises through. The orchestrator hands it nothing else, at mount or after; what
+reaches a lens later it pulls itself — an evaluation's events, learner intent, a
+pack it fetches from that root.
 
 ## Execution phases
 
-1. **Derive** (sync, pure) — the lens core — pure functions of the facts and the
-   configuration — derives the view-model the component will render, narrowing
-   the tagged fact stages it reads. The lens's working state (an answer in
-   progress) merges into the derivation; it is local and disposable. A
-   generic-form lens first opens the facts through its module's guard. Input:
-   embodiment (the generic form: the snippet and the embodiment) + resolved
-   config + local working state. Output: the derived view-model.
+1. **Derive** (sync, pure) — the lens core — pure functions of the embodiment
+   and the configuration — derives the view-model the view will render, opening
+   the facts through its module's guard and narrowing what it reads. The lens's
+   working state (an answer in progress) merges into the derivation; it is local
+   and disposable. Input: embodiment + resolved config + local working state.
+   Output: the derived view-model.
 
-2. **Render** (mechanical) — the component renders what the core derived; it
-   stays a thin wrapper and derives nothing downstream consumers read. Input:
-   the derived view-model. Output: the rendered lens view.
+2. **Render** (mechanical) — the view renders what the core derived, inside the
+   element the lens was given; it stays a thin wrapper and derives nothing
+   downstream consumers read. Input: the derived view-model. Output: the
+   rendered lens view.
 
 3. **Interact** (async at the edges) — learner intent updates local state and
-   re-enters Derive. Evaluation-phase lenses drive evaluators behind
-   refusal-as-data and render their event streams per audience. A settle
-   unmounts the lens: teardown is unmounting, and an unmount cancels whatever
-   the lens was driving. Input: the rendered view + learner intent. Output: a
-   re-render — or nothing; the next embodiment starts fresh.
+   re-enters Derive. A lens that runs the program takes an evaluation from the
+   embodiment, supplies its event-filtering configuration, and receives shown
+   events behind refusal-as-data; it moves state only with the machine's own
+   functions, from the evaluation's initial state. A lens that builds through a
+   module it was handed no pack for may fetch that pack here, from the
+   translations root it was told, checked before it is used; a root that gives
+   none is no failure of the lens. Input: the rendered view + learner intent +
+   the translations root. Output: a re-render, a fetched pack — or nothing.
 
-4. **Propose** (sync, pure, on demand — independent of any mount; the JavaScript
-   form only) — when asked, a lens's recommend derives next-step proposals from
-   the embodiment alone. Ranking and rendering them is not this region's act.
-   Input: the embodiment. Output: proposals.
+4. **Raise** (sync at the lens's edge; a lens that declares it only) — the lens
+   builds an embodiment through a module it reads or translates into, with the
+   pack and the posture the embodiment it holds carries — or, through a module
+   it translates into, the pack it was handed at mount for that module, or one
+   it fetched earlier, in Interact — and hands it up through the callback. It is
+   told nothing back and stays mounted over what it was mounted with. Input: a
+   program the lens made + the pack and posture it holds, a pack it was handed
+   or a pack it fetched. Output: an embodiment, handed up.
+
+5. **Unmount** (sync) — the function `mount` returned is called: whatever the
+   lens was driving is cancelled and the element is left empty. Teardown is
+   unmounting; the next mount starts fresh. Input: a mounted lens. Output:
+   nothing.
 
 ## Data flow
 
 ```mermaid
 flowchart TD
-    INP["frozen embodiment + resolved config<br/>(generic form: the snippet + the embodiment or none)"]
+    INP["mount parameters<br/>(UI language · frozen embodiment · picked evaluator or none · resolved config · handed packs · translations root)"]
     LOC["lens-local working state<br/>(disposable, mount-scoped)"]
     VM["derived view-model<br/>(pure core output, per render)"]
-    VIEW["rendered lens view"]
-    EVT["evaluation event stream<br/>(evaluation-phase lenses only)"]
-    REC["proposals<br/>(lens · config overrides · relevance · label)"]
-    INP -->|"derive in the lens core, pure"| VM
+    VIEW["rendered lens view<br/>(inside the element it was given)"]
+    EVT["shown events<br/>(from an evaluation the embodiment carries)"]
+    STA["machine state at a step<br/>(the initial state, moved by the machine's functions)"]
+    NEW["a new embodiment<br/>(built through a module it reads or translates into)"]
+    PCK["a fetched pack<br/>(for a module it was handed none for — checked, or none)"]
+    INP -->|"fetch from the translations root, through the package's fetching members — async, graceful"| PCK
+    PCK -->|"build with it — never throws"| NEW
+    INP -->|"derive in the lens core, pure — facts opened through the module's guard"| VM
     LOC -->|"merges into the per-render derivation, pure"| VM
     VM -->|"render, mechanical"| VIEW
     VIEW -->|"learner intent, local only"| LOC
-    VIEW -->|"drive an evaluator, async, refusal-as-data"| EVT
-    EVT -->|"rendered per audience"| VIEW
-    INP -->|"propose from the embodiment alone, pure, on demand<br/>(JavaScript form only)"| REC
+    VIEW -->|"run an evaluation with a filtering configuration — async, refusal-as-data"| EVT
+    EVT -->|"apply or revert each event's diff — the machine's functions, pure"| STA
+    STA --> VM
+    EVT --> VM
+    VIEW -->|"build with the pack and posture the embodiment carries, or a handed pack — never throws"| NEW
+    NEW -->|"raise — handed up through the callback; nothing comes back"| ORC["the orchestrator<br/>(outside the kind)"]
 ```
 
 ## Structural constraints
 
 - **Read-only views.** A lens never mutates the embodiment or its resolved
   configuration; both arrive frozen from upstream owners.
-- **Two forms, one kind.** The JavaScript form reads the JavaScript embodiment;
-  the generic form reads the pair the embodiment spine routes — the snippet and
-  the active embodiment where one was built — and opens the facts only through
-  its language module's guard. A lens is of one form; neither form's value
-  stands in for the other's.
-- **Totality at mount.** The gate is the kind's refusal channel; main assumes
-  fit held. No defensive re-checking inside components.
+- **One form.** A lens is a mount function with its declarations; the contract
+  names no framework, and a lens written in one reaches the contract through an
+  adapter.
+- **Told once.** Everything a lens is told arrives at mount; nothing is sent
+  into a mounted lens, and a raise is answered with nothing.
+- **One root.** A lens fetches a pack from the translations root it was told and
+  from nowhere else, and hands that root on whole: it builds no address from it.
+- **Totality at mount.** A lens refuses before mount: by its declarations, which
+  the selector lists it by, and by its gate over the embodiment. `mount` assumes
+  both held. No defensive re-checking inside a view. The picked evaluator is
+  outside this: a lens is told it as a name, and copes where it cannot drive it.
 - **Core-first.** Every non-trivial derivation lives in the lens core — pure
-  functions of the facts and the configuration; components render what the core
-  derives.
-- **The kind boundary holds.** A lens is never an evaluator; evaluators are
-  imported and driven privately by evaluation-phase lenses, and their event
-  streams die with the mount that started them.
-- **Level consultation stays internal.** A lens may gate or render against a
-  language level it imports; no contract field, prop, or export names a level.
-- **The module surface is synchronous.** Async work lives inside the component;
-  the contract's fields are all sync.
+  functions of the embodiment and the configuration; the view renders what the
+  core derives.
+- **The kind boundary holds.** A lens is never an evaluator; a lens takes
+  evaluations from the embodiment, never by import, and their runs die with the
+  mount that started them.
+- **State is the machine's to move.** A lens that shows a machine's state
+  derives it only with that machine's own functions, so two lenses never
+  disagree about one program.
+- **No level.** No contract field, parameter or export names a level, and a lens
+  reads no verdict: none is on an embodiment.
+- **No translation of programs.** A lens translates its own text and nothing
+  else; events and copy reach it already in the code's human language.
+- **The module surface is synchronous.** Async work lives inside the view; the
+  contract's members are all sync.
 - **Configuration is flat and serializable.** Primitives and primitive arrays
   only — deterministic hashes, no schema drift.
+- **Nothing outlives the mount.** Unmounting cancels whatever the lens was
+  driving and leaves its element empty.
 
 ## Decisions
 
-- **Why two-layer modules (pure core + thin component).** The core's tests run
-  without a DOM and stay fast; the React boundary is explicit; and the narrowing
-  of tagged fact stages happens in one place — the core's signatures — instead
-  of being scattered through JSX.
-- **Why totality instead of defensive checks.** Every mount path guarantees fit
-  (embody's gate for attached lenses; the orchestrator's mount-time gate for
-  panel-excluded ones; the host's gate for a generic-form lens). A defensive
-  re-check inside main would not protect the learner — it would hide the
-  consumer bug that put the lens there.
+- **Why a mount function, and not a component.** The package is used standalone,
+  so neither its public door nor its lenses may assume a host's framework. A
+  function over an element is the one shape every framework can call and every
+  framework can produce.
+- **Why two-layer modules (pure core + thin view).** The core's tests run
+  without a DOM and stay fast; the view boundary is explicit; and the narrowing
+  of the facts happens in one place — the core's signatures — instead of being
+  scattered through the view.
+- **Why totality instead of defensive checks.** Every mount path guarantees the
+  gate held. A defensive re-check inside `mount` would not protect the learner —
+  it would hide the consumer bug that put the lens there.
 - **Why teardown is unmounting.** No dispose keeps disposable practice coherent:
-  every settle is a fresh program, so lens state must not be worth saving.
-  Anything a lens was driving is canceled by the unmount itself.
+  a lens is disposable study, and a remount resets it, so lens state must not be
+  worth saving. Anything a lens was driving is cancelled by the unmount itself.
+- **Why `raise` is a parameter.** A lens is told everything at mount and is sent
+  nothing after; a callback handed in keeps the one channel out of a lens inside
+  the same rule, and needs no event bus between a lens and whatever mounted it.
+- **Why packs are handed, and the translations root is still told, as an
+  address.** The orchestrator fetches the packs for the modules a lens
+  translates into and hands them at mount, so a lens that translates need fetch
+  nothing. A lens may still fetch a pack itself, and a host may pin its
+  translations or serve them offline; a lens told no root would fetch past that
+  choice. It is told the address, not handed functions that fetch: an address is
+  data, as the UI HL, the embodiment and the configuration are, and the contract
+  then types no fetch — whose shape is the seam's, and provisional.
+- **Why capabilities are declared.** Which notations a lens reads, which
+  machines it draws, what it translates into and whether it raises are read
+  before any embodiment exists — to fill a selector, to check a host's starting
+  choice, to fetch the packs it is handed — so they are data on the lens, never
+  something asked of a mounted one.
 
 ## Out of scope
 
-- **Attachment and fit computation** — embody runs the JavaScript form's gates
-  and attaches the refs; a generic-form lens's host runs its gate.
-- **Mounting, focus requests, cascade resolution, the enforcement mask** — the
-  orchestrator's; this region only declares what a mounted lens receives. The
-  live orchestrator mounts the JavaScript form only; mounting the generic form —
-  routing the pair, ranking across both forms — is an orchestrator's that mounts
-  both, and until one does a generic-form lens is mounted by its host.
-- **Ranking and rendering recommendations** — the orchestrator's, through the
-  enforcement mask; a lens only proposes.
-- **The evaluator contract** — owned by the evaluators region; consuming lenses
-  import it.
-- **Language-level content** — validators, documentation, and model builders
-  belong to their levels.
+- **Mounting, the selector lists, cascade resolution, and when a lens is
+  remounted** — the orchestrator's; the package's machine twin states the
+  mounting lifecycle, and this kind only declares what a mounted lens receives.
+- **What the orchestrator does with a raised embodiment** — adopting it, judging
+  it, redrawing: its own.
+- **The evaluator and notional-machine contracts** — owned by their kinds
+  ([`../evaluators/`](../evaluators/README.md), [`../nm/`](../nm/README.md)); a
+  lens consumes them.
+- **Fetching, checking and caching a pack** — the package's fetching members' on
+  its `lib/`, what [the pack kind](../pack/README.md) calls its seam; which root
+  a session has, and its default, are the public door's.
+- **Levels** — a level's judgement and what follows from it never reach a lens.
+- **The adapter from a React component** — a member of the package's
+  `components/`, with its own documents.
 - **Per-lens internals** — each lens's directory owns its own architecture.

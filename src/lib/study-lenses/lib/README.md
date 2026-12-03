@@ -1,55 +1,58 @@
 # lib
 
 Shared leaf libraries of the study-lenses package: peer-independent machinery
-every region but `contracts/` may import directly (`contracts/` imports only
-contracts — [DEV.md § Module Boundaries](../../../../DEV.md#module-boundaries)).
-The rule that places a leaf here is **up-or-across** (the package README's
-glossary states it): a shelf belongs to the directory that holds it, a member
-reaches its own and enclosing shelves and never a sibling's, and a shared leaf
-may sit on any shelf every importer reaches — this one is reached by every
-region, so it is where what two languages import sits, and what the orchestrator
-and a language both import when it knows no language — a language's own leaf the
-orchestrator reaches for is a dated edge to retire, not a leaf to hoist (the
-package glossary's **up-or-across**). The lowest reachable shelf is not
-required; where a leaf sits above that is judgement. Asking whether a leaf could
-ever be used by another language's evaluators asks about prospective use; it was
-once a placement ground and is judgement now. For two candidates the measured
-answer was yes (they import only the evaluator contract's types), yet
-`execution-handle/` and `environment-refusal/` live in
-`../languages/js/evaluators/lib/`: JavaScript's evaluators alone import them
-(measured 2026-09-23:
-`git grep -l "lib/execution-handle/\|lib/environment-refusal/" c002c285 -- src/lib/study-lenses ':!src/lib/study-lenses/lib' ':!src/lib/study-lenses/evaluators-deprecated' | cut -d/ -f4-6 | sort -u`
-→ `languages/js/evaluators`). `local-llm/` has no importer in the package yet
+every region but `contracts/` may import directly (it imports only contracts —
+[DEV.md § Module Boundaries](../../../../DEV.md#module-boundaries)). The rule
+that places a leaf here is **up-or-across** (the package README's glossary
+states it): a shelf belongs to the directory that holds it, a member reaches its
+own and enclosing shelves and never a sibling's, and a shared leaf may sit on
+any shelf every importer reaches — this one is reached by every region that may
+import a leaf, so it is where what two languages import sits when it knows no
+language — one that knows its language is published on that language's public
+surface — and what the orchestrator and a language both import when it knows no
+language — a language's own leaf the orchestrator reaches for is a dated edge to
+retire, not a leaf to hoist (the package glossary's **up-or-across**). The
+lowest reachable shelf is not required; where a leaf sits above that is
+judgement. Asking whether a leaf could ever be used by another language's
+evaluators asks about prospective use; it was once a placement ground and is
+judgement now. For two candidates the measured answer was yes (they import only
+the evaluator contract's types), yet `execution-handle/` and
+`environment-refusal/` live in `../languages/js/evaluators/lib/`: JavaScript's
+evaluators alone import them
+(`git grep -nE "from '[^']*languages/js/evaluators/lib/" -- src/lib/study-lenses src/pages ':!src/lib/study-lenses/languages/js'`
+lists nothing). `local-llm/` has no importer in the package
 (`git grep -lE "from '[./]+lib/local-llm/" -- src/lib/study-lenses ':!src/lib/study-lenses/lib/local-llm'`
 → nothing) and is placed by where its first will sit, its consumers' side of the
-contract it owns; `utils/` is imported from every region but `contracts/`
-(measured 2026-09-23, before `seeded-random` joined it:
-`for r in contracts lenses languages/js languages/scm orchestrate; do git grep -l 'lib/utils/' -- src/lib/study-lenses/$r | wc -l; done`
-→ 0, 5, 64, 8, 21). What a leaf knows is not the test: today nothing here knows
-the package's domain — no lifecycle phases, no levels, no lenses — and nothing
-here knows a language either: the layout puts every leaf that knows one under
-that language ([`../languages/<id>/lib/`](../languages/README.md)); that is a
-description of the members, not a bar at the door. A `lib/` holds plain
-TypeScript and no React: a shared React component lives in a `components/` shelf
-its importers reach, its core logic in plain TypeScript tested apart from its
-view (the first such shelf is `languages/scm/lenses/components/`; the package's
-own `components/` does not exist yet). Never-down, measured over the package's
-tracked code by relative import, `evaluators-deprecated/` excluded: the only
-imports that reach up and then down into a sibling's shelf are the dated
-`distilling` and `screening` exceptions the eslint config lists in
-`STUDY_LENSES_LIB_EXCEPTIONS` (measured 2026-09-23:
-`git grep -nE "from '[./]+languages/js/lib/" -- src/lib/study-lenses ':!src/lib/study-lenses/languages/js' ':!src/lib/study-lenses/evaluators-deprecated' | wc -l`
-→ 7 lines, every one of them `distilling` or `screening`; the same form over
-`lenses/lib/`, `languages/scm/lib/` and `orchestrate/lib/` → 0). The eslint
-config's tier 1 checks every shelf inside another region — a `lib/` or a
+contract it owns; `utils/` is imported from the lenses, the languages and the
+orchestrator, and not from `contracts/`
+(`for r in contracts lenses languages/js languages/scm orchestrate; do git grep -l 'lib/utils/' -- src/lib/study-lenses/$r | wc -l; done`
+prints a count per region, zero for `contracts`). What a leaf knows is not the
+test: nothing here knows lifecycle phases, levels or lenses —
+`embodiment-brand/` knows only the embodiment's type — and nothing here knows a
+language either: the layout puts every leaf that knows one under that language
+(`evaluators/<language>/lib/`, or, while a language is left there,
+[`../languages/<id>/lib/`](../languages/README.md)); that is a description of
+the members, not a bar at the door. A `lib/` holds plain TypeScript and no
+React: a shared React component lives in a `components/` shelf its importers
+reach, its core logic in plain TypeScript tested apart from its view
+(`languages/scm/lenses/components/` is such a shelf, and the package's own is
+[`../components/`](../components/README.md)). Never-down, measured over the
+package's tracked code by relative import, `evaluators-deprecated/` excluded:
+the only imports that reach up and then down into a sibling's shelf are the
+dated `distilling` exception the eslint config lists in
+`STUDY_LENSES_LIB_EXCEPTIONS`
+(`git grep -nE "from '[./]+languages/js/lib/" -- src/lib/study-lenses ':!src/lib/study-lenses/languages/js' ':!src/lib/study-lenses/evaluators-deprecated'`
+lists them, every one the orchestrator's import of `distilling`; the same form
+over `lenses/lib/`, `languages/scm/lib/` and `orchestrate/lib/` lists none). The
+eslint config's tier 1 checks every shelf inside another region — a `lib/` or a
 `components/` at any depth, nested shelves such as
 `languages/js/evaluators/lib/` and `lenses/writeme/lib/` included — and the
 shelf test (`eslint-rules/tests/study-lenses-shelves.test.ts`) checks the
 reaches the zones cannot see, one member of a region into a sibling's shelf
 inside it, over the same tracked files read by import syntax; it admits the
-dated exceptions and fails when one of them is no longer used. The page under
-`src/pages/` that imports `languages/js/lib/engine/` and the deprecated tree's
-imports are outside the package's own code;
+dated exception and fails when it is no longer used. The page under `src/pages/`
+that imports `languages/js/lib/engine/` and the deprecated tree's imports are
+outside the package's own code;
 [`../languages/README.md`](../languages/README.md) names them. Each library
 states its own contract in its own directory.
 
@@ -65,11 +68,22 @@ for types" rule, scoped to structural fact-types a leaf genuinely projects. "A
 contract's" is broader than the tree: the fact-types a leaf projects today are
 the JavaScript module's `Facts` (`languages/js/embodiments/js/types.ts`), which
 the embodiment contract carries only as an opaque parameter
-(`Embodiment<Facts = unknown>`, `contracts/embodiments/types.ts`).
+(`Embodiment<Facts = unknown>`, `contracts/embodiments/types.ts`). Two members
+read a contract's own envelope: `embodiment-brand/` freezes and marks the
+embodiment, whose type is its whole subject, and `showing/` words messages and
+wraps a run's handle, the message, map, notional-machine and evaluator kinds'
+shapes its subject.
 
+- [`embodiment-brand/`](./embodiment-brand/README.md) — the one immutability
+  boundary: the function every embodiment module passes its result through,
+  which deep-freezes and brands it, and the guard that recognises the brand.
 - [`local-llm/`](./local-llm/README.md) — the device-local LLM runtime: brings a
   small model up on the learner's own machine and turns a prompt into generated
   code, or refuses with a typed cause.
+- [`showing/`](./showing/README.md) — the crossing from canonical data to what a
+  learner is shown: resolving a message, projecting a span through the text map,
+  reading the map the other way, and wrapping a run so that its events arrive
+  shown.
 - [`utils/`](./utils/README.md) — the deep-object utilities: deep freeze, freeze
   in place, freeze except a named set, clone, clone-and-freeze, merge, equality,
   a plain-object test and a debounce — the package's own copy of the
@@ -111,11 +125,13 @@ Two members, `execution-handle` and `environment-refusal`, import only the
 evaluator contract's types and word nothing about JavaScript, so they could
 serve another language's evaluators; they stay on the JavaScript evaluators'
 shelf because nothing outside those evaluators imports them. What does force a
-move is a second language importing a leaf: a language never imports another, so
-the leaf must sit where both reach it, on this shelf — the orchestrator or a
-contract reaching into a language is a dated edge to retire, not a move
-([`../languages/README.md`](../languages/README.md) states it for the language
-shelves).
+move is a second language importing a leaf: a leaf on a language's shelf is out
+of another language's reach, so one that knows no language moves to this shelf,
+and one that knows its language is published on that language's public surface
+and imported across — the orchestrator or a contract reaching into a language is
+a dated edge to retire, not a move
+([`../languages/README.md`](../languages/README.md) states the deprecated axis's
+version, where a language left there imports no other).
 
 This shelf carries a `README.md` and no `DOCS.md`: a `lib/` is a shelf of
 independent leaves rather than one functional unit, so it has no single
@@ -126,7 +142,9 @@ directory. Each entry above states its own, in its own directory.
 
 - Parent: [`../README.md`](../README.md) — the package.
 - Siblings: [`../contracts/`](../contracts/README.md),
+  [`../components/`](../components/README.md),
   [`../lenses/`](../lenses/README.md),
+  [`../evaluators/`](../evaluators/README.md),
   [`../languages/`](../languages/README.md),
   [`../orchestrate/`](../orchestrate/README.md).
 - The language-private shelves:

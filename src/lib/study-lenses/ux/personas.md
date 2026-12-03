@@ -122,12 +122,12 @@ anywhere**: a low floor, a high ceiling, and wide walls between them.
   lenses that exercise what they are learning, and start reading the lifecycle
   instead of passing it. They need each step outward to be theirs to take and
   theirs to undo: no step is a graduation, and none locks behind them.
-- **The ceiling — the language itself.** They want the machine at the grain its
-  specification describes: every phase, every event an evaluator emits, a
-  heavier evaluator where a lighter one hides a step, the state a notional
-  machine folds its events into. They need nothing held back and nothing
-  simplified on their behalf; how high the ceiling is, is set by the evaluators
-  a language has and the lenses that offer them.
+- **The ceiling — the language itself.** They want the machine as the language's
+  specification describes it: every phase, every event of a run, another machine
+  where the one they have does not show a step, the state a notional machine
+  folds its events into. They need nothing held back and nothing simplified on
+  their behalf; how high the ceiling is, is set by the evaluators a language has
+  and the lenses that run them.
 - **The walls — many ways through.** Reading, annotating, reordering, running,
   stepping, drawing; plain text, Markdown, Scheme, JavaScript, Python; their own
   human language or another. Two learners at the same depth are rarely on the
@@ -147,8 +147,9 @@ anywhere**: a low floor, a high ceiling, and wide walls between them.
   having it shown. The beginner's screen and the expert's are the same screen
   with different things open.
 - **Depth that is real when reached.** A learner who goes looking for how their
-  language evaluates an expression finds an evaluator's account of it at the
-  grain they asked for, where the language has one, not a second simplification.
+  language evaluates an expression finds an evaluator's account of it, under the
+  model and at the grain they asked for, where the language has one, not a
+  second simplification.
 
 **What they can afford:** the beginner, almost nothing unexplained; the expert,
 almost any density. One arrangement cannot be tuned for both, which is why the
@@ -172,10 +173,12 @@ program's keywords are either words or noise.
 - **A frame that reads in their direction.** In a right-to-left script the three
   choices that define a study run right to left, because that is the order they
   are made in.
-- **Never being offered a language that half works.** A translation that does
-  not cover every feature their program uses is not listed for that program:
-  they are offered what works, and a program can stop being available in their
-  language one edit later.
+- **Knowing how much of their program a language covers before they choose it.**
+  A translation that does not cover every feature their program uses is still
+  offered, with its share of what the program uses. What becomes of a word it
+  lacks is theirs to set: the machine stops there and says so, or the word stays
+  in English and the display says that. A program wholly covered in their
+  language can stop being so one edit later.
 - **Being told when their own name is the problem.** A name they chose may
   collide with a translated word; that is a fact about the program, said where
   the machine stopped, in their language.
@@ -236,13 +239,13 @@ their interface is the prop set, and their instrument is the mount.
 **What they need made cheap:**
 
 - **Writing in their own language.** A snippet is stored in the human language
-  its author wrote it in; they name that language and the programming language,
-  and never translate anything themselves.
+  its author wrote it in; they name that language and the file extension the
+  program is written in, and never translate anything themselves.
 - **Seeing at their own desk what a learner will see.** A starting choice that
-  is not supported — a lens that does not support the snippet's language, a
-  human language with no translation for it — is replaced by the nearest that
-  is, and the lifecycle display says which. The failure they must never get is a
-  silent substitution discovered by a learner.
+  is not supported — a lens that does not read the snippet's notation, a human
+  language with no translation for it — is replaced by the nearest that is, and
+  the lifecycle display says which. The failure they must never get is a silent
+  substitution discovered by a learner.
 - **Trusting that a default is a default.** Every choice they seed — language,
   level, lens — is overridable by the learner, as is a lens's configuration
   wherever that lens offers the setting. They need that to stay true, because it
@@ -266,13 +269,14 @@ what it then lists.
 - **Adding a language without touching this package.** Once packs exist, the
   language is listed here with no change to any code.
 - **Seeing where their language stops.** A program is offered in their language
-  only when every feature it uses is translated; which features are missing is
-  the whole answer the coverage check gives, and Legesher's own record of
-  translated features is where they read it.
+  with the share of its features their packs translate; which features are
+  missing is part of the answer the coverage check gives, and Legesher's own
+  record of translated features is where they read it.
 - **Translating this package's own words in any order.** The orchestrator's
-  frame, a language's phase labels and causes, a machine's event labels, a
-  lens's text: each is a catalog with its own owner, and none waits for the
-  others.
+  frame, an embodiment module's phase labels, stage-cause framings and level
+  reports — or its language's, where several modules word them alike — a
+  machine's event labels, each folder's names, a lens's text. Each is a catalog
+  with its own owner, and none waits for the others.
 
 ## Who this instrument is not for
 
@@ -319,10 +323,10 @@ runs reads as a real step of the machine, not as a control that failed to load.
 4. **"What they can afford" is the weakest claim in every section.** Each one is
    an assertion about a reader's patience, made by an author who is not that
    reader, and none of them has been observed.
-5. **The author persona's one journey is Journey 8** in
+5. **The author persona's journeys are Journey 8 and Journey H** in
    [`user-journeys.md`](./user-journeys.md). Their whole experience at the
    instrument is a mount that opens on what they asked for or on the nearest
-   thing to it, and that walkthrough follows them through the model's terms, not
+   thing to it, and both walkthroughs follow them through the model's terms, not
    through a clock — so nothing in this twin tests whether the substitution is
    legible.
 6. **The learner whose language is not English is written from the model, not
@@ -341,7 +345,8 @@ runs reads as a real step of the machine, not as a control that failed to load.
 - The package: [`../README.md`](../README.md) — the model and its glossary; this
   document extends its two hats and four audiences and does not restate them.
 - Sibling twin document: [`user-journeys.md`](./user-journeys.md) — these
-  readers moving through the instrument, with a clock.
+  readers moving through the instrument: ten journeys with a clock, the rest
+  walking the model's terms.
 - The orchestrator: [`../orchestrate/README.md`](../orchestrate/README.md), and
   its wireframes,
   [`../orchestrate/ux/wireframes.md`](../orchestrate/ux/wireframes.md) — where

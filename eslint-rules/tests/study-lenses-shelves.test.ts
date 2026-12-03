@@ -5,6 +5,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import {
+	STUDY_LENSES_LANGUAGE_FOLDER_SHARED,
 	STUDY_LENSES_LIB_EXCEPTIONS,
 	STUDY_LENSES_REGIONS,
 	STUDY_LENSES_SHELF_EDGE_EXCEPTIONS,
@@ -18,8 +19,8 @@ import {
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const PACKAGE = 'src/lib/study-lenses/';
-// Not a region and outside every zone until the human's deletion lands
-// (ledger rows 87, 132); its imports are not the package's own.
+// Not a region and outside every zone: the deprecated tree is the human's to
+// delete, and its imports are not the package's own.
 const DEPRECATED = `${PACKAGE}evaluators-deprecated/`;
 const CODE = /\.(ts|tsx|js|jsx|mjs|cjs)$/;
 const EXCEPTIONS = {
@@ -462,9 +463,51 @@ describe("the package's tree", () => {
 		).toEqual([]);
 	});
 
-	it('holds no shelf on the axis languages/', () => {
+	it.each(['languages', 'evaluators', 'embodiments'])(
+		'holds no shelf on the axis %s/',
+		(axis) => {
+			expect(
+				files.filter((file) =>
+					new RegExp(`^${axis}/(lib|components)/`).test(file),
+				),
+			).toEqual([]);
+		},
+	);
+
+	// A directory no list names is in none of the pair zones: a notation made
+	// without its entry would import any other notation unrefused. On the axis
+	// evaluators/ a region is a language's directory.
+	it('lists every directory of the axis evaluators/ as a region', () => {
 		expect(
-			files.filter((file) => /^languages\/(lib|components)\//.test(file)),
+			[
+				...new Set(
+					files
+						.filter((file) => file.startsWith('evaluators/'))
+						.map((file) => file.split('/').slice(0, 2).join('/'))
+						.filter((member) => member.split('/')[1] !== 'README.md'),
+				),
+			].filter((member) => !STUDY_LENSES_REGIONS.includes(member)),
+		).toEqual([]);
+	});
+
+	// On the axis embodiments/ a region is a module's directory inside its
+	// language's folder; the folder's own shared directories are no region, and
+	// its files are not a module's.
+	it('lists every module directory of the axis embodiments/ as a region', () => {
+		expect(
+			[
+				...new Set(
+					files
+						.filter((file) => file.startsWith('embodiments/'))
+						.map((file) => file.split('/'))
+						.filter((segments) => segments.length > 3)
+						.filter(
+							(segments) =>
+								!STUDY_LENSES_LANGUAGE_FOLDER_SHARED.includes(segments[2]),
+						)
+						.map((segments) => segments.slice(0, 3).join('/')),
+				),
+			].filter((member) => !STUDY_LENSES_REGIONS.includes(member)),
 		).toEqual([]);
 	});
 });

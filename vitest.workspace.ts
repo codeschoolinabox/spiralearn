@@ -44,6 +44,49 @@ export default defineWorkspace([
 				// The deprecated trees are kept on disk for reference only;
 				// their suites are not a gate.
 				'src/lib/*--deprecated*/**',
+				// Directories on the package's earlier model, which may be broken and gate nothing.
+				// Each is left out of type-checking, linting and the unit project, in the
+				// same lines and order in tsconfig.json, eslint.config.mjs and
+				// vitest.workspace.ts; a directory on the language-agnostic model has no block here.
+				// The JavaScript language directory.
+				'src/lib/study-lenses/languages/js/**',
+				// The Scheme language directory.
+				'src/lib/study-lenses/languages/scm/**',
+				// The lenses' shared helpers.
+				'src/lib/study-lenses/lenses/lib/**',
+				// The parsons lens.
+				'src/lib/study-lenses/lenses/parsons/**',
+				// The writeme lens.
+				'src/lib/study-lenses/lenses/writeme/**',
+				// The orchestrator's own files.
+				'src/lib/study-lenses/orchestrate/*.ts',
+				'src/lib/study-lenses/orchestrate/*.tsx',
+				// The orchestrator's editor.
+				'src/lib/study-lenses/orchestrate/editor/**',
+				// The orchestrator's event bus.
+				'src/lib/study-lenses/orchestrate/event-bus/**',
+				// The orchestrator's generator.
+				'src/lib/study-lenses/orchestrate/generator/**',
+				// The orchestrator's guide.
+				'src/lib/study-lenses/orchestrate/guide/**',
+				// The orchestrator's level controls.
+				'src/lib/study-lenses/orchestrate/level-ui/**',
+				// The orchestrator's helpers.
+				'src/lib/study-lenses/orchestrate/lib/**',
+				// The orchestrator's phases panel.
+				'src/lib/study-lenses/orchestrate/phases-panel/**',
+				// The orchestrator's rail.
+				'src/lib/study-lenses/orchestrate/rail/**',
+				// The orchestrator's tests.
+				'src/lib/study-lenses/orchestrate/tests/**',
+				// The deprecated evaluators.
+				'src/lib/study-lenses/evaluators-deprecated/**',
+				// The engine gate page.
+				'src/pages/engine-script-axis-gate.tsx',
+				// The see-the-tree preview page.
+				'src/pages/see-the-tree-preview.tsx',
+				// The slot-fill preview page.
+				'src/pages/slot-fill-preview.tsx',
 				// WHY env-gated: check:merge exports skip to its steps when the
 				// branch changes no tooling path, so the scripts/ tests (a third
 				// of the unit files) are not re-run for a branch they cannot

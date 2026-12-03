@@ -7,9 +7,8 @@ comprehension moves through the grid, where misconceptions surface, and what
 each journey demands of a questioner. The menu item is user journeys rather than
 personas or wireframes because the module's user-risk is progression: the order
 of what a learner encounters, what a wrong turn earns, and when help appears.
-Grounding: [PEDAGOGY.md](../../../../../PEDAGOGY.md) (layers, SOLO, threshold
-concepts, expertise reversal); the family's own laws:
-[../README.md](../README.md).
+Grounding: [PEDAGOGY.md](../../../../../PEDAGOGY.md) (SOLO, threshold concepts,
+expertise reversal); the family's own laws: [../README.md](../README.md).
 
 A boundary, stated once: these journeys are a **design model, not a mechanism**.
 Questioners never sequence, adapt, or remember (the neutrality law) — a journey

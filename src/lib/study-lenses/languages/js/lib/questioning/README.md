@@ -186,11 +186,11 @@ conflating them is the mistake this section exists to prevent:
   concrete to abstract. A property of the ITEM: how much of the program it is
   about, carried in its cells.
 - **SOLO depth** — Pre-Structural through Extended-Abstract
-  ([PEDAGOGY.md § SOLO applies within each layer](../../../../PEDAGOGY.md#solo-applies-within-each-layer)),
-  the depth of conceptual integration in a LEARNER's engagement. A property of
-  the response, not the item: no item field carries it, and no questioner
-  measures it — a consumer diagnosing SOLO depth reads it from what the learner
-  does with the items.
+  ([PEDAGOGY.md § SOLO depth](../../../../PEDAGOGY.md#solo-depth)), the depth of
+  conceptual integration in a LEARNER's engagement. A property of the response,
+  not the item: no item field carries it, and no questioner measures it — a
+  consumer diagnosing SOLO depth reads it from what the learner does with the
+  items.
 - **The carried difficulty ladder** — the concrete-to-abstract ordering of a
   delivered item STREAM by each item's most-concrete cell ([DOCS.md](./DOCS.md)
   § Carried collateral). A property of a sequence, not of any single item;

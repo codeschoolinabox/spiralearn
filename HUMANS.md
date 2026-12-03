@@ -1521,10 +1521,11 @@ Yours: `/governance-audit`, with a window or none, and ruling its asks.
   still throws is not built, and removing the marker from a DOCS makes it true
   to its code: GU-R25 "Add both clauses (Recommended)". A document meets the
   rule where a change touches it, never in a bulk rewrite: GU-R4 "Rewrite on
-  touch (Recommended)". `AGENTS.md` takes only minimal insertions until its own
-  transport, which keeps your wording: GU-R16 "Minimal; splits wait
-  (Recommended)", GU-R10 "just be sure not to oversimplify and LLM enshitify
-  AGENTS.md! Iv'e already carefullly reworked it".
+  touch (Recommended)". `AGENTS.md` is the exception: every session loads it, so
+  it was brought to the rule whole, by a transport that keeps your wording —
+  sentence splits, reordering, lists and tables only: GU-R10 "d1 rewrite
+  AGENTS.md", "just be sure not to oversimplify and LLM enshitify AGENTS.md!
+  Iv'e already carefullly reworked it".
 
 ---
 

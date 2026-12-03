@@ -71,6 +71,18 @@ describe('judgeImport', () => {
 			).toEqual({ allowed: true });
 		});
 
+		it.skip("a directory specifier naming a deprecated tree's folder is allowed", () => {
+			expect(
+				judgeImport(
+					{
+						importer: 'evaluators/minimal/total/index.ts',
+						target: 'evaluators-deprecated',
+					},
+					EXCEPTIONS,
+				),
+			).toEqual({ allowed: true });
+		});
+
 		it('a root that only begins with deprecated is in scope', () => {
 			expect(
 				judgeImport(

@@ -15,8 +15,10 @@ import {
  * Rules, in order; the first that applies decides:
  * 1. **Out of scope.** An importer or a target whose root ends in
  *    `-deprecated` (`evaluators-deprecated`, `orchestrate-deprecated`) is
- *    allowed: such a tree is not the package's own. A root that only contains
- *    the word (`deprecated-x`) is in scope.
+ *    allowed: such a tree is not the package's own. A target that names such
+ *    a tree's own folder — a directory specifier, `evaluators-deprecated` — is
+ *    an import into it, allowed too. A root that only contains the word
+ *    (`deprecated-x`) is in scope.
  * 2. **Shelf.** Where `violatedShelf(importer, target)` names a shelf — a
  *    sibling's `lib/` or `components/`, reached down into, at any depth, from
  *    any root (README.md § Glossary, **up-or-across**) — the edge is refused

@@ -12,14 +12,15 @@ describe('toImportEdge — properties', () => {
 			fc.property(
 				fc.array(segment, { minLength: 1, maxLength: 5 }),
 				segment,
-				(folders, name) =>
+				(folders, name) => {
 					expect(
 						toImportEdge(
 							`${ROOT}/${folders.join('/')}/index.ts`,
 							`./${name}.js`,
 							ROOT,
 						)?.target,
-					).toBe(`${folders.join('/')}/${name}.js`),
+					).toBe(`${folders.join('/')}/${name}.js`);
+				},
 			),
 		);
 	});
@@ -33,14 +34,15 @@ describe('toImportEdge — properties', () => {
 					minLength: 1,
 					maxLength: 8,
 				}),
-				(folders, steps) =>
+				(folders, steps) => {
 					expect(
 						toImportEdge(
 							`${ROOT}/${folders.join('/')}/index.ts`,
 							`./${steps.join('/')}/x.js`,
 							ROOT,
 						)?.target.split('/')[0] ?? 'outside',
-					).not.toBe('..'),
+					).not.toBe('..');
+				},
 			),
 		);
 	});
@@ -54,14 +56,15 @@ describe('toImportEdge — properties', () => {
 						(specifier) =>
 							!specifier.startsWith('./') && !specifier.startsWith('../'),
 					),
-				(specifier) =>
+				(specifier) => {
 					expect(
 						toImportEdge(
 							`${ROOT}/evaluators/minimal/index.ts`,
 							specifier,
 							ROOT,
 						),
-					).toBeNull(),
+					).toBeNull();
+				},
 			),
 		);
 	});

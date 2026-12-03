@@ -21,7 +21,7 @@ describe('judgeImport — properties', () => {
 				),
 				fc.array(folder, { maxLength: 4 }),
 				folder,
-				(root, folders, name) =>
+				(root, folders, name) => {
 					expect(
 						judgeImport(
 							{
@@ -30,7 +30,8 @@ describe('judgeImport — properties', () => {
 							},
 							NO_EXCEPTIONS,
 						),
-					).toEqual({ allowed: true }),
+					).toEqual({ allowed: true });
+				},
 			),
 		);
 	});
@@ -43,7 +44,7 @@ describe('judgeImport — properties', () => {
 			fc.property(
 				fc.array(folder, { minLength: 1, maxLength: 4 }),
 				fc.array(folder, { minLength: 1, maxLength: 4 }),
-				(from, to) =>
+				(from, to) => {
 					expect(
 						judgeImport(
 							{
@@ -52,7 +53,8 @@ describe('judgeImport — properties', () => {
 							},
 							NO_EXCEPTIONS,
 						),
-					).toEqual({ allowed: true }),
+					).toEqual({ allowed: true });
+				},
 			),
 		);
 	});
@@ -66,7 +68,7 @@ describe('judgeImport — properties', () => {
 				fc.array(folder, { minLength: 1, maxLength: 4 }),
 				fc.constantFrom('embodiments', 'evaluators'),
 				fc.array(folder, { minLength: 1, maxLength: 4 }),
-				(from, axis, to) =>
+				(from, axis, to) => {
 					expect(
 						judgeImport(
 							{
@@ -75,7 +77,8 @@ describe('judgeImport — properties', () => {
 							},
 							NO_EXCEPTIONS,
 						),
-					).toEqual({ allowed: true }),
+					).toEqual({ allowed: true });
+				},
 			),
 		);
 	});
@@ -93,7 +96,7 @@ describe('judgeImport — properties', () => {
 				),
 				fc.array(folder, { minLength: 1, maxLength: 4 }),
 				fc.array(folder, { minLength: 1, maxLength: 5 }),
-				(root, from, to) =>
+				(root, from, to) => {
 					expect(
 						judgeImport(
 							{
@@ -102,7 +105,8 @@ describe('judgeImport — properties', () => {
 							},
 							NO_EXCEPTIONS,
 						),
-					).not.toMatchObject({ reason: 'axis' }),
+					).not.toMatchObject({ reason: 'axis' });
+				},
 			),
 		);
 	});

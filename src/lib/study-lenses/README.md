@@ -1327,7 +1327,8 @@ study-lenses/
   a shelf every region may import but `contracts/`, `lib/` and the two axes. It
   imports only `lib/` and `contracts/`. Those edges are encoded in
   `eslint.config.mjs` and held by the zone test beside it
-  (`eslint-rules/tests/study-lenses-zones.test.ts`).
+  (`eslint-rules/tests/study-lenses-zones.test.ts`), but for the two axes':
+  `eslint-rules/study-lenses-axes/` is to refuse them once wired.
 - [`orchestrate/`](./orchestrate/README.md) is the orchestrator — the session's
   state machine, the selector row, the lifecycle display, the level's control,
   the untranslated posture's control, the UI HL toggle, history, fetching —

@@ -1358,7 +1358,7 @@ Yours: `/governance-audit`, with a window or none, and ruling its asks.
   needs moves to the package's `lib/` where it knows no language, and is
   published on its language's public surface where it knows one: SL-R294 "That
   wording (Recommended)". A notation imported the language it produces, and
-  another notation only along a listed edge: SL-R136 "Along a declared edge".
+  another notation only along a declared edge: SL-R136 "Along a declared edge".
   The `embodiments/` axis then opened as `evaluators/` had. A notation, and what
   a language's folder there shares, imports any notation, shared folder or
   evaluator of any language by its public surface, never a sibling's shelf. A

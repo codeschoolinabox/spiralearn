@@ -1792,6 +1792,7 @@ Until then, zones hold the older, closed rule:
   its own, no notation and no shelf inside another region.
 - A language under `evaluators/` refusing `embodiments/`, and either axis
   refusing a lens, are a zone each.
+- A language left under `languages/` meets a notation through tier 1 alone.
 
 Tier 1 holds between a notation and every other region, its language included.
 No zone sits on `contracts/pack/`: a pack's seam is who reads inside a pack,
@@ -1806,12 +1807,12 @@ region that has a member.
 When the region list changes:
 
 1. Add/remove the region in the `STUDY_LENSES_REGIONS` array in
-   `eslint.config.mjs`; those arrays are the source of truth, not restated here.
-   A new language joins `STUDY_LENSES_LANGUAGES` too. A new notation is an entry
-   of `STUDY_LENSES_NOTATIONS`, with its path, its languages and its declared
-   edges, and is a region by that entry. Once `eslint-rules/study-lenses-axes/`
-   is wired, a language or a notation added under `evaluators/` or
-   `embodiments/` needs no entry: its folder is its place
+   `eslint.config.mjs`. A new language joins `STUDY_LENSES_LANGUAGES` too. A new
+   notation is an entry of `STUDY_LENSES_NOTATIONS`, with its path, its
+   languages and its declared edges, and is a region by that entry. Those arrays
+   are the source of truth, not restated here. Once
+   `eslint-rules/study-lenses-axes/` is wired, a language or a notation added
+   under `evaluators/` or `embodiments/` needs no entry: its folder is its place
 2. Add or remove a leaf in `STUDY_LENSES_LIB_EXCEPTIONS`; a new top-level
    directory of the package joins `STUDY_LENSES_OUTSIDE_CONTRACTS`
 3. A change to the package `components/` edges goes in

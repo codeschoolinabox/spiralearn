@@ -30,10 +30,12 @@ documents itself.
   two languages need lives in [`../lib/`](../lib/README.md) where it knows no
   language, on its language's public surface where it knows one, or is a
   contract. An embodiment module imports any language's evaluators, by their
-  public surface, never the other way round: nothing here imports anything under
-  [`../embodiments/`](../embodiments/README.md), the catalogs a language's
-  modules share included. A language holds no lenses — every lens lives at the
-  package root, whatever it reads — and no packs: translation data is fetched.
+  public surface. Until `eslint-rules/study-lenses-axes/` is wired, the lint
+  holds the older, closed rule. The other way round is refused: nothing here
+  imports anything under [`../embodiments/`](../embodiments/README.md), the
+  catalogs a language's modules share included. A language holds no lenses —
+  every lens lives at the package root, whatever it reads — and no packs:
+  translation data is fetched.
 - **The axis itself holds no shelf.** A language may keep a `lib/` of its own
   helpers, and so may a module inside it; `evaluators/` has none, because
   nothing may sit where two languages could both reach it but here it would be

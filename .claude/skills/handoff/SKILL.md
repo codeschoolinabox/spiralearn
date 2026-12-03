@@ -306,8 +306,10 @@ on a token count ("No size bound", below).
   list, surfacing mid-execution, goes to a fresh session unconditionally: the
   author of the current shape is structurally anchored to it, and design wants
   the widest, cleanest attention — the same bias-correction the reviews apply to
-  code. A delta or increment the approved plan lists is not this test's — the
-  human's rule.
+  code. A delta or increment the approved plan lists is not this test's, nor is
+  a mid-build delta that fires no gate
+  ([the `phase-0` skill § Path B](../phase-0/SKILL.md#path-b--a-delta-phase-0),
+  step 6) — the human's rule.
 - **Two-to-three absorbed reconciliations → hand off at the next gate.** Held
   rulings accumulate linearly; reliability does not.
 - **A learned lesson repeats as an error → hand off at the next clean

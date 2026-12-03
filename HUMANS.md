@@ -535,8 +535,9 @@ source; in the browser, you saw what the agent said you would.
 - **One plan's Phase 0 work per session** — on trial, the session that wrote it
   goes on, after your gate, to run its workers, its RESUMPTION POINT current at
   the gate. A new Phase 0 the approved plan did not list, surfacing mid-build,
-  goes to a fresh session, while a delta the plan lists stays in the session;
-  pushing through is your call.
+  goes to a fresh session, while a delta the plan lists stays in the session,
+  and so does a mid-build delta that fires no gate; pushing through is your
+  call.
 - **No size bound** — no context size is a reason to hand off: a session runs on
   through compaction, its RESUMPTION POINT kept current, and resumes after a
   summary without stopping to check with you; only the handoff tests (design
@@ -1072,7 +1073,9 @@ fully (Recommended)". Your gate therefore reads the suites and the
 the rest. A delta found mid-build reaches your gate where it changes the README,
 DOCS or types: OS-R3 "Keep, reworded (Recommended)". One that changes only a
 stub's rules or a skipped suite is reviewed, not gated: OS-R6 "No gate, reviewed
-only (Recommended)".
+only (Recommended)". Such a delta stays in the session, with no handoff and no
+new plan mode, since it is the routine way a lesson from one function reaches
+another: OS-R7 "Exempt it, stay light (Recommended)".
 
 ### brainstorm
 

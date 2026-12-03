@@ -494,14 +494,15 @@ Every check passes to the next one or fails into a choice:
 1. The asks, including the twin ask; then the spike, where [§ Spike](#spike)
    requires one.
 2. The Phase-0 one-shot of the feature: the README with its glossary, every twin
-   owed, and the DOCS sketch or the README's no-DOCS line —
-   [§ 0.3](#03-the-types-the-docsmd-sketch-and-the-tests)'s trigger read here.
-   Then the types, each function's stub with its exact rules and any opt-out,
-   and its test files, skipped, as that section gives them. Last, the DAG,
-   listing each function's in-module callees, with the template of the worker
-   briefs. The DAG names, per function, whether its change is user-visible, with
-   the action to take, the observation to expect and any `🔍 human` mark the
-   human sets ([the `one-shot` skill § Reports](../one-shot/SKILL.md#reports)).
+   owed, and the DOCS sketch or the README's no-DOCS line. The one-shot also
+   writes the types, each function's stub with its exact rules and any opt-out,
+   and its test files, skipped, as
+   [§ 0.3](#03-the-types-the-docsmd-sketch-and-the-tests) gives them. It writes
+   the DAG, listing each function's in-module callees, with the template of the
+   worker briefs. § 0.3's trigger is read off that DAG and the stubs. The DAG
+   names, per function, whether its change is user-visible, with the action to
+   take, the observation to expect and any `🔍 human` mark the human sets
+   ([the `one-shot` skill § Reports](../one-shot/SKILL.md#reports)).
 3. The static gate, then the whole unit project run against the session's
    baseline.
 4. The review (below).
@@ -519,7 +520,8 @@ Every check passes to the next one or fails into a choice:
    POINT is brought current at the gate
    ([the `handoff` skill § 1](../handoff/SKILL.md#1-update-the-plan-files-resumption-point)).
    It hands off only where a handoff test fires, a new Phase 0 its plan did not
-   list surfacing mid-build among them, or where its context has become
+   list surfacing mid-build among them, a mid-build delta that fires no gate
+   excepted (path B step 6). It also hands off where its context has become
    unhelpfully cluttered, the slip that shows it named
    ([the `handoff` skill § Handoff agency](../handoff/SKILL.md#handoff-agency--the-agent-owns-the-call)).
 

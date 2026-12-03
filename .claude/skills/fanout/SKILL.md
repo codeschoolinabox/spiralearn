@@ -155,8 +155,10 @@ orchestrator's duties are these:
   4), with no plan mode and no Plan-agent pass. Where no gate fires — on the
   lite path, or on path B without its step-6 gate — they are approved in **plan
   mode first**, with its Plan-agent pass, short because Phase 0 settled the
-  design. Each brief is filled from that template and the commit that last wrote
-  its function's stub and suite — the Phase-0 commit or a later delta's.
+  design. A mid-build delta that fires no gate keeps the DAG and template
+  approved at the feature's gate, or in the plan mode that stood in for it, the
+  human's rule. Each brief is filled from that template and the commit that last
+  wrote its function's stub and suite — the Phase-0 commit or a later delta's.
 - **The session's worktree first**
   ([AGENTS.md § Git Policy](../../../AGENTS.md#git-policy)): made before any
   spawn, one per session, never per worker. Every brief and prompt names its

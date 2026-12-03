@@ -446,12 +446,13 @@ reaches:
 - where the module offers an evaluator whose applicability throws, the inputs it
   throws on, for which the suite expects a fault and no evaluation.
 
-Against the module's own declarations the suite holds four things more. Its
+Against the module's own declarations the suite holds five things more. Its
 names, and each listed evaluator's, are one entry for each folder of the id. The
-evaluators its tests name are exactly the ones it lists. Every carried
-evaluation and every fault names a listed evaluator, an evaluation's machine
-being its entry's. And each names entry's label and description are in its
-English catalog.
+evaluators its tests name are exactly the ones it lists. Each listed entry holds
+its id, its machine and its names and nothing else, no function among them.
+Every carried evaluation and every fault names a listed evaluator, an
+evaluation's machine being its entry's. And each names entry's label and
+description are in its English catalog.
 
 What the suite cannot check is said so here: the phase order's monotonicity;
 that published copy carries no machine vocabulary; that nothing in the facts or

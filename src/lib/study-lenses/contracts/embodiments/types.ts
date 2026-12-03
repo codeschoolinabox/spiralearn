@@ -289,7 +289,9 @@ export type Embodiment<Facts = unknown, TSnippet extends Snippet = Snippet> = {
  * @remarks
  * `id`, `nm` and `names` are the listed evaluator's own, copied from its
  * members. The entry holds no function: an evaluator is run only through an
- * evaluation an embodiment carries.
+ * evaluation an embodiment carries. The compiler does not refuse a whole
+ * evaluator placed in the list — a value's extra members pass where an object
+ * literal's would not — so the conformance suite holds it.
  */
 export type ListedEvaluator = {
 	readonly id: EvaluatorId;

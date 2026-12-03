@@ -1001,9 +1001,13 @@ entered by its own door: SL-R347 "Yes, and say so in the rule (Recommended)". A
 SL-R348 and SL-R349, each "Confirm as written (Recommended)". A property-test
 file states one claim per property and one property per `it`
 ([testing.md](./.claude/skills/conventions/testing.md#one-test-file-per-test-type)):
-SL-R350 "Confirm as written (Recommended)". A test that reads the repository
-through git sits in a `<name>.git.test.ts`, an environment split like a browser
-test, since Stryker's sandbox lacks `.git`
+SL-R350 "Confirm as written (Recommended)". A property predicate returns a
+boolean or asserts with `expect` in a block body: fast-check reads a returned
+`expect` as a failure
+([testing.md](./.claude/skills/conventions/testing.md#one-test-file-per-test-type)):
+SL-R374 "Yes, new session". A test that reads the repository through git sits in
+a `<name>.git.test.ts`, an environment split like a browser test, since
+Stryker's sandbox lacks `.git`
 ([testing.md](./.claude/skills/conventions/testing.md#one-test-file-per-test-type)):
 SL-R371 "Add the sentence (Recommended)". Yours: convention findings surface in
 reviews.

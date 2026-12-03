@@ -80,6 +80,11 @@ boundary? Identify inputs and outputs at the boundary — what crosses in, what 
 returns, what it explicitly does NOT handle. If you cannot explain the module in
 plain language without ambiguity, the design is not ready.
 
+The README, like every module document, is written to
+[DEV.md § Prose](../../../DEV.md#prose). The levels contract's README is an
+example of short, true prose that matches its types: find it with
+`git ls-files '*contracts/levels/README.md'`.
+
 **The ubiquitous language is established here, inside 0.1 — it is not optional
 and it is not a separate step**. Before writing the prose, identify the domain
 vocabulary:
@@ -367,6 +372,17 @@ plan saved and anything the gate caught that a fuller plan would have.
 
 ### Asks before the Phase-0 one-shot
 
+**The standing answers are read first.** Before an ask is put, the session reads
+the standing rulings: the campaign plan's, or the session plan's where there is
+no campaign plan
+([the `handoff` skill § 1](../handoff/SKILL.md#1-update-the-plan-files-resumption-point)).
+An ask they already answer is not put again — but for the twin ask, which
+[§ 0.2](#02-the-twin--and-the-twin-ask-that-settles-whether-one-is-owed) re-asks
+at each Phase-0 increment. A term the agent would coin goes to the human once
+per campaign, after a search for the domain's own word
+([DEV.md § Prose](../../../DEV.md#prose)). Its answer joins the standing
+rulings.
+
 Before writing anything, the main session — before any fan-out across modules —
 puts every open question to the human in one batched ask, each with a
 recommended answer where the list below gives one, so the human only has to say
@@ -405,7 +421,11 @@ recommended answer, the plan file lists it as the agent's reading, and the human
 gate asks it again. On path B such a reading counts as a contract change at step
 6, so the gate fires; on the lite path, which has no human gate, the one-shot
 waits for the answer, and so does a slice ([§ Slices](#slices);
-[AGENTS.md § Two-Tier Autonomy](../../../AGENTS.md#two-tier-autonomy)).
+[AGENTS.md § Two-Tier Autonomy](../../../AGENTS.md#two-tier-autonomy)). One
+reading is not carried to the gate: a reading whose answer could reverse the
+work, because it widens or redefines a contract term or re-offers the larger
+version. It is put to the human before the node's review round, and the review
+waits for its answer.
 
 ### Spike
 
@@ -488,12 +508,14 @@ On your own files, in this order: under `src/lib/study-lenses/**`,
 `npm run lint:fix:study-lenses -- <files>` (the allowlisted shape fixers; never
 `eslint --fix`) → `npx prettier --write` → `npx tsc --noEmit` (the root project,
 `src/**` only), then `npm run typecheck:scripts` for a file under `scripts/` →
-`npx eslint` → `npx markdownlint-cli2 --no-globs <your .md files>` →
-`npm run lint:names` (never `npx ls-lint`, which fetches an unrelated package
-where the local one is missing) → `npx prettier --check`. On an existing
-document, run `npx prettier --check` before `--write`: `--write` reflows a
-document that has drifted, and the plan file lists such a reflow as format-only.
-Deterministic checks run before anything that spends tokens.
+`npx eslint`. Then `npx markdownlint-cli2 --no-globs <your .md files>` →
+`npm run lint:prose -- <your .md files that DEV.md § Prose binds>`
+([DEV.md § Prose](../../../DEV.md#prose)) → `npm run lint:names` (never
+`npx ls-lint`, which fetches an unrelated package where the local one is
+missing) → `npx prettier --check`. On an existing document, run
+`npx prettier --check` before `--write`: `--write` reflows a document that has
+drifted, and the plan file lists such a reflow as format-only. Deterministic
+checks run before anything that spends tokens.
 
 ### Fix or reroll
 
@@ -554,7 +576,11 @@ Every check passes to the next one or fails into a choice:
 3. The static gate; then, if anything runnable was touched — code, types or
    tests — the whole unit project run against the baseline.
 4. The review (below) — for a change of 50 source lines or fewer whose step-6
-   gate does not fire, the merged review at step 9 in its place (step 6).
+   gate does not fire, the merged review at step 9 in its place (step 6). Where
+   the delta writes or touches a README, DOCS or twin, a cold read of those
+   documents runs first, before the delta's commit where the merged review
+   stands in
+   ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).
 5. Commit the delta.
 6. If a contract changed — the types, the DOCS data-flow diagram (a first DOCS
    included), a structural constraint or an out-of-scope line of the DOCS
@@ -637,6 +663,10 @@ checks, at `tests: full`, that the property tests have teeth, at the cluster. At
 `diff` or `trace`, where the per-commit trigger fires, the same reviewer also
 reads the commit's security pass
 ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
+
+On a path-B delta that writes or touches a README, DOCS or twin, a cold read of
+those documents comes before this review
+([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).
 
 The review comes after the deterministic checks and before the commit — but for
 a small path-B change, whose delta, slice and step-9 reviews run as one merged

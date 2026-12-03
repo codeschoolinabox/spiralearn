@@ -24,6 +24,8 @@ otherwise.
 - [Directory Structure](#directory-structure) — (core; the DOCS.md sketch format
   is in the `phase-0` skill's docs-sketch.md, the twin documents in its
   twins.md)
+- [Prose](#prose) — (core — how module docs and governance are written: sentence
+  length, the claim first, one term per concept, the `(planned)` marker)
 - [Citation and claim conventions](#citation-and-claim-conventions) — (core —
   how docs cite paths and sections, what a repo-state claim must carry, and
   where a ruling has to be recorded to count)
@@ -258,7 +260,9 @@ Within scope, four kinds of documentation, with strict separation:
     structural constraints
     (`this field is intentionally left unspecified — locking it would foreclose Z`),
     stability classifiers describing the current API tier (`(experimental)`,
-    `(deprecated)`, `(internal)` — labels that classify what the API IS).
+    `(deprecated)`, `(internal)` — labels that classify what the API IS). The
+    marker `(planned)` beside a member not yet built is allowed too
+    ([§ Prose](#prose)).
   - **Architectural sketches** (a Phase 0 prospective `DOCS.md`) ARE end-state
     docs — they describe the intended structural target, written before code
     exists. The "Written Phase 0" framing in the sketch template
@@ -278,7 +282,14 @@ Within scope, four kinds of documentation, with strict separation:
   tallies or lessons blocks beyond those, git keeping what was done. Ephemeral;
   deleted or archived when the task lands, pruned as it goes
   ([HUMANS.md § Plan-clutter discipline](./HUMANS.md#plan-clutter-discipline)
-  covers the pruning).
+  covers the pruning). The rulings include the standing rulings: the human's
+  answers to asks that recur, carried into each new plan file
+  ([the `handoff` skill § 1](./.claude/skills/handoff/SKILL.md#1-update-the-plan-files-resumption-point)).
+  Under each review line, each point gets one short line ("changed X",
+  "wording", "declined: why")
+  ([`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
+  A section of a plan rewritten rather than edited line by line is checked for
+  loss before it is accepted (the `handoff` skill § 1).
 - **Handoff files** (`*-HANDOFF.md` at repo or directory root,
   `.planning-handoffs/*.md` including per-stream `*-notes.md`): per-migration
   coordination scaffolding. Process info, ordered steps, phase splits, status
@@ -325,6 +336,52 @@ In the
 ### Test Organization
 
 [`conventions` § Test Organization](./.claude/skills/conventions/testing.md#test-organization).
+
+## Prose
+
+Module docs and governance are written so a human reads them in one pass. This
+section is the rule. `npm run lint:prose` holds its length, and a reviewer holds
+the rest.
+
+It binds a module's README, DOCS, twins and doc comments, and the governance
+documents: `AGENTS*.md`, `CLAUDE.md`, this file, `HUMANS.md`, and the skills and
+agent definitions. Plans, handoffs, curriculum under `spiralearn/`, `.mdx` files
+and frontmatter are outside it. The lint runs only on the files this section
+binds.
+
+- **About 30 words a sentence.** The lint warns on an added sentence over 30
+  words and blocks one over 45
+  ([scripts/README.md § Prose lint](./scripts/README.md#prose-lint)). It runs in
+  the static gate:
+  [`phase-0` § The static gate](./.claude/skills/phase-0/SKILL.md#the-static-gate).
+- **The claim first, then why.** A sentence states what holds. Its reason
+  follows, in the same sentence or the next.
+- **One term per concept, defined once.** The glossary, or the section that owns
+  the concept, defines it. Every other sentence uses the term as spelled.
+- **The domain's word before a coined one.** Research the domain's own term
+  first. A coined term goes to the human once per campaign
+  ([`phase-0` § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)).
+- **No provenance inside a rule.** A ruling's id, its date and the human's words
+  go to its HUMANS.md entry or to git; the sign "the human's" stays beside the
+  rule ([§ Ruling provenance](#ruling-provenance)).
+- **Present tense.** A document says what is true now.
+- **Unbuilt parts are marked.** A README or DOCS that describes a target writes
+  `(planned)` beside each member not yet built: a heading, a table row or a list
+  item. The session that builds the member removes the marker, in a docs commit
+  once its last function is committed. A member whose stub still throws is not
+  built. Removing the marker from a `DOCS.md` is an edit that makes it true to
+  its code ([AGENTS.md § Two-Tier Autonomy](./AGENTS.md#two-tier-autonomy)). In
+  a fan-out the orchestrator removes it, in a docs commit, once the member's
+  last function is DONE.
+- **Structure carries nuance.** A table, a list, an example, or an exception on
+  its own line keeps a long condition readable. A paragraph becomes a list only
+  where every sentence survives and the items are parallel.
+- **Length is set by this rule, never by an effort dial.**
+
+**Rewrite on touch.** An existing document meets the rule where a change touches
+it. Each sentence a change adds or edits meets it, and the lint judges exactly
+those sentences. No document is rewritten in bulk; an untouched sentence waits
+for the change that reaches it.
 
 ## Citation and claim conventions
 
@@ -608,7 +665,9 @@ choice. They name no task: no review or finding (`full review BLOCKER 1`), no
 ruling, ruling id or ruling date (`(human ruling …)`, `R-8`), no campaign,
 increment, wave, ledger row, plan or handoff, no sourced-claim tag
 (`[measured: …]` and its kin, which plans, handoffs and review reports carry)
-and no stale status (`not yet built`, `coming soon`, `when it lands`).
+and no stale status (`not yet built`, `coming soon`, `when it lands`). The
+marker `(planned)` beside a member not yet built is not stale status: it is
+[§ Prose](#prose)'s status marker, removed once the member is built.
 `npm run check:provenance` lists the ones a pattern finds — a ruling with a date
 beside it, a `[measured:` tag, those status phrases — in every file this rule
 binds, and `check:merge` refuses them in a file the branch touches; the rule
@@ -841,6 +900,11 @@ nobody was ever asked to confirm.
 **Where:** the commit body — its form, and every key the line can carry, are in
 [the `commit` skill](./.claude/skills/commit/SKILL.md#the-settings-line).
 
+**An answered ask is not put again, but for the twin ask.** The standing rulings
+in the plan hold the answers to asks that recur, and the agent reads them before
+an ask
+([the `phase-0` skill § Asks before the Phase-0 one-shot](./.claude/skills/phase-0/SKILL.md#asks-before-the-phase-0-one-shot)).
+
 ### ceremony
 
 A `ceremony` key in an older commit's settings line, written before the dials,
@@ -966,6 +1030,7 @@ For quick reference:
 ```bash
 npx eslint <changed files>                        # code + .mdx
 npx markdownlint-cli2 --no-globs "<changed .md>"
+npm run lint:prose -- "<changed .md § Prose binds>" # blocks an added sentence over 45 words (DEV.md § Prose)
 npx prettier --check --ignore-unknown <changed files>  # the pre-commit hook blocks what this flags; fix with --write
 npx tsc --noEmit                                  # stays at the measured baseline
 npm run typecheck:scripts                         # when you changed a file under scripts/; stays at the measured baseline — the root tsc checks src/** only
@@ -1196,7 +1261,8 @@ instead —
      ([the `one-shot` skill § Reports](./.claude/skills/one-shot/SKILL.md#reports)).
 
 10. **Lint checkpoint 4** — final `npx eslint` on modified files (plus
-    `npx markdownlint-cli2` for any modified `.md`). Should be clean.
+    `npx markdownlint-cli2 --no-globs` for any modified `.md`, and
+    `npm run lint:prose --` for those [§ Prose](#prose) binds). Should be clean.
 11. **Update types** — finalize based on actual implementation
 12. **Self-review** — simplest solution? only what requested?
     junior-maintainable?
@@ -1509,11 +1575,13 @@ effort is not set: whether a spawn inherits it is unmeasured
 
 ## Linting Conventions
 
-Code quality runs through five tools:
+Code quality runs through six tools:
 
 - **`npm run lint`** is a four-step compound over three linters: **ESLint** (two
   passes — logic and patterns on `.ts`/`.js`, and `.mdx`), **markdownlint-cli2**
   (`.md`), **ls-lint** (file names)
+- **`npm run lint:prose`** — the length of each sentence a change adds to an
+  `.md` file ([§ Prose](#prose)); outside `npm run lint`, `check:merge` and CI
 - **Prettier** — formatting (spaces, quotes, line length)
 - **TypeScript** — types via `tsc`
 
@@ -1535,11 +1603,11 @@ npm run validate       # typecheck + governance check + hook tests + format chec
 Per-file checkpoints — the compound script does not forward file arguments, so
 use the underlying tools directly:
 
-| File type          | Command                                                         |
-| ------------------ | --------------------------------------------------------------- |
-| `.ts` `.js` `.mdx` | `npx eslint <file>`                                             |
-| `.md`              | `npx markdownlint-cli2 --no-globs "<file>"`                     |
-| any file           | `npx prettier --check --ignore-unknown <file>` (fix: `--write`) |
+| File type          | Command                                                                                                               |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `.ts` `.js` `.mdx` | `npx eslint <file>`                                                                                                   |
+| `.md`              | `npx markdownlint-cli2 --no-globs "<file>"`, then, where [§ Prose](#prose) binds it, `npm run lint:prose -- "<file>"` |
+| any file           | `npx prettier --check --ignore-unknown <file>` (fix: `--write`)                                                       |
 
 ### Pre-commit Hooks
 

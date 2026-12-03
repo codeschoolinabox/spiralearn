@@ -198,7 +198,8 @@ points.
    over them; and, after a split, each rule a fix round restored or removed.
    Before a gate, the nodes' SHAs (`git show -M <sha>` per commit) stand for
    item 1's staged diff. Report every sentence, table row and diagram left false
-   or contradicting another, each with both places.
+   or contradicting another, each with both places. A cold read before a delta's
+   review takes these inputs too.
 
 ### Checklist 7: Transport
 
@@ -343,6 +344,14 @@ dial's becomes visible to the human reading the verdict.
   `.claude/skills/adversarial-review/SKILL.md` § Resolution Rules owes one. A
   security review's findings, and a handoff or decomposition check's BLOCKER and
   IMPORTANT points, are not declined: they keep their own paths there.
+- **A MINOR only where it changes a meaning.** Report a MINOR point only where
+  its fix changes what the text means: a claim, a rule, or what a reader does.
+  In code, a meaning is what the code does or a convention the `conventions`
+  skill states. Length is the lint's, and wording alone is not a review's point.
+  At checklists 6 and 1, a sentence that breaks the rest of
+  [DEV.md § Prose](../../DEV.md#prose) — the claim not first, a second term for
+  one concept, an unbuilt part shown as built — is raised under its readability
+  item.
 - **Counter-proposals**: where a concern is design-level, propose the
   alternative approach — alternative designs, test orderings or triangulation
   moves.

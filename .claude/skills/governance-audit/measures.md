@@ -41,7 +41,8 @@ As measured on Claude Code 2.1.322, 2026-11-12:
   blocks, a block starting with `<` injected by the harness — or a
   `tool_result`. Its `toolUseResult` is an object or a string, so guard with
   `objects`; an `AskUserQuestion` result's `toolUseResult.answers` maps each
-  question to the label the human chose.
+  question to the label the human chose, or, for a multi-select question, an
+  array of labels.
 - A `cost-state` record carries `totalCostUSD`, `totalDuration`,
   `totalAPIDuration`, `totalToolDuration`, `totalLinesAdded`,
   `totalLinesRemoved` and `modelUsage` per model, subagents included; a session
@@ -103,10 +104,12 @@ many of those reads were whole:
 
 ### 5. Answers
 
-How many of the human's answers took the option marked recommended:
+How many of the human's answers took the option marked recommended. Each answer
+counts once. A multi-select answer counts as recommended when any of its labels
+ends with "(Recommended)":
 
 ```sh
-/usr/bin/jq -s -r '[.[] | select(.type=="user") | .toolUseResult | objects | select(.answers) | .answers[]] | "\(length) answers · \(map(select(endswith("(Recommended)")))|length) took the recommended option"' "$F"
+/usr/bin/jq -s -r '[.[] | select(.type=="user") | .toolUseResult | objects | select(.answers) | .answers[]] | "\(length) answers · \(map(select([if type=="array" then .[] else . end | strings | endswith("(Recommended)")] | any))|length) took the recommended option"' "$F"
 ```
 
 ### 6. Human-gate waits

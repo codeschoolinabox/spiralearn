@@ -8,8 +8,8 @@ its `main` answers every program with a refusal.
 No DOCS.md: no data crosses this module's files.
 
 That combination — accepted at build, refused at `main` — is one the evaluator
-contract allows, and it is the whole of what this evaluator is for: the modules
-that offer it carry an evaluation of it for every program, and a lens that runs
+contract allows, and it is the whole of what this evaluator is for. The modules
+that list it carry an evaluation of it for every program, and a lens that runs
 it meets a refusal as data rather than a throw. The evaluators that run are
 [`tally`](../tally/README.md) and [`ledger`](../ledger/README.md). Because this
 one never runs, it emits no event and so names no entity. The `running-total`

@@ -3,7 +3,7 @@
 A module that builds a `minimal` program's embodiment: it reads the program's
 numbers, adds them up, and says where reading stopped if it did. It declares the
 one extension `minimal`, which the [`bare`](../bare/README.md) module declares
-too: which of the two builds a snippet is named by whoever loads it.
+too: both build a `minimal` snippet.
 
 No DOCS.md: no data crosses this module's files.
 
@@ -40,8 +40,8 @@ word's place. Canonicalizing and totalling never fail.
 - **features** — `number` where the program has any number, then `negative`
   where one is below zero; empty for the empty program.
 - **evaluations** — it lists two of the language's three evaluators,
-  [`tally`](../../../evaluators/minimal/tally/README.md) first, its default,
-  then [`total`](../../../evaluators/minimal/total/README.md). It offers both,
+  [`tally`](../../../evaluators/minimal/tally/README.md) and
+  [`total`](../../../evaluators/minimal/total/README.md). Its build asks both,
   and carries one for each whose applicability accepted the program. It carries
   [`total`](../../../evaluators/minimal/total/README.md) for every program,
   barred or not, since its applicability accepts them all. It carries
@@ -49,12 +49,11 @@ word's place. Canonicalizing and totalling never fail.
   number — not where it rejects, and not where its applicability throws. In that
   last case the build settles all the same, and the embodiment's evaluator
   faults name `minimal:tally` with the error's message. So a program with a word
-  that is not a number carries `total` and not the module's default. It does not
-  list [`ledger`](../../../evaluators/minimal/ledger/README.md), so no
-  embodiment it builds carries an evaluation of it. Each stands beside an
-  initial state whose running sum is zero. A run of `tally` is wrapped so that
-  its events, delivered and in its result, arrive shown and its `fail` is
-  carried through.
+  that is not a number carries `total` and not `tally`. It does not list
+  [`ledger`](../../../evaluators/minimal/ledger/README.md), so no embodiment it
+  builds carries an evaluation of it. Each stands beside an initial state whose
+  running sum is zero. A run of `tally` is wrapped so that its events, delivered
+  and in its result, arrive shown and its `fail` is carried through.
 - **the rest of the envelope** as the contract states it: the snippet and the
   module id, `minimal:minimal`, the canonical source and the identity map, the
   three phases with their labels resolved, the pack and the posture as handed,

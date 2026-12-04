@@ -58,8 +58,8 @@ directory holds little more than its README. Its embodiment modules, each with
 its own facts, and its own catalogs and levels where it has them, are
 directories of its folder under [`../embodiments/`](../embodiments/README.md),
 where its snippet's extra fields and the catalogs several of its modules share
-sit too; an embodiment module comes first, and a language's evaluators after it,
-since only a module offers one.
+sit too. An embodiment module comes first, and a language's evaluators after it,
+since only a module lists one.
 
 ## Members
 

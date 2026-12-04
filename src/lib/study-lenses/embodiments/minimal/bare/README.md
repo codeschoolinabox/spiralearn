@@ -2,10 +2,11 @@
 
 A second module of `minimal`, and the smallest one the embodiment contract
 admits: it shows a program's text and reads nothing of it. It declares the
-extension `minimal`, as the `minimal` module does. It exists so that the
-contract's conformance suite is proven against a module that offers no evaluator
-and names no notional machine — as a module of a language with no evaluator
-does, and as this one does by offering none of its language's three.
+extension `minimal`, as the `minimal` module does, so both build a `minimal`
+snippet. It exists so that the contract's conformance suite is proven against a
+module that lists no evaluator and names no notional machine — as a module of a
+language with no evaluator does, and as this one does by listing none of its
+language's three.
 
 No DOCS.md: no data crosses this module's files.
 
@@ -24,7 +25,7 @@ runs, so no build of this module has a barring edge.
   an embodiment this module built, which is no defect.
 - **features** — none: it reads no number.
 - **evaluations** — none, and so no evaluator fault: it lists no evaluator, so
-  it has no default and its builds offer none.
+  its builds ask none.
 - **the rest of the envelope** as the contract states it: the snippet and the
   module id, `minimal:bare`; the canonical source and the identity map; the one
   phase with its label resolved; the pack and the posture as handed; nothing

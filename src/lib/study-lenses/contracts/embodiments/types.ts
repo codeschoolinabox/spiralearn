@@ -37,7 +37,8 @@ import type { FileExtension, LanguageId, Snippet } from '../snippet/types.js';
  * The id of an embodiment module: the path of its directory under
  * `embodiments/`, its folders joined by `:` — its language's folder, then each
  * folder down to its own (`minimal:bare`). A module's own folder is named for
- * the first file extension it reads, or a test-only module's own name. Unique
+ * the first file extension it reads; where several modules read one, and for
+ * a test-only module, it has a name of its own. Unique
  * among the package's modules, as two directories have two paths.
  */
 export type ModuleId = string;
@@ -180,7 +181,9 @@ export type UntranslatedElement = {
  *
  * `initialState` is the state a run of the named machine starts from, derived
  * by the language as it sees fit and moved only by that machine's own
- * functions; it is `null` where `nm` is `null`.
+ * functions; it is `null` where `nm` is `null`. A statically built
+ * environment may ride it, and the initial state that holds one is still an
+ * object nothing in `facts` reaches.
  *
  * `TFilter` is the machine's event-filtering configuration, which the lens
  * that runs the evaluation supplies; an absent one emits everything. The bare
@@ -201,7 +204,7 @@ export type Evaluation<
 };
 
 /**
- * An offered evaluator whose applicability threw, as the embodiment records
+ * A listed evaluator whose applicability threw, as the embodiment records
  * it: the evaluator's id, and the message of what it threw.
  *
  * @remarks
@@ -245,9 +248,10 @@ export type EvaluatorFault = {
  * envelope: the orchestrator carries it sealed and never reads it; a consumer
  * opens it only through the module's guard, re-narrowing on every read that
  * crosses a function boundary. `evaluations` holds one entry per evaluator
- * the module offered that accepted the program — none for one whose
- * applicability rejected it or threw, and none for a listed evaluator the
- * module did not offer; every entry's evaluator is one the module lists. `evaluatorFaults` names each offered
+ * the module lists whose applicability accepted the program — none for one
+ * whose applicability rejected it or threw, and none at all where
+ * canonicalizing failed, since no evaluator is then asked. `evaluatorFaults`
+ * names each listed
  * evaluator whose applicability threw, and is empty for nearly every build.
  * `features` is the program's features list.
  *
@@ -291,14 +295,16 @@ export type Embodiment<Facts = unknown, TSnippet extends Snippet = Snippet> = {
  *
  * @remarks
  * `id` is the path of the module's directory, as {@link ModuleId} says.
- * `names` holds what a learner reads for each folder of that path, in path
- * order — one entry per folder, the last the module's own, each folder's
- * declared once and read by the modules beneath it.
+ * `names` holds a label and a description for each folder of that path, in
+ * path order — one entry per folder, the last the module's own, each folder's
+ * declared once and read by the modules beneath it; where a learner reads
+ * them is the orchestrator's to state.
  * `language` names the language whose programs the module produces.
- * `evaluators` lists the evaluators the module may offer — the evaluator
- * objects themselves, in order. A build offers only among them, and the first
- * is the module's default evaluator: what naming the module alone stands for.
- * It is empty for a module with no evaluator to list. Whoever holds a module
+ * `evaluators` holds the module's evaluators — the evaluator objects
+ * themselves, possibly none — and nothing else is declared of them: their
+ * order means nothing, and none is a default. A build asks every one its
+ * applicability, so which of them a program carries an evaluation of is
+ * known only once that program is built. Whoever holds a module
  * reads each one's `id`, `nm` and `names` off the list. A lens, and whoever
  * else holds the list, runs a listed evaluator only through an evaluation an
  * embodiment carries: only a build makes a program value from a snippet, and
@@ -307,10 +313,11 @@ export type Embodiment<Facts = unknown, TSnippet extends Snippet = Snippet> = {
  * imports, and an evaluator may wrap another. The list is typed by the bare `Evaluator`, so
  * the compiler refuses a typed call of an entry's `main` or `applicability`.
  * `extensions` are the file extensions the module reads, at least one: a snippet may be built by a module that
- * declares its extension, and by no other. There is no default module — where
- * one module declares a snippet's extension it builds it, where several do
- * the choice among them is made outside the module, and where none does the
- * snippet is not offered. `phases` is the module's
+ * declares its extension, and by no other. There is no default module — every
+ * module that declares a snippet's extension fits it and builds it, a version
+ * or a mode of one extension being another module or a field its language
+ * adds to the snippet; what a learner sees of several is decided outside the
+ * module, and where none declares it the snippet is not offered. `phases` is the module's
  * static declaration of its whole lifecycle, the same for every snippet, so
  * the lifecycle never changes shape while one module builds what a learner
  * types.

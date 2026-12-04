@@ -17,13 +17,12 @@ import type { Lens } from '../types.js';
  * `translationsRoot` and `packs` are what the suite mounts the lens with: a
  * root no request can reach, and the packs for the modules the lens
  * translates into — none for a lens that translates into nothing. The suite
- * supplies the other mount parameters itself. The picked evaluator is, in
- * turn, each evaluation the embodiment carries whose machine the lens draws —
- * every one, for a lens that draws none — and then `null`.
+ * supplies the other mount parameters itself, and mounts the lens with each
+ * `applicable` embodiment in turn, in a list of that one.
  *
  * Rows the suite is to hold, once its body is written, beside the kind's
- * README § Conformance: the mount and unmount rows hold under every pick the
- * suite mounts with, `null` among them.
+ * README § Conformance: the mount and unmount rows hold for every
+ * `applicable` embodiment the suite mounts with.
  */
 type LensCases = {
 	readonly applicable: ReadonlyArray<Embodiment>;

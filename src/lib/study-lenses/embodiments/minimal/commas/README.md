@@ -9,11 +9,11 @@ by commas.
 ```
 
 It exists so that the contracts' conformance suites are proven against what the
-[`minimal`](../minimal/README.md) module cannot show them: two notations of one
-language, each with its own extension; a build whose canonical source is not its
-source as written, so that a place's two spans differ; one evaluator offered by
-two modules; and all three of its language's evaluators offered, the one that
-only settles among them. No learner route reaches it.
+[`minimal`](../minimal/README.md) module cannot show them. That is two notations
+of one language, each with its own extension; a build whose canonical source is
+not its source as written, so that a place's two spans differ; and one evaluator
+listed by two modules. It is also all three of its language's evaluators listed,
+the one that only settles among them. No learner route reaches it.
 
 No DOCS.md: no data crosses this module's files.
 
@@ -74,14 +74,13 @@ lowered text and, beside it, where the learner wrote it. Totalling never fails.
   canonical source. `reading` is its one stage key, present for every program.
 - **features** — `number` where the program has any number, then `negative`
   where one is below zero: the language's two ids, which its modules share.
-- **evaluations** — it lists all three of the language's evaluators — `tally`
-  first, its default, then `ledger`, then `total` — and offers them all. It
-  carries one for each whose applicability accepted the program value, which is
-  the canonical source alone. It carries
-  [`total`](../../../evaluators/minimal/total/README.md) for every program. It
-  carries [`tally`](../../../evaluators/minimal/tally/README.md) where it
-  accepts — not where it rejects, and not where its applicability throws, in
-  which case the embodiment's evaluator faults name it. It carries
+- **evaluations** — it lists all three of the language's evaluators — `tally`,
+  `ledger` and `total` — and its build asks each. It carries one for each whose
+  applicability accepted the program value, which is the canonical source alone.
+  It carries [`total`](../../../evaluators/minimal/total/README.md) for every
+  program. It carries [`tally`](../../../evaluators/minimal/tally/README.md)
+  where it accepts — not where it rejects, and not where its applicability
+  throws, in which case the embodiment's evaluator faults name it. It carries
   [`ledger`](../../../evaluators/minimal/ledger/README.md) where every word is a
   number. Each stands beside an initial state whose running sum is zero. The
   events a run of `tally` delivers, and its result's events, arrive with each

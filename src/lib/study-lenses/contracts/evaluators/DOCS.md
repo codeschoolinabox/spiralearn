@@ -37,7 +37,7 @@ internals are its own DOCS's business.
 
 ```mermaid
 flowchart TD
-    PRG["program value + filtering configuration<br/>(canonical source · the language's own configuration)"]
+    PRG["program value + filtering configuration<br/>(canonical source · the language's own configuration · what else its language carries on it)"]
     VRD["applicability answer<br/>(one evaluator's answer for whether an embodiment carries its evaluation)"]
     REF["structured refusal"]
     HND["handle<br/>(inert at creation; the consumer surface)"]
@@ -149,7 +149,9 @@ evaluator and the lens.
   source differs per language, and a kind that named one language's facts would
   bind every evaluator to that language's embodiment module. A program value its
   language types keeps the kind language-agnostic and the evaluator independent
-  of the module that offers it.
+  of the module that lists it. It is also where a language puts what an
+  evaluator needs of a program's static reading — a tree, a failure, an
+  environment — so that no evaluator is handed an embodiment.
 - **Why the notional machine types the filtering configuration**: a
   configuration mirrors a vocabulary, and one vocabulary may have several
   evaluators; typed per evaluator, two evaluators of one machine would drift and

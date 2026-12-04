@@ -1,11 +1,11 @@
 # lenses
 
-The lens kind. A lens renders one pedagogical view of the embodiment — an
-exercise, an annotation surface, a visualization, a way to run the program and
-interrogate what happened. This directory owns the lens kind's contract. The
-lenses themselves live on one shelf at the package root,
-[`../../lenses/`](../../lenses/README.md), whatever notations they read — and
-every one satisfies this contract.
+The lens kind. A lens renders one pedagogical view of a program, from the
+embodiments it is handed — an exercise, an annotation surface, a visualization,
+a way to run the program and interrogate what happened. This directory owns the
+lens kind's contract. The lenses themselves live on one shelf at the package
+root, [`../../lenses/`](../../lenses/README.md), whatever notations they read —
+and every one satisfies this contract.
 
 The package [README](../../README.md) owns what lens, applicability, raises and
 mount function mean; this document owns the kind contract's mechanics.
@@ -40,25 +40,27 @@ mount function.
 - **catalogs** — the wording of the label and of the lens's own text, one
   catalog per human language, the English one complete. A lens owns its text.
 - **reads** — the notations it reads: the ids of the embodiment modules whose
-  embodiments it can show.
+  embodiments it can show. It is handed no embodiment another module built, and
+  the order of the ids means nothing.
 - **draws** — the notional machines it draws, by id; empty for a lens that draws
-  none. It is also what the selector lists a lens by: a lens that draws machines
-  is listed only for a pairing whose evaluator emits one of them. The ids are
-  compared as plain strings, though a machine's id is unique only within its
-  language.
+  none. A lens runs a carried evaluation whose machine is one of them. The ids
+  are compared as plain strings, though a machine's id is unique only within its
+  language. Nothing lists a lens by this declaration: its applicability is what
+  says whether it can study a program.
 - **translates** — the embodiment modules it builds a program through beside
   those it reads: what it can turn a program into. Empty for most. Reading and
   translating are separate capabilities.
 - **raises** — whether it ever hands the orchestrator a new embodiment. A
   capability declared statically.
 - **applicability** — pure and synchronous: the UI's human language and a whole
-  embodiment in, a boolean out.
+  embodiment in, a boolean out. It is asked of one embodiment at a time, however
+  many modules built the program.
 - **config** (optional) — a pure factory: given the overrides resolved from the
   configuration cascade, it returns the lens's complete configuration, defaults
   included. A lens without a factory gets the cascade's result as it stands.
 - **mount** — the mount function, `mount(element, parameters) → unmount`. It
   receives the element to render into, and its parameters. They are the UI's
-  human language, the frozen embodiment, the picked evaluator's id or none, the
+  human language, the frozen embodiments it is handed — one or several — the
   lens's own resolved configuration, the packs the orchestrator fetched for the
   modules it translates into, the session's translations root, and the `raise`
   callback. Everything the lens is told is among those inputs; what it fetches
@@ -83,8 +85,7 @@ type Lens = {
 };
 type LensParameters = {
 	ui: HumanLanguageId;
-	embodiment: Embodiment;
-	evaluator: EvaluatorId | null;
+	embodiments: ReadonlyArray<Embodiment>;
 	config: LensConfig;
 	packs: ReadonlyArray<Pack>;
 	translationsRoot: TranslationsRoot;
@@ -116,31 +117,37 @@ stands.
 
 ### What a lens reads
 
-- **The embodiment, whole.** Its snippet, phases, barring edge, features and
+- **One embodiment, or several.** A lens is handed a list that is never empty.
+  Each embodiment in it was built from the one active program, by a different
+  module the lens reads, and was accepted by the lens's applicability. Whoever
+  mounts the lens decides how many it hands and which comes first. A lens that
+  shows one shows the first; a lens that compares two readings of a program is
+  handed both, and builds neither itself.
+- **Each embodiment, whole.** Its snippet, phases, barring edge, features and
   evaluations as the envelope types them; its `facts` only through the guard of
   a module it reads, one guard per module. Phases and the barring edge are clues
   for a lens, never a placement: no lens sits under a lifecycle phase.
 - **No level.** A lens reads no verdict and no chosen level, at its gate or
   after it: a lens gates on features and facts, never on levels.
-- **The picked evaluator, as a name.** A lens is told the id of the evaluator
-  the learner picked beside the module, or none where the embodiment carries no
-  evaluation of it. The pick says what the learner asked for. It is no promise
-  that this lens can drive that evaluator: two evaluators may emit one machine
-  and deliver its events differently. A lens runs the picked evaluation, copes
-  where it cannot, or runs another the embodiment carries.
-- **Evaluations from the embodiment, never by import.** A lens that runs the
-  program takes an evaluation the embodiment carries, supplies the run's
-  event-filtering configuration — which the [notional machine](../nm/README.md)
-  types — and receives shown events, already in the code's human language. How
-  they arrive is the evaluator's — streamed by the handle, listed on its result,
-  or both, as that evaluator's own documents say — and a lens is written against
-  the evaluators it drives: it may step a handle that has an iterator, and reads
-  the result's `events` where the evaluator lists them there. It shows state
-  only by moving the evaluation's initial state with the machine's own `apply`
-  and `revert`, never by deriving state for itself. An event's `at` names static
-  entities by id, which a lens resolves through the embodiment's
-  `entwinement.byId`, reading own keys only: an id no entity answers to has no
-  place in that embodiment and is drawn nowhere.
+- **No evaluator, by name.** A lens is told no evaluator at mount. Where several
+  evaluations an embodiment carries emit a machine the lens draws, which it runs
+  is its own choice, by the evaluation's id and what its handle has: two
+  evaluators may emit one machine and deliver its events differently. A lens
+  that offers the learner another machine does so inside itself.
+- **Evaluations from an embodiment, never by import.** A lens that runs the
+  program takes an evaluation an embodiment it was handed carries, supplies the
+  run's event-filtering configuration — which the
+  [notional machine](../nm/README.md) types — and receives shown events, already
+  in the code's human language. How they arrive is the evaluator's — streamed by
+  the handle, listed on its result, or both, as that evaluator's own documents
+  say — and a lens is written against the evaluators it drives: it may step a
+  handle that has an iterator, and reads the result's `events` where the
+  evaluator lists them there. It shows state only by moving the evaluation's
+  initial state with the machine's own `apply` and `revert`, never by deriving
+  state for itself. An event's `at` names static entities by id, which a lens
+  resolves through the embodiment's `entwinement.byId`, reading own keys only:
+  an id no entity answers to has no place in that embodiment and is drawn
+  nowhere.
 - **Places, already in both texts.** Whatever the embodiment or a run hands a
   lens that has a place — a shown event, a static entity, a stage cause, an
   element left untranslated, a span slot of a resolved message — carries `span`,
@@ -158,9 +165,9 @@ stands.
   it built. The orchestrator always adopts it, and the lens stays mounted. A
   lens that does not declare it never calls it.
 - **Build.** A lens builds through the embodiment modules it reads or translates
-  into — to raise, and to work on variants of the program — with the pack and
-  the posture the embodiment it was given carries, or, through a module it
-  translates into, the pack it was handed at mount for that module. Those are
+  into — to raise, and to work on variants of the program. It builds with the
+  pack and the posture an embodiment it was given carries, or, through a module
+  it translates into, the pack it was handed at mount for that module. Those are
   not the only sources of a pack: a lens may still fetch one itself. It fetches
   that pack from the translations root it was told at mount and from nowhere
   else, handing the root whole to the package's fetching members, on its `lib/`
@@ -211,16 +218,16 @@ ordinary imports.
 ## Totality — refusal before mount
 
 A lens refuses before it is mounted, in two ways. Its declarations are the
-static one: a lens is listed only where it reads the module of the picked entry
-of the `pl` slot — a pairing, or a module alone — and, where it draws machines,
-draws the one that entry's evaluator emits. Its applicability is the other, over
-the embodiment: a lens that cannot serve the current embodiment is simply never
-offered. Once mounted, `mount` may assume its gate held — mounting a lens whose
-applicability did not hold is a consumer bug, not a case the lens defends
-against. For this kind, refusal-as-data is realized before mount — by the
-declarations and by the gate — before anything is rendered. One case is not the
-lens's to refuse: a lens that raised a program its own gate would reject stays
-mounted over what it was mounted with.
+static one: a lens is handed only embodiments built by modules it reads. Its
+applicability is the other, asked of each such embodiment: a lens is never
+handed one its gate rejects, and a lens that can serve none of a program's
+embodiments is simply never offered. Once mounted, `mount` may assume its gate
+held over every embodiment it was handed — mounting a lens whose applicability
+did not hold is a consumer bug, not a case the lens defends against. For this
+kind, refusal-as-data is realized before mount — by the declarations and by the
+gate — before anything is rendered. One case is not the lens's to refuse: a lens
+that raised a program its own gate would reject stays mounted over what it was
+mounted with.
 
 ## Rules every lens obeys
 
@@ -246,12 +253,11 @@ mounted over what it was mounted with.
 What no type holds is checked by the lens conformance suite, a registering
 factory under `tests/` that every lens's own tests call with the lens and
 embodiments the modules it reads built. The suite mounts the lens with the mount
-parameters. The pick is, in turn, each evaluation the embodiment carries that
-the lens would be listed for, and then none. The lens's own tests supply the two
-parameters the suite cannot invent. One is a translations root no request can
-reach, so that a lens under test never reaches a real one. The other is the
-packs for the modules it translates into — none for a lens that translates into
-nothing.
+parameters, once for each embodiment those tests name as applicable, in a list
+of that one. The lens's own tests supply the two parameters the suite cannot
+invent. One is a translations root no request can reach, so that a lens under
+test never reaches a real one. The other is the packs for the modules it
+translates into — none for a lens that translates into nothing.
 
 What the suite holds:
 
@@ -262,13 +268,15 @@ What the suite holds:
 - the lens's label and every id its catalogs word are in its English catalog;
 - a lens that does not declare `raises` never calls `raise`, and one that does
   raises only embodiments a build made;
-- the mount and unmount rows above hold under every pick the suite mounts with,
-  none among them.
+- the mount and unmount rows above hold for every applicable embodiment the
+  suite mounts with.
 
 One rule the suite does not hold: that a lens fetches a pack from the root it
 was told and from nowhere else. The suite cannot tell a lens's requests for a
 pack from its other requests, so each lens that fetches a pack states, in its
-own tests, how that is checked.
+own tests, how that is checked. Nor does the suite mount a lens with several
+embodiments at once: a lens that reads two modules that can build one program
+proves that mount in its own tests.
 
 ## Glossary — the kind's terms
 
@@ -278,9 +286,9 @@ this kind owns.
 - **lens id** — a lens's identity within the kind; what the orchestrator's
   registry keys it by.
 - **mount parameters** — what a lens is told at mount: the UI's human language,
-  the embodiment, the picked evaluator's id or none, its resolved configuration,
-  the packs fetched for the modules it translates into, the translations root,
-  and `raise`.
+  the embodiments it is handed, one or several, its resolved configuration, the
+  packs fetched for the modules it translates into, the translations root, and
+  `raise`.
 - **unmount** — the function `mount` returns; calling it is the whole of a
   lens's teardown.
 - **lens core** — the pure functions behind a lens's view, taking the embodiment

@@ -21,12 +21,11 @@ ways — accepts, rejects, and throws. No learner route reaches it.
   - `true` where every word of it is a number — the empty program among them;
   - `false` where a word is not a number and no word is `!throw`;
   - **it throws** where any word is `!throw`, whatever the other words are. That
-    is deliberate, and is the only reason the word means anything: an embodiment
-    module that offers this evaluator carries no evaluation of it where its
+    is deliberate, and is the only reason the word means anything. An embodiment
+    module that lists this evaluator carries no evaluation of it where its
     applicability throws and lists the throw among its embodiment's evaluator
-    faults, and its build must still settle; the embodiment conformance suite
-    needs a member to prove that on. No real evaluator's applicability should
-    throw.
+    faults, and its build must still settle. The modules that list it prove that
+    on it, in their own tests. No real evaluator's applicability should throw.
 - **`main`** — a handle, or a refusal as data, never a throw:
   - handed a configuration the `running-total` machine's `configure` refuses, a
     refusal with that refusal's reason — first, whatever the program;
@@ -72,7 +71,7 @@ One handle driven in both modes in one run — iterated and awaited — is not
 specified. Its § A run and this section open the kind's black box; the evaluator
 has no machine twin of its own.
 
-An embodiment module that offers this evaluator wraps the handle so that its
+An embodiment module that lists this evaluator wraps the handle so that its
 events arrive shown, and `fail` is on the wrapped handle as it is here.
 
 ## What lives here

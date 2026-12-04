@@ -72,10 +72,10 @@ it.
 - [`levels/`](./levels/README.md) — the level contract: a curated slice of a
   language packaged as data and a pure judgement, consulted and never in charge;
   the three answers and the unworded report.
-- [`lenses/`](./lenses/README.md) — the lens kind: one pedagogical view of the
-  embodiment, a mount function listed where what it reads and draws fits the
-  picked entry of the `pl` slot and its applicability holds; the totality rule
-  (refusal before mount) and the rules every lens obeys.
+- [`lenses/`](./lenses/README.md) — the lens kind: one pedagogical view of a
+  program, a mount function handed the embodiments its modules built and its
+  applicability accepts; the totality rule (refusal before mount) and the rules
+  every lens obeys.
 
 ## The rule between contracts and languages
 

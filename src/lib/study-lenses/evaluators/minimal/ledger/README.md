@@ -65,10 +65,10 @@ a `ledger` result's `cancel` outcome only ever means a cancel before any touch.
 Its § A run and this section open the kind's black box; the evaluator has no
 machine twin of its own.
 
-An embodiment module that offers this evaluator wraps the handle so that its
+An embodiment module that lists this evaluator wraps the handle so that its
 result's events arrive shown, and `count` is on the wrapped handle as it is
 here; the wrapped handle has no iterator either. Of the language's modules,
-[`commas`](../../../embodiments/minimal/commas/README.md) offers it — the one
+[`commas`](../../../embodiments/minimal/commas/README.md) lists it — the one
 whose written positions differ from its canonical ones.
 
 ## What lives here

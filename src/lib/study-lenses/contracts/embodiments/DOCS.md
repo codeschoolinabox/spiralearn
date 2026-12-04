@@ -39,12 +39,12 @@ build input, and the package sketch draws it.
    source and the text map. Output: the facts, the entwinement, the features
    list, and the barring edge or none.
 
-3. **Offer** (the module's; sync, pure) — the module makes its language's
-   program value and offers evaluators among those it lists — all, some or none,
-   its own choice, build by build — by asking each its applicability. For each
-   that accepts, it closes an evaluation over the program and derives the state
-   a run starts from. One that rejects gets none. One that throws gets none and
-   is named as an evaluator fault, with the error's message. No level is asked
+3. **Gather** (the module's; sync, pure) — the module makes its language's
+   program value — the canonical source, and whatever else its language carries
+   on it — and asks every evaluator it lists its applicability. For each that
+   accepts, it closes an evaluation over the program and derives the state a run
+   starts from. One that rejects gets none. One that throws gets none and is
+   named as an evaluator fault, with the error's message. No level is asked
    anything. A build whose canonicalizing failed asks no evaluator: there is no
    canonical text to run on. Input: the canonical source and the facts. Output:
    the evaluations and the evaluator faults.
@@ -74,8 +74,9 @@ flowchart TD
     SHN["shown events<br/>(delivered, listed on the result, or both · labels resolved · each span with its written place · the handle's extras carried)"]
     INP -->|"canonicalize, pure — a failure is a stage cause, and the written text stands in"| CAN
     CAN -->|"derive — direct or behind a promise; never throws, never rejects; a failed stage sets the barring edge"| DER
-    DER -->|"offer — each offered evaluator's applicability, sync, pure; a throw kept as data; no level asked"| EVA
+    DER -->|"gather — every listed evaluator's applicability, sync, pure; a throw kept as data; no level asked"| EVA
     INP -->|"carried as handed"| EMB
+    CAN -->|"the canonical source, in the program value"| EVA
     CAN --> EMB
     DER -->|"copy resolved in the snippet's human language"| EMB
     EVA -->|"seal — deep-freeze and brand, through the one function"| EMB
@@ -89,18 +90,19 @@ flowchart TD
 - **The courier rule.** The orchestrator reads an embodiment's envelope and
   nothing of its `facts`: `facts` is `unknown` on the envelope and opened only
   by the module's guard. Of the envelope it reads its snippet, its module id,
-  its phases, its barring edge, its features, what it left untranslated, the
-  evaluations it carries — by id, to fill the `pl` slot — and, in development,
-  its evaluator faults. Every read that crosses a function boundary re-narrows.
+  its phases, its barring edge, its features, what it left untranslated and, in
+  development, its evaluator faults. What it reads of the evaluations an
+  embodiment carries is its own to state. Every read that crosses a function
+  boundary re-narrows.
 - **Phases are the module's, accessibility the embodiment's.** The phase list is
   static per module — the same for every snippet — so no phase appears or
   vanishes between builds by one module; accessibility is one barring edge per
   build, or none.
-- **Names and the list of evaluators are the module's, and static.** What a
-  learner reads for a module, and which evaluators it may offer with their
-  names, are declared on the module and are the same for every snippet. They are
-  read before any build and never ride an embodiment: a build offers among the
-  listed, and its evaluations name them by id.
+- **Names and the list of evaluators are the module's, and static.** A module's
+  names, and its evaluators with theirs, are declared on the module and are the
+  same for every snippet. They are read before any build and never ride an
+  embodiment: a build asks every listed evaluator, and its evaluations name them
+  by id.
 - **A listed evaluator is run through an evaluation.** The list holds the
   evaluator objects themselves. A lens, and whoever else holds the list, runs
   none through it: only a build makes a program value from a snippet, and only
@@ -201,8 +203,9 @@ constraint above.
   required and nothing downstream guesses one, so which modules may build a
   snippet is read off that extension and each module's declared list; a
   predicate over the snippet would be a second thing to keep in step with the
-  list, and none is added until a case needs one. No module is a default: one
-  match builds, several are chosen among outside the kind, none is not offered.
+  list, and none is added until a case needs one. No module is a default: every
+  match builds, and no match is not offered. A version or a mode of one
+  extension is another module, or a field its language adds to the snippet.
 - **C7 — Copy travels with the embodiment.** An author outside the orchestrator
   owns the words a learner reads for that author's phases and failures — the
   same rule a lens's label follows — and the machine-vocabulary obligation
@@ -234,8 +237,9 @@ constraint above.
 
 ## Out of scope
 
-- **Which module builds, where several declare one extension** — the
-  orchestrator's policy: the host names one or the learner chooses.
+- **What is shown of a program several modules built** — the orchestrator's:
+  every module that declares the extension builds, and which embodiment it
+  shows, and which it hands a lens, is its own.
 - **The ties among a language's entities, and how deep they go** — the module's
   own types, behind its guard; the kind types the header and the indexes.
 - **From an entity to the moments that touched it** — a consumer's, derived from
@@ -244,7 +248,8 @@ constraint above.
   drop** — the orchestrator's; what it shows while a build is pending is its
   own.
 - **Wording a module's names and its listed evaluators'** — the orchestrator's,
-  in the UI's human language; no build resolves them.
+  in the UI's human language, and so is where a learner reads them; no build
+  resolves them.
 - **Fetching, coverage and the selector lists** — the orchestrator's, and a
   lens's for a pack it fetches itself, over the [pack kind](../pack/README.md)'s
   shapes.

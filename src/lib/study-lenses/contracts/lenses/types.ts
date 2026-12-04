@@ -1,7 +1,7 @@
 /**
  * The lens kind's contract: what every lens under `lenses/<id>/` exports. A
- * lens is a view of an embodiment — an identity, its declarations, an
- * applicability and a mount function.
+ * lens is a view of a program's embodiments — an identity, its declarations,
+ * an applicability and a mount function.
  *
  * README.md carries the kind's mechanics and the glossary; DOCS.md carries
  * the architectural sketch this file locks. The package glossary
@@ -12,7 +12,6 @@
  */
 
 import type { Embodiment, ModuleId } from '../embodiments/types.js';
-import type { EvaluatorId } from '../evaluators/types.js';
 import type { Catalog, Message } from '../message/types.js';
 import type { NotionalMachineId } from '../nm/types.js';
 import type { Pack, TranslationsRoot } from '../pack/types.js';
@@ -62,14 +61,14 @@ export type Raise = (embodiment: Embodiment) => void;
  *
  * @remarks
  * `ui` is the human language of the orchestrator's own frame, which a lens
- * may follow or not for its own text. `embodiment` and `config` arrive
- * frozen; a lens never mutates either. `evaluator` is the id of the evaluator
- * picked beside the module — by the learner, or at open by the host or as the
- * module's default — and names an evaluation `embodiment`
- * carries; it is `null` where the embodiment carries none of the picked one.
- * It says what the learner asked for, never that this lens can drive that
- * evaluator: a lens runs the picked evaluation, copes, or runs another the
- * embodiment carries. `config` here is the RESOLVED record —
+ * may follow or not for its own text. `embodiments` and `config` arrive
+ * frozen; a lens never mutates either. `embodiments` is never empty. Each was
+ * built from the one active program, by a different module the lens reads,
+ * and each was accepted by the lens's applicability. Whoever mounts the lens
+ * decides how many it hands — one, or several to compare — and which comes
+ * first; a lens that shows one shows the first. No evaluator is named at
+ * mount: a lens runs an evaluation one of its embodiments carries, and which
+ * is its own choice. `config` here is the RESOLVED record —
  * the output of the lens's `config` factory (same word, two roles: the lens
  * object's member is the factory, this parameter is its result). `packs` are
  * the packs the orchestrator fetched for the lens: one for each module the
@@ -81,14 +80,13 @@ export type Raise = (embodiment: Embodiment) => void;
  * from there and from nowhere else, handing the root whole to the package's
  * fetching members, on its `lib/`. `raise` is handed to every lens, and only
  * a lens that declares `raises` calls it. The
- * `facts` of the embodiment are opaque; a lens opens them only through the
+ * `facts` of an embodiment are opaque; a lens opens them only through the
  * guard of a module it reads, re-narrowing wherever they
  * cross a function boundary.
  */
 export type LensParameters = {
 	readonly ui: HumanLanguageId;
-	readonly embodiment: Embodiment;
-	readonly evaluator: EvaluatorId | null;
+	readonly embodiments: ReadonlyArray<Embodiment>;
 	readonly config: LensConfig;
 	readonly packs: ReadonlyArray<Pack>;
 	readonly translationsRoot: TranslationsRoot;
@@ -108,8 +106,8 @@ export type Unmount = () => void;
  *
  * @remarks
  * Synchronous: async setup lives inside what it renders. It renders nowhere
- * but inside `element`, and may assume the lens's applicability held over the
- * embodiment it receives.
+ * but inside `element`, and may assume the lens's applicability held over
+ * every embodiment it receives.
  */
 export type Mount = (
 	element: HTMLElement,
@@ -124,11 +122,11 @@ export type Mount = (
  * What every lens exports: one object, the lens's identity.
  *
  * @remarks
- * Totality: `mount` may assume this lens's applicability held over the
+ * Totality: `mount` may assume this lens's applicability held over every
  * embodiment it is given; mounting it otherwise is a consumer bug. For this
- * kind, refusal-as-data is realized before mount — a lens whose gate rejects
- * the embodiment, or whose `reads` and `draws` do not fit the picked entry of
- * the `pl` slot — a pairing, or a module alone — is never offered — so
+ * kind, refusal-as-data is realized before mount — a lens is never handed an
+ * embodiment its gate rejects, or one built by a module it does not read, and
+ * a lens with no embodiment left to be handed is never offered — so
  * `mount` carries no refusal arm.
  *
  * The members are readonly function properties, never methods.
@@ -154,15 +152,18 @@ export type Lens = {
 	readonly catalogs: ReadonlyArray<Catalog>;
 	/**
 	 * The notations this lens reads: the ids of the embodiment modules whose
-	 * embodiments it can show.
+	 * embodiments it can show. It is handed no embodiment another module
+	 * built; the order of the ids means nothing.
 	 */
 	readonly reads: ReadonlyArray<ModuleId>;
 	/**
 	 * The notional machines this lens draws, by id; empty for a lens that
 	 * draws none. A lens that reads modules of two languages names each
-	 * machine it draws once. A lens that draws machines is listed only for a
-	 * pairing whose evaluator emits one of them; the ids are compared as plain
-	 * strings.
+	 * machine it draws once. A lens runs a carried evaluation whose `nm` is
+	 * one of them, compared as plain strings; where several are, which it runs
+	 * is its own choice, by the evaluation's `id` and what its handle has.
+	 * Nothing lists a lens by this declaration: the lens's applicability is
+	 * what says whether it can study a program.
 	 */
 	readonly draws: ReadonlyArray<NotionalMachineId>;
 	/**
@@ -176,6 +177,7 @@ export type Lens = {
 	/**
 	 * Whether this lens serves this embodiment under this UI language — cheap,
 	 * pure and synchronous, opening the facts only through a module's guard.
+	 * It is asked of one embodiment at a time, however many a program has.
 	 * It reads no level and no verdict: neither is on an embodiment.
 	 */
 	readonly applicability: (

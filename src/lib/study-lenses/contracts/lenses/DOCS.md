@@ -11,10 +11,11 @@ kind, at its root abstraction. Each lens's own directory zooms into that lens.
 > against this document — not what the code does, but what shape it takes.
 
 **Inbound contract.** A lens comes alive already gated and already mounted. Its
-applicability ran over the UI's human language and the embodiment — the lens
-supplies only the predicate. The orchestrator then called its mount function
-with the element, the UI's human language, the frozen embodiment, the picked
-evaluator's id or none, its resolved configuration, the packs fetched for the
+applicability ran over the UI's human language and each embodiment it is handed,
+one at a time — the lens supplies only the predicate. The orchestrator then
+called its mount function with the element and the mount parameters. Those are
+the UI's human language, the frozen embodiments — one or several, each built by
+a module the lens reads — its resolved configuration, the packs fetched for the
 modules it translates into, the session's translations root and the callback it
 raises through. The orchestrator hands it nothing else, at mount or after; what
 reaches a lens later it pulls itself — an evaluation's events, learner intent, a
@@ -26,8 +27,8 @@ pack it fetches from that root.
    and the configuration — derives the view-model the view will render, opening
    the facts through its module's guard and narrowing what it reads. The lens's
    working state (an answer in progress) merges into the derivation; it is local
-   and disposable. Input: embodiment + resolved config + local working state.
-   Output: the derived view-model.
+   and disposable. Input: the embodiments + resolved config + local working
+   state. Output: the derived view-model.
 
 2. **Render** (mechanical) — the view renders what the core derived, inside the
    element the lens was given; it stays a thin wrapper and derives nothing
@@ -35,23 +36,23 @@ pack it fetches from that root.
    rendered lens view.
 
 3. **Interact** (async at the edges) — learner intent updates local state and
-   re-enters Derive. A lens that runs the program takes an evaluation from the
-   embodiment, supplies its event-filtering configuration, and receives shown
-   events behind refusal-as-data; it moves state only with the machine's own
-   functions, from the evaluation's initial state. A lens that builds through a
-   module it was handed no pack for may fetch that pack here, from the
+   re-enters Derive. A lens that runs the program takes an evaluation from an
+   embodiment it holds, supplies its event-filtering configuration, and receives
+   shown events behind refusal-as-data; it moves state only with the machine's
+   own functions, from the evaluation's initial state. A lens that builds
+   through a module it was handed no pack for may fetch that pack here, from the
    translations root it was told, checked before it is used; a root that gives
    none is no failure of the lens. Input: the rendered view + learner intent +
    the translations root. Output: a re-render, a fetched pack — or nothing.
 
 4. **Raise** (sync at the lens's edge; a lens that declares it only) — the lens
-   builds an embodiment through a module it reads or translates into, with the
-   pack and the posture the embodiment it holds carries — or, through a module
-   it translates into, the pack it was handed at mount for that module, or one
-   it fetched earlier, in Interact — and hands it up through the callback. It is
-   told nothing back and stays mounted over what it was mounted with. Input: a
-   program the lens made + the pack and posture it holds, a pack it was handed
-   or a pack it fetched. Output: an embodiment, handed up.
+   builds an embodiment through a module it reads or translates into, and hands
+   it up through the callback. It builds with the pack and the posture an
+   embodiment it holds carries — or, through a module it translates into, the
+   pack it was handed at mount for that module, or one it fetched earlier, in
+   Interact. It is told nothing back and stays mounted over what it was mounted
+   with. Input: a program the lens made + the pack and posture it holds, a pack
+   it was handed or a pack it fetched. Output: an embodiment, handed up.
 
 5. **Unmount** (sync) — the function `mount` returned is called: whatever the
    lens was driving is cancelled and the element is left empty. Teardown is
@@ -62,11 +63,11 @@ pack it fetches from that root.
 
 ```mermaid
 flowchart TD
-    INP["mount parameters<br/>(UI language · frozen embodiment · picked evaluator or none · resolved config · handed packs · translations root)"]
+    INP["mount parameters<br/>(UI language · frozen embodiments, one or several · resolved config · handed packs · translations root)"]
     LOC["lens-local working state<br/>(disposable, mount-scoped)"]
     VM["derived view-model<br/>(pure core output, per render)"]
     VIEW["rendered lens view<br/>(inside the element it was given)"]
-    EVT["shown events<br/>(from an evaluation the embodiment carries)"]
+    EVT["shown events<br/>(from an evaluation an embodiment carries)"]
     STA["machine state at a step<br/>(the initial state, moved by the machine's functions)"]
     NEW["a new embodiment<br/>(built through a module it reads or translates into)"]
     PCK["a fetched pack<br/>(for a module it was handed none for — checked, or none)"]
@@ -80,13 +81,13 @@ flowchart TD
     EVT -->|"apply or revert each event's diff — the machine's functions, pure"| STA
     STA --> VM
     EVT --> VM
-    VIEW -->|"build with the pack and posture the embodiment carries, or a handed pack — never throws"| NEW
+    VIEW -->|"build with the pack and posture an embodiment carries, or a handed pack — never throws"| NEW
     NEW -->|"raise — handed up through the callback; nothing comes back"| ORC["the orchestrator<br/>(outside the kind)"]
 ```
 
 ## Structural constraints
 
-- **Read-only views.** A lens never mutates the embodiment or its resolved
+- **Read-only views.** A lens never mutates an embodiment or its resolved
   configuration; both arrive frozen from upstream owners.
 - **One form.** A lens is a mount function with its declarations; the contract
   names no framework, and a lens written in one reaches the contract through an
@@ -95,10 +96,11 @@ flowchart TD
   into a mounted lens, and a raise is answered with nothing.
 - **One root.** A lens fetches a pack from the translations root it was told and
   from nowhere else, and hands that root on whole: it builds no address from it.
-- **Totality at mount.** A lens refuses before mount: by its declarations, which
-  the selector lists it by, and by its gate over the embodiment. `mount` assumes
-  both held. No defensive re-checking inside a view. The picked evaluator is
-  outside this: a lens is told it as a name, and copes where it cannot drive it.
+- **Totality at mount.** A lens refuses before mount: by its declarations — it
+  is handed only embodiments of modules it reads — and by its gate, asked of
+  each. `mount` assumes both held of every embodiment it is handed. No defensive
+  re-checking inside a view. Which carried evaluation it runs is outside this:
+  no evaluator is named to it, and it copes where a run refuses.
 - **Core-first.** Every non-trivial derivation lives in the lens core — pure
   functions of the embodiment and the configuration; the view renders what the
   core derives.
@@ -144,19 +146,22 @@ flowchart TD
   nothing. A lens may still fetch a pack itself, and a host may pin its
   translations or serve them offline; a lens told no root would fetch past that
   choice. It is told the address, not handed functions that fetch: an address is
-  data, as the UI HL, the embodiment and the configuration are, and the contract
-  then types no fetch — whose shape is the seam's, and provisional.
-- **Why capabilities are declared.** Which notations a lens reads, which
-  machines it draws, what it translates into and whether it raises are read
-  before any embodiment exists — to fill a selector, to check a host's starting
-  choice, to fetch the packs it is handed — so they are data on the lens, never
-  something asked of a mounted one.
+  data, as the UI HL, the embodiments and the configuration are, and the
+  contract then types no fetch — whose shape is the seam's, and provisional.
+- **Why capabilities are declared.** Which notations a lens reads, what it
+  translates into and whether it raises are read before any embodiment exists —
+  to fill a selector, to check a host's starting choice, to fetch the packs it
+  is handed. So they are data on the lens, never something asked of a mounted
+  one. The machines it draws are declared beside them, and nothing lists a lens
+  by them.
 
 ## Out of scope
 
 - **Mounting, the selector lists, cascade resolution, and when a lens is
-  remounted** — the orchestrator's; the package's machine twin states the
-  mounting lifecycle, and this kind only declares what a mounted lens receives.
+  remounted** — the orchestrator's, and so is how many of a program's
+  embodiments a lens is handed and which comes first. The package's machine twin
+  states the mounting lifecycle, and this kind only declares what a mounted lens
+  receives.
 - **What the orchestrator does with a raised embodiment** — adopting it, judging
   it, redrawing: its own.
 - **The evaluator and notional-machine contracts** — owned by their kinds

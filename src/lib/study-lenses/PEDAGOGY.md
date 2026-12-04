@@ -48,9 +48,10 @@ observed with learners.
   collaborating and developing; different notations afford different thinking
   too.
 - A notation and a machine can be paired in more than one way, for different
-  learners and purposes. Here a notation is paired with an evaluator, which
-  emits that machine where it emits one. The pairing is the developers': a
-  learner switches among the pairings made available and assembles none.
+  learners and purposes. Here what reads a notation lists its language's
+  evaluators, each emitting its machine where it emits one, and a lens runs the
+  one whose machine it draws. Which pairings exist is the developers': a learner
+  chooses a lens, or a setting inside one, and assembles none.
 - Keeping the linguistic representation apart from the model of computation
   supports learning design that adapts and progresses.
 
@@ -312,9 +313,9 @@ belief failed. That is what makes a misconception different from a gap: a gap is
 filled by the next lesson, and a misconception bends the next lesson to fit.
 
 Most of them are beliefs about the machine: in this package's terms a notional
-machine, or, for beliefs about how a program is read, the lifecycle its
-embodiment module declares. Du Boulay (1986) named the notional machine as one
-of the things a novice must learn, and Pea (1986) the "superbug" underneath many
+machine, or, for beliefs about how a program is read, the lifecycle a module
+that reads it declares. Du Boulay (1986) named the notional machine as one of
+the things a novice must learn, and Pea (1986) the "superbug" underneath many
 separate errors: the belief that the machine reads intent. Sorva (2013), a
 review, concludes that the notional machine is a major challenge in introductory
 programming education and that teachers should treat it as an explicit learning
@@ -410,8 +411,8 @@ From base to top:
 1. Progress modelling (system-wide learner state) — LMS-owned
 2. Lenses & defaults — this package's lens kit
 3. Path generation — an automatic recommender's territory
-4. Manual recommendations (the module, any evaluator beside it, and the lens a
-   host opens the session on, and the host's layers of lens configuration)
+4. Manual recommendations (the lens a host opens the session on, and the host's
+   layers of lens configuration)
 5. Manually crafted paths — curricular scope, not snippet scope
 6. Monitored learning — LMS-owned
 

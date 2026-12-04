@@ -990,6 +990,6 @@ established — the human's rule.
 ## References
 
 - `.claude/skills/` — the `adversarial-review`, `aran-weaving`, `brainstorm`,
-  `commit`, `conventions`, `fanout`, `governance-audit`, `handoff`,
-  `lossless-editing`, `one-shot` and `phase-0` skills
+  `commit`, `common-ground`, `conventions`, `fanout`, `governance-audit`,
+  `handoff`, `lossless-editing`, `one-shot` and `phase-0` skills
 - `.claude/agents/` — the `reviewer`, `tdd-worker` and `harness-probe` subagents

@@ -381,6 +381,13 @@ per campaign, after a search for the domain's own word
 ([DEV.md § Prose](../../../DEV.md#prose)). Its answer joins the standing
 rulings.
 
+**The common-ground conversation comes before the batched ask.** Where
+[the `common-ground` skill § When](../common-ground/SKILL.md#when) calls for it,
+the session holds that skill's conversation first. Every ask below is then
+framed through the foundation it records. On a path that writes a README, the
+one-shot states there the part of the foundation that is the module's design
+([its § Close](../common-ground/SKILL.md#close)).
+
 Before writing anything, the main session — before any fan-out across modules —
 puts every open question to the human in one batched ask, each with a
 recommended answer where the list below gives one, so the human only has to say

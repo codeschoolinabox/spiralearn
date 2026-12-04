@@ -55,10 +55,10 @@ flowchart LR
 | Layer                 | What it is                                                                                                     | More                                                  |
 | --------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | snippet               | the program as written — its source, the extension naming its notation, its human language                     | [The model](#the-model)                               |
-| notations             | the ways a language's programs are written; each embodiment module, under `embodiments/`, reads one or several | [Two kinds of language](#two-kinds-of-language)       |
+| notations             | the ways a language's programs are written; each embodiment module, under `embodiments/`, reads one or several | [Kinds of language](#kinds-of-language)               |
 | embodiment            | the frozen study data an embodiment module builds from a snippet                                               | [The model](#the-model)                               |
 | lifecycle             | the phases the module that built an embodiment declares, shown to the learner                                  | [How a program is studied](#how-a-program-is-studied) |
-| programming languages | semantics, under `evaluators/`: each with its evaluators, the runtimes that run its programs                   | [Two kinds of language](#two-kinds-of-language)       |
+| programming languages | semantics, under `evaluators/`: each with its evaluators, the runtimes that run its programs                   | [Kinds of language](#kinds-of-language)               |
 | notional machines     | the event vocabularies evaluators emit and the state they fold into — the machine a lens shows                 | [Notional machine (NM)](#notional-machine-nm)         |
 | study lenses          | pedagogical views, offered where they apply                                                                    | [Why lenses?](#why-lenses)                            |
 | language levels       | curated slices of a programming language, each a subset of one of its notations; a brake or a warning          | [Guardrails, not cages](#guardrails-not-cages)        |
@@ -86,7 +86,7 @@ anywhere, not just curriculum content — can be studied here. That is the
 package's central pedagogical bet: the study skills, not the curated content,
 are what learners take with them.
 
-## Two kinds of language
+## Kinds of language
 
 - A **programming language** (PL) — Python, JavaScript, Scheme — is a
   **semantics**: what its programs mean. It is written in notations, extended by
@@ -147,6 +147,16 @@ beside it. What a build does with a code element its pack leaves untranslated is
 the **untranslated posture** the learner chooses: `error`, the default, under
 which the build stops there; `warn`; or `pass-through` — under either of those
 the element stays in English and the lifecycle display says so.
+
+**Whom a language is designed for** is a third distinction, and the architecture
+does not draw it. A language is a production language, an expert language or a
+learning language by what it was designed for
+([PEDAGOGY.md § Whom a language is designed for](./PEDAGOGY.md#whom-a-language-is-designed-for)),
+and nothing in a snippet, an embodiment module or an evaluator says which. In
+those three names "language" is wider than a programming language. What answers
+a program back is the same for all three: an embodiment module and the lifecycle
+it declares where the text is read; an evaluator, and its notional machine where
+it emits one, where the program runs.
 
 ## How a program is studied
 
@@ -962,7 +972,8 @@ each member does; an entry here says what the word means.
   JavaScript, Python. A snippet names none: it carries a file extension (`scm`,
   `js`, `py`), which names a notation of each language whose modules declare it,
   and its PL is the one an embodiment module that builds it produces. "Language"
-  alone means a PL.
+  alone means a PL, except in **production language**, **expert language** and
+  **learning language**, where it is wider.
 - **semantics** — a programming language's defined meaning. What its programs do
   when they run is what makes two languages two, and a mode inside one semantics
   — JavaScript's strict and non-strict — is the same language: a notation has no
@@ -982,6 +993,19 @@ each member does; an entry here says what the word means.
   no grammar. Each has an embodiment module and follows the one pattern.
 - **abstract syntax** — what stays the same when a program is written in another
   notation. A learner meets it first as "the same program", and later by name.
+- **production language** — a language designed for scalability, security,
+  optimization, maintainability and being written by agents. The industry's
+  general-purpose languages are today's: JavaScript, Python. Its machine
+  supplies everything a program means, at a volume no person holds in their
+  head.
+- **expert language** — a scoped language designed for representing, testing and
+  discussing an expert's understanding of one kind of thing: data structures,
+  architecture, operations. C4 is one. Its meaning is fixed, and it assumes its
+  reader already holds a model of the domain.
+- **learning language** — a scoped language designed for building and correcting
+  a mental model, around a concept's thresholds and misconceptions. It assumes
+  nothing of its reader and shows each belief at its own scale. It is a language
+  of its own: a subset of another language is a level.
 - **human language (HL)** — what people read and write, named by an id on a
   snippet's `hl` field or on the session. Data only: it has no behaviour. A
   learner meets it first as "my language", and later by name.

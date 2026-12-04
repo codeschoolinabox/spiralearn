@@ -8,6 +8,7 @@ kind's interpretation and application of it.
 - [Notations, machines and what they afford](#notations-machines-and-what-they-afford)
   — [the hypothesis](#the-hypothesis) · [prediction](#prediction-is-the-ground)
   · [an LLM writing the notation](#when-an-llm-writes-the-notation) ·
+  [whom a language is for](#whom-a-language-is-designed-for) ·
   [small languages](#small-concept-specific-languages) ·
   [a home language](#a-home-language)
 - [The BLOCK model of program comprehension](#the-block-model-of-program-comprehension)
@@ -32,9 +33,10 @@ kind's interpretation and application of it.
 ## Notations, machines and what they afford
 
 The package keeps how a program is written apart from the machine it is studied
-under. This section says why. It is a hypothesis about learning, and the package
-is the means to explore it with partner courses: nothing in it has yet been
-observed with learners.
+under. This section says why, and names three kinds of language by whom each is
+designed for. It is a hypothesis about learning, and the package is the means to
+explore it with partner courses: nothing in it has yet been observed with
+learners.
 
 ### The hypothesis
 
@@ -63,8 +65,8 @@ the notation and the task — same information, different work.
 The layering the package's terms follow is notation, then abstract syntax, then
 semantics, and then two things side by side: the runtime that makes the
 semantics causal, and the notional machines that model it
-([the package README § Two kinds of language](./README.md#two-kinds-of-language)).
-How close a notation sits to a machine is a degree, the field's **closeness of
+([the package README § Kinds of language](./README.md#kinds-of-language)). How
+close a notation sits to a machine is a degree, the field's **closeness of
 mapping** — "closeness of representation to domain" (Green & Blackwell 1998,
 _Cognitive Dimensions of Information Artefacts: a tutorial_), the domain here
 being the machine. Its extreme is what this package calls a **collapsing**: a
@@ -96,6 +98,13 @@ stepped live, or read off the record on its result — so a lens can hold the ne
 event back until the learner has committed to a prediction. Predicting, then
 observing, is the practice; explaining what was observed is the curriculum's.
 
+A prediction needs something that answers it back. The package shows two such
+things: a text being read, through the lifecycle its module declares, and a
+program being run, through an evaluator's events. A third is a check of a
+statement: a proof, checked step by step, or a model checker's search of the
+states a specification can reach. The package has a limit here: no member checks
+a statement either way.
+
 ### When an LLM writes the notation
 
 Code is the panel through which a programmer works the machine, and writing it
@@ -120,36 +129,99 @@ prose and running again. A gap between the prose and the run may be the model's,
 in writing the program, and not the algorithm's, and when such a lens serves is
 the curriculum's to say.
 
-Delegating the notation follows mastery of it. Describing what a machine should
-do, and judging what it did, is a capacity built in large part by mastering a
-notation for those thoughts. Once it is built, abstraction lets the notation
-behind a boundary be delegated — a boundary being where a unit's Behavior is
-read and its Strategy and Implementation are left unread
+Delegating a notation follows mastery of one: the notation mastered need not be
+the one delegated. Describing what a machine should do, and judging what it did,
+is a capacity built in large part by mastering a notation for those thoughts.
+Once it is built, abstraction lets the notation behind a boundary be delegated —
+a boundary being where a unit's Behavior is read and its Strategy and
+Implementation are left unread
 ([§ PBSI](#pbsi--flexible-vocabulary-not-a-sequence)). When a learner starts to
 delegate is the curriculum's to sequence. The package imposes no order: a lens
 that asks a model for a program is offered like any other.
+
+### Whom a language is designed for
+
+A language is one of three kinds, by whom it is designed for:
+
+- **production language** — a language designed for scalability, security,
+  optimization, maintainability and being written by agents. The industry's
+  general-purpose languages are today's: JavaScript, Python. Its machine
+  supplies everything a program means, at a volume no person holds in their
+  head.
+- **expert language** — a scoped language designed for representing, testing and
+  discussing an expert's understanding of one kind of thing: data structures,
+  architecture, operations. TLA+ is one. Its meaning is fixed, and it assumes
+  its reader already holds a model of the domain.
+- **learning language** — a scoped language designed for building and correcting
+  a mental model, around a concept's thresholds and misconceptions. It assumes
+  nothing of its reader and shows each belief at its own scale. It is a language
+  of its own: a subset of another language is a level.
+
+What separates the three is how much a reader must already hold.
+
+Whichever kind it is, a language has a fixed meaning and something that answers
+back: its text is read, its programs are run, or its statements are checked
+([§ Prediction is the ground](#prediction-is-the-ground)). A notional machine is
+not required of it. A way of writing with no fixed meaning — pseudocode, a
+sketch — is none of the three. "Language" in these three terms is wider than a
+programming language: a TLA+ specification of a concurrent system's design is
+never run as a program. Its statements are checked, by proof or by a model
+checker's search of the states it can reach.
+
+Ideas are carried from one kind to another by an experienced thinker, a person
+or a model. Converting a text of one kind into a text of another is possible,
+and nothing requires it; no kind is a stage on the way to another. What a
+learner carries onward from a language is the learner's and a curriculum's
+concern, not this distinction's.
+
+The package's architecture does not draw the distinction: nothing in a snippet,
+an embodiment module or an evaluator says which kind a language is
+([the package README § Kinds of language](./README.md#kinds-of-language)). A
+language level with the lens kit gives a production language a learner's
+reading, as JEJ, JavaScript's first level, does for JavaScript.
+
+Today's production languages are the industry's general-purpose languages. A
+prediction, not a claim: as agents write more of what runs, production languages
+come to be designed by them, in a paradigm nobody can yet picture, and are shown
+valid by proof more than by tests. Such a language is unfamiliar at first and
+still learnable. A proof shows that a program meets a statement. The statement
+is written in an expert language, and whether it was the right one, and what to
+build at all, stays open to people. Checking production code against such a
+statement is a specialist's work: today by reading the code against its machine,
+later by auditing what was proved and by learning the new languages. The
+prediction fails if agents write most of what runs and it stays in languages
+people designed.
+
+A notional machine stays a useful tool wherever something happens that can be
+watched at more than one grain: the run of a provable program, the steps of a
+proof.
 
 ### Small concept-specific languages
 
 A further hypothesis, not a claim: small languages built for one concept, chosen
 for their closeness of mapping to one machine, can build computational thinking
-before or beside a general-purpose language, which is still reached. That
+with no general-purpose language required as a destination. Each is a learning
+language scoped to one concept
+([§ Whom a language is designed for](#whom-a-language-is-designed-for)). That
 closeness is greatest in a [collapsing](#the-hypothesis), where a learner has
 fewest separate parts to connect: in Forth, learning to read the notation is
-learning the machine. The design rule for such languages: either a sub-language
-that shares the target's syntax and semantics, or a clearly different notation
-with explicit bridging to the target — never similar syntax with different
-semantics. The evidence favours the sub-language shape, as in Hedy and the
-teaching languages of _How to Design Programs_. Teaspoon languages are the
-nearest precedent for the form — tiny, learnable in minutes — and not for the
-content, which there is another discipline's. A language level in this package
-is something else and stays so: a guardrail over a notation
+learning the machine. The design rule for such a language, where a learner is
+expected to reach another language from it: syntax clearly different from that
+language's, with explicit bridging to it — never similar syntax with different
+semantics. Where no other language is expected, the rule asks nothing. The
+sub-language shape — a subset that shares a larger language's syntax and
+semantics — is not one of these languages: in this package it is a language
+level. The evidence favours it where a learner is to reach that language, as in
+Hedy and the teaching languages of _How to Design Programs_. Teaspoon languages
+are the nearest precedent for the form — tiny, learnable in minutes — and not
+for the content, which there is another discipline's. A language level in this
+package is something else and stays so: a guardrail over a notation
 ([the package README § Guardrails, not cages](./README.md#guardrails-not-cages)).
 
-The hypothesis is dropped for a concept if, at equal study time, learners who
-met the concept in a separate concept language predict its steps in the
-general-purpose language no better than learners who met it in a level of that
-language.
+The hypothesis is dropped for a concept on one result, at equal study time.
+Learners who met the concept in a learning language catch no more of their own
+wrong predictions about it, in a language they had not seen, than learners who
+met it in a level of a production language.
 
 ### A home language
 
@@ -158,7 +230,7 @@ nothing here treats it as a scaffold to remove. The package has a limit here: a
 snippet has one code language, so a program that mixes two human languages is
 not represented as such — English alone can stay in, through the untranslated
 posture
-([the package README § Two kinds of language](./README.md#two-kinds-of-language)).
+([the package README § Kinds of language](./README.md#kinds-of-language)).
 
 ## The BLOCK model of program comprehension
 

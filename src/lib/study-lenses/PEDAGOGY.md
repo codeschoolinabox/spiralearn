@@ -100,9 +100,10 @@ observing, is the practice; explaining what was observed is the curriculum's.
 
 A prediction needs something that answers it back. The package shows two such
 things: a text being read, through the lifecycle its module declares, and a
-program being run, through an evaluator's events. A third is a derivation — a
-proof, checked step by step. The package has a limit here: no member checks a
-derivation.
+program being run, through an evaluator's events. A third is a check of a
+statement: a proof, checked step by step, or a model checker's search of the
+states a specification can reach. The package has a limit here: no member checks
+a statement either way.
 
 ### When an LLM writes the notation
 
@@ -159,12 +160,12 @@ A language is one of three kinds, by whom it is designed for:
 What separates the three is how much a reader must already hold.
 
 Whichever kind it is, a language has a fixed meaning and something that answers
-back: its text is read, its programs are run, or its statements are derived
+back: its text is read, its programs are run, or its statements are checked
 ([§ Prediction is the ground](#prediction-is-the-ground)). A notional machine is
 not required of it. A way of writing with no fixed meaning — pseudocode, a
 sketch — is none of the three. "Language" in these three terms is wider than a
 programming language: a TLA+ specification of a concurrent system's design is
-never run as a program. Its statements are derived, by proof or by a model
+never run as a program. Its statements are checked, by proof or by a model
 checker's search of the states it can reach.
 
 Ideas are carried from one kind to another by an experienced thinker, a person

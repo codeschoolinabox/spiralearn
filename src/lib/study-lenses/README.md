@@ -156,7 +156,9 @@ and nothing in a snippet, an embodiment module or an evaluator says which. In
 those three names "language" is wider than a programming language. What answers
 a program back is the same for all three: an embodiment module and the lifecycle
 it declares where the text is read; an evaluator, and its notional machine where
-it emits one, where the program runs.
+it emits one, where the program runs. Where a statement is checked rather than
+run — by proof, or by a model checker as for TLA+ — no member answers it back
+([PEDAGOGY.md § Prediction is the ground](./PEDAGOGY.md#prediction-is-the-ground)).
 
 ## How a program is studied
 

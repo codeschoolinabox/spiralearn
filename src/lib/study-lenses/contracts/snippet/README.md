@@ -24,7 +24,8 @@ Every snippet has four fields, and the base type knows only these
 embodiment modules build a snippet, which packs translate it and which lenses
 read it all follow from these two fields. Every module that declares the
 extension builds it. A snippet names no language: its language is the one a
-module that builds it produces.
+module that builds it produces. Modules of more than one language may declare
+one extension, and each embodiment's language is then its own module's.
 
 **A language adds its own fields in its folder under `embodiments/`**
 (`embodiments/<language>/types/`). JavaScript's snippet adds `sourceType`
@@ -43,16 +44,16 @@ those are the session's starting choices, beside the snippet.
 
 ## The ids
 
-A **file extension** names a notation — one way a program is written — and is
-carried without its dot. An embodiment module declares the extensions it reads;
-a snippet is built by every module that reads its extension. A **human-language
-id** is a BCP 47 tag; that form is provisional, because the ids must equal the
-keys of the translation indexes the orchestrator fetches. A **language id**
-names a language in full — a programming language, `python`, or a markup
-language, `markdown`; no snippet carries one, and an embodiment module declares
-the language it produces. All three are plain strings: the sets are open, and no
-contract lists their members. `en` is the one id the package itself names —
-English is canonical and always supported.
+A **file extension** names a notation — one way a program is written — of each
+language whose modules declare it, and is carried without its dot. An embodiment
+module declares the extensions it reads; a snippet is built by every module that
+reads its extension. A **human-language id** is a BCP 47 tag; that form is
+provisional, because the ids must equal the keys of the translation indexes the
+orchestrator fetches. A **language id** names a language in full — a programming
+language, `python`, or a markup language, `markdown`; no snippet carries one,
+and an embodiment module declares the language it produces. All three are plain
+strings: the sets are open, and no contract lists their members. `en` is the one
+id the package itself names — English is canonical and always supported.
 
 ## Glossary — the kind's terms
 
@@ -62,8 +63,8 @@ English is canonical and always supported.
   language `hl` names.
 - **base snippet** — the four fields above, with no language's own: the type
   anything that handles a snippet without knowing its language takes.
-- **file extension** — the name of a notation, as `extension` carries it,
-  without its dot.
+- **file extension** — the name of a notation — one of each language whose
+  modules declare it — as `extension` carries it, without its dot.
 - **language id** — a language's name in full, as an embodiment module declares
   it; a programming language's or a markup language's.
 - **human-language id** — a BCP 47 tag, as `hl` carries it and as a session

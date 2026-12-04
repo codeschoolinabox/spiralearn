@@ -158,8 +158,7 @@ obligation.
   is the state a run of that program starts from. (Checked: every evaluation and
   every entry of `evaluatorFaults` names an evaluator the module lists, and none
   is named twice. Not checked: that the build asked every listed evaluator,
-  since a rejection leaves nothing to read: a module's own tests prove it, each
-  listed evaluator over a program it accepts.)
+  since a rejection leaves nothing to read.)
 - **A verdict is beside an embodiment, never on it.** What a level answered
   about an embodiment is the orchestrator's session state, held with the
   reference of the embodiment it was answered for, and stale the moment that

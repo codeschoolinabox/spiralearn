@@ -27,8 +27,9 @@ its notation: it defines a sub-language, not a different language — a filter o
 the code a learner wrote, for the orchestrator to warn or block on. It only
 subsets, and changes nothing of what a program means. It carries no events and
 no machine; levels and evaluators are independent axes, many to many. A host or
-a curriculum may pair a level with the evaluator whose applicability covers it;
-the choice is theirs, and no member of either contract states it.
+a curriculum may pair a level with the evaluator whose applicability covers it —
+by the lens it opens on, since it names no evaluator; the choice is theirs, and
+no member of either contract states it.
 
 ## The level contract
 

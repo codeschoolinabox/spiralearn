@@ -470,9 +470,8 @@ module that lists such an evaluator. And each names entry's label and
 description are in its English catalog.
 
 What the suite cannot check is said so here. It cannot check that a build asked
-every listed evaluator, a rejection leaving nothing to read: a module's own
-tests prove it, each listed evaluator over a program it accepts. Nor can it
-check the phase order's monotonicity; that published copy carries no machine
+every listed evaluator, a rejection leaving nothing to read. Nor can it check
+the phase order's monotonicity; that published copy carries no machine
 vocabulary; or that nothing in the facts or the entwinement names a step, a step
 being a number like any other. And, against a module with nothing to translate,
 it cannot check the clauses on the posture and on a pack — those are proven by

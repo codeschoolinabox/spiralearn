@@ -10,7 +10,8 @@
 
 /**
  * A file extension, without its dot: `txt`, `md`, `scm`, `js`, `py`, `hy`. It
- * names a notation — one way a program is written. A string, because the set
+ * names a notation — one way a program is written — of each language whose
+ * modules declare it. A string, because the set
  * is open: an embodiment module declares the extensions it reads, and no
  * contract lists them.
  */

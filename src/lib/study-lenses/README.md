@@ -107,11 +107,13 @@ are what learners take with them.
     mean — Hy, over Python;
   - a **language** has a semantics of its own: Scheme's is not Python's.
 
-  A PL is named in full, and a file extension names a notation of it. A snippet
-  carries its extension, and its language is the one the embodiment module that
-  builds it produces. Each embodiment module maps itself to the name and version
-  Legesher — the project whose translation data this package fetches — has for
-  what it translates, in one place.
+  A PL is named in full, and a file extension names a notation of it — or one of
+  each language whose modules declare it. A snippet carries its extension, and
+  its language is the one an embodiment module that builds it produces. Modules
+  of more than one language may declare one extension, and then each
+  embodiment's language is its own module's. Each embodiment module maps itself
+  to the name and version Legesher — the project whose translation data this
+  package fetches — has for what it translates, in one place.
 
   Not everything a snippet is written in is a programming language. A **markup
   language** — Markdown, HTML — has a grammar and describes a document: nothing
@@ -149,20 +151,20 @@ the element stays in English and the lifecycle display says so.
 ## How a program is studied
 
 A learner defines a study by three choices, which the orchestrator shows as one
-row of selectors: **`[hl | pl | lens]`** — the code HL, the PL as it is read and
-run, the lens. Each list holds only what works with the others, in reading order
-— left to right, or right to left in a right-to-left UI — so a learner defines
-their study step by step. The `pl` slot lists file extensions — with a version
-or a mode where a language has one — and no evaluator: a learner never chooses
-there among a language's embodiment modules or its evaluators. The orchestrator
-builds every module that reads the snippet's extension, and a lens says whether
-it can study the program. Each choice narrows the next: an HL, then the
-extensions whose modules have it, then the lenses that apply to the program. The
-code HL and the extension are fields of the snippet; a version or a mode beside
-an extension is a field its language adds to the snippet, or another module that
-reads that extension. The third picks the lens. What the `pl` slot shows and how
-its entries are labelled, which of the three comes first, and whether they sit
-in one row, are the orchestrator's to settle.
+row of selectors: **`[hl | pl | lens]`** — the code HL, the extension the
+program is read and run by, the lens. Each list holds only what works with the
+others, in reading order — left to right, or right to left in a right-to-left UI
+— so a learner defines their study step by step. The `pl` slot lists file
+extensions — with a version or a mode where a language has one — and no
+evaluator: a learner never chooses there among a language's embodiment modules
+or its evaluators. The orchestrator builds every module that reads the snippet's
+extension, and a lens says whether it can study the program. Each choice narrows
+the next: an HL, then the extensions whose modules have it, then the lenses that
+apply to the program. The code HL and the extension are fields of the snippet; a
+version or a mode beside an extension is a field its language adds to the
+snippet, or another module that reads that extension. The third picks the lens.
+What the `pl` slot shows and how its entries are labelled, which of the three
+comes first, and whether they sit in one row, are the orchestrator's to settle.
 
 The learner writes in the editor, which is itself a lens. Each time it hands up
 a new program — already embodied, read and analyzed into study data, by the lens
@@ -512,7 +514,9 @@ A program is **covered** in an HL when every feature it uses that its module's
 lexicon names is translated. The check returns the whole answer — the features
 the program uses that its module's lexicon names, and those among them missing —
 and the share a selector shows beside an HL is counted off it; what a build does
-with what is missing is the untranslated posture's.
+with what is missing is the untranslated posture's. Where several modules built
+the program, whose lexicon and which share the selector shows is the
+orchestrator's to state.
 
 A **catalog** maps message ids to text in one HL. Catalogs are this package's
 own, and whoever owns the ids owns the catalogs:
@@ -826,10 +830,10 @@ the session around them:
   each module that declares its extension, resets what was settled from the
   previous program, and mounts the lens afresh (the old one unmounted, a mount
   function called anew). Opening the public door is a load; so is a history
-  step; so is a PL switch, which reloads the same source as a new snippet in
-  that PL; so is an HL switch, and a change of the untranslated posture; so is a
-  selection from a list of snippets. One snippet, loaded once, goes through the
-  same path as any later one.
+  step; so is a PL switch, which reloads the same source as a new snippet with
+  that extension. So is an HL switch, and a change of the untranslated posture;
+  so is a selection from a list of snippets. One snippet, loaded once, goes
+  through the same path as any later one.
 - **The selector row is `[hl | pl | lens]`**, filled from Legesher's indexes and
   from what the members declare. An HL is listed for a program with the share of
   the program's features its translation covers beside it. An entry of the `pl`
@@ -863,8 +867,9 @@ the session around them:
   - **Switching the PL** — choosing another extension in the `pl` slot — reloads
     the same source as a new snippet with that extension. What the builds make
     of it shows as stage causes, and history keeps the program it replaced.
-  - **A lens that raises an embodiment in another PL** moves the row too: the
-    orchestrator adopts it, the lists re-filter, and the lens stays mounted.
+  - **A lens that raises an embodiment whose snippet carries another extension**
+    moves the row too: the orchestrator adopts it, the lists re-filter, and the
+    lens stays mounted.
 
   Any lens is reachable from any lens.
 
@@ -955,8 +960,9 @@ each member does; an entry here says what the word means.
   written in notations, extended by surface languages, modelled by notional
   machines and made causal by a runtime, and it is named in full — Scheme,
   JavaScript, Python. A snippet names none: it carries a file extension (`scm`,
-  `js`, `py`), which names a notation, and its PL is the one an embodiment
-  module that builds it produces. "Language" alone means a PL.
+  `js`, `py`), which names a notation of each language whose modules declare it,
+  and its PL is the one an embodiment module that builds it produces. "Language"
+  alone means a PL.
 - **semantics** — a programming language's defined meaning. What its programs do
   when they run is what makes two languages two, and a mode inside one semantics
   — JavaScript's strict and non-strict — is the same language: a notation has no
@@ -964,9 +970,9 @@ each member does; an entry here says what the word means.
   checks it adds before a run. A learner meets the term itself, in context.
 - **notation** — a way of writing a programming language's programs: the marks
   and their grammar, never the editor that makes them. A file extension names
-  one, an embodiment module reads one or several, and a keyword translation of
-  one is a notation of the same language. A learner meets the term itself, in
-  context.
+  one in each language whose modules declare it, an embodiment module reads one
+  or several, and a keyword translation of one is a notation of the same
+  language. A learner meets the term itself, in context.
 - **surface language** — what has constructs of its own and no semantics of its
   own: its programs are rewritten into a core language's and mean what those
   mean — Hy, over Python. A learner meets the term itself, in context.

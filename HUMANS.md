@@ -1151,7 +1151,7 @@ held for a new module, contract or region and for a contract change of any size:
 CG-R7 "New module or contract (Recommended)". It is also held when two of your
 answers depart the same way: CG-R8 "Two, same round or next (Recommended)". That
 trigger fires on any work, and a stance is sent only when it passes the skill's
-three-part test: CG-R9 "The three-part test, Departures fire on any work". A
+three-part test: CG-R9 "The three-part test,Departures fire on any work". A
 standing foundation is read before a batched ask, and held again on that trigger
 or when you ask: CG-R10 "Hold it again (Recommended)". A session another session
 started holds it with you in its own chat: CG-R11 "Directly with you

@@ -55,9 +55,9 @@ with no table, no option list and no fixed list of topics. Each turn ends as
 [AGENTS.md § Two-Tier Autonomy](../../../AGENTS.md#two-tier-autonomy) gives a
 question to the human, with one open question that points at the chat and
 invites the human's own words. A session that another session started holds it
-with the human directly, in its own chat, never through its parent's digest. In
-plan mode the agent neither puts the batched ask nor calls ExitPlanMode until
-the foundation is confirmed.
+with the human directly, in its own chat, its questions urgent as that section
+gives, never through its parent's digest. In plan mode the agent neither puts
+the batched ask nor calls ExitPlanMode until the foundation is confirmed.
 
 Each step is an action:
 

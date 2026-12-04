@@ -61,7 +61,7 @@ flowchart TD
     end
 
     subgraph A["A · PHASE 0 · ⇉ across independent modules, one agent each"]
-        A0["the asks: dials · twin ask · the larger version · ambiguities<br/>spike where a contract rests on an outside tool"] --> A1["ONE-SHOT the feature<br/>README + glossary · twins owed · DOCS sketch where data crosses files, else the no-DOCS line<br/>types · stubs = signature + own types + JSDoc with exact rules and opt-outs + a body that throws<br/>tests skipped: name.test.ts · name.property.test.ts or a JSDoc opt-out<br/>DAG + brief template"]
+        A0["common ground, then the asks: dials · twin ask · the larger version · ambiguities<br/>spike where a contract rests on an outside tool"] --> A1["ONE-SHOT the feature<br/>README + glossary · twins owed · DOCS sketch where data crosses files, else the no-DOCS line<br/>types · stubs = signature + own types + JSDoc with exact rules and opt-outs + a body that throws<br/>tests skipped: name.test.ts · name.property.test.ts or a JSDoc opt-out<br/>DAG + brief template"]
         A1 --> A2[STATIC GATE]
         A2 -->|pass| A4[whole unit run vs baseline]
         A4 -->|pass| A3{{"REVIEW · fresh · checklists 1 + 2 + 3<br/>opt-out reasons valid<br/>first: your answer to a reading that could reverse the work"}}
@@ -76,7 +76,7 @@ flowchart TD
     end
 
     subgraph B["B · DELTA PHASE 0"]
-        B0["the asks · spike where required<br/>ONE-SHOT only the touched artifacts · migrate-on-touch<br/>live tests stay live"] --> B1[STATIC GATE]
+        B0["common ground on a contract change · the asks · spike where required<br/>ONE-SHOT only the touched artifacts · migrate-on-touch<br/>live tests stay live"] --> B1[STATIC GATE]
         B1 -->|pass| BR{"touched anything runnable?<br/>code · types · tests"}
         BR -->|yes| BU[whole unit run vs baseline]
         BU -->|pass| B2
@@ -346,6 +346,10 @@ flowchart TD
 - **The larger version**, at a Phase 0 with a learner in its path: one offer
   beside the scoped one, yours to take, and on any work whenever you ask for
   one; silence takes the scoped version.
+- **The foundation**, before a round of design asks: the agent proposes the
+  principle you decide from and its own stance. You confirm or correct each
+  numbered sentence, and only you do
+  ([the `common-ground` skill](./.claude/skills/common-ground/SKILL.md)).
 - **Your gate** after Phase 0: always on path A; on path B when its step 6 fires
   ([`phase-0` § Paths A, B and lite](./.claude/skills/phase-0/SKILL.md#paths-a-b-and-lite));
   never on the lite path. You read the README, any DOCS, the types, the stubs
@@ -450,15 +454,17 @@ version where a learner is in the work's path, and every ambiguity it found,
 with the plan's readings in the same batch — and, in every plan's batched ask
 and its last message to you, each reading of its own, never left only in a list,
 and in a batched ask the older marks of each area of this file its work touches
-([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)). An ask that names a
-value leaner than the default — _"shall we run this one at `review: sonnet`?"_ —
-is drafting your phrase: push back on it. Reading you the twin ask's whole
-closed value set is not a menu; a subset would be. Every override is visible in
-the conversation or the session plan. A phrase you need that is not here belongs
-in this list, added after the session. The dial phrases' form, with their two
-slots, stands as written, and reading out a dial's whole value set is a menu,
-only the twin ask's being exempt (S4b-R517 and S4b-R525, under
-[› DEV.md and AGENTS.md](#devmd-and-agentsmd)).
+([DEV.md § Ruling provenance](./DEV.md#ruling-provenance)). Before that batched
+ask comes the common-ground conversation, where
+[its skill](./.claude/skills/common-ground/SKILL.md#when) calls for it. An ask
+that names a value leaner than the default — _"shall we run this one at
+`review: sonnet`?"_ — is drafting your phrase: push back on it. Reading you the
+twin ask's whole closed value set is not a menu; a subset would be. Every
+override is visible in the conversation or the session plan. A phrase you need
+that is not here belongs in this list, added after the session. The dial
+phrases' form, with their two slots, stands as written, and reading out a dial's
+whole value set is a menu, only the twin ask's being exempt (S4b-R517 and
+S4b-R525, under [› DEV.md and AGENTS.md](#devmd-and-agentsmd)).
 
 **What the agent does not ask again:** an ask its plan's standing rulings
 already answer, but for the twin ask. A term it would coin comes to you once per
@@ -1125,6 +1131,37 @@ session and spawn would pay for a row); the "After a Phase 0" check that you
 were offered it; the map's two labels; the offer's window closing with the
 asks', when the one-shot starts; whether a taken offer that changes the path
 opens the asks again: S4b-R591 "Rule all as written (Recommended)".
+
+### common-ground
+
+A table of asks collects your conclusions, while the principle you decide from
+predicts them. So before a round of design asks the agent proposes that
+principle and its own stance, and closes on a foundation you confirm
+([the `common-ground` skill](./.claude/skills/common-ground/SKILL.md)). It is a
+skill of its own, in your words "make this type of alignment/cognitive
+empathy/argue-each-others'-case conversation a separate skill" (CG-R0). The
+agent owes its own additions and disagreements, since "future agents could add
+their own thoughts and perspectives as well": CG-R1 "Matches — say it back" and
+CG-R2 "All seven stand". Its name leaves "alignment" to the "skip alignment
+check" phrase: CG-R3 "common-ground (Recommended)". The part of a foundation
+that is a module's design reaches its README, so it is kept in git: CG-R4 "Yes,
+one sentence (Recommended)". Each turn keeps your AskUserQuestion form, with one
+open question that points at the chat: CG-R6 "No carve-out (Recommended)". It is
+held for a new module, contract or region and for a contract change of any size:
+CG-R7 "New module or contract (Recommended)". It is also held when two of your
+answers depart the same way: CG-R8 "Two, same round or next (Recommended)". That
+trigger fires on any work, and a stance is sent only when it passes the skill's
+three-part test: CG-R9 "The three-part test, Departures fire on any work". A
+standing foundation is read before a batched ask, and held again on that trigger
+or when you ask: CG-R10 "Hold it again (Recommended)". A session another session
+started holds it with you in its own chat: CG-R11 "Directly with you
+(Recommended)". It is on trial over its next 3 to 5 uses, read from the plans'
+foundation rulings with no ledger line of its own. It is retired if no
+foundation changed how an ask was framed and none added something you took or
+declined with a reason: CG-R5 "On trial (Recommended)". It has no row in
+`AGENTS.md`'s index, since every session and spawn would pay for one (CG-R2, its
+seventh sentence). Yours: confirm or correct each numbered sentence, and ask for
+the conversation on any work.
 
 ### one-shot
 

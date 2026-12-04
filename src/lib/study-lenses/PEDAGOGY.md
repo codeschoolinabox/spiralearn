@@ -149,8 +149,8 @@ A language is one of three kinds, by whom it is designed for:
   head.
 - **expert language** — a scoped language designed for representing, testing and
   discussing an expert's understanding of one kind of thing: data structures,
-  architecture, operations. C4 is one. Its meaning is fixed, and it assumes its
-  reader already holds a model of the domain.
+  architecture, operations. TLA+ is one. Its meaning is fixed, and it assumes
+  its reader already holds a model of the domain.
 - **learning language** — a scoped language designed for building and correcting
   a mental model, around a concept's thresholds and misconceptions. It assumes
   nothing of its reader and shows each belief at its own scale. It is a language
@@ -163,7 +163,9 @@ back: its text is read, its programs are run, or its statements are derived
 ([§ Prediction is the ground](#prediction-is-the-ground)). A notional machine is
 not required of it. A way of writing with no fixed meaning — pseudocode, a
 sketch — is none of the three. "Language" in these three terms is wider than a
-programming language: C4 runs nothing.
+programming language: a TLA+ specification of a concurrent system's design is
+never run as a program. Its statements are derived, by proof or by a model
+checker's search of the states it can reach.
 
 Ideas are carried from one kind to another by an experienced thinker, a person
 or a model. Converting a text of one kind into a text of another is possible,

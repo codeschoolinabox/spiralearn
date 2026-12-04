@@ -1000,8 +1000,8 @@ each member does; an entry here says what the word means.
   head.
 - **expert language** — a scoped language designed for representing, testing and
   discussing an expert's understanding of one kind of thing: data structures,
-  architecture, operations. C4 is one. Its meaning is fixed, and it assumes its
-  reader already holds a model of the domain.
+  architecture, operations. TLA+ is one. Its meaning is fixed, and it assumes
+  its reader already holds a model of the domain.
 - **learning language** — a scoped language designed for building and correcting
   a mental model, around a concept's thresholds and misconceptions. It assumes
   nothing of its reader and shows each belief at its own scale. It is a language

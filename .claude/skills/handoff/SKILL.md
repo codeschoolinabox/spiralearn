@@ -202,6 +202,13 @@ POINT** block (top of `~/.claude/plans/<plan>.md`) is the durable handoff.
 Update it after each meaningful checkpoint with what
 [§ 1](#1-update-the-plan-files-resumption-point) lists.
 
+**Suggest a compaction at a clean boundary, and write down what you hold before
+a heavy read** — the human's rule. At a gate or a commit, where the next step
+reads a different set of files, say in one line that this is a good moment for
+`/compact`; the line asks nothing and the work goes on. Before a phase that
+reads many files whole, write into the plan the design you hold and have not yet
+written, so a summarization at any moment loses none of it.
+
 ## Cold-start handoffs
 
 **A cold-start is deliberate**: where

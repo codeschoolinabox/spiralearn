@@ -1325,7 +1325,13 @@ that read the plans' ledgers and SHA lists; the handoff check reading the swap
 message too: S4b-R517 "Rule all as written (Recommended)". A done block leaves
 the plan, git and the ledger keeping what it did, and a session keeps no note of
 compaction slips, the no-size-bound rule being standing: GR-R16 "ok to 1-10"
-(its reading 4).
+(its reading 4). A session suggests `/compact` at a gate or a commit where the
+next step reads other files, and writes down the design it holds before a heavy
+read
+([the `handoff` skill § Context discipline](./.claude/skills/handoff/SKILL.md#context-discipline)).
+It does so because an automatic compaction mid-phase drops the files read whole
+and a design held only in context. One taken at a gate, after the design is
+written down, loses nothing the next step needs: HO-R8 "Oui, ajoute-la".
 
 ### governance-audit
 

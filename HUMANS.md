@@ -38,7 +38,7 @@ checks run before anything that spends tokens.
 
 ```mermaid
 flowchart TD
-    S["SESSION START · repo-facts baselines · plan mode + Plan agent + alignment check · a successor: a short plan, its predecessor's baselines at an unmoved tip<br/>your dials: ddd · tests · review · security · batch · batch-review · worker · plan"] --> K{kind of work?}
+    S["SESSION START · repo-facts baselines · plan mode + Plan agent + alignment check · a successor: a short plan, its predecessor's baselines at an unmoved tip<br/>your dials: ddd · tests · review · security · batch · batch-review · worker · worker-review · plan"] --> K{kind of work?}
     K -->|"A · new code"| DA{ddd?}
     K -->|"B · change to existing code"| DB{ddd?}
     K -->|"C · docs / governance / prose"| C1
@@ -123,7 +123,7 @@ flowchart TD
     RR --> TW{"tripwire on the digest · the orchestrator decides:<br/>same signal twice, or a sixth reroll?"}
     TW -->|no| SP
     TW -->|yes| WH[[human via orchestrator]]
-    GR --> W9{{"9 REVIEW · checklist 4, fresh, spawned by the orchestrator<br/>input: signal: lines + the pasted outputs · one fix round"}}
+    GR --> W9{{"9 REVIEW · checklist 4, fresh, spawned by the orchestrator · worker-review dial<br/>input: signal: lines + the pasted outputs · one fix round"}}
     W9 -->|"findings · resume the worker"| UT
     W9 -->|PAUSE| WH
     W9 -->|pass| W10["10 COMMIT · per-commit security trigger · DONE report: signal: lines, each added test with what it caught and its citation"]
@@ -213,7 +213,7 @@ flowchart TD
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
 | orange | you: a gate, a FLAG, a 🔍 checkpoint, a PAUSE, the push                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | your time, no agent tokens |
 | blue   | the agent working: asks, one-shots, fixes, the orchestrator, the handoff                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | yes                        |
-| purple | a fresh reviewer, on your `review` dial's model                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | yes — a spawn each         |
+| purple | a fresh reviewer, on your `review` dial's model — step 9's on your `worker-review` dial's                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | yes — a spawn each         |
 | green  | a deterministic script or git: static gate, tests, coverage, Stryker, commits with their hooks and the security trigger                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | no                         |
 | grey   | a decision or a state, no work of its own. Each "fix or reroll?" is the call of the agent that ran the step: in the cluster, the worker's ([`one-shot` § Fix or reroll](./.claude/skills/one-shot/SKILL.md#fix-or-reroll)); elsewhere, the author's ([`phase-0` § Fix or reroll](./.claude/skills/phase-0/SKILL.md#fix-or-reroll) for Phase 0; [DEV.md § Phase 1](./DEV.md#phase-1-tdd-implementation) step 7b outside Phase 0). A reviewer gives findings and a verdict; its PAUSE comes to you, and so do the tripwire (the orchestrator's call), every FLAG and the other stops in [What stops work until you answer](#what-is-yours) | no                         |
 
@@ -337,9 +337,11 @@ flowchart TD
   worker write, or one reviewer review, a wave batch — never suggested by the
   agent), `worker` (the model every `tdd-worker` runs on; `sonnet` by default)
   and `plan` (the model the Plan-agent pass and the decomposition and pre-review
-  checks run on; the session's own by default). The agent asks, at a Phase 0,
-  for each one you have not set, recommending its default, and your silence
-  takes the default.
+  checks run on; the session's own by default). `review` covers every review but
+  step 9's: `worker-review` is the model step 9's review of a worker's code runs
+  on, your `review` value by default. The agent asks, at a Phase 0, for each one
+  you have not set, recommending its default, and your silence takes the
+  default.
 - **The twin ask**, at Phase 0: whether this work owes a twin document, and on
   "yes", which model. Silence records `twin-doc: none` — unless a twin's file or
   directory is already in the tree, whose value silence keeps.
@@ -573,16 +575,18 @@ source; in the browser, you saw what the agent said you would.
 - **The strongest tier (Opus, or Fable) for design:** Phase 0, its rules and
   suites included, plan authoring, hard or cross-cutting refactors.
 - **Sonnet for the workers** by default, the `tdd-worker` pin, and whatever your
-  `worker` dial sets; their reviews run on your `review` dial's model, and the
-  Plan-agent pass, the decomposition check and a brief's pre-review checkers on
-  your `plan` dial's (the handoff check is a review, on `review`). A Fable
-  orchestrator with Opus workers and Opus reviews is `worker: opus` and
-  `review: opus`; an Opus Phase 0 under it is launching on Opus and switching to
-  Fable at the Phase-0 gate. At the `review` and `plan` dials' defaults, keep
-  the session at the tier its own validators and reviews should run at — a
-  cheaper session buys cheaper reviews. Sonnet also for lint and format cleanup,
-  single-file fixes, routine doc edits and Explore reads; Haiku for moves,
-  renames and trivial reads.
+  `worker` dial sets. Their step-9 reviews run on your `worker-review` dial's
+  model. Your other reviews run on your `review` dial's, and the Plan-agent
+  pass, the decomposition check and a brief's pre-review checkers on your `plan`
+  dial's (the handoff check is a review, on `review`). A Fable session with a
+  Fable Phase 0 and Opus workers reviewed on Opus is `review: fable`,
+  `worker: opus` and `worker-review: opus`. An Opus Phase 0 under a Fable
+  session is launching on Opus and switching to Fable at the Phase-0 gate. At
+  the `review`, `worker-review` and `plan` dials' defaults, keep the session at
+  the tier its own validators and reviews should run at — a cheaper session buys
+  cheaper reviews. Sonnet also for lint and format cleanup, single-file fixes,
+  routine doc edits and Explore reads; Haiku for moves, renames and trivial
+  reads.
 - **Switch tier at a clean commit boundary, and tell the agent:** it cannot see
   the switch, since its environment block goes stale at that event. A downgrade
   with work standing fires a full review, at the dial's default on the
@@ -744,8 +748,10 @@ of the guard's item 12 (GU-R19, under
   tell the agent when your usage window resets, if you know it — it sees only
   its own subagents' burn.
 - **Watch your own model indicator** — it is the only detector of a tier change.
-  A reviewer should show your `review` dial's model, opened in its
-  `Reviewed as:` line; a validator showing the session's model is correct.
+  A reviewer should show your `review` dial's model — step 9's, your
+  `worker-review` dial's, but for a merged review or where the security trigger
+  fired — opened in its `Reviewed as:` line; a validator showing the session's
+  model is correct.
 - **VS Code explorer empty and EPERM in Documents:** a macOS privacy revocation,
   not data loss — re-enable Documents for VS Code under Privacy & Security, then
   quit (⌘Q) and relaunch.
@@ -801,8 +807,9 @@ on your `review` dial's model, after the deterministic checks, with one fix
 round — fresh reviewers caught IMPORTANT findings the author's own run missed,
 and most defects found after a first round were put there by fixes (the trial's
 figures, tagged with their sources, at `git show 01357198:HUMANS.md`)
-([the skill](./.claude/skills/adversarial-review/SKILL.md)). The security review
-is `off` by default, your rule, since automated reviews were "burning a lot of
+([the skill](./.claude/skills/adversarial-review/SKILL.md)). Step 9's reviewer
+runs on your `worker-review` dial's model instead. The security review is `off`
+by default, your rule, since automated reviews were "burning a lot of
 tokens+time for little benefit", while the per-commit trigger runs on every
 commit; a commit before `9487853f` keeps its body's security lines as its
 record, read by hand: S4b-R339 "Old bodies stay the record (Recommended)". A
@@ -904,12 +911,12 @@ tokens. Your words, relayed: "Yes, send to node B"; then "Yes, in node B
 (GU-R19). A delta touching a README, DOCS or twin gets a cold read before its
 review, since cold readers caught contradictions the node reviews missed: GU-R8
 "b1 cold read first", its scope GU-R14 (its reading 6). Yours: a PAUSE; the
-`review`, `security` and `batch-review` dials; asking whether a review was read
-whole or split. The rest stands as written — the trigger's lists of paths, keys,
-sinks and sources, and the gaps it leaves; the fix-round and fix-only
-boundaries; the review line's and the `signal:` line's forms; the sweep's other
-items beyond the five ruled; a split review's merge order: S4b-R517 "Rule all as
-written (Recommended)".
+`review`, `worker-review`, `security` and `batch-review` dials; asking whether a
+review was read whole or split. The rest stands as written — the trigger's lists
+of paths, keys, sinks and sources, and the gaps it leaves; the fix-round and
+fix-only boundaries; the review line's and the `signal:` line's forms; the
+sweep's other items beyond the five ruled; a split review's merge order:
+S4b-R517 "Rule all as written (Recommended)".
 
 ### reviewer
 
@@ -943,8 +950,9 @@ the reviewers' and `plan` the Plan agent's and checkers' (GR-R15 "with the
 option to have opus reviewers for cost/usage"); the pin is your rule: the
 written suite, the coverage gate, Stryker and a review on your dial's model all
 stand between a worker and its commit, so a weaker worker shows up as more
-rerolls — a cost, not a defect. At `batch: wave` one worker serves a whole wave
-batch
+rerolls — a cost, not a defect. That review runs on your `worker-review` dial's
+model, your `review` value unless you set it. At `batch: wave` one worker serves
+a whole wave batch
 ([`one-shot` § The wave batch](./.claude/skills/one-shot/SKILL.md#the-wave-batch)).
 Yours: after a change to its definition, ask for a probe from a later turn. Not
 yet ruled: the `Model:` line on a BLOCKED or FLAG report.
@@ -971,9 +979,16 @@ set per piece of work", S4b-R478 "Two dials (Recommended)", S4b-R483 "Both
 leaner (Recommended)", and the first commit carrying them, S4b-R493 "With both
 keys (Recommended)". A line without `batch` or `batch-review` reads as
 `function`, and the push-coverage reader's dial-key list lacking `batch`,
-`batch-review`, `worker` and `plan` stays safe while they come after `security`
+`batch-review`, `worker`, `worker-review` and `plan` stays safe while they come
+after `security`
 (`git grep -n 'DIAL_KEY =' -- scripts/lib/settings-line/find-settings-line.mjs`):
-S4b-R498 "Rule all as written (Recommended)". A rule amendment
+S4b-R498 "Rule all as written (Recommended)". `worker-review` prices step 9
+apart from the review dial. A Fable Phase 0 thus keeps a Fable review while Opus
+workers get Opus reviews, your other reviews unmoved. Its rulings: WRD-R1 "New
+dial (Recommended)", WRD-R2 "The review dial (Recommended)" for its default,
+WRD-R3 "Wave-batch step 9" for its reach, WRD-R4 "worker-review (Recommended)",
+and WRD-R5 "Step 9 on review (Recommended)" where the security trigger fired. A
+rule amendment
 [lands alone in its commit](./.claude/skills/commit/SKILL.md#messages-and-bodies),
 but rulings from one ask batch may share one where the plan you approved groups
 them, your approval being the ruling: S4b-R507 "Plan approval ruled it

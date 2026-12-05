@@ -59,18 +59,18 @@ creating a branch other than through the worktree command
   language, and protocol in [hooks/README.md](./hooks/README.md), architecture
   in [hooks/DOCS.md](./hooks/DOCS.md).
 - **`agents/`** — the registered adversarial `reviewer`, invoked by name, with
-  the `review` dial's model as its `model` parameter, for every review an agent
-  spawns, per the
-  [`adversarial-review` skill](./skills/adversarial-review/SKILL.md); the
-  harness-probe (measures the live subagent harness at harness/model upgrades);
-  and the tdd-worker (the orchestrated fan-out's worker contract). An agent file
-  created, renamed or edited mid-session reached spawns only from a later turn,
-  measured on Claude Code 2.1.289: spawns in the turn that made the change got
-  "not found" or the old text, even four minutes on, and an old name stayed
-  listed; spawns after the next turn began got the new one. So spawn a new agent
-  once the harness lists it, probe an edited one — an edit is not listed — from
-  a later turn before relying on it, and restart the session where neither
-  works.
+  its dial's model as its `model` parameter (`worker-review` at step 9, `review`
+  elsewhere), for every review an agent spawns, per the
+  [`adversarial-review` skill](./skills/adversarial-review/SKILL.md). Beside it
+  sit the harness-probe (measures the live subagent harness at harness/model
+  upgrades) and the tdd-worker (the orchestrated fan-out's worker contract). An
+  agent file created, renamed or edited mid-session reached spawns only from a
+  later turn, measured on Claude Code 2.1.289: spawns in the turn that made the
+  change got "not found" or the old text, even four minutes on, and an old name
+  stayed listed; spawns after the next turn began got the new one. So spawn a
+  new agent once the harness lists it, probe an edited one — an edit is not
+  listed — from a later turn before relying on it, and restart the session where
+  neither works.
 - **`skills/`** — repo skills, loadable from this repo root.
 
 `settings.local.json` is personal, per-machine state (session-accumulated

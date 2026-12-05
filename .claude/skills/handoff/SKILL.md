@@ -164,8 +164,9 @@ The message MUST contain all four of:
    [`fanout` skill § 4](../fanout/SKILL.md#4-validate-the-decomposition-context-free-mandatory)'s
    context-free check and any checker a brief adds before a review run on the
    `plan` dial's model, which at its default is the session's as well
-   (`DEV.md § Sub-model dispatch`). A cheaper session tier is yours to
-   recommend; a silent one is not.
+   (`DEV.md § Sub-model dispatch`). Of the workers' reviews, step 9's run on the
+   `worker-review` dial's model, which follows `review` unless the human sets
+   it. A cheaper session tier is yours to recommend; a silent one is not.
 2. **The validated launch prompt, printed verbatim in a fenced markdown block in
    the chat**, ready to copy-paste as the new session's first message. Print the
    POST-validation version — the one the context-free agent's must-fix findings

@@ -878,8 +878,9 @@ in flight, reviewers read the working copy, not the baseline.
 
 Each review runs at a node of
 [the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)
-— on the registered `reviewer`, on the `review` dial's model — with the
-checklist the node names and that checklist's inputs
+— on the registered `reviewer`, on the `review` dial's model, step 9's on the
+`worker-review` dial's — with the checklist the node names and that checklist's
+inputs
 ([`.claude/agents/reviewer.md` § Per review](./.claude/agents/reviewer.md#per-review)).
 Every session ends with the security review at the `security` dial's level and
 then
@@ -912,7 +913,9 @@ Quick reference:
   alias — as the `model` parameter of every review spawn; the default's one
   exception (the full review a downgrade fires), the reasoning and the `worker`
   and `plan` dials' spawns are in
-  [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch).
+  [DEV.md § Sub-model dispatch](./DEV.md#sub-model-dispatch). Step 9's spawn
+  gets the `worker-review` dial's model, the `review` value unless the human
+  sets another, but for the two cases that section leaves on `review`.
 - Reviews are mandatory. Only the human can skip; the implementing agent never
   skips on its own. **Skip-resistance rule**: when you catch yourself reasoning
   about why this particular case doesn't need a review, that reasoning is the

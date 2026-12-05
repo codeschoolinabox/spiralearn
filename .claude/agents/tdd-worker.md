@@ -62,9 +62,9 @@ DOCS path where no DOCS is owed (`phase-0` § 0.3).
 with the `conventions` and `commit` skills — before you start, load any of the
 three your context lacks. You spawn no reviewer: step 9 reports, and the
 orchestrator spawns each reviewer. Which model reviews run on and which security
-passes run are the `review` and `security` dials' business, and the dials are
-the human's — your brief's settings line carries them; this file never states
-one.
+passes run are the `review`, `worker-review` and `security` dials' business, and
+the dials are the human's — your brief's settings line carries them; this file
+never states one.
 
 **Commit form** (the worktree is shared — the shared tree's with peer sessions,
 a session's own worktree with its other workers): the preloaded

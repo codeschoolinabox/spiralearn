@@ -185,8 +185,10 @@ every bullet read per function
   commit, the security item: the checklist of each threat model whose paths the
   function touches, read at the dial's level
   ([the skill's § Security review](./SKILL.md#security-review)), and the pass's
-  line beside this checklist's. The implementation audit's security bullet is
-  read at `off` too.
+  line beside this checklist's. This reviewer then runs on the `review` dial's
+  model, not `worker-review`'s
+  ([the skill's § A pass per commit](./SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
+  The implementation audit's security bullet is read at `off` too.
 
 ## 5. Handoff
 

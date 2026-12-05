@@ -716,7 +716,7 @@ recorded on every commit
 ([the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line)):
 
 ```text
-work: software · twin-doc: none · ddd: on · tests: full · review: <the session's alias> · security: off · batch: function · batch-review: function · worker: sonnet · plan: <the session's alias> · prospective
+work: software · twin-doc: none · ddd: on · tests: full · review: <the session's alias> · security: off · batch: function · batch-review: function · worker: sonnet · worker-review: <the session's alias> · plan: <the session's alias> · prospective
 ```
 
 Unnamed paths are software work. Nothing about that default is a lapse — it is a
@@ -781,8 +781,8 @@ whole reason they are two kinds:**
 ### The dials
 
 The dials name **how heavily work is designed, tested and reviewed** — `ddd`,
-`tests`, `review`, `security`, `batch`, `batch-review`, `worker`, `plan`, their
-values and defaults in
+`tests`, `review`, `security`, `batch`, `batch-review`, `worker`,
+`worker-review`, `plan`, their values and defaults in
 [the `commit` skill § The settings line](./.claude/skills/commit/SKILL.md#the-settings-line).
 They are a separate question from `twin-doc` and from the kind of work. No dial
 removes a review node: each review fires at its node or as the full review
@@ -1436,7 +1436,9 @@ review's inputs are in
 not pasted contents: the reviewer has Read and Bash — `git grep` covers search —
 and pulls its own inputs
 ([AGENTS.md § Adversarial Review Protocol](./AGENTS.md#adversarial-review-protocol)).
-The protocol — how to run a review
+Step 9's review is spawned with the `worker-review` dial's model
+([§ Sub-model dispatch](#sub-model-dispatch)). The protocol — how to run a
+review
 ([§ How to Run an Adversarial Review](./.claude/skills/adversarial-review/SKILL.md#how-to-run-an-adversarial-review)),
 the
 [agent prompt structure](./.claude/skills/adversarial-review/SKILL.md#agent-prompt-structure),
@@ -1473,6 +1475,11 @@ a downgrade fires excepted (below) — so a review's model follows the session's
 only through the dial's default, and naming a cheaper session names cheaper
 reviews too
 ([the `handoff` skill § 4](./.claude/skills/handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off)).
+Step 9's review gets the `worker-review` dial's model instead, the human's dial.
+Unset, it is the `review` value, so at its default it follows `review`. A small
+path-B change's merged review and step 9 where the security trigger fired stay
+on `review`
+([the `adversarial-review` skill § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)).
 The `fanout` skill § 4 launch check
 ([the `fanout` skill § 4](./.claude/skills/fanout/SKILL.md#4-validate-the-decomposition-context-free-mandatory)),
 or a checker a brief adds before a review, and the Plan-agent pass get the
@@ -1489,15 +1496,20 @@ worker shows up as rerolls and BLOCKED reports, a cost; what no review at step 9
 reads is a point the worker declines, which the full review reads from the
 ledger. A spawner passes a worker no `model` but the dial's
 ([the `one-shot` skill § Who runs it](./.claude/skills/one-shot/SKILL.md#who-runs-it)).
-The session's own model — the orchestrator's, and the Phase 0 it writes — is the
-one the human launches it on; an Opus Phase 0 under a Fable orchestrator is the
-human's `/model` switch at the Phase-0 gate, the rule below for a mid-session
-switch applying.
+That checklist 4 review runs on the `worker-review` dial's model, the `review`
+value unless the human sets it. The session's own model — the orchestrator's,
+and the Phase 0 it writes — is the one the human launches it on; an Opus Phase 0
+under a Fable orchestrator is the human's `/model` switch at the Phase-0 gate,
+the rule below for a mid-session switch applying.
 
 Reasoning: a review should track or exceed the authoring model's tier — a
 reviewer below the author's tier is the most likely to rubber-stamp the author's
 subtle drift — and at its default the dial keeps reviews at the session's tier.
 Tier choices are a directional cost/quality trade, not a measured optimization.
+A `worker-review` value below the `worker` dial's reviews each function below
+its author's tier, the human's call; what still reads that code at the `review`
+tier is the full review's checklist 8 over the session's commits, not a second
+checklist 4.
 
 **At the dial's default, that tracking is narrower than it reads.** Inside one
 session it is automatic — the spawning session _is_ the authoring session.
@@ -1530,24 +1542,26 @@ runs on it — while obliging none of a handoff's other artifacts. You cannot
 detect the switch yourself: the environment block goes stale at exactly this
 event, so you learn it when the human says so, or when an unpinned subagent
 reports a tier you did not expect. The governance that binds you does not change
-with the tier: `AGENTS.md` binds every agent. A `review` value the human set
-keeps its model across the switch; at the dial's default the reviews move with
-the session's own work and its validators, from when you learn of the switch —
-so an upgrade needs none of this. At the dial's default the full review a
-downgrade fires runs on the pre-switch alias, the human's rule, so the at-tier
-full review above holds across the switch; where it runs lower — the human names
-a tier for it, as under a usage cap — the limit stands, it reads the work from
-below, and the agent says so to the human, in the plan file and in the handoff
-where one follows; where the spawn on the pre-switch alias fails and the human
-has named no tier, the agent asks the human and never passes a lower alias
-itself. The human's half — reaching a clean boundary before switching — is
+with the tier: `AGENTS.md` binds every agent. A `worker-review` value the human
+set keeps its model across the switch; at its default it follows `review`. A
+`review` value the human set keeps its model across the switch; at the dial's
+default the reviews move with the session's own work and its validators, from
+when you learn of the switch — so an upgrade needs none of this. At the dial's
+default the full review a downgrade fires runs on the pre-switch alias, the
+human's rule, so the at-tier full review above holds across the switch; where it
+runs lower — the human names a tier for it, as under a usage cap — the limit
+stands, it reads the work from below, and the agent says so to the human, in the
+plan file and in the handoff where one follows; where the spawn on the
+pre-switch alias fails and the human has named no tier, the agent asks the human
+and never passes a lower alias itself. The human's half — reaching a clean
+boundary before switching — is
 [HUMANS.md § Model selection rules](./HUMANS.md#model-selection-rules).
 
 **A downgrade recommendation is permitted; a silent one is not.** Proposing a
-cheaper session model proposes cheaper reviews — at the dial's default every
-one, its handoff and full reviews included, but for the full review a
-mid-session switch fires (above) — say so in the same breath. No gate is
-removed, so this is not the agent-side lightening
+cheaper session model proposes cheaper reviews — at the `review` and
+`worker-review` dials' defaults every one, its handoff and full reviews
+included, but for the full review a mid-session switch fires (above) — say so in
+the same breath. No gate is removed, so this is not the agent-side lightening
 [AGENTS.md § Execution mechanics](./AGENTS.md#execution-mechanics) forbids; what
 drops is the tier the gates run at, and nobody consents to a cost that was never
 named. Every reviewer opens its report with the tier it ran as, so the drop is

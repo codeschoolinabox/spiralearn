@@ -35,7 +35,9 @@ and an attempt digest — empty at first, one line per earlier attempt;
 [§ 6](../fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave) give the
 full list. The worker runs on the `worker` dial's model — by default Sonnet, its
 definition's `model: sonnet` pin — while step 9's `reviewer` runs on the
-`review` dial's model — the human's rule. Each function ends in one commit; the
+`worker-review` dial's model, the human's rule. Unset, that dial is the `review`
+value. A small path-B change's merged review, and step 9 where the security
+trigger fired, run on `review`. Each function ends in one commit; the
 orchestrator's own commits come after the last DONE
 ([§ After the last DONE](#after-the-last-done)).
 
@@ -56,7 +58,8 @@ module's files or a nested module is a FLAG.
 A dial the brief's settings line does not carry is at its default —
 `tests: full`, `security: off`; `review` the brief always carries, since a
 worker cannot know the orchestrator's model, and a brief without it is BLOCKED;
-any other value is the human's to set.
+any other value is the human's to set. A brief without `worker-review` reads it
+as the `review` value.
 
 1. **Un-skip** the function's test files — by hand until a codemod for it is in
    `package.json`. A `<name>.browser.test.ts` stays skipped: the orchestrator
@@ -111,16 +114,18 @@ any other value is the human's to set.
    stops — in a wave batch, as § The wave batch gives. The orchestrator spawns
    one fresh reviewer on checklist 4 — for a small path-B change, the merged
    review's checklists; at `batch-review: wave`, one for the wave batch's
-   functions awaiting review when it spawns — a review node, on the `review`
-   dial's model
-   ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes));
-   at `diff` or `trace` it first runs the trigger over the brief's own paths as
+   functions awaiting review when it spawns — a review node, on the model given
+   below
+   ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).
+   At `diff` or `trace` it first runs the trigger over the brief's own paths as
    staged,
-   `npm run check:security-trigger -- -- <each brief path that is staged, quoted>`,
-   and where it fires, that reviewer also reads the security item at the dial's
+   `npm run check:security-trigger -- -- <each brief path that is staged, quoted>`.
+   Where it fires, that reviewer also reads the security item at the dial's
    level and gives the pass's line beside its own
    ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
-   Every re-verify goes back to that instance
+   That reviewer runs on the `worker-review` dial's model, but for the merged
+   review and where the trigger fired, which run on the `review` dial's. Every
+   re-verify goes back to that instance
    ([§ Resolution Rules](../adversarial-review/SKILL.md#resolution-rules)) —
    unless the fix grows (that section says when it does); a REROLL's new attempt
    gets a fresh one. It resumes the worker with each verdict's line: the

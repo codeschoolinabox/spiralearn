@@ -249,7 +249,11 @@ orchestrator's duties are these:
   and, where it fires, the same reviewer also reads the security item and gives
   the pass's line
   ([`adversarial-review` § A pass per commit and a coverage check before a push](../adversarial-review/SKILL.md#a-pass-per-commit-and-a-coverage-check-before-a-push)).
-  Every re-verify goes back to that instance
+  Step 9's reviewer is spawned on the `worker-review` dial's model — the
+  `review` value unless the human sets it — but where the trigger fired, on the
+  `review` dial's
+  ([`one-shot` § Who runs it](../one-shot/SKILL.md#who-runs-it)). Every
+  re-verify goes back to that instance
   ([`adversarial-review` § Resolution Rules](../adversarial-review/SKILL.md#resolution-rules))
   — unless the fix grows, as that section defines it, and a PAUSE goes to the
   human (§ 5).

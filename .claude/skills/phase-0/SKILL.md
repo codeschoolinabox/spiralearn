@@ -394,8 +394,8 @@ recommended answer where the list below gives one, so the human only has to say
 what they mean:
 
 - the dials the human has not set for this work — `ddd`, `tests`, `review`,
-  `security`, `batch`, `batch-review`, `worker`, `plan` — each recommended at
-  its default
+  `security`, `batch`, `batch-review`, `worker`, `worker-review`, `plan` — each
+  recommended at its default
   ([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)
   gives each), never a leaner setting;
 - the twin ask

@@ -2,12 +2,13 @@
 name: adversarial-review
 description:
   The adversarial review protocol — the review nodes, the full review and one
-  checklist per kind of artifact (checklists.md), run at the review dial, with
-  the five sets of focus areas the checklists build on and the author's
-  pre-review sweep — and the levelled security review (off, the default · diff ·
-  trace) with its three threat models, a targeted per-commit security pass, run
-  where the human sets the security dial, and a coverage check before a push.
-  Loading it runs no review — spawn the registered reviewer by name.
+  checklist per kind of artifact (checklists.md), run at the review dial (step
+  9's at the worker-review dial), with the five sets of focus areas the
+  checklists build on and the author's pre-review sweep — and the levelled
+  security review (off, the default · diff · trace) with its three threat
+  models, a targeted per-commit security pass, run where the human sets the
+  security dial, and a coverage check before a push. Loading it runs no review —
+  spawn the registered reviewer by name.
 ---
 
 # adversarial-review
@@ -67,14 +68,15 @@ before proceeding.
 Tool-specific examples:
 
 - **Claude Code**: invoke the registered `reviewer` by name, with the `review`
-  dial's model as its `model` parameter ([§ Review nodes](#review-nodes)) — it
-  carries the role, constraints, and output format below — for every review
-  node, the full review and every security review. Where the registered agent is
-  unavailable, retry from a later turn first (an agent file edited in this turn
-  reaches spawns only from the next); only then fall back to a general-purpose
-  subagent with `.claude/agents/reviewer.md` pasted in whole, the review line
-  naming the fallback — never for a security review, a pass or a review that
-  reads a pass, which wait for a later turn and then go to the human.
+  dial's model — step 9's, the `worker-review` dial's — as its `model` parameter
+  ([§ Review nodes](#review-nodes)) — it carries the role, constraints, and
+  output format below — for every review node, the full review and every
+  security review. Where the registered agent is unavailable, retry from a later
+  turn first (an agent file edited in this turn reaches spawns only from the
+  next); only then fall back to a general-purpose subagent with
+  `.claude/agents/reviewer.md` pasted in whole, the review line naming the
+  fallback — never for a security review, a pass or a review that reads a pass,
+  which wait for a later turn and then go to the human.
 
 ### Agent Prompt Structure
 
@@ -561,8 +563,8 @@ here: its `sonarjs` rules overlap some checklist items below, and the items
 stay.
 
 It is run by a fresh registered `reviewer`, spawned with the `review` dial's
-model as every review is ([§ Review nodes](#review-nodes)); name the review in
-the prompt: "security review (diff)" or "security review (trace)".
+model as every review but step 9's is ([§ Review nodes](#review-nodes)); name
+the review in the prompt: "security review (diff)" or "security review (trace)".
 
 #### A pass per commit and a coverage check before a push
 
@@ -604,9 +606,12 @@ checklist 4 — also reads the checklist of each threat model whose paths the
 commit touches, at the dial's level, and the plan's ledger carries the pass's
 line, `security <level> (staged), fresh: <verdict> <n>%`, beside the node's own,
 naming the commit. Only a commit with no review node of its own gets a fresh
-reviewer for the pass alone. At `off`, the default, no pass runs and none is
-owed, and a firing trigger spawns nothing. Each list above gains an entry the
-first time such a file appears, not in advance; the entries already listed stay.
+reviewer for the pass alone. Where the trigger fired on a function's commit, the
+step-9 reviewer that reads its pass — the function's own, or a wave batch's
+holding it — runs on the `review` dial's model, not `worker-review`'s, the
+human's rule. At `off`, the default, no pass runs and none is owed, and a firing
+trigger spawns nothing. Each list above gains an entry the first time such a
+file appears, not in advance; the entries already listed stay.
 
 A commit that touches a governance document — the skills and agent definitions
 under `.claude/`, `.claude/README.md`, `CLAUDE.md`, `AGENTS*.md`, `DEV.md` and
@@ -860,12 +865,13 @@ names
 — and then, before the commit that carries the fix, the re-verify by the
 reviewer instance that raised the finding — a security finding's always, another
 review's where [§ Resolution Rules](#resolution-rules) owes it
-([§ Resolution Rules](#resolution-rules)). A human gate its path owes after such
-a commit, as for a changed contract, still follows it, and the full review then
-reads these fix commits with the rest of the session's SHA list. The security
-review's final verdict is recorded as a line — `security trace: PROCEED 93%` —
-in the session plan's ledger, its rounds beside it; a session's review line also
-names the SHAs it covered
+([§ Resolution Rules](#resolution-rules)). At step 9 that model is the
+`worker-review` dial's, as [§ Review nodes](#review-nodes) gives. A human gate
+its path owes after such a commit, as for a changed contract, still follows it,
+and the full review then reads these fix commits with the rest of the session's
+SHA list. The security review's final verdict is recorded as a line —
+`security trace: PROCEED 93%` — in the session plan's ledger, its rounds beside
+it; a session's review line also names the SHAs it covered
 ([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)).
 
 ## Review nodes
@@ -941,24 +947,32 @@ excepted, which runs on the pre-switch alias
 ([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch)) — unless the
 human sets another for the work, the human's rule — its prompt naming one
 checklist from [checklists.md](./checklists.md). The settings line's `review`
-value records the model. Where the human names batching, one fresh reviewer
-reads several small config or docs commits
-([checklist 6](./checklists.md#6-docs-and-governance)) — the docs-commit batch,
-apart from the `batch-review` dial's wave batch below. A model other than the
-session's — but for that downgrade's full review — or a docs-commit batch
-applies only to the work the human names — by commit, kind or path — in the
-human's own message, or quoted with its ruling id in a launch prompt or a brief,
-never drafted by the agent; the agent never sorts commits by its own sense of
-size ([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch)) — but
-for a small path-B change's mechanical count, below. Where a node wrote several
-kinds of artifact — a Phase-0, delta or lite node — one fresh reviewer runs
-together the checklists, of 1 to 3, of every kind it wrote or touched. It is the
-reader across the artifacts. A large context is split by function group, one
-reviewer per group, never by checklist, each line naming its group; the whole
-read below follows them. Elsewhere one run for the node, but for the file-group
-split of a large move of a governance document above. In a fan-out the
-orchestrator spawns it, never the worker. At `batch-review: wave` — the human's
-dial
+value records the model. Step 9's node runs on the `worker-review` dial's model
+instead, each round of it and a wave batch's one reviewer included — the human's
+rule
+([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)).
+Unset, that dial is the `review` value. Two cases stay on `review`: a small
+path-B change's merged review, below, and step 9 where the per-commit security
+trigger fired on the function's commit, since that reviewer reads the pass
+([§ A pass per commit and a coverage check before a push](#a-pass-per-commit-and-a-coverage-check-before-a-push)).
+Where the human names batching, one fresh reviewer reads several small config or
+docs commits ([checklist 6](./checklists.md#6-docs-and-governance)) — the
+docs-commit batch, apart from the `batch-review` dial's wave batch below. A
+model other than the session's — but for that downgrade's full review — or a
+docs-commit batch applies only to the work the human names — by commit, kind or
+path — in the human's own message, or quoted with its ruling id in a launch
+prompt or a brief, never drafted by the agent; the agent never sorts commits by
+its own sense of size
+([DEV.md § Sub-model dispatch](../../../DEV.md#sub-model-dispatch)) — but for a
+small path-B change's mechanical count, below. A `worker-review` value names
+step 9 by kind. Where a node wrote several kinds of artifact — a Phase-0, delta
+or lite node — one fresh reviewer runs together the checklists, of 1 to 3, of
+every kind it wrote or touched. It is the reader across the artifacts. A large
+context is split by function group, one reviewer per group, never by checklist,
+each line naming its group; the whole read below follows them. Elsewhere one run
+for the node, but for the file-group split of a large move of a governance
+document above. In a fan-out the orchestrator spawns it, never the worker. At
+`batch-review: wave` — the human's dial
 ([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line))
 — step 9's node runs once over the functions of a wave batch awaiting review
 when it spawns
@@ -983,17 +997,18 @@ as one. The count is lines added plus lines deleted in files that are neither
 tests nor docs. It sums `git show --numstat --format= <sha>` for each delta
 commit and `git diff --staged --numstat` for the implementation. The plan
 estimates it and its Plan-agent pass checks it. The delta commits land as they
-would, after their deterministic checks. Then one fresh reviewer runs, at the
-worker's step 9, every checklist those two nodes run, over the delta's SHAs and
-the implementation's staged paths. Where the change has more than one function,
-the orchestrator holds each worker at its step 9 until the last reports
-`BLOCKED — REVIEW`. Then one fresh reviewer runs the merged review over all of
-them, one block per function as at `batch-review: wave`. It gives one verdict
-per function, and the delta's points go on the first function's line. Where path
-B's step-6 human gate fires, nothing is merged: the delta keeps its own review
-before that gate, and step 9 reviews the implementation. The reviewer
-re-measures the count and writes it on its one line, which names every SHA it
-covered, the implementation's once step 10 commits it:
+would, after their deterministic checks. Then one fresh reviewer, on the
+`review` dial's model, runs, at the worker's step 9, every checklist those two
+nodes run, over the delta's SHAs and the implementation's staged paths. Where
+the change has more than one function, the orchestrator holds each worker at its
+step 9 until the last reports `BLOCKED — REVIEW`. Then one fresh reviewer runs
+the merged review over all of them, one block per function as at
+`batch-review: wave`. It gives one verdict per function, and the delta's points
+go on the first function's line. Where path B's step-6 human gate fires, nothing
+is merged: the delta keeps its own review before that gate, and step 9 reviews
+the implementation. The reviewer re-measures the count and writes it on its one
+line, which names every SHA it covered, the implementation's once step 10
+commits it:
 `checklist 1–4, fresh (merged, 37 source lines; <SHAs>): PROCEED 90%`. A count
 over 50 the orchestrator reports to the human as a FLAG, the worker's step 10
 waiting for the answer. A code point, and a missing test the worker can add red

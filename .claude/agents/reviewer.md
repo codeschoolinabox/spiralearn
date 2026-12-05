@@ -7,7 +7,8 @@ description:
   Phase 0 with the checklists its node adds, checklist 4 over a wave batch, a
   small path-B change's merged review, the full review, or the security review.
   Spawn it for every review an agent spawns, with the review dial's model as its
-  model parameter (per the adversarial-review skill's review nodes).
+  model parameter — step 9's, the worker-review dial's (per the
+  adversarial-review skill's review nodes).
 tools: Read, Bash
 ---
 
@@ -337,7 +338,8 @@ Take it from your environment context exactly as stated; if you cannot determine
 it, write `UNDETERMINED` — never guess. This review carries no model pin: it
 runs on the model its spawner passed, the `review` dial's — or, where none was
 passed, the spawning session's — so this line is how a model other than the
-dial's becomes visible to the human reading the verdict.
+dial's becomes visible to the human reading the verdict. At step 9 the dial is
+`worker-review`, but for a merged review or where the security trigger fired.
 
 **Output format:** Structured report with:
 

@@ -3,9 +3,9 @@ name: handoff
 description:
   Build a resumption point from measured state and validate it context-free
   before any session handoff — and, while working, context discipline (persist
-  at checkpoints, never wrap up early on your own estimate), when to hand off
-  and how a successor starts from one; read it at every wave or
-  increment-cluster close, and when starting from a handoff.
+  at checkpoints, suggest `/compact` at a clean boundary, never wrap up early on
+  your own estimate), when to hand off and how a successor starts from one; read
+  it at every wave or increment-cluster close, and when starting from a handoff.
 ---
 
 # handoff

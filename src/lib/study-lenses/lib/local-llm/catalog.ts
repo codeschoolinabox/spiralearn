@@ -10,6 +10,15 @@
  * `prebuiltAppConfig` (web-llm 0.2.84); the test fails on any drift. `license` is
  * PER-MODEL and never inferred from family — values are the recognizable name
  * (`Apache-2.0`, `MIT`, `Gemma`), not SPDX identifiers.
+ *
+ * The rows, exactly: Qwen2.5-Coder 0.5B (tiny) and 1.5B (small); SmolLM2-360M
+ * (tiny); Qwen3-4B (mid); Phi-4-mini (mid); gemma-2-2b (small); Qwen3.5 0.8B
+ * (tiny), 2B (small) and 4B (mid) — every one the `q4f16_1` MLC build, every
+ * Qwen3.5 row `Apache-2.0` and not code-specialized. No row is a model the
+ * VRAM budget can never admit (½ × the 8 GB memory cap = 4096 MB). `hls` is
+ * the list of human languages a model's card names, as BCP 47 tags, with the
+ * card's URL in `sources`; a card that names none — a count is not a name —
+ * leaves `hls` absent.
  */
 
 /* eslint-disable sonarjs/no-duplicate-string -- explicit catalog data: each

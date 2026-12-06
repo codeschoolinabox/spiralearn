@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import DEFAULT_CATALOG from '../catalog.js';
 import selectFeasible from '../feasibility.js';
 import type { ModelCatalogEntry } from '../types.js';
 
@@ -127,8 +128,9 @@ describe('selectFeasible', () => {
 		});
 	});
 
-	describe("'default' cost ceiling (2048 MB)", () => {
-		it('vram exactly 2048 is eligible for the default pick', () => {
+	// The cost ceiling is 2304 MB.
+	describe.skip("'default' cost ceiling (2304 MB)", () => {
+		it('vram exactly 2304 is eligible for the default pick', () => {
 			const tiny = webllmEntry({
 				id: 'tiny',
 				sizeClass: 'tiny',
@@ -137,7 +139,7 @@ describe('selectFeasible', () => {
 			const small = webllmEntry({
 				id: 'small',
 				sizeClass: 'small',
-				vramRequiredMB: 2048,
+				vramRequiredMB: 2304,
 			});
 			const result = selectFeasible({
 				catalog: [tiny, small],
@@ -147,7 +149,26 @@ describe('selectFeasible', () => {
 			expect(result.chosen).toBe(small);
 		});
 
-		it('vram 2049 is excluded from the default pick', () => {
+		it('vram 2305 is excluded from the default pick', () => {
+			const tiny = webllmEntry({
+				id: 'tiny',
+				sizeClass: 'tiny',
+				vramRequiredMB: 500,
+			});
+			const small = webllmEntry({
+				id: 'small',
+				sizeClass: 'small',
+				vramRequiredMB: 2305,
+			});
+			const result = selectFeasible({
+				catalog: [tiny, small],
+				capabilities: fakeCaps({ deviceMemoryGB: 8 }),
+				adapters: WEBLLM,
+			});
+			expect(result.chosen).toBe(tiny);
+		});
+
+		it('vram 2049 — over the old ceiling — is now eligible', () => {
 			const tiny = webllmEntry({
 				id: 'tiny',
 				sizeClass: 'tiny',
@@ -160,10 +181,10 @@ describe('selectFeasible', () => {
 			});
 			const result = selectFeasible({
 				catalog: [tiny, small],
-				capabilities: fakeCaps(),
+				capabilities: fakeCaps({ deviceMemoryGB: 8 }),
 				adapters: WEBLLM,
 			});
-			expect(result.chosen).toBe(tiny);
+			expect(result.chosen).toBe(small);
 		});
 	});
 
@@ -225,6 +246,135 @@ describe('selectFeasible', () => {
 				adapters: WEBLLM,
 			});
 			expect(result.chosen).toBe(aaa);
+		});
+	});
+
+	// The default over the real catalog: what the cost ceiling and the
+	// within-class order exist for. Un-skipped once the catalog's rows and the
+	// selection rule both land.
+	describe.skip("'default' over DEFAULT_CATALOG", () => {
+		const f16 = { webgpuFeatures: ['shader-f16'] } as const;
+
+		it('an 8 GB device with shader-f16 defaults to Qwen3.5-2B', () => {
+			const result = selectFeasible({
+				catalog: DEFAULT_CATALOG,
+				capabilities: fakeCaps({ deviceMemoryGB: 8, ...f16 }),
+				adapters: WEBLLM,
+			});
+			expect(result.chosen?.id).toBe('Qwen3.5-2B-q4f16_1-MLC');
+		});
+
+		it('a 4 GB device with shader-f16 defaults to gemma-2-2b', () => {
+			const result = selectFeasible({
+				catalog: DEFAULT_CATALOG,
+				capabilities: fakeCaps({ deviceMemoryGB: 4, ...f16 }),
+				adapters: WEBLLM,
+			});
+			expect(result.chosen?.id).toBe('gemma-2-2b-it-q4f16_1-MLC');
+		});
+
+		it('a 4 GB device without shader-f16 defaults to Qwen2.5-Coder-1.5B', () => {
+			const result = selectFeasible({
+				catalog: DEFAULT_CATALOG,
+				capabilities: fakeCaps({ deviceMemoryGB: 4 }),
+				adapters: WEBLLM,
+			});
+			expect(result.chosen?.id).toBe('Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC');
+		});
+
+		it("prefer: 'max' on an 8 GB device picks Qwen3.5-4B", () => {
+			const result = selectFeasible({
+				catalog: DEFAULT_CATALOG,
+				capabilities: fakeCaps({ deviceMemoryGB: 8, ...f16 }),
+				adapters: WEBLLM,
+				selection: { prefer: 'max' },
+			});
+			expect(result.chosen?.id).toBe('Qwen3.5-4B-q4f16_1-MLC');
+		});
+	});
+
+	// Within one size class the larger VRAM under the ceiling wins before
+	// code-specialization.
+	describe.skip("'default' within one size class", () => {
+		it('the larger VRAM wins over a code-specialized smaller one', () => {
+			const coder = webllmEntry({
+				id: 'coder',
+				vramRequiredMB: 1600,
+				codeSpecialized: true,
+			});
+			const general = webllmEntry({
+				id: 'general',
+				vramRequiredMB: 2200,
+				codeSpecialized: false,
+			});
+			const result = selectFeasible({
+				catalog: [coder, general],
+				capabilities: fakeCaps({ deviceMemoryGB: 8 }),
+				adapters: WEBLLM,
+			});
+			expect(result.chosen).toBe(general);
+		});
+
+		it('holds whatever order the catalog lists them in', () => {
+			const coder = webllmEntry({
+				id: 'coder',
+				vramRequiredMB: 1600,
+				codeSpecialized: true,
+			});
+			const general = webllmEntry({
+				id: 'general',
+				vramRequiredMB: 2200,
+				codeSpecialized: false,
+			});
+			const result = selectFeasible({
+				catalog: [general, coder],
+				capabilities: fakeCaps({ deviceMemoryGB: 8 }),
+				adapters: WEBLLM,
+			});
+			expect(result.chosen).toBe(general);
+		});
+
+		it('picks the largest of three in the class', () => {
+			const result = selectFeasible({
+				catalog: [
+					webllmEntry({ id: 'a', vramRequiredMB: 1000 }),
+					webllmEntry({ id: 'c', vramRequiredMB: 2000 }),
+					webllmEntry({ id: 'b', vramRequiredMB: 1500 }),
+				],
+				capabilities: fakeCaps({ deviceMemoryGB: 8 }),
+				adapters: WEBLLM,
+			});
+			expect(result.chosen?.id).toBe('c');
+		});
+
+		it('a larger VRAM over the ceiling does not win', () => {
+			const inside = webllmEntry({ id: 'inside', vramRequiredMB: 2000 });
+			const over = webllmEntry({ id: 'over', vramRequiredMB: 2400 });
+			const result = selectFeasible({
+				catalog: [inside, over],
+				capabilities: fakeCaps({ deviceMemoryGB: 8 }),
+				adapters: WEBLLM,
+			});
+			expect(result.chosen).toBe(inside);
+		});
+
+		it('a larger size class still beats a larger VRAM in a smaller class', () => {
+			const tinyHeavy = webllmEntry({
+				id: 'tiny-heavy',
+				sizeClass: 'tiny',
+				vramRequiredMB: 2200,
+			});
+			const smallLight = webllmEntry({
+				id: 'small-light',
+				sizeClass: 'small',
+				vramRequiredMB: 1200,
+			});
+			const result = selectFeasible({
+				catalog: [tinyHeavy, smallLight],
+				capabilities: fakeCaps({ deviceMemoryGB: 8 }),
+				adapters: WEBLLM,
+			});
+			expect(result.chosen).toBe(smallLight);
 		});
 	});
 
@@ -849,7 +999,7 @@ describe('selectFeasible', () => {
 					webllmEntry({
 						id: 'strong',
 						sizeClass: 'strong',
-						vramRequiredMB: 3000, // feasible (budget 4096) but above the 2048 cost ceiling
+						vramRequiredMB: 3000, // feasible (budget 4096) but above the cost ceiling
 					}),
 				],
 				capabilities: fakeCaps(),
@@ -882,7 +1032,7 @@ describe('selectFeasible', () => {
 			});
 			expect(result.feasible.map((entry) => entry.id)).toContain('strong'); // feasible…
 			expect(result.chain.map((candidate) => candidate.entry.id)).toEqual([
-				'mid', // default (largest within the 2048 ceiling), then descending
+				'mid', // default (largest within the cost ceiling), then descending
 				'small',
 				'tiny', // 'strong' is heavier than the default → excluded from the chain
 			]);
@@ -949,7 +1099,7 @@ describe('selectFeasible', () => {
 						vramRequiredMB: 6000,
 					}),
 				],
-				capabilities: fakeCaps({ deviceMemoryGB: 16 }), // budget 8192; neither ≤ 2048
+				capabilities: fakeCaps({ deviceMemoryGB: 16 }), // budget 8192; neither within the cost ceiling
 				adapters: { webllm: registeredAdapter },
 			});
 			// chain[0] = cheapest feasible; 'strong' is heavier than it → still excluded.

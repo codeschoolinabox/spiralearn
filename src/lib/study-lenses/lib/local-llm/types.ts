@@ -1,12 +1,12 @@
 /**
  * @file The public contract of the device-local language-model runtime.
  *
- * This module OWNS this contract and imports nothing: a consumer (aithor in
- * `embody/`, a future agent-lens in `lenses/`) imports these types and re-maps
+ * This module OWNS this contract and imports nothing: a consumer (a program
+ * generator, an agent-lens) imports these types and re-maps
  * them into its own vocabulary — the dependency arrow points DOWN into this
  * `lib/` module, never up, exactly as the sandbox engine's `EngineHandle` is
  * re-mapped by embody. A {@link LoadFailure} here is what a consumer's own
- * refusal (e.g. aithor's `no-model-available`) re-maps; never the reverse.
+ * refusal (e.g. a generator's `no-model-available`) re-maps; never the reverse.
  *
  * The runtime is CODE-ORIENTED but JeJ-agnostic: it knows models, devices, and
  * inference backends, and the shape of a coding model's reply (a fenced block,
@@ -20,7 +20,7 @@
  * {@link AdapterMap} at construction ({@link MakeLocalLlm}); there is no global.
  *
  * Domain failure is a value on both verbs; rejections are reserved for
- * infrastructure faults (human ruling 2026-08-26): `load` returns a
+ * infrastructure faults: `load` returns a
  * {@link LoadFailure} — `unknown-model` included — and `generate` returns a
  * {@link GenerationFailure} — `aborted` included; a rejected
  * {@link CapabilityProbe} still rejects. The loaded model a consumer receives
@@ -56,8 +56,8 @@ type GenerationResult = {
 };
 
 /**
- * Why one generation produced nothing — the generation-failure vocabulary
- * (human ruling 2026-08-26). Small on purpose: one call, one outcome — no
+ * Why one generation produced nothing — the generation-failure vocabulary.
+ * Small on purpose: one call, one outcome — no
  * attempts ledger, no retry (a repair loop is the consumer's).
  *
  * @remarks
@@ -100,7 +100,7 @@ type GenerationSuccess = {
 
 /**
  * What one `generate` call resolves to — always a value; `ok` is the
- * discriminant, true exactly on the result (human ruling 2026-08-26). NOT the
+ * discriminant, true exactly on the result. NOT the
  * region's `*Outcome` string unions (the engine's `SettlementOutcome`, the
  * evaluators' `EvaluationOutcome`), which name how a run ended — here the
  * outcome is the whole returned value.
@@ -122,9 +122,9 @@ type GenerateOptions = {
  *
  * SHARED: every caller that resolves the same catalog id on one constructed
  * runtime receives the same instance, so ONE GENERATION AT A TIME per loaded
- * model (human ruling 2026-08-26) binds across all holders; until the deferred
+ * model binds across all holders; until the deferred
  * queue exists, serializing is the consumer side's. `generate` answers once —
- * no outward stream (human ruling 2026-08-26). An abort at any timing leaves
+ * no outward stream. An abort at any timing leaves
  * the model usable. This surface is the module's own wrapper over the
  * adapter's {@link AdapterModel}: pre-aborted calls settle without engaging
  * the adapter, and escaped faults are classified into
@@ -219,12 +219,26 @@ type RuntimeLoad =
 	  };
 
 /**
+ * The id of a human language, a BCP 47 tag (`en`, `fr`, `pt-BR`): the same
+ * name and meaning as the snippet contract's `HumanLanguageId`, declared here
+ * as a local alias of `string` so this file keeps importing nothing.
+ */
+type HumanLanguageId = string;
+
+/**
  * One candidate model. The `id` is the open-string name a caller passes (the
  * catalog is data, a growing array — never an enum). `license` is PER-MODEL: a
  * family is not uniformly licensed (e.g. one Coder size is non-Apache, only one
  * Gemma generation is Apache), so it is mandatory and never inferred from
  * `family`. Each `runtimes` member binds the runtime-specific
  * {@link RuntimeLoad} to its weights URL.
+ *
+ * @remarks
+ * `hls` — the human languages the model's card names as supported, as BCP 47
+ * tags; a claim the card makes, never a measurement. Absent where the card
+ * names none (a card that gives only a count names none). An entry with `hls`
+ * carries the card's URL in `sources`. Read by callers through
+ * `feasibleModels()`; selection never consults it.
  */
 type ModelCatalogEntry = {
 	readonly id: string;
@@ -233,6 +247,7 @@ type ModelCatalogEntry = {
 	readonly sizeClass: SizeClass;
 	readonly license: string;
 	readonly codeSpecialized: boolean;
+	readonly hls?: readonly HumanLanguageId[];
 	readonly openWeights?: 'yes' | 'no' | 'partial';
 	readonly codeCapability?: string;
 	readonly runtimes: readonly {
@@ -356,8 +371,8 @@ type Selection = {
 
 /**
  * Why no model could be brought up — this module's own refusal vocabulary, which
- * consumers re-map (aithor collapses every cause to `no-model-available`, then
- * derives an actionable next step). `load` tries a CHAIN of feasible
+ * consumers re-map (a generator may collapse every cause to
+ * `no-model-available`, then derive an actionable next step). `load` tries a CHAIN of feasible
  * `(model, runtime)` candidates; a cause is either **pre-flight** (the chain never
  * ran) or **post-flight** (a candidate was attempted and failed) — see
  * {@link LoadFailure}. Causes are **delivery-agnostic**: a cause names a device or
@@ -373,8 +388,8 @@ type Selection = {
  *   consumer recommends a native runtime.
  * - `'unknown-model'` — **pre-flight** (selection-time, pure): the requested
  *   name is absent from the catalog. Its own cause, kept distinct so a typo
- *   never masquerades as a device limit — a returned refusal, no longer a
- *   throw (human ruling 2026-08-26). An EMPTY name is not unknown: it is the
+ *   never masquerades as a device limit — a returned refusal, not a throw.
+ *   An EMPTY name is not unknown: it is the
  *   pick-for-me request.
  * - `'all-candidates-exhausted'` — **post-flight** terminal: feasible candidates
  *   existed but every one failed bring-up with mixed/device causes. Only knowable
@@ -490,9 +505,8 @@ type LoadResult = LoadSuccess | LoadFailure;
  * `canRun` is the async probe; `load` is the async lifecycle with one caller
  * entry point (the which-model / which-runtime resolution is internal).
  *
- * Domain failure is a value on both verbs (human ruling 2026-08-26): an
- * unknown model name yields the pre-flight `unknown-model` {@link LoadFailure}
- * — no longer a throw — and a device or availability limit yields its own
+ * Domain failure is a value on both verbs: an unknown model name yields the
+ * pre-flight `unknown-model` {@link LoadFailure} — not a throw — and a device or availability limit yields its own
  * cause. A rejected {@link CapabilityProbe} still propagates as a rejection —
  * a broken probe is an infrastructure fault, not a refusal; `canRun` exposes
  * the probe directly and rejects on the same fault.
@@ -542,6 +556,7 @@ export type {
 	RuntimeKind,
 	TjsDtype,
 	RuntimeLoad,
+	HumanLanguageId,
 	ModelCatalogEntry,
 	ModelCatalog,
 	LoadProgress,

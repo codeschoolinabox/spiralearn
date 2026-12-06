@@ -43,13 +43,14 @@ network or a GPU.
    largest that fits). The chain orders the feasible candidates **browser-first
    then descending-size** — the cost-aware default first, then smaller
    candidates, then a switch to CPU/WASM — so the ordering is a **pure,
-   upstream** product the loader consumes unre-ordered. An explicit named
-   preference is first checked for **catalog membership** — a **non-empty** name
-   absent from the catalog ⇒ the pre-flight `unknown-model` refusal value, its
-   own cause before any feasibility reasoning (human ruling 2026-08-26: a
-   returned refusal, no longer a throw); an empty name is the pick-for-me
-   request; present-but-infeasible ⇒ the nothing-feasible value, kept distinct
-   (a named model pins to its single artifact — no descent). This pure result is
+   upstream** product the loader consumes unre-ordered. Smaller is by size
+   class: within a rung the tail takes code-specialized models first. An
+   explicit named preference is first checked for **catalog membership**: a
+   **non-empty** name absent from the catalog ⇒ the pre-flight `unknown-model`
+   refusal value, its own cause before any feasibility reasoning, returned and
+   never thrown. An empty name is the pick-for-me request. A
+   present-but-infeasible name ⇒ the nothing-feasible value, kept distinct (a
+   named model pins to its single artifact — no descent). This pure result is
    **reportable on its own** — the feasible set or the chosen entry — answering
    question one without a bring-up. No I/O, no model.
 
@@ -138,24 +139,23 @@ only rejections left are infrastructure faults (the probe — see constraints).
   adapter's promise then does — resolution or rejection; classification runs
   only for faults with no fired signal.** The adapter resolves the decomposed
   reply or lets faults escape; its obligations are the README's.
-- **The generator never judges.** No validation, conformance, or gating runs
-  here; `raw` is byte-exact and `code` is a best-effort lossy parse. Any
-  cleaning of `raw` would be a defect.
-- **Domain failure is a value on both verbs; rejections are infrastructure's**
-  (human ruling 2026-08-26). Every load-failure cause is a returned value — two
-  **pre-flight** causes (`unknown-model`: a **non-empty** name absent from the
-  catalog, kept distinct from named-but-infeasible, which is the
-  nothing-feasible value; and `no-feasible-model` — the chain never ran) and the
-  set of **post-flight** causes (the chain was tried and exhausted). Every
-  generation-failure cause is a returned value (`aborted` included). What
-  remains thrown is internal invariant guards on unreachable-by-contract states
-  — never a domain outcome; what remains rejected is infrastructure (a broken
-  capability probe propagates).
-- **One generation at a time per loaded model** (human ruling 2026-08-26) — the
-  shared-instance bound; the wrapper does not queue (queue-with-identity is a
-  recorded obligation of the campaign that first needs it). **An abort at any
-  timing leaves the model usable** — a wrapper commitment precisely because no
-  backend is trusted to give it for free.
+- **The runtime never judges.** No validation, conformance, or gating runs here;
+  `raw` is byte-exact and `code` is a best-effort lossy parse. Any cleaning of
+  `raw` would be a defect.
+- **Domain failure is a value on both verbs; rejections are infrastructure's.**
+  Every load-failure cause is a returned value. There are two **pre-flight**
+  causes, where the chain never ran: `unknown-model`, a **non-empty** name
+  absent from the catalog, kept distinct from named-but-infeasible, which is the
+  nothing-feasible value; and `no-feasible-model`. The rest are **post-flight**
+  causes: the chain was tried and exhausted. Every generation-failure cause is a
+  returned value (`aborted` included). What remains thrown is internal invariant
+  guards on unreachable-by-contract states — never a domain outcome; what
+  remains rejected is infrastructure (a broken capability probe propagates).
+- **One generation at a time per loaded model** — the shared-instance bound; the
+  wrapper does not queue (queue-with-identity is owed by the change that first
+  brings a second concurrent consumer). **An abort at any timing leaves the
+  model usable** — a wrapper commitment precisely because no backend is trusted
+  to give it for free.
 - **The fallback chain is ordered in the pure phase, consumed in order by
   bring-up.** Phase 2 (pure) produces the ordered candidate chain; phase 3
   (impure) iterates it and never re-orders. The chain is therefore deterministic
@@ -227,14 +227,21 @@ only rejections left are infrastructure faults (the probe — see constraints).
   feature-mismatch is a new _resolution_ of the existing feasibility decision
   (an infeasible model), not a new data path — it refuses up front rather than
   failing mid-bring-up.
-- **Selection is cost-aware by construction.** The default pick weighs the
-  one-time download and never auto-selects the largest feasible model; the
-  resolved pick is always reported, so the heuristic is never a black box.
+- **Selection is cost-aware by construction** (planned). The default pick weighs
+  the one-time download and never auto-selects the largest feasible model. It
+  takes the largest rung under the cost ceiling, and within that rung the model
+  with the larger declared VRAM; code-specialization decides only between
+  equals. The resolved pick is always reported, so the heuristic is never a
+  black box. The human languages a catalog entry names are reported data only —
+  selection never reads them.
 - **The catalog is data.** The open set grows by editing data, never by changing
   a type; selection prefers browser runtimes, with desktop ones explicit opt-ins
   that break the no-install property.
-- **Sampling defaults live in the adapter, per model.** There is no per-call
-  sampling override across the seam.
+- **Sampling defaults live in the adapter, per model** (planned). There is no
+  per-call sampling override across the seam. Whether a model reasons before it
+  answers is such a default, set per family where a measurement showed the
+  backend's own default spending the token budget on reasoning (Qwen3.5, WebLLM
+  0.2.84); other families are unmeasured.
 - **Offline-capability is best-effort.** A fetched-once model runs offline from
   cache, but eviction can force a refetch that fails offline (the
   `cache-evicted` cause, distinct from `storage-quota`) — the cache is mitigated
@@ -242,9 +249,9 @@ only rejections left are infrastructure faults (the probe — see constraints).
 
 ## Out of scope
 
-- **Validation, conformance, gating, repair** — the consumer's (aithor's
-  admission, conformance, and repair loop). This module imports no validator and
-  reads no output.
+- **Validation, conformance, gating, repair** — the consumer's (its admission,
+  conformance, and repair loop). This module imports no validator and reads no
+  output.
 - **Selecting which generation-result part to use** — `code` vs `raw` is a
   use-case choice (curated vs. raw-drift), the consumer's, not the runtime's.
 - **Prompt construction** — the consumer hands in a finished prompt.
@@ -264,21 +271,20 @@ only rejections left are infrastructure faults (the probe — see constraints).
   is loaded, a failing generation settles its own typed failure value, it does
   not re-descend.
 - **Mid-generation device-loss RECOVERY** — `device-lost` is **named** as a
-  generation-failure cause (human ruling 2026-08-26 — naming, not recovering);
-  recovering is not in scope, and a load-time GPU drop still folds to
-  `all-candidates-exhausted` in the attempts ledger.
+  generation-failure cause (naming, not recovering); recovering is not in scope,
+  and a load-time GPU drop still folds to `all-candidates-exhausted` in the
+  attempts ledger.
 - **Chain cancellation** — `load` takes no `AbortSignal`; cancelling the
   multi-candidate descent (and its weight fetch — the backend offers no lever)
   stays unmodeled — a real future need the load chain creates. Cancellation is a
-  **generation-time** affordance only: `generate`'s per-call signal (human
-  ruling 2026-08-26).
-- **Outward streaming** — `generate` answers once, with a complete outcome
-  (human ruling 2026-08-26); the adapter may consume a backend's streaming
-  interface internally, and none of it is surfaced.
-- **Releasing a loaded model** — nothing unloads it; a release verb is deferred
-  to the campaign that first needs one.
-- **Generation queueing / per-caller identity** — owed by whichever campaign
-  introduces a second concurrent consumer.
+  **generation-time** affordance only: `generate`'s per-call signal.
+- **Outward streaming** — `generate` answers once, with a complete outcome; the
+  adapter may consume a backend's streaming interface internally, and none of it
+  is surfaced.
+- **Releasing a loaded model** — nothing unloads it; a release verb waits for
+  the first consumer that needs one.
+- **Generation queueing / per-caller identity** — owed by the change that first
+  brings a second concurrent consumer.
 - **The cause→guidance render surface** — mapping a terminal cause to copy/a
   download URL (incl. naming a product) is the consumer's; this module emits
   only a delivery-agnostic cause.
@@ -297,8 +303,5 @@ only rejections left are infrastructure faults (the probe — see constraints).
 - [`../../languages/js/lib/engine/DOCS.md`](../../languages/js/lib/engine/DOCS.md)
   — the sibling stateful `lib/` resource and the dependency-direction template
   (own your contract; consumers re-map).
-- [`../../../embody--deprecated/language-levels/just-enough-javascript/aithor/DOCS.md`](../../../embody--deprecated/language-levels/just-enough-javascript/aithor/DOCS.md)
-  — the primary consumer; aithor injects this as its model runtime and re-maps
-  the load failure into its own `no-model-available` refusal.
 - [`../README.md`](../README.md) — the package-level shared `lib/` (what belongs
   here; peer-independence).

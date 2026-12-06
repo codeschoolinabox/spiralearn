@@ -88,9 +88,21 @@ type EntryRejection = {
  *
  * @param input - Catalog, capabilities, registered adapters, optional preference + selection.
  * @returns A frozen {@link FeasibilityResult}. A non-empty named model absent
- *   from the catalog is reported as `unknownModelId` (human ruling 2026-08-26:
- *   a returned refusal, no longer a throw), decided before any feasibility
+ *   from the catalog is reported as `unknownModelId` (a returned refusal, not
+ *   a throw), decided before any feasibility
  *   reasoning.
+ *
+ * @remarks
+ * The `'default'` pick, exactly:
+ * 1. Candidates whose resolved runtime declares `vramRequiredMB` ≤ 2304 (the
+ *    cost ceiling; an undeclared VRAM counts as 0) are affordable.
+ * 2. Among the affordable, the largest size class wins; within one size class
+ *    the larger declared VRAM wins; then a code-specialized model; then the
+ *    id, ascending.
+ * 3. Where none is affordable, the `'min'` pick stands in: the smallest size
+ *    class, then the smaller VRAM, then the id.
+ *
+ * The fallback chain's order after its head is unchanged by these rules.
  */
 export default function selectFeasible(
 	input: FeasibilityInput,
@@ -358,10 +370,11 @@ function isLoadFeasible(
 		}
 		return fitsCpuSizeClass(entry.sizeClass);
 	}
-	// Non-webllm runtimes: today only the CPU/WASM rung (wllama) ships an adapter, so
-	// the size-class gate suffices and a tiny/small model still loads (DOCS §
-	// "No-WebGPU is not an automatic refusal"). transformers-js / mediapipe (WebGPU)
-	// and the server runtimes would each need their own gate + chain class when added.
+	// Non-webllm runtimes: no adapter for one ships in this module today; the
+	// size-class gate is the one written for a CPU/WASM rung (wllama), so a host
+	// that registers one still loads a tiny/small model (DOCS § "No-WebGPU is not
+	// an automatic refusal"). transformers-js / mediapipe (WebGPU) and the server
+	// runtimes would each need their own gate + chain class when added.
 	return fitsCpuSizeClass(entry.sizeClass);
 }
 

@@ -34,6 +34,21 @@ type Sampling = { readonly temperature: number; readonly max_tokens: number };
  *
  * @param deps - Injectable seams; default to the real WebLLM engine + app config.
  * @returns A {@link RuntimeAdapter} for the `webllm` runtime kind.
+ *
+ * @remarks
+ * Per-family request defaults, by a case-insensitive substring of the
+ * modelId, first match wins:
+ * - `qwen2.5-coder` — temperature 0.2, max_tokens 1024, no `extra_body`.
+ * - `qwen3.5` — temperature 0.4, max_tokens 1024, and
+ *   `extra_body: { enable_thinking: false }`: left to its default, a small
+ *   Qwen3.5 can spend the whole token budget reasoning inside `<think>` and
+ *   write no answer (measured, WebLLM 0.2.84). The reply still opens with an
+ *   empty `<think>` block, which decomposition separates as usual.
+ * - every other modelId — temperature 0.4, max_tokens 512, no `extra_body`.
+ *   `enable_thinking` is never sent to another family: sent to
+ *   Qwen2.5-Coder-1.5B it prepends an empty `<think>` block, and in one small
+ *   run the model then dropped the instructed title line (0/9 with it, 1/1
+ *   without; WebLLM 0.2.84).
  */
 export default function makeWebllmAdapter({
 	createEngine = CreateMLCEngine,

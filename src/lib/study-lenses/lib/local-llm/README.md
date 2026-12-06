@@ -2,9 +2,10 @@
 
 A **device-local language-model runtime**: it brings a small LLM up on the
 learner's own machine and turns a prompt into generated code, choosing the best
-model the _device can actually run_. It is the generative substrate the
-package's code-study tools sit on — the [aithor][aithor] generative arm injects
-it as its model runtime, and future agent-lenses will too.
+model the _device can actually run_. It is built as the generative substrate for
+the package's code-study tools: a program generator or an agent-lens injects it
+as its model runtime (none in this package does yet; the deprecated aithor in
+`embody--deprecated/` still imports it).
 
 The runtime is **code-oriented but JeJ-agnostic**. It knows **models, devices,
 and on-device inference backends**, and it knows the shape of a coding model's
@@ -12,17 +13,15 @@ reply (a fenced code block, an optional `<think>` reasoning trace). It knows
 nothing of JavaScript, JeJ, the feature subset, admission, conformance, or
 pedagogy. Unlike the fully domain-free sandbox [`engine/`][engine] beside it, it
 _assumes its models emit code_; like the engine, it leaves what that output
-**means** to its consumers. The generator returns code; it never judges it.
+**means** to its consumers. The runtime returns code; it never judges it.
 
 <!-- prettier-ignore -->
-[aithor]: ../../../embody--deprecated/language-levels/just-enough-javascript/aithor/README.md
 [engine]: ../../languages/js/lib/engine/README.md
 
 ## Where this sits
 
 A **peer-independent** module under [`lib/`][lib]: usable from any peer without
-an upward dependency between them. [aithor][aithor] lives in `embody/`; the
-future agent-lenses live in `lenses/`; both reach _down_ to this one shared
+an upward dependency between them. Its consumers reach _down_ to this one shared
 runtime rather than across to each other. Like [`engine/`][engine] it is the
 stateful-resource kind of `lib/` inhabitant — it owns a live model handle and
 drives I/O — rather than a pure callback adapter; unlike the engine it is
@@ -44,21 +43,14 @@ This module **owns its contract and depends on no consumer.** The generic types
 — the **loaded model**, the **generation outcome** (its result and failure
 halves), the **runtime adapter**, and this module's own **load failure** — are
 defined here; consumers import and **re-map** them. A consumer's own refusal
-vocabulary (e.g. aithor's `no-model-available`) is a _re-mapping of_ this
-module's load failure, never the other way round. One spelling converges by
-design: `unknown-model`, which aithor already speaks consumer-side, is now
-produced here as a load-failure cause — a consumer re-maps it or adopts the
-spelling verbatim; the arrow's direction is unchanged. The dependency arrow
-points **down**, from a consumer in `embody/` or `lenses/` into this `lib/`
-module, never up — exactly as the sandbox engine's `EngineHandle` is re-mapped
-by embody into its own `EvaluateHandle`. The names are deliberately distinct at
-the seam: a **loaded model** here is _not_ a run handle.
-
-> **Integration note.** aithor formerly defined its own `Model` type; it now
-> imports `LoadedModel` from here and re-maps this module's `LoadFailure` into
-> its own `no-model-available` refusal (a returned value, not a throw). Its
-> `ModelLoader` / `AithorRuntime` stay aithor-owned — a thin re-mapping over
-> this module's `load`.
+vocabulary (e.g. a generator's `no-model-available`) is a _re-mapping of_ this
+module's load failure, never the other way round. A consumer may also adopt a
+cause's spelling verbatim, `unknown-model` among them; the arrow's direction is
+unchanged. The dependency arrow points **down**, from a consumer in `embody/` or
+`lenses/` into this `lib/` module, never up — exactly as the sandbox engine's
+`EngineHandle` is re-mapped by embody into its own `EvaluateHandle`. The names
+are deliberately distinct at the seam: a **loaded model** here is _not_ a run
+handle.
 
 ## Purpose
 
@@ -84,27 +76,26 @@ management** (picking, loading, running, decomposing) and **silent on meaning**.
   `generate(prompt, { signal? }) → generation outcome`. Always local; runs on
   the learner's device, never a remote service. A loaded model is **shared**:
   every caller that resolves the same catalog id on one constructed runtime
-  receives the same instance, so **one generation runs at a time per loaded
-  model** (human ruling 2026-08-26) binds across all holders, not per holder — a
-  bound no single holder can keep alone, which is why the queue that would lift
-  it is a recorded obligation; until it exists, serializing is the consumer
-  side's. See the refusal map's concurrent-generate row. _Not_ a run handle (the
-  engine/embody `*Handle` family) — a loaded model is a thing you call
-  `generate` on, not a lazy run you iterate.
+  receives the same instance. So **one generation runs at a time per loaded
+  model** binds across all holders, not per holder. No single holder can keep
+  that bound alone, which is why the queue that would lift it is owed; until it
+  exists, serializing is the consumer side's. See the refusal map's
+  concurrent-generate row. _Not_ a run handle (the engine/embody `*Handle`
+  family) — a loaded model is a thing you call `generate` on, not a lazy run you
+  iterate.
 - **Generation outcome** — what one `generate` call resolves to, always a value:
   the **generation result** on success, or a **generation failure** naming why
-  that one call produced nothing (human ruling 2026-08-26). `ok` is the
-  discriminant — true exactly on the result. One call, one outcome — there is no
-  generation-time descent, no attempts ledger, no retry; a repair loop is the
-  consumer's. _Not_ the region's `*Outcome` string unions (the engine's
-  `SettlementOutcome`, the evaluators' `EvaluationOutcome`), which name how a
-  run ended — here the outcome is the whole returned value, and the failure
-  causes are the analogue of those names.
+  that one call produced nothing. `ok` is the discriminant — true exactly on the
+  result. One call, one outcome — there is no generation-time descent, no
+  attempts ledger, no retry; a repair loop is the consumer's. _Not_ the region's
+  `*Outcome` string unions (the engine's `SettlementOutcome`, the evaluators'
+  `EvaluationOutcome`), which name how a run ended — here the outcome is the
+  whole returned value, and the failure causes are the analogue of those names.
 - **Generation result** — the model's reply on success, **decomposed** into its
   parts:
   - **`raw`** — the **byte-exact, unmodified** model output. The consumers that
-    want the model's drift "as-is" (aithor's uncurated path) read this; nothing
-    here mutates it.
+    want the model's drift "as-is" (an uncurated path) read this; nothing here
+    mutates it.
   - **`code`** — the extracted fenced code block, or — on a fence-miss — the
     trimmed `raw`. A **best-effort, lossy parse**, never a validation: `.code`
     may be wrong (prose mistaken for code), and gating it is the consumer's job.
@@ -132,11 +123,14 @@ management** (picking, loading, running, decomposing) and **silent on meaning**.
   says `cancel`/`cancelled`. Cancellation reaches the generation only: the
   load-time descent takes no signal, and cancelling never frees an in-flight
   weight fetch (the backend offers no lever).
-- **Catalog** — the static, **open, growing set** of candidate models, held as
-  **data, not an enum** so the set is never foreclosed. Each **catalog entry**
-  carries cross-runtime metadata (family, params, license, size-class,
-  code-specialism) and, per runtime that can load it, the runtime-specific load
-  parameters.
+- **Catalog** (planned) — the static, **open, growing set** of candidate models,
+  held as **data, not an enum** so the set is never foreclosed. Each **catalog
+  entry** carries cross-runtime metadata (family, params, license, size-class,
+  code-specialism, human languages where its card names them) and, per runtime
+  that can load it, the runtime-specific load parameters. Its **human
+  languages** are the ones its model card names, as BCP 47 tags with the card
+  cited: a claim the card makes, not a measurement. They are read through
+  `feasibleModels()`; selection never consults them.
 - **Runtime kind** — an on-device inference backend a model can run on (WebLLM,
   transformers.js, wllama, …). The kinds differ in _how_ a model is named and
   loaded; that divergence is what the catalog's per-runtime load parameters
@@ -169,10 +163,12 @@ management** (picking, loading, running, decomposing) and **silent on meaning**.
 - **Selection** — the optional caller preference over the feasible set (a named
   model, a size-class ceiling, a prefer-policy). Absent, the runtime picks the
   **default model**.
-- **Default model** — the runtime's heuristic pick for a device: the best
-  **cost-aware** rung that fits, _not_ the largest feasible one — a one-time
-  download cost is weighed, and a heavier model is an explicit opt-in. The pick
-  is always **reported**, so the heuristic is never a black box.
+- **Default model** (planned) — the runtime's heuristic pick for a device: the
+  best **cost-aware** rung that fits, _not_ the largest feasible one — a
+  one-time download cost is weighed, and a heavier model is an explicit opt-in.
+  Within the chosen rung the model with the larger declared VRAM under the cost
+  ceiling is preferred. The rule is [`selectFeasible`'s](./feasibility.ts). The
+  pick is always **reported**, so the heuristic is never a black box.
 - **Size-class** (rung) — a model's place on the size/capability spectrum (tiny,
   small, mid, strong). _Not_ embody's evaluate-tiers (run / intercept / trace) —
   a different axis entirely.
@@ -193,18 +189,17 @@ management** (picking, loading, running, decomposing) and **silent on meaning**.
   two candidates (e.g. a WebGPU build and a CPU/WASM build of the same family),
   each its own catalog entry with its own id.
 - **Load failure** — the structured refusal when no model can be brought up. It
-  names a **delivery-agnostic cause** (this module never names a product):
-  either a **pre-flight** cause the chain never ran for — `no-feasible-model`
-  (the device can run nothing — surfaceable before any bring-up) or
-  `unknown-model` (the requested name is absent from the catalog; **its own
+  names a **delivery-agnostic cause** (this module never names a product). A
+  **pre-flight** cause is one the chain never ran for: `no-feasible-model`, the
+  device can run nothing, surfaceable before any bring-up; or `unknown-model`.
+  The latter means the requested name is absent from the catalog (**its own
   cause, kept distinct so a typo never masquerades as "your device can't run
-  it"** — a returned refusal, no longer a throw, human ruling 2026-08-26) — or a
-  **post-flight** terminal cause after the chain was tried
-  (`all-candidates-exhausted`, `fetch-failed`, `storage-quota`, or
-  `cache-evicted`), the latter carrying a diagnostic per-candidate `attempts`
-  ledger. This is the single source of truth consumers re-map (e.g. aithor's
-  `no-model-available`) and the signal a consumer turns into a next step — incl.
-  recommending a native app.
+  it"** — returned, never thrown). A **post-flight** terminal cause comes after
+  the chain was tried (`all-candidates-exhausted`, `fetch-failed`,
+  `storage-quota`, or `cache-evicted`) and carries a diagnostic per-candidate
+  `attempts` ledger. This is the single source of truth consumers re-map (e.g. a
+  generator's `no-model-available`) and the signal a consumer turns into a next
+  step — incl. recommending a native app.
 - **Terminal refusal** — a `LoadFailure` whose cause means there is no
   in-browser path left (`no-feasible-model` / `all-candidates-exhausted`). It is
   itself the consumer's cue to recommend a native runtime; this module names the
@@ -247,24 +242,25 @@ through `onProgress`; the load-once memory bring-up hides behind the `await`.
 - **The model lifecycle** — driving fetch-once / load-once-reuse (with in-flight
   dedup) through the registered adapter; _which_ runtime and _when_, against a
   browser-first preference order; progress for the one-time fetch.
-- **Sampling defaults** — per-model generation defaults (temperature, token
-  bounds, stop conditions). This is _running the model well_, owned here so
-  consumers carry no sampling concern; there is no per-call sampling override.
+- **Sampling defaults** (planned) — per-model generation defaults (temperature,
+  token bounds, stop conditions, and whether a model reasons in a `<think>`
+  block before it answers — the rule is
+  [`makeWebllmAdapter`'s](./webllm-adapter.ts)). This is _running the model
+  well_, owned here so consumers carry no sampling concern; there is no per-call
+  sampling override.
 - **The generation outcome vocabulary & abort semantics** — the typed per-call
   outcome (the result, or `aborted` · `device-lost` · `generation-failed`), the
   per-call `AbortSignal` parameter, and the usable-after-abort guarantee **as
-  made to consumers** (human ruling 2026-08-26). The behavior behind that
-  guarantee is every runtime adapter's to keep — the adapter's obligations are
-  in the glossary.
+  made to consumers**. The behavior behind that guarantee is every runtime
+  adapter's to keep — the adapter's obligations are in the glossary.
 - **Decomposition** — parsing a model's reply into a GenerationResult by its
   model-format. Separation only — `.raw` stays byte-exact; never validation.
 
 ### Excludes
 
 - **Validation, conformance, gating, repair** — whether the output is valid, in
-  a feature subset, or worth keeping is the **consumer's** (aithor's admission +
-  `conform` + repair loop). The runtime imports no validator and reads no
-  output.
+  a feature subset, or worth keeping is the **consumer's** (its gates and its
+  repair loop). The runtime imports no validator and reads no output.
 - **Selecting which GenerationResult part to use** — `code` vs `raw` is a
   use-case choice (curated vs. raw-drift), the consumer's, not the runtime's.
 - **Prompt construction** — assembling the ask, the seed, the constraints into a
@@ -275,29 +271,27 @@ through `onProgress`; the load-once memory bring-up hides behind the `await`.
 - **JeJ, the language level, pedagogy** — the runtime is JeJ-agnostic; once text
   exists it is an ordinary string the consumer interprets.
 - **Outward streaming** — `generate` answers once, with a complete outcome; no
-  token stream or iterator crosses this boundary (human ruling 2026-08-26 — no
-  consumer asks for one, and a complete-candidate gate sits downstream). The
-  adapter may consume a backend's streaming interface internally; none of it is
-  surfaced.
+  token stream or iterator crosses this boundary (no consumer asks for one, and
+  a complete-candidate gate sits downstream). The adapter may consume a
+  backend's streaming interface internally; none of it is surfaced.
 - **Generation queueing / per-caller identity** — one generation at a time per
   loaded model is the documented contract; a queue with per-caller cancel
-  identity is owed by whichever campaign introduces a second concurrent
-  consumer, not by this one.
+  identity is owed by the change that first brings a second concurrent consumer.
 - **Releasing a loaded model** — nothing unloads it; a model brought up lives
-  for the session, and later loads reuse it. A release verb is deferred to the
-  campaign that first needs one.
+  for the session, and later loads reuse it. A release verb waits for the first
+  consumer that needs one.
 
 ## Edge cases (the refusal map)
 
 Every _domain_ "can't proceed" resolves to a **returned value** — a **load
 failure** at load time, a **generation failure** at generation time; the only
 rejections left are genuine infrastructure faults, which no contract can promise
-away (human ruling 2026-08-26: two channels — values for domain outcomes,
-rejections for infrastructure). A load failure ends a **fallback chain**: `load`
-descends the feasible candidates, and a single candidate's failure is
-_intermediate_ — the chain records it and tries the next. The failure is
-returned only when the chain is exhausted (or was empty). An infrastructure
-fault in the probe is the rejection path, noted at the end:
+away (two channels: values for domain outcomes, rejections for infrastructure).
+A load failure ends a **fallback chain**: `load` descends the feasible
+candidates, and a single candidate's failure is _intermediate_ — the chain
+records it and tries the next. The failure is returned only when the chain is
+exhausted (or was empty). An infrastructure fault in the probe is the rejection
+path, noted at the end:
 
 - **No WebGPU, but a CPU/WASM runtime is registered and a tiny model is
   feasible** → loads that rung. No-WebGPU is _not_ an automatic refusal; only an
@@ -321,8 +315,8 @@ fault in the probe is the rejection path, noted at the end:
 - **An unknown model name (absent from the catalog)** → load failure, cause
   `unknown-model` (**pre-flight** — the chain never runs, no attempts). Its own
   cause, kept distinct from every device limit so a typo never masquerades as
-  "your device can't run it" (human ruling 2026-08-26: a returned refusal, no
-  longer a throw — so no consumer needs a catalog pre-check to dodge it).
+  "your device can't run it" (a returned refusal, not a throw — so no consumer
+  needs a catalog pre-check to dodge it).
 - **An empty model name (`{ model: '' }`)** → treated as no selection — the
   pick-for-me default proceeds; only a **non-empty** name absent from the
   catalog is `unknown-model`.
@@ -350,6 +344,12 @@ fault in the probe is the rejection path, noted at the end:
 - **Cache eviction while offline** → a previously-loadable candidate becomes
   `cache-evicted`; offline-capability is **best-effort** (a durable cache and
   `navigator.storage.persist()` mitigate it, they do not guarantee it).
+- **A candidate whose weights fail to cache with an error no rule recognises** →
+  recorded as `unknown` in the attempts ledger. An exhausted chain then refuses
+  `all-candidates-exhausted`, unless another attempt names `storage-quota` or
+  `cache-evicted`. Measured with WebLLM 0.2.84 in one browser: Qwen3.5-4B failed
+  twice at the same shard with the Cache API's `UnknownError`, its cause not
+  established.
 - **`generate` called with a signal already aborted** → the call settles with
   the `aborted` failure and the backend is never asked — no generation starts,
   nothing to interrupt.
@@ -368,13 +368,12 @@ fault in the probe is the rejection path, noted at the end:
   after a `device-lost` the loaded model may be unusable — only `aborted`
   carries the usable-after guarantee.
 - **Concurrent `generate` calls on one loaded model** → outside the contract:
-  **one generation runs at a time per loaded model** (human ruling 2026-08-26).
-  Under the contract a cancel always names the only generation there is; a
-  second in-flight caller's cancel has no honorable meaning. (The one adapter
-  shipped in this tree drives a backend that serializes per model internally;
-  the bound stands on the contract, not on any backend.) A consumer needing
-  concurrency needs the queue-with-identity this module deliberately does not
-  own.
+  **one generation runs at a time per loaded model**. Under the contract a
+  cancel always names the only generation there is; a second in-flight caller's
+  cancel has no honorable meaning. (The one adapter shipped in this tree drives
+  a backend that serializes per model internally; the bound stands on the
+  contract, not on any backend.) A consumer needing concurrency needs the
+  queue-with-identity this module deliberately does not own.
 - **The capability probe itself rejects** (an injection or environment fault,
   not a domain refusal) → the rejection propagates unchanged from `load` and
   from `canRun` (which is the probe). It is not a `LoadFailure` of any cause —
@@ -394,10 +393,10 @@ fault in the probe is the rejection path, noted at the end:
   silent; honesty lives in `resolvedId`, never in a learner opt-in.
 - **Failure causes are delivery-agnostic.** A load or generation failure names a
   typed device or availability cause and **never a product or a "download the
-  app" string**. The consumer owns the cause→guidance mapping — incl.
-  recommending a native runtime, and incl. aithor's cause→next-step derivation,
-  which stays consumer-side (human ruling 2026-08-26, reaffirming this
-  boundary); this keeps the local-only / no-server-hatch invariant intact.
+  app" string**. The consumer owns the cause→guidance mapping, incl.
+  recommending a native runtime. Any cause→next-step derivation stays
+  consumer-side too, which keeps the local-only / no-server-hatch invariant
+  intact.
 - **Code-oriented, JeJ-agnostic.** It assumes models emit code (a fenced block,
   an optional `<think>` trace) but knows nothing of the JeJ subset, admission,
   or conformance. It is _not_ engine-level domain-free; it is honestly scoped to
@@ -423,14 +422,16 @@ fault in the probe is the rejection path, noted at the end:
   fabricated threshold. The buffer limits are surfaced as **diagnostics**. The
   matcher tolerates a load that fails by surfacing a load failure, never by
   promising an exactness the platform can't give.
-- **The default is cost-aware, not maximal.** A device that _can_ run the
-  heaviest model is not made to download it by default; the heavier rung is
-  opt-in. The resolved model is always reported.
+- **The default is cost-aware, not maximal** (planned). A device that _can_ run
+  the heaviest model is not made to download it by default; the heavier rung is
+  opt-in. Within a rung the model with the larger declared VRAM under the cost
+  ceiling is the default; code-specialization decides only between equals. The
+  resolved model is always reported.
 - **Domain failure is a value on both verbs; rejections are reserved for
-  infrastructure** (human ruling 2026-08-26). `load` returns its load failure
-  (`unknown-model` included); `generate` returns its generation failure
-  (`aborted` included). What still rejects — a broken capability probe, a
-  backend defect — is an infrastructure fault no contract can promise away.
+  infrastructure**. `load` returns its load failure (`unknown-model` included);
+  `generate` returns its generation failure (`aborted` included). What still
+  rejects — a broken capability probe, a backend defect — is an infrastructure
+  fault no contract can promise away.
 - **An abort leaves the loaded model usable.** A per-call signal aborted at
   **any** time — already aborted at call time, mid-generation, or after its call
   settled — forestalls or ends that one call and taints nothing: the next
@@ -440,15 +441,14 @@ fault in the probe is the rejection path, noted at the end:
   and an in-flight weight fetch cannot be aborted (the backend offers no lever);
   cancellation is a generation-time affordance only. A consumer must never
   promise a learner otherwise.
-- **One generation at a time per loaded model** (human ruling 2026-08-26). The
-  documented ownership constraint — see the refusal map's concurrent-generate
-  row; the queue that would lift it belongs to the campaign that first needs it.
-- **`generate` answers once — no outward stream** (human ruling 2026-08-26). The
-  complete outcome is the whole answer; the adapter may consume a backend's
-  streaming interface internally, and none of it crosses this boundary.
-- **The generator returns code; it never judges it.** No validation,
-  conformance, or gating crosses this boundary — the consumer judges per
-  use-case.
+- **One generation at a time per loaded model.** The documented ownership
+  constraint — see the refusal map's concurrent-generate row; the queue that
+  would lift it belongs to the change that first needs it.
+- **`generate` answers once — no outward stream.** The complete outcome is the
+  whole answer; the adapter may consume a backend's streaming interface
+  internally, and none of it crosses this boundary.
+- **The runtime returns code; it never judges it.** No validation, conformance,
+  or gating crosses this boundary — the consumer judges per use-case.
 - **`raw` is byte-exact; output is decomposed, never cleaned by decree.**
   `generate` separates the reply into its parts and mutates none of `raw`; which
   part is "the program" is the consumer's call, so the raw drift survives for
@@ -499,17 +499,18 @@ impure lifecycle) is the test boundary.
   [`../../languages/js/lib/engine/README.md`](../../languages/js/lib/engine/README.md)
   — the generic sandboxed evaluator; the other stateful `lib/` resource and the
   dependency- direction template (own your contract; consumers re-map).
-- Primary consumer: [`aithor`][aithor] — the JeJ generative arm that injects
-  this as its model runtime.
+- Deprecated consumer:
+  [`aithor`](../../../embody--deprecated/language-levels/just-enough-javascript/aithor/README.md)
+  — imports `makeLocalLlm` and the catalog.
 - Future consumer:
   [`../../lenses/agent-lenses.concept.md`](../../lenses/agent-lenses.concept.md)
   — agent-lenses, which name this runtime as a prerequisite. (That note calls it
   `llm-client`; this module is the same thing, **renamed `local-llm`** to encode
   the local-only invariant — "client" wrongly implies a remote service.)
 - [`./DOCS.md`](./DOCS.md) — this module's architecture sketch.
-- [`./notional-machine.md`](./notional-machine.md) — the machine twin: the
-  operational model a holder predicts against (the descent, the load-once cache,
-  the generation/abort machine).
+- [`./machine-twin.md`](./machine-twin.md) — the machine twin: the operational
+  model a holder predicts against (the descent, the load-once cache, the
+  generation/abort machine).
 - [`./types.ts`](./types.ts) — the contract in TypeScript (the catalog, the
   per-runtime load union, the loaded model and its generation outcome, the load
   failure).

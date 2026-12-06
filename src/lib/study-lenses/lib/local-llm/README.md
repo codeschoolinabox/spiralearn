@@ -123,9 +123,9 @@ management** (picking, loading, running, decomposing) and **silent on meaning**.
   says `cancel`/`cancelled`. Cancellation reaches the generation only: the
   load-time descent takes no signal, and cancelling never frees an in-flight
   weight fetch (the backend offers no lever).
-- **Catalog** (planned) — the static, **open, growing set** of candidate models,
-  held as **data, not an enum** so the set is never foreclosed. Each **catalog
-  entry** carries cross-runtime metadata (family, params, license, size-class,
+- **Catalog** — the static, **open, growing set** of candidate models, held as
+  **data, not an enum** so the set is never foreclosed. Each **catalog entry**
+  carries cross-runtime metadata (family, params, license, size-class,
   code-specialism, human languages where its card names them) and, per runtime
   that can load it, the runtime-specific load parameters. Its **human
   languages** are the ones its model card names, as BCP 47 tags with the card
@@ -163,8 +163,8 @@ management** (picking, loading, running, decomposing) and **silent on meaning**.
 - **Selection** — the optional caller preference over the feasible set (a named
   model, a size-class ceiling, a prefer-policy). Absent, the runtime picks the
   **default model**.
-- **Default model** (planned) — the runtime's heuristic pick for a device: the
-  best **cost-aware** rung that fits, _not_ the largest feasible one — a
+- **Default model** — the runtime's heuristic pick for a device: the best
+  **cost-aware** rung that fits, _not_ simply the largest feasible one — a
   one-time download cost is weighed, and a heavier model is an explicit opt-in.
   Within the chosen rung the model with the larger declared VRAM under the cost
   ceiling is preferred. The rule is [`selectFeasible`'s](./feasibility.ts). The
@@ -242,8 +242,8 @@ through `onProgress`; the load-once memory bring-up hides behind the `await`.
 - **The model lifecycle** — driving fetch-once / load-once-reuse (with in-flight
   dedup) through the registered adapter; _which_ runtime and _when_, against a
   browser-first preference order; progress for the one-time fetch.
-- **Sampling defaults** (planned) — per-model generation defaults (temperature,
-  token bounds, stop conditions, and whether a model reasons in a `<think>`
+- **Sampling defaults** — per-model generation defaults (temperature, token
+  bounds, stop conditions (planned), and whether a model reasons in a `<think>`
   block before it answers — the rule is
   [`makeWebllmAdapter`'s](./webllm-adapter.ts)). This is _running the model
   well_, owned here so consumers carry no sampling concern; there is no per-call
@@ -422,8 +422,8 @@ path, noted at the end:
   fabricated threshold. The buffer limits are surfaced as **diagnostics**. The
   matcher tolerates a load that fails by surfacing a load failure, never by
   promising an exactness the platform can't give.
-- **The default is cost-aware, not maximal** (planned). A device that _can_ run
-  the heaviest model is not made to download it by default; the heavier rung is
+- **The default is cost-aware, not maximal**. A device that _can_ run the
+  heaviest model is not made to download it by default; the heavier rung is
   opt-in. Within a rung the model with the larger declared VRAM under the cost
   ceiling is the default; code-specialization decides only between equals. The
   resolved model is always reported.

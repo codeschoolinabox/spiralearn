@@ -227,21 +227,21 @@ only rejections left are infrastructure faults (the probe — see constraints).
   feature-mismatch is a new _resolution_ of the existing feasibility decision
   (an infeasible model), not a new data path — it refuses up front rather than
   failing mid-bring-up.
-- **Selection is cost-aware by construction** (planned). The default pick weighs
-  the one-time download and never auto-selects the largest feasible model. It
-  takes the largest rung under the cost ceiling, and within that rung the model
-  with the larger declared VRAM; code-specialization decides only between
-  equals. The resolved pick is always reported, so the heuristic is never a
-  black box. The human languages a catalog entry names are reported data only —
-  selection never reads them.
+- **Selection is cost-aware by construction**. The default pick weighs the
+  one-time download: a model above the cost ceiling is never the default while
+  one under it is feasible. It takes the largest rung under the cost ceiling,
+  and within that rung the model with the larger declared VRAM;
+  code-specialization decides only between equals. The resolved pick is always
+  reported, so the heuristic is never a black box. The human languages a catalog
+  entry names are reported data only — selection never reads them.
 - **The catalog is data.** The open set grows by editing data, never by changing
   a type; selection prefers browser runtimes, with desktop ones explicit opt-ins
   that break the no-install property.
-- **Sampling defaults live in the adapter, per model** (planned). There is no
-  per-call sampling override across the seam. Whether a model reasons before it
-  answers is such a default, set per family where a measurement showed the
-  backend's own default spending the token budget on reasoning (Qwen3.5, WebLLM
-  0.2.84); other families are unmeasured.
+- **Sampling defaults live in the adapter, per model**. There is no per-call
+  sampling override across the seam. Whether a model reasons before it answers
+  is such a default, set per family where a measurement showed the backend's own
+  default spending the token budget on reasoning (Qwen3.5, WebLLM 0.2.84); other
+  families are unmeasured.
 - **Offline-capability is best-effort.** A fetched-once model runs offline from
   cache, but eviction can force a refetch that fails offline (the
   `cache-evicted` cause, distinct from `storage-quota`) — the cache is mitigated
@@ -260,9 +260,10 @@ only rejections left are infrastructure faults (the probe — see constraints).
   _when_, not _how_. The runtime is injected.
 - **Constructing the runtime and supplying the adapter map** — the host builds
   the runtime once with the backends it ships (and may override the catalog, the
-  capability probe, and the browser-first preference order); this module
-  registers no global and ships no adapter. An entry whose runtimes are all
-  unregistered is simply not loadable.
+  capability probe, and the browser-first preference order). This module
+  registers no global and installs no adapter: the host passes each adapter it
+  ships in the adapter map — for WebLLM, the one `makeWebllmAdapter()` returns.
+  An entry whose runtimes are all unregistered is simply not loadable.
 - **The catalog's contents** — the concrete model list is data the host/module
   supplies; this sketch covers the catalog's shape and use, not its entries.
 - **JeJ, the language level, pedagogy** — the runtime is JeJ-agnostic; once text

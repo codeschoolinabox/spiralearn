@@ -20,7 +20,7 @@ Proposed, not confirmed by the human:
 
 1. The translator knows no programming language. The pack brings the words; the
    embodiment module brings how its source splits into tokens.
-2. It is pure and plain data in, plain data out. It never throws.
+2. It is pure: what it returns is plain data, and it never throws.
 3. It reports what it could not do — a word it cannot place, a collision, an
    untranslated element — as data. The caller decides which of those is a stage
    cause.
@@ -74,7 +74,7 @@ package's habit of reporting failures as data, a design choice proposed here.
 - **A pair carries no mark.** A span pair does not say whether it was
   translated; consumers read it by its lengths
   (`sl-orchestrator: contracts/map/README.md` § The contract, and
-  `lib/showing/README.md` § Stated limits).
+  `sl-orchestrator: lib/showing/README.md` § Stated limits).
 - **What reads the map back.** [`showing/`](../showing/README.md) projects spans
   through the map and words a keyword slot through the pack or the lexicon. The
   translator's output must serve it.
@@ -92,7 +92,9 @@ Each carries a recommendation and the constraint it rests on.
    tokenizing and its lexicon. In what form is the tokenizing handed in?
    Recommended: a function that returns spans of the source, in UTF-16 code
    units, so the translator knows no language. Rests on the package README's
-   sentence quoted above.
+   sentence quoted above. The alternative hands in the token spans themselves,
+   as data. It costs a field on the embodiment instead of a member on the
+   module, also a contract change.
 2. **Output.** Translated source only, or also the span pairs, the untranslated
    elements and the collisions? Recommended: all of them, as one plain result.
    The module assembles the map from the pairs; a services adapter reduces the
@@ -105,26 +107,32 @@ Each carries a recommendation and the constraint it rests on.
    choice is open to the human.
 5. **Placement and siblings.** Here, in `lib/translate-pl/`, beside fetching and
    the coverage check once they exist? Or in a top-level directory with the
-   translation data? The campaign ruling R484 leaves the default translations
-   root to the unit that brings translations into the codebase. Recommended: the
-   translator stays here, since it holds no data; fetching may move with the
-   data.
+   translation data? No default translations root is set
+   (`sl-orchestrator: orchestrate/README.md` § Stated limits). The human left it
+   to the unit that brings translations into the codebase, perhaps under a
+   top-level directory of its own. Recommended: the translator stays here, since
+   it holds no data; fetching may move with the data.
 6. **Spikes.** Which of Legesher's behaviours are measured before a contract
-   states them? Recommended: the pack's JSON schema, the round trip, a name that
-   is not the builtin, and a learner's name colliding with a translated word.
-   Rests on the `phase-0` skill: a contract resting on an outside tool or format
-   needs a spike first.
+   states them? Recommended: the pack's JSON schema, the round trip, and whether
+   every word in a pack is one token of its language. Also a name that is not
+   the builtin, and a learner's name colliding with a translated word. Rests on
+   the `phase-0` skill: a contract resting on an outside tool or format needs a
+   spike first.
 
 ## Concerns
 
-- **The tokenizing has no home yet.** An embodiment holds no function, and the
-  module contract has no tokenizing member. The orchestrator's service takes an
-  embodiment, a human language and a pack. On `sl-orchestrator` an embodiment
-  names its module and carries its lexicon, and the orchestrator holds the
-  modules, so a service built over them can reach the module by id. What it
-  cannot reach is a tokenizing, since no contract has one. Either the module
-  contract gains a member, or the translator reads tokens from what an
-  embodiment holds. Either is a contract change.
+- **The tokenizing has no home yet.** On `sl-orchestrator` an embodiment holds
+  no function (`sl-orchestrator: contracts/embodiments/README.md` § The
+  embodiment); on `main` it holds only its evaluations' runs. No module
+  contract, on either branch, has a tokenizing member. The orchestrator's
+  service takes an embodiment, a human language and a pack. On `sl-orchestrator`
+  an embodiment names its module and carries its lexicon, and the orchestrator
+  holds the modules, so a service built over them can reach the module by id.
+  What it cannot reach is a tokenizing, since no contract has one. Either the
+  module contract gains a member, or the translator reads tokens from what an
+  embodiment holds. Either is a contract change. A first candidate already
+  exists: the JavaScript module tokenizes its source in
+  [`derive-tokens.ts`](../../languages/js/embodiments/js/derive-tokens.ts).
 - **Two callers, two needs.** `build` translates to English and needs pairs,
   untranslated elements and collisions. The orchestrator translates the other
   way and needs a snippet or nothing. One rich result, reduced by an adapter,

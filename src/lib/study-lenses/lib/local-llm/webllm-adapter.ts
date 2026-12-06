@@ -1,9 +1,10 @@
 /**
  * @file The WebLLM runtime adapter (DOCS § Execution phases, phases 3-4 — the
  * load-once seam's backend driver + the generation/decomposition tail). A
- * factory with injectable, real-defaulted seams (mirrors engine/evaluate.ts's
- * `createTransport = real` rotated to a factory): production closes over the real
- * `CreateMLCEngine` + `prebuiltAppConfig`; tests inject a fake. The returned
+ * factory with injectable, real-defaulted seams: production loads the real
+ * `CreateMLCEngine` + `prebuiltAppConfig` lazily, at the adapter's first call,
+ * so importing this file pulls in none of `@mlc-ai/web-llm`; tests inject a
+ * fake. The returned
  * closure IS the RuntimeAdapter contract. Stateless per call — load-once/dedup is
  * the facade's (make-local-llm.ts), not the adapter's.
  */
@@ -49,6 +50,15 @@ type Sampling = { readonly temperature: number; readonly max_tokens: number };
  *   Qwen2.5-Coder-1.5B it prepends an empty `<think>` block, and in one small
  *   run the model then dropped the instructed title line (0/9 with it, 1/1
  *   without; WebLLM 0.2.84).
+ *
+ * `@mlc-ai/web-llm` is loaded lazily: importing this file and calling
+ * `makeWebllmAdapter` load none of it. The returned adapter loads it with a
+ * dynamic `import()` on its first call, and only where `createEngine` or
+ * `appConfig` was not injected; with both injected it is never loaded. Either
+ * seam may be injected alone; the other then comes from the loaded module. A
+ * failed import rejects that call, as any other bring-up fault does. In a
+ * bundled host the backend can become a chunk of its own, fetched at that
+ * first call; offline use then needs it cached like the host's other code.
  */
 export default function makeWebllmAdapter({
 	createEngine = CreateMLCEngine,

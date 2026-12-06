@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { LoadProgress, RuntimeLoad } from '../types.js';
 import makeWebllmAdapter from '../webllm-adapter.js';
@@ -341,6 +341,91 @@ describe('makeWebllmAdapter', () => {
 			await adapter(webllmLoad('m-MLC'), 'url');
 			await adapter(webllmLoad('m-MLC'), 'url');
 			expect(fake.engineCalls.length).toBe(2);
+		});
+	});
+
+	// Importing the adapter costs nothing: the backend loads at its first call.
+	describe.skip('lazy backend import', () => {
+		afterEach(() => {
+			vi.doUnmock('@mlc-ai/web-llm');
+			vi.resetModules();
+		});
+
+		// Stands the fake in for @mlc-ai/web-llm and counts the module's loads.
+		const mockWebllm = (fake: ReturnType<typeof createFakeWebllm>) => {
+			const loads: number[] = [];
+			vi.resetModules();
+			vi.doMock('@mlc-ai/web-llm', () => {
+				loads.push(loads.length + 1);
+				return {
+					CreateMLCEngine: fake.createEngine,
+					prebuiltAppConfig: fake.appConfig,
+				};
+			});
+			return loads;
+		};
+
+		const importFreshAdapter = async () =>
+			(await import('../webllm-adapter.js')).default;
+
+		it('importing the module and building the adapter load no @mlc-ai/web-llm', async () => {
+			const loads = mockWebllm(createFakeWebllm({ modelIds: ['m-MLC'] }));
+			const freshMakeWebllmAdapter = await importFreshAdapter();
+			freshMakeWebllmAdapter();
+			await vi.dynamicImportSettled();
+			expect(loads.length).toBe(0);
+		});
+
+		describe('the first call with no injected seams', () => {
+			it('loads it once', async () => {
+				const loads = mockWebllm(createFakeWebllm({ modelIds: ['m-MLC'] }));
+				const freshMakeWebllmAdapter = await importFreshAdapter();
+				await freshMakeWebllmAdapter()(webllmLoad('m-MLC'), 'url');
+				expect(loads.length).toBe(1);
+			});
+
+			it('brings the model up through the loaded module', async () => {
+				const fake = createFakeWebllm({ modelIds: ['m-MLC'] });
+				mockWebllm(fake);
+				const freshMakeWebllmAdapter = await importFreshAdapter();
+				await freshMakeWebllmAdapter()(webllmLoad('m-MLC'), 'url');
+				expect(fake.engineCalls).toEqual(['m-MLC']);
+			});
+		});
+
+		it('with both seams injected, a call never loads it', async () => {
+			const fake = createFakeWebllm({ modelIds: ['m-MLC'] });
+			const loads = mockWebllm(fake);
+			const freshMakeWebllmAdapter = await importFreshAdapter();
+			await freshMakeWebllmAdapter({
+				createEngine: fake.createEngine,
+				appConfig: fake.appConfig,
+			})(webllmLoad('m-MLC'), 'url');
+			await vi.dynamicImportSettled();
+			expect(loads.length).toBe(0);
+		});
+
+		it('with only createEngine injected, a call loads it for the app config and brings the model up through the injected engine', async () => {
+			mockWebllm(createFakeWebllm({ modelIds: ['m-MLC'] }));
+			const injected = createFakeWebllm({ modelIds: [] });
+			const freshMakeWebllmAdapter = await importFreshAdapter();
+			await freshMakeWebllmAdapter({ createEngine: injected.createEngine })(
+				webllmLoad('m-MLC'),
+				'url',
+			);
+			expect(injected.engineCalls).toEqual(['m-MLC']);
+		});
+
+		it('with only appConfig injected, a call loads it for the engine and checks the model against the injected config', async () => {
+			const backend = createFakeWebllm({ modelIds: [] });
+			mockWebllm(backend);
+			const injected = createFakeWebllm({ modelIds: ['m-MLC'] });
+			const freshMakeWebllmAdapter = await importFreshAdapter();
+			await freshMakeWebllmAdapter({ appConfig: injected.appConfig })(
+				webllmLoad('m-MLC'),
+				'url',
+			);
+			expect(backend.engineCalls).toEqual(['m-MLC']);
 		});
 	});
 

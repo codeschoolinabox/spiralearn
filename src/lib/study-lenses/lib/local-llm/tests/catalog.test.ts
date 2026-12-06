@@ -67,6 +67,21 @@ const QWEN35_SIZE_CLASSES: readonly [string, SizeClass][] = [
 	['Qwen3.5-4B-q4f16_1-MLC', 'mid'],
 ];
 
+const QWEN35_PARAMS: readonly [string, string][] = [
+	['Qwen3.5-0.8B-q4f16_1-MLC', '0.8B'],
+	['Qwen3.5-2B-q4f16_1-MLC', '2B'],
+	['Qwen3.5-4B-q4f16_1-MLC', '4B'],
+];
+
+// The kept rows whose size the `@file` "The rows, exactly" sentence states.
+const KEPT_STATED_PARAMS: readonly [string, string][] = [
+	['Qwen2.5-Coder-0.5B-Instruct-q4f16_1-MLC', '0.5B'],
+	['Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC', '1.5B'],
+	['SmolLM2-360M-Instruct-q4f16_1-MLC', '360M'],
+	['Qwen3-4B-q4f16_1-MLC', '4B'],
+	['gemma-2-2b-it-q4f16_1-MLC', '2B'],
+];
+
 const REMOVED_ID = 'Qwen2.5-Coder-7B-Instruct-q4f16_1-MLC';
 
 // The VRAM budget's top: half of the 8 GB device-memory cap (feasibility.ts).
@@ -143,7 +158,34 @@ describe('DEFAULT_CATALOG', () => {
 		});
 	});
 
-	describe.skip('the refreshed ladder: the 7B row out, Qwen3.5 in', () => {
+	describe('the refreshed ladder: the 7B row out, Qwen3.5 in', () => {
+		it.each(QWEN35_PARAMS)('%s params is %s', (id, params) => {
+			expect(DEFAULT_CATALOG.find((entry) => entry.id === id)?.params).toBe(
+				params,
+			);
+		});
+
+		it.each(KEPT_STATED_PARAMS)('%s params is %s', (id, params) => {
+			expect(DEFAULT_CATALOG.find((entry) => entry.id === id)?.params).toBe(
+				params,
+			);
+		});
+
+		it('code-specializes exactly the two Qwen2.5-Coder rows', () => {
+			expect(
+				new Set(
+					DEFAULT_CATALOG.filter((entry) => entry.codeSpecialized).map(
+						(entry) => entry.id,
+					),
+				),
+			).toEqual(
+				new Set([
+					'Qwen2.5-Coder-0.5B-Instruct-q4f16_1-MLC',
+					'Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC',
+				]),
+			);
+		});
+
 		it.each(QWEN35_IDS)('contains an entry with id %s', (id) => {
 			expect(DEFAULT_CATALOG.some((entry) => entry.id === id)).toBe(true);
 		});
@@ -256,7 +298,7 @@ describe('DEFAULT_CATALOG', () => {
 		});
 	});
 
-	describe.skip('human languages (hls)', () => {
+	describe('human languages (hls)', () => {
 		it.each(EXPECTED_HLS)(
 			'%s names the languages its card names',
 			(id, hls) => {

@@ -47,6 +47,14 @@ that won't be obvious from the diff, the standing rulings and review status.
 Never persist running diffs, file contents or tool transcripts — those are
 recoverable.
 
+**A dial the human did not set stays unset in the handoff** — the human's rule.
+The RESUMPTION POINT carries a dial's value only where the human set it, with
+the human's words. A model dial the human left unset is written as unset, never
+as the writing session's own model. It then takes its default in the next
+session: the next session's model for `review` and `plan`, `review`'s value for
+`worker-review`, and `sonnet` for `worker`
+([the `commit` skill § The settings line](../commit/SKILL.md#the-settings-line)).
+
 **It holds state, not history, moves forward and stays lean**, the human's rule
 ([DEV.md § What goes in docs vs. plans vs. handoffs](../../../DEV.md#what-goes-in-docs-vs-plans-vs-handoffs)):
 of what a block carries forward — carry-forward notes, deferrals, review points

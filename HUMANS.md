@@ -1286,11 +1286,16 @@ log what was done": S4b-R553 "ok". The swap message also carries the readings
 that came after the batched ask, as asks: S4b-R499 "Ask in the batch, no lists
 (Recommended)"; one you leave unanswered stays an open item of the RESUMPTION
 POINT and is asked again in the next batched ask: S4b-R506 "Carry + touch-area
-(Recommended)". A launch prompt is one line pointing at the RESUMPTION POINT,
-never a restatement of it, and the successor may be started with the app's
-`start_session`, its brief standing in for a pasted block — on the session's own
-model, in its worktree, started from its card or on your words; the context-free
-check is one round, its MINORs recorded and nothing re-validated
+(Recommended)". A dial you did not set stays unset in a handoff, so a model dial
+takes its default in the next session. Carrying the writing session's own model
+forward hardcoded it, at a cost the next session never chose
+([the `handoff` skill § 1](./.claude/skills/handoff/SKILL.md#1-update-the-plan-files-resumption-point)):
+HO-R9 "Yes, add the rule". A launch prompt is one line pointing at the
+RESUMPTION POINT, never a restatement of it, and the successor may be started
+with the app's `start_session`, its brief standing in for a pasted block — on
+the session's own model, in its worktree, started from its card or on your
+words; the context-free check is one round, its MINORs recorded and nothing
+re-validated
 ([the `handoff` skill § 4](./.claude/skills/handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off)):
 SCM-R29 "both options?" — yes to both. A session continues through the work its
 approved plan covers and hands off before its end only on a test or a named

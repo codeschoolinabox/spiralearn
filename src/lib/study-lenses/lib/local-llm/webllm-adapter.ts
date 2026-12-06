@@ -59,6 +59,8 @@ type Sampling = { readonly temperature: number; readonly max_tokens: number };
  * failed import rejects that call, as any other bring-up fault does. In a
  * bundled host the backend can become a chunk of its own, fetched at that
  * first call; offline use then needs it cached like the host's other code.
+ *
+ * @remarks No property tests: I/O glue.
  */
 export default function makeWebllmAdapter({
 	createEngine = CreateMLCEngine,

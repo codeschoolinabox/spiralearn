@@ -19,6 +19,8 @@
  * the list of human languages a model's card names, as BCP 47 tags, with the
  * card's URL in `sources`; a card that names none — a count is not a name —
  * leaves `hls` absent.
+ *
+ * @remarks No property tests: lookup table.
  */
 
 /* eslint-disable sonarjs/no-duplicate-string -- explicit catalog data: each

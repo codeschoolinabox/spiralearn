@@ -108,6 +108,16 @@ describe('makeWebllmAdapter', () => {
 			} as unknown as RuntimeLoad;
 			await expect(adapter(notWebllm, 'url')).rejects.toThrow();
 		});
+
+		it('brings no engine up for a non-webllm load whose modelId is in the app config', async () => {
+			const fake = createFakeWebllm({ modelIds: ['m-MLC'] });
+			const notWebllm = {
+				runtime: 'wllama',
+				modelId: 'm-MLC',
+			} as unknown as RuntimeLoad;
+			await expect(makeAdapter(fake)(notWebllm, 'url')).rejects.toThrow();
+			expect(fake.engineCalls).toEqual([]);
+		});
 	});
 
 	describe('prompt delivery', () => {
@@ -136,6 +146,13 @@ describe('makeWebllmAdapter', () => {
 			await expect(
 				makeAdapter(fake)(webllmLoad('ghost-MLC'), 'url'),
 			).rejects.toThrow('ghost-MLC');
+		});
+
+		it('accepts a modelId that is one of several in the app config', async () => {
+			const fake = createFakeWebllm({ modelIds: ['other-MLC', 'known-MLC'] });
+			await expect(
+				makeAdapter(fake)(webllmLoad('known-MLC'), 'url'),
+			).resolves.toBeDefined();
 		});
 	});
 
@@ -174,7 +191,7 @@ describe('makeWebllmAdapter', () => {
 	});
 
 	// Qwen3.5 reasons unless told not to, and only it is told (measured, WebLLM 0.2.84).
-	describe.skip('per-family request defaults — Qwen3.5 and the thinking switch', () => {
+	describe('per-family request defaults — Qwen3.5 and the thinking switch', () => {
 		const QWEN35 = 'Qwen3.5-2B-q4f16_1-MLC';
 
 		it('a Qwen3.5 modelId sends enable_thinking: false', async () => {
@@ -345,7 +362,7 @@ describe('makeWebllmAdapter', () => {
 	});
 
 	// Importing the adapter costs nothing: the backend loads at its first call.
-	describe.skip('lazy backend import', () => {
+	describe('lazy backend import', () => {
 		afterEach(() => {
 			vi.doUnmock('@mlc-ai/web-llm');
 			vi.resetModules();

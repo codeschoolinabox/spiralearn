@@ -9,7 +9,7 @@
  * the facade's (make-local-llm.ts), not the adapter's.
  */
 
-import { CreateMLCEngine, prebuiltAppConfig } from '@mlc-ai/web-llm';
+import type { CreateMLCEngine, prebuiltAppConfig } from '@mlc-ai/web-llm';
 
 import freezeInPlace from '../utils/freeze-in-place.js';
 
@@ -22,7 +22,11 @@ type MakeWebllmAdapterDeps = {
 };
 
 /** Per-model generation defaults — running the model well, owned here so consumers carry no sampling concern. */
-type Sampling = { readonly temperature: number; readonly max_tokens: number };
+type Sampling = {
+	readonly temperature: number;
+	readonly max_tokens: number;
+	readonly extra_body?: { readonly enable_thinking: boolean };
+};
 
 /**
  * Builds the WebLLM {@link RuntimeAdapter}: it validates a webllm load against
@@ -62,10 +66,9 @@ type Sampling = { readonly temperature: number; readonly max_tokens: number };
  *
  * @remarks No property tests: I/O glue.
  */
-export default function makeWebllmAdapter({
-	createEngine = CreateMLCEngine,
-	appConfig = prebuiltAppConfig,
-}: MakeWebllmAdapterDeps = {}): RuntimeAdapter {
+export default function makeWebllmAdapter(
+	deps: MakeWebllmAdapterDeps = {},
+): RuntimeAdapter {
 	return async function loadWebllm(
 		load,
 		_fetchUrl,
@@ -78,6 +81,7 @@ export default function makeWebllmAdapter({
 				`webllm-adapter: expected a webllm load, received "${load.runtime}"`,
 			);
 		}
+		const { createEngine, appConfig } = await resolveSeams(deps);
 		assertModelExists(load.modelId, appConfig);
 		const { modelId } = load;
 		const sampling = samplingFor(modelId);
@@ -116,6 +120,7 @@ export default function makeWebllmAdapter({
 						temperature: sampling.temperature,
 						max_tokens: sampling.max_tokens,
 						stream: true,
+						...(sampling.extra_body && { extra_body: sampling.extra_body }),
 					});
 					// ?? '' guards BOTH the explicit-null content and the terminal
 					// chunk whose delta has no content key at all (the engine's
@@ -140,8 +145,16 @@ export default function makeWebllmAdapter({
 // Code generation wants determinism + headroom; everything else takes the
 // general-purpose fallback. Seed a family only when its defaults differ (so the
 // `?? GLOBAL_SAMPLING` is the load-bearing fallback for every other family).
-const FAMILY_SAMPLING: Partial<Record<'coder' | 'default', Sampling>> =
-	freezeInPlace({ coder: { temperature: 0.2, max_tokens: 1024 } });
+const FAMILY_SAMPLING: Partial<
+	Record<'coder' | 'qwen35' | 'default', Sampling>
+> = freezeInPlace({
+	coder: { temperature: 0.2, max_tokens: 1024 },
+	qwen35: {
+		temperature: 0.4,
+		max_tokens: 1024,
+		extra_body: { enable_thinking: false },
+	},
+});
 const GLOBAL_SAMPLING: Sampling = freezeInPlace({
 	temperature: 0.4,
 	max_tokens: 512,
@@ -172,10 +185,27 @@ function samplingFor(modelId: string): Sampling {
 }
 
 /** Maps a modelId to a sampling family — only families whose defaults diverge from the global fallback. */
-function detectFamily(modelId: string): 'coder' | 'default' {
+function detectFamily(modelId: string): 'coder' | 'qwen35' | 'default' {
 	const id = modelId.toLowerCase();
 	if (id.includes('qwen2.5-coder')) return 'coder';
+	if (id.includes('qwen3.5')) return 'qwen35';
 	return 'default';
+}
+
+/** Injected seams are used as given; whichever is missing comes from a dynamic import of the backend, made only then. */
+async function resolveSeams({
+	createEngine,
+	appConfig,
+}: MakeWebllmAdapterDeps): Promise<{
+	createEngine: typeof CreateMLCEngine;
+	appConfig: typeof prebuiltAppConfig;
+}> {
+	if (createEngine && appConfig) return { createEngine, appConfig };
+	const backend = await import('@mlc-ai/web-llm');
+	return {
+		createEngine: createEngine ?? backend.CreateMLCEngine,
+		appConfig: appConfig ?? backend.prebuiltAppConfig,
+	};
 }
 
 function inferPhase(text: string): LoadProgress['phase'] {

@@ -174,7 +174,7 @@ const MAX_CPU_SIZE_CLASS: SizeClass = 'small';
 const HALF = 0.5;
 const MB_PER_GB = 1024;
 const DEFAULT_MEMORY_GB = 4;
-const DEFAULT_VRAM_CEILING_MB = 2048;
+const DEFAULT_VRAM_CEILING_MB = 2304;
 
 /** The ordered fallback chain load() descends: the cost-aware default first, then the remaining WebGPU candidates descending in size, then CPU/WASM. A named pin is a single-candidate chain (artifact-precise, no descent). */
 function buildChain(
@@ -467,11 +467,11 @@ function isBetterDefault(pick: Pick, best: Pick): boolean {
 	const byRank =
 		SIZE_RANK[pick.entry.sizeClass] - SIZE_RANK[best.entry.sizeClass];
 	if (byRank !== 0) return byRank > 0;
+	const byVram = vramOf(pick) - vramOf(best);
+	if (byVram !== 0) return byVram > 0;
 	if (pick.entry.codeSpecialized !== best.entry.codeSpecialized) {
 		return pick.entry.codeSpecialized;
 	}
-	const byVram = vramOf(pick) - vramOf(best);
-	if (byVram !== 0) return byVram < 0;
 	return pick.entry.id.localeCompare(best.entry.id, 'en-US') < 0;
 }
 

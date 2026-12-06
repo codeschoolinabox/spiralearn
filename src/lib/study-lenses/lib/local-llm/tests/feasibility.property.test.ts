@@ -63,7 +63,7 @@ const pickOf = (specs: readonly EntrySpec[]) => {
 	return specs.find((spec) => spec.id === chosen?.id);
 };
 
-describe.skip('selectFeasible — properties', () => {
+describe('selectFeasible — properties', () => {
 	it('the default pick is one of the feasible entries', () => {
 		fc.assert(
 			fc.property(

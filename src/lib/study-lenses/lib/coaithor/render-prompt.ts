@@ -55,6 +55,80 @@ type PromptInput = {
  *
  * Pure: the same input renders the same model prompt.
  */
-export default function renderPrompt(_input: PromptInput): string {
-	throw new Error('renderPrompt: not implemented');
+export default function renderPrompt(input: PromptInput): string {
+	const { seed, prompt, context, repair } = input;
+	const parts: readonly (readonly string[])[] = [
+		[renderInstruction(seed.extension)],
+		...context.map(renderSection),
+		renderSeed(seed),
+		prompt === '' ? [] : [prompt],
+		repair === undefined ? [] : renderRepair(repair),
+		[renderOutputInstruction(seed.extension)],
+	];
+	return parts.filter(isNotEmpty).map(joinLines).join('\n\n');
+}
+
+function isNotEmpty(part: readonly string[]): boolean {
+	return part.length > 0;
+}
+
+function joinLines(part: readonly string[]): string {
+	return part.join('\n');
+}
+
+function renderInstruction(extension: string): string {
+	return `Write one short program for a learner to read, in the notation whose file extension is .${extension}, with its keywords and names in English.`;
+}
+
+function renderSection(section: ContextSection): readonly string[] {
+	const { title, content } = section;
+	const body =
+		typeof content === 'string' ? content : JSON.stringify(content, null, 2);
+	return [`## ${title}`, body];
+}
+
+function renderSeed(seed: Snippet): readonly string[] {
+	const titleLines = seed.title === undefined ? [] : [`Title: ${seed.title}`];
+	if (seed.source === '') {
+		return titleLines;
+	}
+	return [
+		'The program below is a starting point for a new one.',
+		...titleLines,
+		renderFenced(seed),
+	];
+}
+
+function renderRepair(
+	repair: NonNullable<PromptInput['repair']>,
+): readonly string[] {
+	return [
+		'The previous program was not accepted.',
+		renderFenced(repair.candidate),
+		'Please fix the problems below.',
+		...repair.findings.map(renderFinding),
+	];
+}
+
+function renderFinding(finding: string): string {
+	return `- ${finding}`;
+}
+
+function renderOutputInstruction(extension: string): string {
+	return `Reply with a first line \`Title: \` followed by a short title, then the program in one block opened by \`\`\`${extension}, and nothing else.`;
+}
+
+function renderFenced(snippet: Snippet): string {
+	const fence = '`'.repeat(Math.max(3, longestBacktickRun(snippet.source) + 1));
+	const source = snippet.source.endsWith('\n')
+		? snippet.source.slice(0, -1)
+		: snippet.source;
+	return `${fence}${snippet.extension}\n${source}\n${fence}`;
+}
+
+function longestBacktickRun(source: string): number {
+	return (source.match(/`+/gu) ?? []).reduce(
+		(longest, run) => Math.max(longest, run.length),
+		0,
+	);
 }

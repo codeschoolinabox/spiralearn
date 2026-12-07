@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import renderPrompt from '../render-prompt.js';
 
-describe.skip('renderPrompt — properties', () => {
+describe('renderPrompt — properties', () => {
 	it('every string section appears as its heading and its content', () => {
 		fc.assert(
 			fc.property(
@@ -15,14 +15,14 @@ describe.skip('renderPrompt — properties', () => {
 					{ maxLength: 5 },
 				),
 				(context) => {
-					const prompt = renderPrompt({
+					const modelPrompt = renderPrompt({
 						seed: { source: '', extension: 'scm', hl: 'en' },
 						prompt: '',
 						context,
 					});
 					expect(
 						context.every((section) =>
-							prompt.includes(`## ${section.title}\n${section.content}`),
+							modelPrompt.includes(`## ${section.title}\n${section.content}`),
 						),
 					).toBe(true);
 				},
@@ -37,7 +37,7 @@ describe.skip('renderPrompt — properties', () => {
 				fc.stringMatching(/^[A-Za-z]{1,8}$/u),
 				fc.string(),
 				(first, second, content) => {
-					const prompt = renderPrompt({
+					const modelPrompt = renderPrompt({
 						seed: { source: '', extension: 'scm', hl: 'en' },
 						prompt: '',
 						context: [
@@ -45,8 +45,8 @@ describe.skip('renderPrompt — properties', () => {
 							{ title: `B ${second}`, content },
 						],
 					});
-					expect(prompt.indexOf(`## A ${first}\n`)).toBeLessThan(
-						prompt.indexOf(`## B ${second}\n`),
+					expect(modelPrompt.indexOf(`## A ${first}\n`)).toBeLessThan(
+						modelPrompt.indexOf(`## B ${second}\n`),
 					);
 				},
 			),

@@ -252,7 +252,9 @@ orchestrator's duties are these:
   [checklist 4](../adversarial-review/checklists.md#4-code) and for each focus
   area of
   [`adversarial-review` § Implementation audit](../adversarial-review/SKILL.md#implementation-audit),
-  counted in those files. Each test that
+  counted in those files. A `FLAG` result there is handled as a FLAG
+  ([`one-shot` § Reports](../one-shot/SKILL.md#reports)) before the review
+  spawns. Each test that
   `git -C '<wt>' diff --staged -U0 -- <the brief's test paths>` adds — a Phase 0
   test the un-skip brings live is not added — has an entry in `red-first:`, and
   each entry names a test it adds — `none added` where it adds none. A report

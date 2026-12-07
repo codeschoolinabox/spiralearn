@@ -115,13 +115,16 @@ as the `review` value.
    gives:
    - a `red-first:` line — each test its test files gained since the parent SHA,
      by its full name as vitest prints it, with its red-first evidence in a form
-     § Updating tests accepts: `fails before the fix`;
+     § Updating tests accepts:
+     `fails before the fix: <the run's FAIL line and its assertion line, pasted in the bundle>`;
      `fails on <the named wrong version: file:line, from → to>`;
      `kills <file>:<line> <mutator>`; or the shrunk counterexample or the fuzz
      crash, with its seed. With no test added, it reads `red-first: none added`;
    - a `checklist 4:` line, then one line per bullet of checklist 4, by its
-     number, in order, each result `ok`, `n/a — <reason>` or `FLAG <what>`.
-     Bullet 2's line gives one result per focus area of
+     number, in order, each result `ok`, `n/a — <reason>` or `FLAG <what>`. A
+     case § Reports lists is reported as a FLAG before step 9, never only here,
+     and the orchestrator handles a `FLAG` result as a FLAG before any review
+     spawns. Bullet 2's line gives one result per focus area of
      [`adversarial-review` § Implementation audit](../adversarial-review/SKILL.md#implementation-audit),
      by number, in order. The security item reads
      `n/a — the orchestrator's trigger`, since the trigger runs after the
@@ -129,10 +132,10 @@ as the `review` value.
 
    A report after a fix round names again every test its test files gained since
    the parent SHA, the earlier entries unchanged, and runs checklist 4 again
-   where its code changed, repeating its earlier `checklist 4:` part where it
-   did not. The orchestrator sends back a report that lacks either part, or
-   whose `red-first:` line does not name exactly the tests the staged diff adds,
-   before any review spawns or is resumed
+   where its code or tests changed, repeating its earlier `checklist 4:` part
+   where neither did. The orchestrator sends back a report that lacks either
+   part, or whose `red-first:` line does not name exactly the tests the staged
+   diff adds, before any review spawns or is resumed
    ([the `fanout` skill § 6](../fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)),
    and the worker completes it and reports again. The orchestrator spawns one
    fresh reviewer on checklist 4 — for a small path-B change, the merged
@@ -164,8 +167,8 @@ as the `review` value.
     invocation opening with the `commit` skill's opener
     ([§ Shared-worktree commit form](../commit/SKILL.md#shared-worktree-commit-form))
     over its paths, so it commits what is staged, which the opener proves the
-    working tree matches — on either failure, back to step 9 — and report DONE
-    (in a wave batch, that function's line). In the session's worktree `<wt>`
+    working tree matches — on either failure, back to step 9. Then report DONE
+    (in a wave batch, that function's entry). In the session's worktree `<wt>`
     every command runs under the translation rule
     ([DEV.md § Shared-worktree git mechanics](../../../DEV.md#shared-worktree-git-mechanics)),
     on the session's branch; the worker never merges.
@@ -271,13 +274,14 @@ section gives.
 - **Reports.** The worker stops only when no function can move without the
   orchestrator, and reports one entry per function, the function's name first. A
   `BLOCKED — REVIEW:` entry has its `red-first:` and `checklist 4:` parts under
-  it (step 9); every other entry is one line — `BLOCKED — REROLL:`, a FLAG
-  naming it, or, after step 10, DONE with its SHA. The orchestrator handles each
-  entry, then resumes the worker with every verdict, observation and send-back
-  it holds; a function waiting on a PAUSE or on a FLAG put to the human resumes
-  later. Step 9's review and step 10 run after a resume: each function commits
-  as its review closes, those closing in one resume in the brief's order. No
-  review reads a function while its own signal is open.
+  it (step 9); every other entry is as § Reports gives it — `BLOCKED — REROLL:`
+  in its one line, a FLAG naming it, or, after step 10, DONE with its SHA and
+  the rest of its report. The orchestrator handles each entry, then resumes the
+  worker with every verdict, observation and send-back it holds; a function
+  waiting on a PAUSE or on a FLAG put to the human resumes later. Step 9's
+  review and step 10 run after a resume: each function commits as its review
+  closes, those closing in one resume in the brief's order. No review reads a
+  function while its own signal is open.
 - **Fix and reroll.** A FIX stays with the wave-batch worker, its re-verify
   going to that function's reviewer with that function's diff. A REROLL leaves
   the attempt in place: the worker never touches that function's paths again,
@@ -468,14 +472,16 @@ step 4's coverage run deletes its reports directory before it writes — and
   `[NoCoverage]` mutant it prints.
 - **Red first in the sandbox** (§ Updating tests) — evidence for the
   `red-first:` line, not a gate, so the orchestrator's re-run leaves it out. `S`
-  is the sandbox root the brief names. Copy
-  `cp -R '<wt>/src' '<wt>/vitest-stubs' '<wt>/vitest.workspace.ts' '<wt>/vitest.config.ts' '<wt>/tsconfig.json' '<wt>/package.json' "$S/"`;
-  then `mkdir "$S/node_modules"` and one
-  `ln -s '<wt>/node_modules/<entry>' "$S/node_modules/<entry>"` per entry but
-  `.vite` and `.cache`, so vite's cache stays in `S`. Each entry is a link into
-  `<wt>`'s, so a wrong version goes only in `S`'s copied files, never under
+  is the sandbox root the brief names, set at the start of every command
+  (`S='<the root>'`), since no shell variable outlives its call, and read as
+  `${S:?}`, since `cd ""` succeeds. First `mkdir -p "${S:?}"`, then copy
+  `cp -R '<wt>/src' '<wt>/vitest-stubs' '<wt>/vitest.workspace.ts' '<wt>/vitest.config.ts' '<wt>/tsconfig.json' '<wt>/package.json' "${S:?}/"`;
+  then `mkdir "${S:?}/node_modules"` and one
+  `ln -s '<wt>/node_modules/<entry>' "${S:?}/node_modules/<entry>"` per entry
+  but `.vite` and `.cache`, so vite's cache stays in `S`. Each entry is a link
+  into `<wt>`'s, so a wrong version goes only in `S`'s copied files, never under
   `S/node_modules`. Run
-  `(cd "$S" || exit 1; CI=true node '<wt>/node_modules/vitest/vitest.mjs' run --project unit <the test files step 4 names>)`:
+  `(cd "${S:?}" || exit 1; CI=true node '<wt>/node_modules/vitest/vitest.mjs' run --project unit <the test files step 4 names>)`:
   green, its `Test Files` and `Tests` lines matching step 4's. Then write the
   wrong version into `S`'s copy, run it again, and read the failing test and its
   assertion. It was measured on `src/lib/snippetry/debug/guard-loops/`, with a

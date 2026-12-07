@@ -123,7 +123,7 @@ flowchart TD
     RR --> TW{"tripwire on the digest · the orchestrator decides:<br/>same signal twice, or a sixth reroll?"}
     TW -->|no| SP
     TW -->|yes| WH[[human via orchestrator]]
-    GR --> W9{{"9 REVIEW · checklist 4, fresh, spawned by the orchestrator · worker-review dial<br/>input: signal: lines + red-first: and checklist 4: parts + the pasted outputs · one fix round<br/>a report missing a part, or whose red-first: misses an added test, sent back first"}}
+    GR --> W9{{"9 REVIEW · checklist 4, fresh, spawned by the orchestrator · worker-review dial<br/>input: signal: lines + red-first: and checklist 4: parts + the pasted outputs · one fix round<br/>a report missing a part, short a result, or whose red-first: does not match the added tests, sent back first"}}
     W9 -->|"findings · resume the worker"| UT
     W9 -->|PAUSE| WH
     W9 -->|pass| W10["10 COMMIT · per-commit security trigger · DONE report: signal: lines, each added test with what it caught and its citation"]
@@ -1253,9 +1253,9 @@ SCM-R35 "they already have the "plan" in DDD artifacts", then "test it!", made a
 standing rule: audit-2026-11-16 #2 "Adopt for good (Recommended)". Once a
 member's last function is DONE, the orchestrator removes its `(planned)` marker
 in a docs commit, since a worker changes no docs: GU-R21 "Add it (Recommended)".
-Before step 9's review spawns, the orchestrator sends back a report missing its
-`red-first:` or `checklist 4:` part, or whose `red-first:` line misses a test
-the staged diff adds
+Before step 9's review spawns, the orchestrator sends back a report short of its
+`red-first:` and `checklist 4:` parts or of a `checklist 4:` result, or whose
+`red-first:` line does not name exactly the tests the staged diff adds
 ([§ 6](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)):
 RRG-R4 "Shape + diff match (Recommended)". A presence check alone would pass a
 "none added" from a worker that skipped red-first. Every brief names the

@@ -12,9 +12,15 @@ import type { GenerationResult } from './types.js';
  * Separates a raw model reply into its parts by model-format.
  *
  * A best-effort, lossy parse the consumer judges — never a validation. `raw` is
- * returned BYTE-EXACT (nothing here mutates it); `code` is the first fenced code
- * block's inner content, or the trimmed `raw` on a fence-miss; `thinkTrace` is a
- * `<think>` reasoning block, present only when the reply emits one.
+ * returned BYTE-EXACT (nothing here mutates it); `thinkTrace` is a `<think>`
+ * reasoning block, present only when the reply emits one.
+ *
+ * `code` is the inner content of the first fenced code block after the reply's
+ * first closed `<think>…</think>` block, or after the start of the reply where
+ * no `<think>` block closes. A fence inside closed reasoning is a draft, never
+ * the code. Where no fenced block follows, `code` is the trimmed `raw`: a
+ * fence-miss, even where the reasoning held one. A `</think>` with no `<think>`
+ * before it closes no block.
  *
  * @param raw - The unmodified model output.
  * @returns A frozen {@link GenerationResult} — `{ raw, code, thinkTrace? }`.

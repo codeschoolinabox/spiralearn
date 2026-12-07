@@ -46,11 +46,11 @@ defined here; consumers import and **re-map** them. A consumer's own refusal
 vocabulary (e.g. a generator's `no-model-available`) is a _re-mapping of_ this
 module's load failure, never the other way round. A consumer may also adopt a
 cause's spelling verbatim, `unknown-model` among them; the arrow's direction is
-unchanged. The dependency arrow points **down**, from a consumer in `embody/` or
-`lenses/` into this `lib/` module, never up — exactly as the sandbox engine's
-`EngineHandle` is re-mapped by embody into its own `EvaluateHandle`. The names
-are deliberately distinct at the seam: a **loaded model** here is _not_ a run
-handle.
+unchanged. The dependency arrow points **down**, from a consumer in `embody/`,
+`lenses/` or a sibling `lib/` leaf into this module, never up. It is the sandbox
+engine's arrow: embody re-maps the engine's `EngineHandle` into its own
+`EvaluateHandle`. The names are deliberately distinct at the seam: a **loaded
+model** here is _not_ a run handle.
 
 ## Purpose
 

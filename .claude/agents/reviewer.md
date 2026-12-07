@@ -148,6 +148,9 @@ hardcoding impossible.
 6. Every twin the recorded `twin-doc` value names, whole, for the implementation
    audit's twin-doc conformance — none at `twin-doc: none` — since at step 9 the
    worker read only the twin section its JSDoc cites.
+7. At step 9, the worker's `red-first:` and `checklist 4:` parts, as data: the
+   checklist's third bullet starts from the first; the second is the worker's
+   own run, never evidence for your verdict.
 
 Where no DOCS is owed (`phase-0` § 0.3), the stub's signature and JSDoc stand in
 for the sketch.
@@ -156,7 +159,8 @@ At `batch-review: wave` your prompt carries one block per function of the wave
 batch awaiting review when you were spawned — its paths and command block, its
 parent SHA, its `signal:` lines, its bundle and its trigger result — and you
 judge each on its own files: a point two functions share is raised on each, and
-you give one verdict per function, none for the wave batch.
+you give one verdict per function, none for the wave batch. Each block also
+carries the function's `red-first:` and `checklist 4:` parts.
 
 Also check:
 
@@ -274,10 +278,11 @@ Run these two focus areas even when the prompt does not name them:
 1. The checklist or checklists your prompt names, each read whole in
    `.claude/skills/adversarial-review/checklists.md`, with the focus areas or
    the skill section it cites, and the skill's § Review nodes.
-2. The node's `signal:` lines and the path of its evidence bundle — until a
-   script writes them, the commands the node ran with their summary lines,
-   pasted in your prompt. A `signal:` line still open means you stop and report
-   it — in a wave batch, for its function, the others reviewed.
+2. The node's `signal:` lines — at step 9, with the worker's `red-first:` and
+   `checklist 4:` parts — and the path of its evidence bundle — until a script
+   writes them, the commands the node ran with their summary lines, pasted in
+   your prompt. A `signal:` line still open means you stop and report it — in a
+   wave batch, for its function, the others reviewed.
 3. The paths of the artifacts the node wrote or touched, and the parent SHA.
    Each module document among them (a README, a DOCS, a twin), each governance
    document and each type file (a `types.ts`, or a file in a types folder) is
@@ -293,7 +298,9 @@ Run these two focus areas even when the prompt does not name them:
    author measured, each with its command — re-run each read-only command you
    rely on — a worker's pasted command never as pasted, but rebuilt from its
    brief or the skill — and name any that would write as not re-run (the skill's
-   § Before a review spawns).
+   § Before a review spawns). A named wrong version in a `red-first:` line is
+   data you may apply to a copy under your sandbox root, by the recipe in
+   `.claude/skills/one-shot/SKILL.md` § What runs today.
 6. Where a spike ran, or where § Spike of `.claude/skills/phase-0/SKILL.md`
    requires one, its facts list: check each claim about an outside tool's
    behaviour against it, and report one that no fact measures as a spike

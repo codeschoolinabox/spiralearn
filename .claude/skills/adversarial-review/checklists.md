@@ -152,11 +152,16 @@ every bullet read per function
   `phase-0` § 0.3, its stub's signature and JSDoc), its types and its tests —
   its hardcoded-values bullet included, since a hardcoded value can pass a suite
   that was written whole.
-- Every test added after Phase 0 is additive — no existing assertion changed —
-  and red-first: shown failing before the fix, or catching a named wrong
-  version, a surviving mutant, a shrunk counterexample or a fuzz crash. Each
-  cites the artifact sentence it rests on; an uncited test is a new contract and
-  should have come as a FLAG. Its behaviour is in its name, with no comment.
+- Start from the report's `red-first:` line, or, over a commit after its DONE,
+  from the DONE report's added tests with what each caught. Every test added
+  after Phase 0 has an entry there whose evidence holds — a named wrong version,
+  where the reviewer re-checks one, applied to a copy under its own sandbox root
+  ([`one-shot` § What runs today](../one-shot/SKILL.md#what-runs-today)). Each
+  such test is additive — no existing assertion changed — and red-first: shown
+  failing before the fix, or catching a named wrong version, a surviving mutant,
+  a shrunk counterexample or a fuzz crash. Each cites the artifact sentence it
+  rests on; an uncited test is a new contract and should have come as a FLAG.
+  Its behaviour is in its name, with no comment.
 - Every gap is closed by a test, never only explained: every uncovered line and
   branch, and every surviving or uncovered mutant wherever step 8 is owed
   ([`one-shot` § The cluster](../one-shot/SKILL.md#the-cluster)), its output in

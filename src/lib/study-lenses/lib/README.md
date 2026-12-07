@@ -20,11 +20,13 @@ the evaluator contract's types), yet `execution-handle/` and
 `environment-refusal/` live in `../languages/js/evaluators/lib/`: JavaScript's
 evaluators alone import them
 (`git grep -nE "from '[^']*languages/js/evaluators/lib/" -- src/lib/study-lenses src/pages ':!src/lib/study-lenses/languages/js'`
-lists nothing). `local-llm/` has no importer in the package
-(`git grep -lE "from '[./]+lib/local-llm/" -- src/lib/study-lenses ':!src/lib/study-lenses/lib/local-llm'`
-→ nothing) and is placed by where its first will sit, its consumers' side of the
-contract it owns; `utils/` is imported from the lenses, the languages and the
-orchestrator, and not from `contracts/`
+lists nothing). `local-llm/`'s only importer in the package is `coaithor/`,
+whose source takes its types alone and whose tests also call its decomposition
+(`git grep -lE "from '[./]+(lib/)?local-llm/" -- src/lib/study-lenses ':!src/lib/study-lenses/lib/local-llm'`
+lists only `coaithor/` files). `coaithor/` has no importer yet. Each is placed
+by where its first caller will sit, on its consumers' side of the contract it
+owns. `utils/` is imported from the lenses, the languages and the orchestrator,
+and not from `contracts/`
 (`for r in contracts lenses languages/js languages/scm orchestrate; do git grep -l 'lib/utils/' -- src/lib/study-lenses/$r | wc -l; done`
 prints a count per region, zero for `contracts`). What a leaf knows is not the
 test: nothing here knows lifecycle phases, levels or lenses —
@@ -74,12 +76,15 @@ embodiment, whose type is its whole subject, and `showing/` words messages and
 wraps a run's handle, the message, map, notional-machine and evaluator kinds'
 shapes its subject.
 
+- [`coaithor/`](./coaithor/README.md) — the language-blind program generator: a
+  seed, a prompt and the caller's context in, a snippet a local model wrote out,
+  checked and repaired by the caller's injected check (planned).
 - [`embodiment-brand/`](./embodiment-brand/README.md) — the one immutability
   boundary: the function every embodiment module passes its result through,
   which deep-freezes and brands it, and the guard that recognises the brand.
 - [`local-llm/`](./local-llm/README.md) — the device-local LLM runtime: brings a
-  small model up on the learner's own machine and turns a prompt into generated
-  code, or refuses with a typed cause.
+  small model up on the learner's own machine and turns a model prompt into
+  generated code, or refuses with a typed cause.
 - [`showing/`](./showing/README.md) — the crossing from canonical data to what a
   learner is shown: resolving a message, projecting a span through the text map,
   reading the map the other way, and wrapping a run so that its events arrive

@@ -30,18 +30,17 @@ import type { GenerationResult } from './types.js';
  * mistaken for code); gating it is the consumer's job, never this module's.
  */
 export default function decompose(raw: string): GenerationResult {
-	const code = extractFencedCode(raw);
-
 	// `thinkTrace` exists ONLY when a complete <think> block is present; the key
 	// is omitted otherwise (never an empty-string placeholder) — the optional
-	// contract under exactOptionalPropertyTypes.
+	// contract under exactOptionalPropertyTypes. The fence search starts after
+	// that block's close, so a draft fenced in reasoning is never the code.
 	const open = raw.indexOf(THINK_OPEN);
-	if (open === -1) return freezeInPlace({ raw, code });
-
 	const contentStart = open + THINK_OPEN.length;
-	const close = raw.indexOf(THINK_CLOSE, contentStart);
-	if (close === -1) return freezeInPlace({ raw, code });
+	const close = open === -1 ? -1 : raw.indexOf(THINK_CLOSE, contentStart);
+	if (close === -1)
+		return freezeInPlace({ raw, code: extractFencedCode(raw, 0) });
 
+	const code = extractFencedCode(raw, close + THINK_CLOSE.length);
 	const thinkTrace = raw.slice(contentStart, close);
 	return freezeInPlace({ raw, code, thinkTrace });
 }
@@ -52,16 +51,17 @@ const THINK_OPEN = '<think>';
 const THINK_CLOSE = '</think>';
 
 /**
- * The first fenced block's inner content, byte-exact (separation, never
- * cleaning); the trimmed `raw` on a fence-miss or unterminated fence.
+ * The inner content of the first fenced block that opens at or after `from`,
+ * byte-exact (separation, never cleaning); the whole trimmed `raw` — never
+ * the part after `from` — on a fence-miss or unterminated fence.
  */
-function extractFencedCode(raw: string): string {
+function extractFencedCode(raw: string, from: number): string {
 	// Skip the opening fence line (``` + optional language tag) so the tag never
 	// enters `code`. The closing fence must BEGIN its own line (\n```), so a ```
 	// inside the code (a backtick string literal) does not truncate the block. A
 	// fence-miss, an unterminated fence, or a fence with no content line falls
 	// back to the trimmed raw — separation only. indexOf is linear (no backtracking).
-	const open = raw.indexOf(FENCE);
+	const open = raw.indexOf(FENCE, from);
 	if (open === -1) return raw.trim();
 
 	const lineEnd = raw.indexOf('\n', open + FENCE.length);

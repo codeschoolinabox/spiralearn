@@ -7,7 +7,7 @@ import decompose from '../decompose.js';
 // stretch of reasoning that cannot itself open or close a block.
 const PLAIN = /^[a-z0-9 ();=+"]{0,30}$/u;
 
-describe.skip('decompose — properties', () => {
+describe('decompose — properties', () => {
 	it('raw is always the reply, byte-exact', () => {
 		fc.assert(
 			fc.property(fc.string(), (reply) => {

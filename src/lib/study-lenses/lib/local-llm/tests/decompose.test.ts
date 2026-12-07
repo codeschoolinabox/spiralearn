@@ -78,6 +78,14 @@ describe('decompose', () => {
 			);
 		});
 
+		it('a bare fence after prose, with no line after it, is a fence-miss: the trimmed raw', () => {
+			expect(decompose('prose\n```  ').code).toBe('prose\n```');
+		});
+
+		it('unterminated fence with surrounding whitespace falls back to the trimmed raw', () => {
+			expect(decompose('  ```\nno closing  ').code).toBe('```\nno closing');
+		});
+
 		it('does not throw on a bare fence with no content line', () => {
 			expect(() => decompose('```')).not.toThrow();
 		});
@@ -134,7 +142,7 @@ describe('decompose', () => {
 		});
 	});
 
-	describe.skip('a fenced draft inside closed reasoning', () => {
+	describe('a fenced draft inside closed reasoning', () => {
 		it("code is the answer's block, not the draft", () => {
 			expect(decompose(DRAFT_THEN_ANSWER).code).toBe('print("final")\n');
 		});
@@ -170,6 +178,12 @@ describe('decompose', () => {
 					'<think>a</think>\n```\nX\n```\n<think>b</think>\n```\nY\n```',
 				).code,
 			).toBe('X\n');
+		});
+
+		it('a fence before the <think> is not the code', () => {
+			expect(decompose('```\nX\n```\n<think>r</think>\n```\nY\n```').code).toBe(
+				'Y\n',
+			);
 		});
 	});
 });

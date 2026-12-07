@@ -6,8 +6,25 @@ import parseReply from '../parse-reply.js';
 
 describe.skip('parseReply — properties', () => {
 	it("the source is always the reply's code", () => {
+		const replyShaped = fc
+			.array(
+				fc.oneof(
+					fc.constantFrom(
+						'Title: ',
+						'# ',
+						'**',
+						'\n',
+						'\r\n',
+						'```py',
+						'<think>',
+						'</think>',
+					),
+					fc.string(),
+				),
+			)
+			.map((parts) => parts.join(''));
 		fc.assert(
-			fc.property(fc.string(), fc.string(), (raw, code) => {
+			fc.property(replyShaped, fc.string(), (raw, code) => {
 				expect(parseReply({ raw, code }).source).toBe(code);
 			}),
 		);
@@ -30,8 +47,25 @@ describe.skip('parseReply — properties', () => {
 	});
 
 	it('a title never spans lines', () => {
+		const replyShaped = fc
+			.array(
+				fc.oneof(
+					fc.constantFrom(
+						'Title: ',
+						'# ',
+						'**',
+						'\n',
+						'\r\n',
+						'```py',
+						'<think>',
+						'</think>',
+					),
+					fc.string(),
+				),
+			)
+			.map((parts) => parts.join(''));
 		fc.assert(
-			fc.property(fc.string(), (raw) => {
+			fc.property(replyShaped, (raw) => {
 				expect(parseReply(decompose(raw)).title ?? '').not.toContain('\n');
 			}),
 		);

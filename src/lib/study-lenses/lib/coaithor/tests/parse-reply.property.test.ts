@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import decompose from '../../local-llm/decompose.js';
 import parseReply from '../parse-reply.js';
 
-describe.skip('parseReply — properties', () => {
+describe('parseReply — properties', () => {
 	it("the source is always the reply's code", () => {
 		const replyShaped = fc
 			.array(

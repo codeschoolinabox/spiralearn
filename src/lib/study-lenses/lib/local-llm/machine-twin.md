@@ -155,9 +155,9 @@ A holder of this model should be able to answer, before running:
   infrastructure fault, not a refusal).
 - Where a model's `<think>` reasoning went (onto `thinkTrace` when the model
   closed it, never cleaned). `code` is the first fenced block after it, so a
-  draft fenced in closed reasoning is never `code`. A fence-miss's `code` is the
-  trimmed whole reply, reasoning included. In a reply cut off while reasoning, a
-  fence inside it can be `code`.
+  draft fenced in closed reasoning is never `code` (planned). A fence-miss's
+  `code` is the trimmed whole reply, reasoning included. In a reply cut off
+  while reasoning, a fence inside it can be `code`.
 
 ## Navigation
 

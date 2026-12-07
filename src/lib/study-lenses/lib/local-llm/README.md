@@ -96,12 +96,15 @@ management** (picking, loading, running, decomposing) and **silent on meaning**.
   - **`raw`** — the **byte-exact, unmodified** model output. The consumers that
     want the model's drift "as-is" (an uncurated path) read this; nothing here
     mutates it.
-  - **`code`** — the extracted fenced code block, or — on a fence-miss — the
-    trimmed `raw`. A **best-effort, lossy parse**, never a validation: `.code`
-    may be wrong (prose mistaken for code), and gating it is the consumer's job.
-  - **`thinkTrace?`** — a model's `<think>` reasoning, when it emits one.
-    Decomposition _separates_ the parts by model-format; it never cleans or
-    judges.
+  - **`code`** — the inner content of the first fenced code block after the
+    reply's first closed `<think>…</think>` block (planned), or after its start
+    where none closes. On a fence-miss it is the trimmed `raw`. The rule is
+    [`decompose`'s](./decompose.ts). A **best-effort, lossy parse**, never a
+    validation: `.code` may be wrong (prose mistaken for code), and gating it is
+    the consumer's job.
+  - **`thinkTrace?`** — a model's closed `<think>` reasoning, when it emits one;
+    a reply cut off while reasoning has none. Decomposition _separates_ the
+    parts by model-format; it never cleans or judges.
 - **Generation failure** — the typed refusal of one generation: **`aborted`**
   (the call's own signal fired — deliberately bare, no `detail`; the aborter
   already knows why), **`device-lost`** (the GPU dropped mid-generation — named
@@ -502,6 +505,8 @@ impure lifecycle) is the test boundary.
 - Deprecated consumer:
   [`aithor`](../../../embody--deprecated/language-levels/just-enough-javascript/aithor/README.md)
   — imports `makeLocalLlm` and the catalog.
+- Consumer: [`coaithor`](../coaithor/README.md) — the program generator; imports
+  these types, and its tests call `decompose`.
 - Future consumer:
   [`../../lenses/agent-lenses.concept.md`](../../lenses/agent-lenses.concept.md)
   — agent-lenses, which name this runtime as a prerequisite. (That note calls it

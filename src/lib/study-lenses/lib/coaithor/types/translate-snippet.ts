@@ -12,7 +12,8 @@ import type {
  * @remarks
  * `{ ok: false }` is a refusal: coaithor goes on with the snippet
  * untranslated. A rejection is an infrastructure fault: the request rejects
- * with it.
+ * with it, unless the request's signal fired first; then it resolves
+ * `aborted`.
  */
 type TranslateSnippet = (
 	snippet: Snippet,

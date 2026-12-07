@@ -48,22 +48,25 @@ caller's check. The programming language's name is one such section.
   under its title in order and never read inside.
 - **model prompt** — the one string a model call receives, rendered from the
   request by [`render-prompt.ts`](./render-prompt.ts). Its instruction comes
-  first, in the model prompt itself: a system role showed no consistent gain on
-  the models tried, two to three runs each.
+  first, in the model prompt itself. A system role showed no consistent gain on
+  the models tried, two to three runs each. local-llm's `generate` calls it its
+  `prompt`.
 - **reply** — what one model call returned, as local-llm separated it: `raw`,
   `code` and any think trace.
 - **candidate** — the program read from a reply, as an English snippet with the
   seed's extension and the reply's title, by
-  [`parse-reply.ts`](./parse-reply.ts).
+  [`parse-reply.ts`](./parse-reply.ts). Not local-llm's candidate, a (model,
+  runtime) step of its fallback chain.
 - **check** — the caller's injected judge: a candidate in, **findings** out,
   each a text. No findings accepts the candidate.
 - **attempt** — one model call that produced a reply, with its candidate, its
   raw reply and its findings. Not local-llm's **generation**, which is the model
-  call alone.
+  call alone. Nor local-llm's load attempts, one per candidate its `load` tried.
 - **repair turn** — an attempt after the first: its model prompt re-states the
   whole request, then the last candidate and its findings.
 - **attempt bound** — at most three model calls a request.
-- **bring-up** — local-llm's `load`: the model brought into memory, fetched on
+- **bring-up** — local-llm's `load`, whole: its pre-flight check and the
+  bring-up of each candidate it tries, until a model is in memory, fetched on
   first use.
 - **translator** — the two provisional injected functions: `translateText` for
   prose (the prompt, the titles) and `translateSnippet` for code. The model
@@ -78,22 +81,23 @@ callback ([`types/`](./types/)).
 
 Out, always a value ([`types/coaithor-result.ts`](./types/coaithor-result.ts)):
 
-| result                             | carries                                                                             |
-| ---------------------------------- | ----------------------------------------------------------------------------------- |
-| success                            | the snippet, every attempt, the resolved model id                                   |
-| a bring-up failure                 | local-llm's load cause and detail, unchanged; no attempts                           |
-| `aborted`, before bring-up         | nothing more                                                                        |
-| `attempt-bound-exhausted`          | the three attempts and their findings, the resolved model id                        |
-| `aborted`, after bring-up          | the attempts so far, the resolved model id                                          |
-| `device-lost`, `generation-failed` | local-llm's generation cause and detail, the attempts so far, the resolved model id |
+| result                               | carries                                                                                             |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| success                              | the snippet, every attempt, the resolved model id                                                   |
+| a bring-up failure                   | local-llm's load cause and detail, unchanged; local-llm's own attempts are not carried; no attempts |
+| `aborted`, before or during bring-up | nothing more                                                                                        |
+| `attempt-bound-exhausted`            | the three attempts and their findings, the resolved model id                                        |
+| `aborted`, after bring-up            | the attempts so far, the resolved model id                                                          |
+| `device-lost`, `generation-failed`   | local-llm's generation cause and detail, the attempts so far, the resolved model id                 |
 
 The returned snippet keeps the seed's `extension`. Its `hl` is the translator's
 where it was translated back, and `en` otherwise: the model writes English
 keywords. Its title is the model's, where the reply gave one.
 
 A rejection is an infrastructure fault, never a refusal: a failed capability
-probe, a check that throws, a translator that rejects. The rules, step by step,
-are in [`generate-snippet.ts`](./generate-snippet.ts).
+probe, a check that throws, a translator that rejects. Each counts only before
+the signal fires; after it, the request resolves `aborted`. The rules, step by
+step, are in [`generate-snippet.ts`](./generate-snippet.ts).
 
 ## Owns and excludes
 
@@ -110,8 +114,8 @@ Excludes:
 - translating — the injected translator's;
 - any remote model, backend or API;
 - deciding what a failure means to a learner — the caller's;
-- serializing requests on one runtime — the caller's, as local-llm's one
-  generation at a time requires.
+- serializing requests whose `load` is one constructed local-llm's — the
+  caller's, as local-llm's one generation at a time requires.
 
 ## Members
 
@@ -131,15 +135,16 @@ Stated limits, each measured or ruled rather than guessed:
 - A reply with no fence, or one cut off before its closing fence, leaves its
   whole text as the source, title line and any think block included. Only a
   check catches it.
-- local-llm reads the first fence after a closed `<think>` block, so a draft
-  fenced inside closed reasoning is never the source. A reply cut off while
-  reasoning has no title, and its source is the first draft fenced in that
+- local-llm reads the first fence after the first closed `<think>` block, so a
+  draft fenced inside closed reasoning is never the source. A reply cut off
+  while reasoning has no title, and its source is the first draft fenced in that
   reasoning, where one is; only a check catches it.
 - An empty seed's title still rides the model prompt, on a title line of its
   own.
 - `en` is matched exactly: a seed tagged `en-GB` goes to the translator.
-- A model may skip the title line: Qwen2.5-Coder-1.5B did, in replies whose
-  request carried a thinking switch. Such a snippet has no title.
+- A model may skip the title line: Qwen2.5-Coder-1.5B did whenever a thinking
+  switch was sent, which local-llm's adapter never sends it. Such a snippet has
+  no title.
 - Small models may answer a title request with a literal heading, `# Title`. It
   has no colon, so it is no title line.
 - Qwen3.5-0.8B wrote no Scheme program within 1024 tokens; Qwen3.5-2B wrote

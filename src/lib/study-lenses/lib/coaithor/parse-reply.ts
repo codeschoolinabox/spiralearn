@@ -6,7 +6,7 @@ import type { GenerationResult } from '../local-llm/types.js';
  *
  * @remarks
  * - `source` is the reply's `code`, unchanged: the content of the first fenced
- *   block after a closed `<think>` block, or after the reply's start where
+ *   block after the first closed `<think>` block, or after the reply's start where
  *   none closes; on a fence-miss, local-llm's trimmed whole reply, title line
  *   and any think block included. Whether it is a program is the check's to
  *   judge. A draft fenced inside closed reasoning is never the source; in a

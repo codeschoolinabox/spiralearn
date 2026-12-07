@@ -11,7 +11,8 @@ import type CoaithorAttempt from './coaithor-attempt.js';
  *   translator's where it was translated back and `en` otherwise, and the
  *   model's title where it gave one. `attempts` ends with the accepted one.
  * - A bring-up failure: local-llm's load cause, unchanged, with its `detail`.
- *   No model ran, so there are no attempts.
+ *   local-llm's own per-candidate `attempts` are not carried. No model call
+ *   ran, so there are no attempts.
  * - `aborted` before a model was brought up: no attempts.
  * - A failure after bring-up: `attempts` holds every attempt whose reply was
  *   checked, or taken where there is no check, and `resolvedId` names the

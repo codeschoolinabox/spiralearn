@@ -82,8 +82,9 @@ so far.
 - Remote models, a backend, an API.
 - Streaming the model's output: a request answers once.
 - Serializing requests: local-llm's loaded model runs one generation at a time
-  across all its holders, so two requests at once on one runtime are the
-  caller's to serialize.
+  across all its holders. So two requests at once whose `load` is one
+  constructed local-llm's are the caller's to serialize, in whatever coaithor
+  runtimes.
 
 ## Related
 

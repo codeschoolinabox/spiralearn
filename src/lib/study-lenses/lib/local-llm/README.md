@@ -3,9 +3,11 @@
 A **device-local language-model runtime**: it brings a small LLM up on the
 learner's own machine and turns a prompt into generated code, choosing the best
 model the _device can actually run_. It is built as the generative substrate for
-the package's code-study tools: a program generator or an agent-lens injects it
-as its model runtime (none in this package does yet; the deprecated aithor in
-`embody--deprecated/` still imports it).
+the package's code-study tools: a program generator or an agent-lens takes it as
+its model runtime. The program generator [`coaithor/`](../coaithor/README.md)
+takes the `load` its caller injects, but nothing in this package constructs a
+runtime and injects it yet. The deprecated aithor in `embody--deprecated/`,
+outside the package, still constructs one with `makeLocalLlm`.
 
 The runtime is **code-oriented but JeJ-agnostic**. It knows **models, devices,
 and on-device inference backends**, and it knows the shape of a coding model's
@@ -97,8 +99,8 @@ management** (picking, loading, running, decomposing) and **silent on meaning**.
     want the model's drift "as-is" (an uncurated path) read this; nothing here
     mutates it.
   - **`code`** — the inner content of the first fenced code block after the
-    reply's first closed `<think>…</think>` block (planned), or after its start
-    where none closes. On a fence-miss it is the trimmed `raw`. The rule is
+    reply's first closed `<think>…</think>` block, or after its start where none
+    closes. On a fence-miss it is the trimmed `raw`. The rule is
     [`decompose`'s](./decompose.ts). A **best-effort, lossy parse**, never a
     validation: `.code` may be wrong (prose mistaken for code), and gating it is
     the consumer's job.

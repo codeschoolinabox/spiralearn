@@ -152,6 +152,9 @@ async function run(
 		? await translateIn(request, inbound, signal)
 		: { prompt: request.prompt, seed: request.seed };
 	if (english === ABORTED) return ABORTED_EARLY;
+	// The translations' awaits leave a gap before the listener goes on: read the
+	// signal again, so an abort in it never waits for the load.
+	if (signal?.aborted) return ABORTED_EARLY;
 
 	// The abort listener goes on before `load` runs, and an abort that ties with
 	// the load's settling wins.

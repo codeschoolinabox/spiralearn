@@ -101,6 +101,32 @@ function abortingSnippet(controller: AbortController): TranslateSnippet {
 	};
 }
 
+// A translator that answers, then fires the request's signal `hops` microtask
+// turns later: in whatever gap follows the inbound translations.
+function abortingLater(
+	controller: AbortController,
+	hops: number,
+): TranslateText {
+	return function translateThenAbort(text, from, to) {
+		const answer = tagText(text, from, to);
+		const later = Array.from({ length: hops }).reduce<Promise<unknown>>(
+			(turn) => turn.then(Function.prototype as () => void),
+			answer,
+		);
+		later.then(() => controller.abort(), Function.prototype as () => void);
+		return answer;
+	};
+}
+
+// A load that settles on the next task, after every microtask turn above.
+function loadingNextTask(generate: Generate) {
+	return vi.fn<Load>().mockImplementation(function loadLater() {
+		return new Promise<LoadResult>(function settleLater(resolve) {
+			setTimeout(() => resolve(loaded(generate)), 0);
+		});
+	});
+}
+
 const EMPTY_FR_SEED: Snippet = { source: '', extension: 'scm', hl: 'fr' };
 
 // A load that never settles: the request must not wait for it once aborted.
@@ -896,6 +922,58 @@ describe('generateSnippet', () => {
 			expect(load).not.toHaveBeenCalled();
 		});
 
+		it('aborted at call time: no translator is called', async () => {
+			const controller = new AbortController();
+			controller.abort();
+			const translateText = vi.fn<TranslateText>(tagText);
+			const translateSnippet = vi.fn<TranslateSnippet>(tagSnippet);
+			await generateSnippet(
+				{ seed: FR_SEED, prompt: 'Compte.' },
+				{
+					load: loading(generating(REPLY_ONE)),
+					translateText,
+					translateSnippet,
+				},
+				{ signal: controller.signal },
+			);
+			expect([
+				...translateText.mock.calls,
+				...translateSnippet.mock.calls,
+			]).toEqual([]);
+		});
+
+		it('an abort while the inbound prompt translation is in flight: the seed is not translated', async () => {
+			const controller = new AbortController();
+			const translateSnippet = vi.fn<TranslateSnippet>(tagSnippet);
+			await generateSnippet(
+				{ seed: FR_SEED, prompt: 'Compte.' },
+				{
+					load: loading(generating(REPLY_ONE)),
+					translateText: vi.fn<TranslateText>(abortingText(controller)),
+					translateSnippet,
+				},
+				{ signal: controller.signal },
+			);
+			expect(translateSnippet).not.toHaveBeenCalled();
+		});
+
+		it("an abort while the inbound seed translation is in flight: the seed's title is not translated", async () => {
+			const controller = new AbortController();
+			const translateText = vi.fn<TranslateText>(tagText);
+			await generateSnippet(
+				{ seed: FR_SEED, prompt: '' },
+				{
+					load: loading(generating(REPLY_ONE)),
+					translateText,
+					translateSnippet: vi.fn<TranslateSnippet>(
+						abortingSnippet(controller),
+					),
+				},
+				{ signal: controller.signal },
+			);
+			expect(translateText).not.toHaveBeenCalled();
+		});
+
 		it('an abort while an inbound prompt translation is in flight resolves aborted', async () => {
 			const controller = new AbortController();
 			const result = await generateSnippet(
@@ -979,6 +1057,24 @@ describe('generateSnippet', () => {
 			);
 			expect(generate).not.toHaveBeenCalled();
 		});
+
+		it.each(Array.from({ length: 12 }, (_, hops) => hops))(
+			'a signal that fires %i turns after the inbound translation resolves aborted, with no attempts',
+			async (hops) => {
+				const controller = new AbortController();
+				const result = await generateSnippet(
+					{ seed: SEED, prompt: 'Zähle.', hl: 'de' },
+					{
+						load: loadingNextTask(generating(REPLY_ONE)),
+						translateText: vi.fn<TranslateText>(
+							abortingLater(controller, hops),
+						),
+					},
+					{ signal: controller.signal },
+				);
+				expect(result).toEqual({ ok: false, cause: 'aborted' });
+			},
+		);
 	});
 
 	describe('simple scenarios — translation in and out', () => {

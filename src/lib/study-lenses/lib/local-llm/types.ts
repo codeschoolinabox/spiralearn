@@ -47,7 +47,8 @@
  * - `code` — the extracted fenced code block, or — on a fence-miss — the trimmed
  *   `raw`. A best-effort, LOSSY parse (prose can be mistaken for code); gating it
  *   is the consumer's job, never this module's.
- * - `thinkTrace` — a model's `<think>` reasoning, present only when it emits one.
+ * - `thinkTrace` — a model's closed `<think>` reasoning, present only when it
+ *   emits one; a reply cut off while reasoning has none.
  */
 type GenerationResult = {
 	readonly raw: string;

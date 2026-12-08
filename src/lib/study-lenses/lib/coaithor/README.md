@@ -70,8 +70,8 @@ caller's check. The programming language's name is one such section.
   first use.
 - **translator** — the two provisional injected functions: `translateText` for
   prose (the prompt, the titles) and `translateSnippet` for code. The model
-  prompt is in English; the snippet comes back in the seed's `hl` only where
-  `translateSnippet` translated it back.
+  prompt is in English; the snippet leaves English only where `translateSnippet`
+  translated it back, in the `hl` the translator answers.
 
 ## What it takes and returns
 

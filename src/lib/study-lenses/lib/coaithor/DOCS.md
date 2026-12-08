@@ -26,10 +26,11 @@
    Input: the candidate and the signal. Output: findings, none to accept.
    Findings with attempts left go back to phase 3 as a repair turn.
 7. **Back out of English** (async, injected, optional) — the accepted candidate
-   translated into the seed's human language, then its title. Output: the
-   snippet in the seed's human language where its translation succeeds, English
-   otherwise; its title in that language only where the title's translation
-   succeeds too.
+   translated into the seed's human language, then its title. Output: where the
+   snippet's translation succeeds, the translator's source, in the human
+   language it answers, and otherwise the English candidate, either way with the
+   seed's extension; the candidate's title, in the seed's human language only
+   where the title's translation succeeds too.
 
 ## Data flow
 
@@ -49,7 +50,7 @@ flowchart TD
     verdict -->|"findings, attempts left — render with the last attempt, pure"| mprompt
     verdict -.->|"third attempt with findings"| bound[("failure: attempt-bound-exhausted<br/>(+ three attempts)")]
     verdict -->|"none, or no check"| accepted[("accepted English snippet")]
-    accepted -->|"back out of English — snippet, then title<br/>(injected, optional, async)"| ok[("success: snippet (seed's extension; seed's HL if translated back, else English;<br/>the model's title) + attempts + resolved id")]
+    accepted -->|"back out of English — snippet, then title<br/>(injected, optional, async)"| ok[("success: snippet (seed's extension; the translator's HL if translated back, else English;<br/>the model's title) + attempts + resolved id")]
 ```
 
 An abort settles the request as the value `aborted`: at once during bring-up,

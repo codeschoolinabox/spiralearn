@@ -1213,11 +1213,14 @@ v8 ignore pair; no step builds: GR-R12 "Rule all as written (Recommended)". A
 worker's report at review carries a `red-first:` line and a `checklist 4:` part
 ([step 9](./.claude/skills/one-shot/SKILL.md#the-cluster)), so a step it skipped
 shows before any reviewer spawns: RRG-R1 "ok"; the checklist's part is a short
-block, one line per bullet: RRG-R3 "A short block (Recommended)". An edit made
-only to show a test red goes in a copy under the worker's sandbox root, never in
-the session's worktree, where a peer's checks would see it
-([§ Updating tests](./.claude/skills/one-shot/SKILL.md#updating-tests)): RRG-R2
-"Worker sandbox (Recommended)".
+block, one line per bullet: RRG-R3 "A short block (Recommended)". A
+`fails before the fix` entry pastes its run's FAIL and assertion lines in the
+bundle, since the bare phrase names nothing a reviewer can check and a worker
+that skipped red-first could write it for every test: RRG-R6 "Keep, record
+RRG-R6". An edit made only to show a test red goes in a copy under the worker's
+sandbox root, never in the session's worktree, where a peer's checks would see
+it ([§ Updating tests](./.claude/skills/one-shot/SKILL.md#updating-tests)):
+RRG-R2 "Worker sandbox (Recommended)".
 
 ### fanout
 

@@ -130,6 +130,14 @@ as the `review` value.
      `n/a — the orchestrator's trigger`, since the trigger runs after the
      report.
 
+   Under its `BLOCKED — REVIEW:` line the report also lists, as read whole, each
+   section its brief names to read, by file and heading. A report that lacks one
+   goes back to the worker, and no reviewer spawns until it lists them all
+   ([the `fanout` skill § 6](../fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)).
+   Each REVIEW report of an attempt owes the list until that attempt's reviewer
+   has spawned, a report sent back included, and per function in a wave batch; a
+   report after a fix round does not repeat it.
+
    A report after a fix round names again every test its test files gained since
    the parent SHA, the earlier entries unchanged, and runs checklist 4 again
    where its code or tests changed, repeating its earlier `checklist 4:` part
@@ -273,15 +281,15 @@ section gives.
   function; every report and `signal:` line names its function.
 - **Reports.** The worker stops only when no function can move without the
   orchestrator, and reports one entry per function, the function's name first. A
-  `BLOCKED — REVIEW:` entry has its `red-first:` and `checklist 4:` parts under
-  it (step 9); every other entry is as § Reports gives it — `BLOCKED — REROLL:`
-  in its one line, a FLAG naming it, or, after step 10, DONE with its SHA and
-  the rest of its report. The orchestrator handles each entry, then resumes the
-  worker with every verdict, observation and send-back it holds; a function
-  waiting on a PAUSE or on a FLAG put to the human resumes later. Step 9's
-  review and step 10 run after a resume: each function commits as its review
-  closes, those closing in one resume in the brief's order. No review reads a
-  function while its own signal is open.
+  `BLOCKED — REVIEW:` entry has its `red-first:` and `checklist 4:` parts and
+  its list of sections read under it (step 9). Every other entry is as § Reports
+  gives it — `BLOCKED — REROLL:` in its one line, a FLAG naming it, or, after
+  step 10, DONE with its SHA and the rest of its report. The orchestrator
+  handles each entry, then resumes the worker with every verdict, observation
+  and send-back it holds; a function waiting on a PAUSE or on a FLAG put to the
+  human resumes later. Step 9's review and step 10 run after a resume: each
+  function commits as its review closes, those closing in one resume in the
+  brief's order. No review reads a function while its own signal is open.
 - **Fix and reroll.** A FIX stays with the wave-batch worker, its re-verify
   going to that function's reviewer with that function's diff. A REROLL leaves
   the attempt in place: the worker never touches that function's paths again,
@@ -360,7 +368,9 @@ wave batch each function's entry follows it.
   test fixed with no re-verify or left, and each callee's test file it opened.
 - **BLOCKED** — the worker cannot go on by itself: a REVIEW waiting for its
   review, with its `red-first:` and `checklist 4:` parts (§ The cluster, step
-  9), a REROLL, or anything else it cannot finish.
+  9), a REROLL, or anything else it cannot finish. Until its attempt's reviewer
+  has spawned, a REVIEW report lists, as read whole, each section the brief
+  names to read, by file and heading (step 9).
 - **FLAG** — an inter-file contract boundary, an uncited test, a suspected
   coupling across subtrees, a mismatch between a REROLL line's paths and what
   git lists, a file a reroll left that HEAD lacks, a v8 ignore pair whose step 8

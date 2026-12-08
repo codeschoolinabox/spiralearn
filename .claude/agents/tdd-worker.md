@@ -81,7 +81,8 @@ push, never branch, never merge, never amend. Announce each commit as it lands
 
 **Report DONE | BLOCKED | FLAG — no fourth channel** — in a wave batch, one
 entry per function, each naming its function. A `BLOCKED — REVIEW:` carries its
-`red-first:` and `checklist 4:` parts under it
+`red-first:` and `checklist 4:` parts under it, and its list of sections read
+until its reviewer has spawned
 ([the `one-shot` skill § The cluster](../skills/one-shot/SKILL.md#the-cluster),
 step 9), or the orchestrator sends it back. DONE = verified AND committed
 (green-but-unverified is BLOCKED). BLOCKED = you cannot finish — say exactly why

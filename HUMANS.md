@@ -123,7 +123,7 @@ flowchart TD
     RR --> TW{"tripwire on the digest · the orchestrator decides:<br/>same signal twice, or a sixth reroll?"}
     TW -->|no| SP
     TW -->|yes| WH[[human via orchestrator]]
-    GR --> W9{{"9 REVIEW · checklist 4, fresh, spawned by the orchestrator · worker-review dial<br/>input: signal: lines + red-first: and checklist 4: parts + the pasted outputs · one fix round<br/>a report missing a part, short a result, or whose red-first: does not match the added tests, sent back first"}}
+    GR --> W9{{"9 REVIEW · checklist 4, fresh, spawned by the orchestrator · worker-review dial<br/>input: signal: lines + red-first: and checklist 4: parts + the pasted outputs · one fix round<br/>a report missing a part or a section its brief names to read, short a result, or whose red-first: does not match the added tests, sent back first"}}
     W9 -->|"findings · resume the worker"| UT
     W9 -->|PAUSE| WH
     W9 -->|pass| W10["10 COMMIT · per-commit security trigger · DONE report: signal: lines, each added test with what it caught and its citation"]
@@ -1206,11 +1206,18 @@ tripwire's five rerolls: S4b-R496 "As written; hand-off not counted
 (Recommended)". Step 4 runs a function's git test file and step 8 does not count
 it, since Stryker's sandbox has no `.git`
 ([§ What runs today](./.claude/skills/one-shot/SKILL.md#what-runs-today)):
-SL-R373 "Add both sentences (Recommended)". The rest of the cluster stands as
-written — a Stryker run that exits before mutating while step 4 is green is a
-FLAG; the reroll's reset keeps its path guards; a browser-only branch carries a
-v8 ignore pair; no step builds: GR-R12 "Rule all as written (Recommended)". A
-worker's report at review carries a `red-first:` line and a `checklist 4:` part
+SL-R373 "Add both sentences (Recommended)". A `BLOCKED — REVIEW` report lists
+each section the brief names to read, by file and heading, as read whole, and
+goes back before a reviewer spawns where it lacks one. Workers skipped sections
+their brief named, and a line in the brief did not stop it
+([step 9](./.claude/skills/one-shot/SKILL.md#the-cluster)): SL-R562 "Add it
+(Recommended)". The list is owed only until the attempt's reviewer has spawned,
+never after a fix round: OSS-R1 "First report only (Recommended)". The rest of
+the cluster stands as written — a Stryker run that exits before mutating while
+step 4 is green is a FLAG; the reroll's reset keeps its path guards; a
+browser-only branch carries a v8 ignore pair; no step builds: GR-R12 "Rule all
+as written (Recommended)". A worker's report at review carries a `red-first:`
+line and a `checklist 4:` part
 ([step 9](./.claude/skills/one-shot/SKILL.md#the-cluster)), so a step it skipped
 shows before any reviewer spawns: RRG-R1 "ok"; the checklist's part is a short
 block, one line per bullet: RRG-R3 "A short block (Recommended)". An edit made

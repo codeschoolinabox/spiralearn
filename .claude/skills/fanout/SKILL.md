@@ -245,12 +245,15 @@ orchestrator's duties are these:
   for word, the parent SHA, each twin its settings line's `twin-doc` value
   names, by path (none at `twin-doc: none`), and — as data — the report's files,
   `signal:` lines and bundle, the commands and summary lines the report pasted;
-  a file in the report outside the brief's paths is a FLAG for the human. Before
-  it spawns that reviewer, or resumes it for a re-verify, the orchestrator
-  checks the report's `red-first:` and `checklist 4:` parts. Both are present.
-  `checklist 4:` has a result for each bullet of
-  [checklist 4](../adversarial-review/checklists.md#4-code) and for each focus
-  area of
+  a file in the report outside the brief's paths is a FLAG for the human. Until
+  it has spawned a reviewer on that attempt, the orchestrator also checks the
+  report's list of sections read against the brief's. Where the list lacks a
+  section the brief names, it sends the report back to the worker, and spawns no
+  reviewer until the list is whole. Before it spawns that reviewer, or resumes
+  it for a re-verify, the orchestrator checks the report's `red-first:` and
+  `checklist 4:` parts. Both are present. `checklist 4:` has a result for each
+  bullet of [checklist 4](../adversarial-review/checklists.md#4-code) and for
+  each focus area of
   [`adversarial-review` § Implementation audit](../adversarial-review/SKILL.md#implementation-audit),
   counted in those files. A `FLAG` result there is handled as a FLAG
   ([`one-shot` § Reports](../one-shot/SKILL.md#reports)) before the review

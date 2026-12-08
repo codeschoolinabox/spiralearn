@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import renderPrompt from '../render-prompt.js';
 
-// Inputs shared by the rows of one block. Each row renders inside its own `it`:
-// a skipped describe still runs its body at collection, where the stub throws.
+// Inputs shared by rows across blocks. Each row renders inside its own `it`.
 const NOTHING_GIVEN = {
 	seed: { source: '', extension: 'scm', hl: 'en' },
 	prompt: '',

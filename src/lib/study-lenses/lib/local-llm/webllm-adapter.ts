@@ -1,14 +1,15 @@
 /**
  * @file The WebLLM runtime adapter (DOCS § Execution phases, phases 3-4 — the
  * load-once seam's backend driver + the generation/decomposition tail). A
- * factory with injectable, real-defaulted seams (mirrors engine/evaluate.ts's
- * `createTransport = real` rotated to a factory): production closes over the real
- * `CreateMLCEngine` + `prebuiltAppConfig`; tests inject a fake. The returned
+ * factory with injectable, real-defaulted seams: production loads the real
+ * `CreateMLCEngine` + `prebuiltAppConfig` lazily, at the adapter's first call,
+ * so importing this file pulls in none of `@mlc-ai/web-llm`; tests inject a
+ * fake. The returned
  * closure IS the RuntimeAdapter contract. Stateless per call — load-once/dedup is
  * the facade's (make-local-llm.ts), not the adapter's.
  */
 
-import { CreateMLCEngine, prebuiltAppConfig } from '@mlc-ai/web-llm';
+import type { CreateMLCEngine, prebuiltAppConfig } from '@mlc-ai/web-llm';
 
 import freezeInPlace from '../utils/freeze-in-place.js';
 
@@ -21,7 +22,11 @@ type MakeWebllmAdapterDeps = {
 };
 
 /** Per-model generation defaults — running the model well, owned here so consumers carry no sampling concern. */
-type Sampling = { readonly temperature: number; readonly max_tokens: number };
+type Sampling = {
+	readonly temperature: number;
+	readonly max_tokens: number;
+	readonly extra_body?: { readonly enable_thinking: boolean };
+};
 
 /**
  * Builds the WebLLM {@link RuntimeAdapter}: it validates a webllm load against
@@ -34,11 +39,36 @@ type Sampling = { readonly temperature: number; readonly max_tokens: number };
  *
  * @param deps - Injectable seams; default to the real WebLLM engine + app config.
  * @returns A {@link RuntimeAdapter} for the `webllm` runtime kind.
+ *
+ * @remarks
+ * Per-family request defaults, by a case-insensitive substring of the
+ * modelId, first match wins:
+ * - `qwen2.5-coder` — temperature 0.2, max_tokens 1024, no `extra_body`.
+ * - `qwen3.5` — temperature 0.4, max_tokens 1024, and
+ *   `extra_body: { enable_thinking: false }`: left to its default, a small
+ *   Qwen3.5 can spend the whole token budget reasoning inside `<think>` and
+ *   write no answer (measured, WebLLM 0.2.84). The reply still opens with an
+ *   empty `<think>` block, which decomposition separates as usual.
+ * - every other modelId — temperature 0.4, max_tokens 512, no `extra_body`.
+ *   `enable_thinking` is never sent to another family: sent to
+ *   Qwen2.5-Coder-1.5B it prepends an empty `<think>` block, and in one small
+ *   run the model then dropped the instructed title line (0/9 with it, 1/1
+ *   without; WebLLM 0.2.84).
+ *
+ * `@mlc-ai/web-llm` is loaded lazily: importing this file and calling
+ * `makeWebllmAdapter` load none of it. The returned adapter loads it with a
+ * dynamic `import()` on its first call, and only where `createEngine` or
+ * `appConfig` was not injected; with both injected it is never loaded. Either
+ * seam may be injected alone; the other then comes from the loaded module. A
+ * failed import rejects that call, as any other bring-up fault does. In a
+ * bundled host the backend can become a chunk of its own, fetched at that
+ * first call; offline use then needs it cached like the host's other code.
+ *
+ * @remarks No property tests: I/O glue.
  */
-export default function makeWebllmAdapter({
-	createEngine = CreateMLCEngine,
-	appConfig = prebuiltAppConfig,
-}: MakeWebllmAdapterDeps = {}): RuntimeAdapter {
+export default function makeWebllmAdapter(
+	deps: MakeWebllmAdapterDeps = {},
+): RuntimeAdapter {
 	return async function loadWebllm(
 		load,
 		_fetchUrl,
@@ -51,6 +81,7 @@ export default function makeWebllmAdapter({
 				`webllm-adapter: expected a webllm load, received "${load.runtime}"`,
 			);
 		}
+		const { createEngine, appConfig } = await resolveSeams(deps);
 		assertModelExists(load.modelId, appConfig);
 		const { modelId } = load;
 		const sampling = samplingFor(modelId);
@@ -89,6 +120,7 @@ export default function makeWebllmAdapter({
 						temperature: sampling.temperature,
 						max_tokens: sampling.max_tokens,
 						stream: true,
+						...(sampling.extra_body && { extra_body: sampling.extra_body }),
 					});
 					// ?? '' guards BOTH the explicit-null content and the terminal
 					// chunk whose delta has no content key at all (the engine's
@@ -113,8 +145,16 @@ export default function makeWebllmAdapter({
 // Code generation wants determinism + headroom; everything else takes the
 // general-purpose fallback. Seed a family only when its defaults differ (so the
 // `?? GLOBAL_SAMPLING` is the load-bearing fallback for every other family).
-const FAMILY_SAMPLING: Partial<Record<'coder' | 'default', Sampling>> =
-	freezeInPlace({ coder: { temperature: 0.2, max_tokens: 1024 } });
+const FAMILY_SAMPLING: Partial<
+	Record<'coder' | 'qwen35' | 'default', Sampling>
+> = freezeInPlace({
+	coder: { temperature: 0.2, max_tokens: 1024 },
+	qwen35: {
+		temperature: 0.4,
+		max_tokens: 1024,
+		extra_body: { enable_thinking: false },
+	},
+});
 const GLOBAL_SAMPLING: Sampling = freezeInPlace({
 	temperature: 0.4,
 	max_tokens: 512,
@@ -145,10 +185,27 @@ function samplingFor(modelId: string): Sampling {
 }
 
 /** Maps a modelId to a sampling family — only families whose defaults diverge from the global fallback. */
-function detectFamily(modelId: string): 'coder' | 'default' {
+function detectFamily(modelId: string): 'coder' | 'qwen35' | 'default' {
 	const id = modelId.toLowerCase();
 	if (id.includes('qwen2.5-coder')) return 'coder';
+	if (id.includes('qwen3.5')) return 'qwen35';
 	return 'default';
+}
+
+/** Injected seams are used as given; whichever is missing comes from a dynamic import of the backend, made only then. */
+async function resolveSeams({
+	createEngine,
+	appConfig,
+}: MakeWebllmAdapterDeps): Promise<{
+	createEngine: typeof CreateMLCEngine;
+	appConfig: typeof prebuiltAppConfig;
+}> {
+	if (createEngine && appConfig) return { createEngine, appConfig };
+	const backend = await import('@mlc-ai/web-llm');
+	return {
+		createEngine: createEngine ?? backend.CreateMLCEngine,
+		appConfig: appConfig ?? backend.prebuiltAppConfig,
+	};
 }
 
 function inferPhase(text: string): LoadProgress['phase'] {

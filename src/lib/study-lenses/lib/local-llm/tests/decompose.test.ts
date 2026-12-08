@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import decompose from '../decompose.js';
 
+// A reply that drafts code while reasoning, then answers.
+const DRAFT_THEN_ANSWER =
+	'<think>\nDraft:\n```python\nprint("draft")\n```\n</think>\n\nTitle: Final\n```python\nprint("final")\n```';
+
 describe('decompose', () => {
 	describe('empty reply', () => {
 		it('raw is the empty string', () => {
@@ -74,6 +78,14 @@ describe('decompose', () => {
 			);
 		});
 
+		it('a bare fence after prose, with no line after it, is a fence-miss: the trimmed raw', () => {
+			expect(decompose('prose\n```  ').code).toBe('prose\n```');
+		});
+
+		it('unterminated fence with surrounding whitespace falls back to the trimmed raw', () => {
+			expect(decompose('  ```\nno closing  ').code).toBe('```\nno closing');
+		});
+
 		it('does not throw on a bare fence with no content line', () => {
 			expect(() => decompose('```')).not.toThrow();
 		});
@@ -127,6 +139,51 @@ describe('decompose', () => {
 				decompose('<think>\nreason\n</think>\n```\nconst x = 1;\n```')
 					.thinkTrace,
 			).toBe('\nreason\n');
+		});
+	});
+
+	describe('a fenced draft inside closed reasoning', () => {
+		it("code is the answer's block, not the draft", () => {
+			expect(decompose(DRAFT_THEN_ANSWER).code).toBe('print("final")\n');
+		});
+
+		it('thinkTrace still holds the draft', () => {
+			expect(decompose(DRAFT_THEN_ANSWER).thinkTrace).toContain(
+				'print("draft")',
+			);
+		});
+
+		it('no fence after the reasoning: a fence-miss, the trimmed raw', () => {
+			expect(
+				decompose('<think>\n```py\ndraft\n```\n</think>\nNo code here. ').code,
+			).toBe('<think>\n```py\ndraft\n```\n</think>\nNo code here.');
+		});
+
+		it('reasoning that never closes: the first fence anywhere', () => {
+			expect(decompose('<think>\n```py\ndraft\n```\ncut off').code).toBe(
+				'draft\n',
+			);
+		});
+
+		it('a </think> with no <think> closes no block: the first fence anywhere', () => {
+			expect(
+				decompose('reasoning\n```py\ndraft\n```\n</think>\n```py\nfinal\n```')
+					.code,
+			).toBe('draft\n');
+		});
+
+		it('only the first closed think block counts', () => {
+			expect(
+				decompose(
+					'<think>a</think>\n```\nX\n```\n<think>b</think>\n```\nY\n```',
+				).code,
+			).toBe('X\n');
+		});
+
+		it('a fence before the <think> is not the code', () => {
+			expect(decompose('```\nX\n```\n<think>r</think>\n```\nY\n```').code).toBe(
+				'Y\n',
+			);
 		});
 	});
 });

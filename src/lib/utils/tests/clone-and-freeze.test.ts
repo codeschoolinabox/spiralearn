@@ -168,6 +168,63 @@ describe('cloneAndFreeze — Interfaces (immutability contract)', () => {
 	});
 });
 
+describe('cloneAndFreeze — shared references', () => {
+	it('object reached through two properties → the second is a frozen deep copy', () => {
+		const shared = { a: 1 };
+		const frozen = cloneAndFreeze({ x: shared, y: shared });
+		expect(frozen.y).toEqual({ a: 1 });
+		expect(Object.isFrozen(frozen.y)).toBe(true);
+	});
+
+	it('object reached through two array elements → the second is a frozen deep copy', () => {
+		const shared = { a: 1 };
+		const frozen = cloneAndFreeze([shared, shared]);
+		expect(frozen[1]).toEqual({ a: 1 });
+		expect(Object.isFrozen(frozen[1])).toBe(true);
+	});
+
+	it('object reached through an array and a Set → the Set member is a deep copy', () => {
+		const shared = { a: 1 };
+		const frozen = cloneAndFreeze({ list: [shared], set: new Set([shared]) });
+		const [member] = Array.from(frozen.set);
+		expect(member).toEqual({ a: 1 });
+		expect(member).not.toBe(shared);
+	});
+
+	it('object reached through two Map values → the second is a deep copy', () => {
+		const shared = { a: 1 };
+		const frozen = cloneAndFreeze(
+			new Map([
+				['p', shared],
+				['q', shared],
+			]),
+		);
+		expect(frozen.get('q')).toEqual({ a: 1 });
+		expect(frozen.get('q')).not.toBe(shared);
+	});
+
+	it('object that is both a Map key and its value → the value is a deep copy', () => {
+		const shared = { a: 1 };
+		const [[, value]] = Array.from(cloneAndFreeze(new Map([[shared, shared]])));
+		expect(value).toEqual({ a: 1 });
+		expect(value).not.toBe(shared);
+	});
+
+	it('Date reached through two properties → the second is a new Date with the same time', () => {
+		const shared = new Date('2024-01-15');
+		const frozen = cloneAndFreeze({ start: shared, end: shared });
+		expect(frozen.end).toEqual(shared);
+		expect(frozen.end).not.toBe(shared);
+	});
+
+	it('RegExp reached through two properties → the second is a new RegExp with the same source and flags', () => {
+		const shared = /test/gi;
+		const frozen = cloneAndFreeze({ a: shared, b: shared });
+		expect(frozen.b).toEqual(shared);
+		expect(frozen.b).not.toBe(shared);
+	});
+});
+
 // ============================================================================
 // Contract comparison — the ownership boundary
 // ============================================================================

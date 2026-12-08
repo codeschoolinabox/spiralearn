@@ -10,8 +10,8 @@
  * Every non-function object reached twice without a cycle (shared, not
  * circular) is cloned each time, so its copies are distinct references; a
  * function stays the one reference. So an object shared at k nested levels,
- * each reaching it twice, is copied 2^k times. Only an object met again on its own path —
- * a true cycle — is replaced by the string `'[Circular Reference]'`.
+ * each reaching it twice, is copied 2^k times. Only an object met again on its
+ * own path — a true cycle — is replaced by the string `'[Circular Reference]'`.
  *
  * @param value - The value to clone
  * @param visited - Internal cycle guard, the objects on the current path; do

@@ -859,7 +859,9 @@ describe('generateSnippet', () => {
 			);
 			controller.abort();
 			await pending;
-			load.mock.calls[0]?.[1]?.({ phase: 'fetch', text: 'late' });
+			const relayLoad = load.mock.calls[0]?.[1];
+			assert(relayLoad !== undefined);
+			relayLoad({ phase: 'fetch', text: 'late' });
 			expect(events).toEqual([]);
 		});
 
@@ -989,7 +991,7 @@ describe('generateSnippet', () => {
 			expect(result.snippet.hl).toBe('en');
 		});
 
-		it('translated back: the snippet takes the seed hl', async () => {
+		it('translated back: a translator answering the seed hl gives the snippet that hl', async () => {
 			const result = await generateSnippet(
 				{ seed: FR_SEED, prompt: '' },
 				{

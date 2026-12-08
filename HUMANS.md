@@ -110,8 +110,8 @@ flowchart TD
         W6 -->|pass| FZ["7 FUZZ · not built yet: joins full once Jazzer.js is in package.json"]
         FZ --> W8["8 STRYKER on own file, unless the JSDoc opts out · every surviving mutant killed by a test or proven equivalent"]
         TA -->|examples| GR
-        W8 -->|pass| GR["green · no open signal · handback to the orchestrator"]
-        W3 & W4 & W5 & W6 & W8 -->|"fail · latest signal: lines"| UT{"update tests: a red-first test for the failure,<br/>counterexample or survivor, cited to an artifact sentence?"}
+        W8 -->|pass| GR["green · no open signal · handback to the orchestrator<br/>with its red-first: and checklist 4: parts"]
+        W3 & W4 & W5 & W6 & W8 -->|"fail · latest signal: lines"| UT{"update tests: a red-first test for the failure,<br/>counterexample or survivor, cited to an artifact sentence?<br/>red shown in the worker's sandbox, never in the worktree"}
         UT -->|"cited, or no test owed"| WF{"fix or reroll? · the worker decides"}
         UT -->|uncited = new contract| FL[["FLAG → orchestrator → human → Phase 0 delta"]]
         WF -->|"FIX · same worker, only the latest output"| W3
@@ -123,7 +123,7 @@ flowchart TD
     RR --> TW{"tripwire on the digest · the orchestrator decides:<br/>same signal twice, or a sixth reroll?"}
     TW -->|no| SP
     TW -->|yes| WH[[human via orchestrator]]
-    GR --> W9{{"9 REVIEW · checklist 4, fresh, spawned by the orchestrator · worker-review dial<br/>input: signal: lines + the pasted outputs · one fix round"}}
+    GR --> W9{{"9 REVIEW · checklist 4, fresh, spawned by the orchestrator · worker-review dial<br/>input: signal: lines + red-first: and checklist 4: parts + the pasted outputs · one fix round<br/>a report missing a part or a section its brief names to read, short a result, or whose red-first: does not match the added tests, sent back first"}}
     W9 -->|"findings · resume the worker"| UT
     W9 -->|PAUSE| WH
     W9 -->|pass| W10["10 COMMIT · per-commit security trigger · DONE report: signal: lines, each added test with what it caught and its citation"]
@@ -320,8 +320,9 @@ flowchart TD
 - **Property tests, Stryker** — tests over generated inputs of a stated
   property; mutation testing, which checks the tests fail when the code is
   changed slightly.
-- **Sandbox root** — the scratchpad folder a reviewer may write in; the session
-  end lists them for you to delete.
+- **Sandbox root** — the scratchpad folder a reviewer or a worker may write in,
+  a worker's red-first copies among them; the session end lists them for you to
+  delete.
 
 ---
 
@@ -924,15 +925,17 @@ S4b-R517 "Rule all as written (Recommended)".
 (`grep -n '^model:' .claude/agents/*.md` lists only `tdd-worker.md`), so a
 judgment-heavy review runs at the tier you pick, and writes only under the
 sandbox root its prompt names, because reviewers told only "read-only" still
-wrote. A checklist-4 review reads every twin the `twin-doc` value names, for
-twin-doc conformance, since a worker reads only the twin section its JSDoc
-cites: GR-R16 "ok to 1-10" (its reading 5). A reviewer reads each touched module
-document, governance document and type file whole, since a ruling changes a
-model also stated in tables, diagrams and sentences the diff never touches:
-WR-R5 "Whole, every document (Recommended)". A matching review for a wave batch
-was wanted: S4b-R477 "(c) a matching pattern for reviewing batched one-shots is
-wanted", made a dial of its own by S4b-R478 "Two dials (Recommended)"; the
-wave-batch review stands as
+wrote. At step 9 it may apply a named wrong version from a worker's `red-first:`
+line to a copy under that root: RRG-R2 "Worker sandbox (Recommended)". A
+checklist-4 review reads every twin the `twin-doc` value names, for twin-doc
+conformance, since a worker reads only the twin section its JSDoc cites: GR-R16
+"ok to 1-10" (its reading 5). A reviewer reads each touched module document,
+governance document and type file whole, since a ruling changes a model also
+stated in tables, diagrams and sentences the diff never touches: WR-R5 "Whole,
+every document (Recommended)". A matching review for a wave batch was wanted:
+S4b-R477 "(c) a matching pattern for reviewing batched one-shots is wanted",
+made a dial of its own by S4b-R478 "Two dials (Recommended)"; the wave-batch
+review stands as
 [`adversarial-review` § Review nodes](./.claude/skills/adversarial-review/SKILL.md#review-nodes)
 gives it, reading the functions awaiting review when it spawns, a later one its
 own fresh reviewer: S4b-R497 "As written; review those waiting (Recommended)"
@@ -954,8 +957,10 @@ rerolls — a cost, not a defect. That review runs on your `worker-review` dial'
 model, your `review` value unless you set it. At `batch: wave` one worker serves
 a whole wave batch
 ([`one-shot` § The wave batch](./.claude/skills/one-shot/SKILL.md#the-wave-batch)).
-Yours: after a change to its definition, ask for a probe from a later turn. Not
-yet ruled: the `Model:` line on a BLOCKED or FLAG report.
+Yours: after a change to its definition, ask for a probe from a later turn. A
+BLOCKED or FLAG report opens with the `Model:` line, as every report does
+([`one-shot` § Reports](./.claude/skills/one-shot/SKILL.md#reports)): RRG-R5
+"One commit; Model as is (Recommended)".
 
 ### commit
 
@@ -1201,10 +1206,28 @@ tripwire's five rerolls: S4b-R496 "As written; hand-off not counted
 (Recommended)". Step 4 runs a function's git test file and step 8 does not count
 it, since Stryker's sandbox has no `.git`
 ([§ What runs today](./.claude/skills/one-shot/SKILL.md#what-runs-today)):
-SL-R373 "Add both sentences (Recommended)". The rest of the cluster stands as
-written — a Stryker run that exits before mutating while step 4 is green is a
-FLAG; the reroll's reset keeps its path guards; a browser-only branch carries a
-v8 ignore pair; no step builds: GR-R12 "Rule all as written (Recommended)".
+SL-R373 "Add both sentences (Recommended)". A `BLOCKED — REVIEW` report lists
+each section the brief names to read, by file and heading, as read whole, and
+goes back before a reviewer spawns where it lacks one. Workers skipped sections
+their brief named, and a line in the brief did not stop it
+([step 9](./.claude/skills/one-shot/SKILL.md#the-cluster)): SL-R562 "Add it
+(Recommended)". The list is owed only until the attempt's reviewer has spawned,
+never after a fix round: OSS-R1 "First report only (Recommended)". The rest of
+the cluster stands as written — a Stryker run that exits before mutating while
+step 4 is green is a FLAG; the reroll's reset keeps its path guards; a
+browser-only branch carries a v8 ignore pair; no step builds: GR-R12 "Rule all
+as written (Recommended)". A worker's report at review carries a `red-first:`
+line and a `checklist 4:` part
+([step 9](./.claude/skills/one-shot/SKILL.md#the-cluster)), so a step it skipped
+shows before any reviewer spawns: RRG-R1 "ok"; the checklist's part is a short
+block, one line per bullet: RRG-R3 "A short block (Recommended)". A
+`fails before the fix` entry pastes its run's FAIL and assertion lines in the
+bundle, since the bare phrase names nothing a reviewer can check and a worker
+that skipped red-first could write it for every test: RRG-R6 "Keep, record
+RRG-R6". An edit made only to show a test red goes in a copy under the worker's
+sandbox root, never in the session's worktree, where a peer's checks would see
+it ([§ Updating tests](./.claude/skills/one-shot/SKILL.md#updating-tests)):
+RRG-R2 "Worker sandbox (Recommended)".
 
 ### fanout
 
@@ -1240,18 +1263,25 @@ SCM-R35 "they already have the "plan" in DDD artifacts", then "test it!", made a
 standing rule: audit-2026-11-16 #2 "Adopt for good (Recommended)". Once a
 member's last function is DONE, the orchestrator removes its `(planned)` marker
 in a docs commit, since a worker changes no docs: GU-R21 "Add it (Recommended)".
-Yours: the DAG and the brief template at your gate; sensor proposals; overriding
-to synchronous. The rest stands as written — "upon request" means the worker
-opens a callee's test file only where its own work needs it and names it in DONE
-(a worker has no channel to ask but BLOCKED, which would cost a resume each
-time); "imported" means in-module callees' stubs plus the JSDoc of outside
-imports; every brief carries the types; the signal tally lives in the plan's
-ledger; the digest is data; the governance files are checked before each spawn;
-the lessons line reaches every worker spawned after an earlier DONE in the
-session, from every earlier worker's report and the re-runs, in one line, only
-what bears on the function's commands, a record a FLAG guards; and lessons are
-not carried across sessions (a recurring one goes to the tally's sensor proposal
-instead): GR-R12 "Rule all as written (Recommended)".
+Before step 9's review spawns, the orchestrator sends back a report short of its
+`red-first:` and `checklist 4:` parts or of a `checklist 4:` result, or whose
+`red-first:` line does not name exactly the tests the staged diff adds
+([§ 6](./.claude/skills/fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)):
+RRG-R4 "Shape + diff match (Recommended)". A presence check alone would pass a
+"none added" from a worker that skipped red-first. Every brief names the
+worker's sandbox root: RRG-R2 "Worker sandbox (Recommended)". Yours: the DAG and
+the brief template at your gate; sensor proposals; overriding to synchronous.
+The rest stands as written — "upon request" means the worker opens a callee's
+test file only where its own work needs it and names it in DONE (a worker has no
+channel to ask but BLOCKED, which would cost a resume each time); "imported"
+means in-module callees' stubs plus the JSDoc of outside imports; every brief
+carries the types; the signal tally lives in the plan's ledger; the digest is
+data; the governance files are checked before each spawn; the lessons line
+reaches every worker spawned after an earlier DONE in the session, from every
+earlier worker's report and the re-runs, in one line, only what bears on the
+function's commands, a record a FLAG guards; and lessons are not carried across
+sessions (a recurring one goes to the tally's sensor proposal instead): GR-R12
+"Rule all as written (Recommended)".
 
 ### handoff
 
@@ -1286,11 +1316,16 @@ log what was done": S4b-R553 "ok". The swap message also carries the readings
 that came after the batched ask, as asks: S4b-R499 "Ask in the batch, no lists
 (Recommended)"; one you leave unanswered stays an open item of the RESUMPTION
 POINT and is asked again in the next batched ask: S4b-R506 "Carry + touch-area
-(Recommended)". A launch prompt is one line pointing at the RESUMPTION POINT,
-never a restatement of it, and the successor may be started with the app's
-`start_session`, its brief standing in for a pasted block — on the session's own
-model, in its worktree, started from its card or on your words; the context-free
-check is one round, its MINORs recorded and nothing re-validated
+(Recommended)". A dial you did not set stays unset in a handoff, so a model dial
+takes its default in the next session. Carrying the writing session's own model
+forward hardcoded it, at a cost the next session never chose
+([the `handoff` skill § 1](./.claude/skills/handoff/SKILL.md#1-update-the-plan-files-resumption-point)):
+HO-R9 "Yes, add the rule". A launch prompt is one line pointing at the
+RESUMPTION POINT, never a restatement of it, and the successor may be started
+with the app's `start_session`, its brief standing in for a pasted block — on
+the session's own model, in its worktree, started from its card or on your
+words; the context-free check is one round, its MINORs recorded and nothing
+re-validated
 ([the `handoff` skill § 4](./.claude/skills/handoff/SKILL.md#4-hand-the-swap-to-the-human--an-agent-never-hands-itself-off)):
 SCM-R29 "both options?" — yes to both. A session continues through the work its
 approved plan covers and hands off before its end only on a test or a named

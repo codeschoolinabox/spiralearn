@@ -110,9 +110,43 @@ as the `review` value.
    self-review stays in the loop, though it is never the review — and stages
    each of its own paths that exists, each named (`git add -- <those paths>`).
    Then it reports
-   `BLOCKED — REVIEW: <its files · the parent SHA · its signal: lines>` and
-   stops — in a wave batch, as § The wave batch gives. The orchestrator spawns
-   one fresh reviewer on checklist 4 — for a small path-B change, the merged
+   `BLOCKED — REVIEW: <its files · the parent SHA · its signal: lines>` with two
+   required parts under it, and stops — in a wave batch, as § The wave batch
+   gives:
+   - a `red-first:` line — each test its test files gained since the parent SHA,
+     by its full name as vitest prints it, with its red-first evidence in a form
+     § Updating tests accepts:
+     `fails before the fix: <the run's FAIL line and its assertion line, pasted in the bundle>`;
+     `fails on <the named wrong version: file:line, from → to>`;
+     `kills <file>:<line> <mutator>`; or the shrunk counterexample or the fuzz
+     crash, with its seed. With no test added, it reads `red-first: none added`;
+   - a `checklist 4:` line, then one line per bullet of checklist 4, by its
+     number, in order, each result `ok`, `n/a — <reason>` or `FLAG <what>`. A
+     case § Reports lists is reported as a FLAG before step 9, never only here,
+     and the orchestrator handles a `FLAG` result as a FLAG before any review
+     spawns. Bullet 2's line gives one result per focus area of
+     [`adversarial-review` § Implementation audit](../adversarial-review/SKILL.md#implementation-audit),
+     by number, in order. The security item reads
+     `n/a — the orchestrator's trigger`, since the trigger runs after the
+     report.
+
+   Under its `BLOCKED — REVIEW:` line the report also lists, as read whole, each
+   section its brief names to read, by file and heading. A report that lacks one
+   goes back to the worker, and no reviewer spawns until it lists them all
+   ([the `fanout` skill § 6](../fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)).
+   Each REVIEW report of an attempt owes the list until that attempt's reviewer
+   has spawned, a report sent back included, and per function in a wave batch; a
+   report after a fix round does not repeat it.
+
+   A report after a fix round names again every test its test files gained since
+   the parent SHA, the earlier entries unchanged, and runs checklist 4 again
+   where its code or tests changed, repeating its earlier `checklist 4:` part
+   where neither did. The orchestrator sends back a report that lacks either
+   part, or whose `red-first:` line does not name exactly the tests the staged
+   diff adds, before any review spawns or is resumed
+   ([the `fanout` skill § 6](../fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)),
+   and the worker completes it and reports again. The orchestrator spawns one
+   fresh reviewer on checklist 4 — for a small path-B change, the merged
    review's checklists; at `batch-review: wave`, one for the wave batch's
    functions awaiting review when it spawns — a review node, on the model given
    below
@@ -136,12 +170,13 @@ as the `review` value.
    instance where that section owes it; declined with its reason; or, a MINOR
    point about code or a test, fixed under steps 3 to 8 with no re-verify or
    routed to the DONE report (§ Reports) — the worker goes on to step 10.
+
 10. **Commit** ([the `commit` skill](../commit/SKILL.md)), the commit's shell
     invocation opening with the `commit` skill's opener
     ([§ Shared-worktree commit form](../commit/SKILL.md#shared-worktree-commit-form))
     over its paths, so it commits what is staged, which the opener proves the
-    working tree matches — on either failure, back to step 9 — and report DONE
-    (in a wave batch, that function's line). In the session's worktree `<wt>`
+    working tree matches — on either failure, back to step 9. Then report DONE
+    (in a wave batch, that function's entry). In the session's worktree `<wt>`
     every command runs under the translation rule
     ([DEV.md § Shared-worktree git mechanics](../../../DEV.md#shared-worktree-git-mechanics)),
     on the session's branch; the worker never merges.
@@ -245,14 +280,16 @@ section gives.
   order. A failing check stops only its function; the quality bar is judged per
   function; every report and `signal:` line names its function.
 - **Reports.** The worker stops only when no function can move without the
-  orchestrator, and reports one line per function: `BLOCKED — REVIEW:` or
-  `BLOCKED — REROLL:` with the function's name first, a FLAG naming it, or,
-  after step 10, DONE with its SHA. The orchestrator handles each line, then
-  resumes the worker with every verdict and observation it holds; a function
-  waiting on a PAUSE or on a FLAG put to the human resumes later. Step 9's
-  review and step 10 run after a resume: each function commits as its review
-  closes, those closing in one resume in the brief's order. No review reads a
-  function while its own signal is open.
+  orchestrator, and reports one entry per function, the function's name first. A
+  `BLOCKED — REVIEW:` entry has its `red-first:` and `checklist 4:` parts and
+  its list of sections read under it (step 9). Every other entry is as § Reports
+  gives it — `BLOCKED — REROLL:` in its one line, a FLAG naming it, or, after
+  step 10, DONE with its SHA and the rest of its report. The orchestrator
+  handles each entry, then resumes the worker with every verdict, observation
+  and send-back it holds; a function waiting on a PAUSE or on a FLAG put to the
+  human resumes later. Step 9's review and step 10 run after a resume: each
+  function commits as its review closes, those closing in one resume in the
+  brief's order. No review reads a function while its own signal is open.
 - **Fix and reroll.** A FIX stays with the wave-batch worker, its re-verify
   going to that function's reviewer with that function's diff. A REROLL leaves
   the attempt in place: the worker never touches that function's paths again,
@@ -273,6 +310,7 @@ section gives.
   it spawns — whichever `batch` wrote them; a function reaching review later
   gets its own fresh reviewer — one verdict per function either way
   ([`adversarial-review` § Review nodes](../adversarial-review/SKILL.md#review-nodes)).
+  A function whose report was sent back is not awaiting review.
 
 ## Updating tests
 
@@ -281,7 +319,12 @@ it — never change one — before choosing FIX or REROLL:
 
 - **Red first**: the new test fails before the fix, or catches a named wrong
   version, a surviving mutant, a shrunk fast-check counterexample or a fuzz
-  crash.
+  crash. An edit made only to show it red — the fix taken back, a named wrong
+  version — is made in a copy under the worker's sandbox root, never in the
+  session's worktree, where a peer's checks would see it (§ What runs today).
+  The copy runs green unedited first, and red counts only as an assertion
+  failure, never a collection or import error. A test written before its fix, in
+  the function's own test file, needs no copy.
 - **Cited**: it rests on a sentence of the Phase 0 artifacts — the README, a
   twin, the DOCS sketch, the types or the stub's JSDoc — and the DONE report
   names that sentence. A test that rests on no sentence is a new contract: the
@@ -316,7 +359,7 @@ own file beside its `tests/` folder.
 
 Every report opens with a `Model:` line — the model id the worker ran as, or
 UNDETERMINED, never guessed; a REROLL's one line is the one after it, and in a
-wave batch each function's line follows it.
+wave batch each function's entry follows it.
 
 - **DONE** — verified and committed: the full SHA, the `signal:` lines the
   cluster closed, each added test with what it caught and the sentence it cites,
@@ -324,7 +367,10 @@ wave batch each function's line follows it.
   re-verify, each routed point added or not, each MINOR point about code or a
   test fixed with no re-verify or left, and each callee's test file it opened.
 - **BLOCKED** — the worker cannot go on by itself: a REVIEW waiting for its
-  review, a REROLL, or anything else it cannot finish.
+  review, with its `red-first:` and `checklist 4:` parts (§ The cluster, step
+  9), a REROLL, or anything else it cannot finish. Until its attempt's reviewer
+  has spawned, a REVIEW report lists, as read whole, each section the brief
+  names to read, by file and heading (step 9).
 - **FLAG** — an inter-file contract boundary, an uncited test, a suspected
   coupling across subtrees, a mismatch between a REROLL line's paths and what
   git lists, a file a reroll left that HEAD lacks, a v8 ignore pair whose step 8
@@ -434,6 +480,24 @@ step 4's coverage run deletes its reports directory before it writes — and
   reports a FLAG naming the pair's file and line. It exits 0 with survivors, so
   read the `# survived` and `# no cov` columns and each `[Survived]` or
   `[NoCoverage]` mutant it prints.
+- **Red first in the sandbox** (§ Updating tests) — evidence for the
+  `red-first:` line, not a gate, so the orchestrator's re-run leaves it out. `S`
+  is the sandbox root the brief names, set at the start of every command
+  (`S='<the root>'`), since no shell variable outlives its call, and read as
+  `${S:?}`, since `cd ""` succeeds. First `mkdir -p "${S:?}"`, then copy
+  `cp -R '<wt>/src' '<wt>/vitest-stubs' '<wt>/vitest.workspace.ts' '<wt>/vitest.config.ts' '<wt>/tsconfig.json' '<wt>/package.json' "${S:?}/"`;
+  then `mkdir "${S:?}/node_modules"` and one
+  `ln -s '<wt>/node_modules/<entry>' "${S:?}/node_modules/<entry>"` per entry
+  but `.vite` and `.cache`, so vite's cache stays in `S`. Each entry is a link
+  into `<wt>`'s, so a wrong version goes only in `S`'s copied files, never under
+  `S/node_modules`. Run
+  `(cd "${S:?}" || exit 1; CI=true node '<wt>/node_modules/vitest/vitest.mjs' run --project unit <the test files step 4 names>)`:
+  green, its `Test Files` and `Tests` lines matching step 4's. Then write the
+  wrong version into `S`'s copy, run it again, and read the failing test and its
+  assertion. It was measured on `src/lib/snippetry/debug/guard-loops/`, with a
+  wrong version of `src/lib/utils/deep-freeze.ts` reached through `@utils`, and
+  on a property test file, writing nothing in `<wt>`; a function outside `src/`
+  and a `<name>.git.test.ts` have not been through it.
 
 These commands were run on `src/lib/utils/is-plain-object.ts`, a flat function
 with an example test file; re-measure on it. A property test file and a grown

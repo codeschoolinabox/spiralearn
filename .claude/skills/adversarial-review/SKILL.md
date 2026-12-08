@@ -983,7 +983,8 @@ fresh reviewer, checklist 4 named once, one block per function — its paths, it
 settings line, its twins' paths, its command block, its parent SHA, its
 `signal:` lines, its bundle and its trigger result — and one verdict per
 function judged on its own files, a point two of them share raised on each, no
-verdict for the wave batch. A re-verify goes back to that instance with that
+verdict for the wave batch. Each block also carries the function's `red-first:`
+and `checklist 4:` parts. A re-verify goes back to that instance with that
 function's diff alone, a fix that grows runs a fresh round for that function
 alone, Batch-fix's "current commit" is that function's, the security pass is per
 function, and each function's line is
@@ -1003,14 +1004,15 @@ would, after their deterministic checks. Then one fresh reviewer, on the
 `review` dial's model, runs, at the worker's step 9, every checklist those two
 nodes run, over the delta's SHAs and the implementation's staged paths. Where
 the change has more than one function, the orchestrator holds each worker at its
-step 9 until the last reports `BLOCKED — REVIEW`. Then one fresh reviewer runs
-the merged review over all of them, one block per function as at
-`batch-review: wave`. It gives one verdict per function, and the delta's points
-go on the first function's line. Where path B's step-6 human gate fires, nothing
-is merged: the delta keeps its own review before that gate, and step 9 reviews
-the implementation. The reviewer re-measures the count and writes it on its one
-line, which names every SHA it covered, the implementation's once step 10
-commits it:
+step 9 until the last reports a `BLOCKED — REVIEW` it does not send back
+([the `fanout` skill § 6](../fanout/SKILL.md#6-the-orchestrators-duties-through-the-wave)).
+Then one fresh reviewer runs the merged review over all of them, one block per
+function as at `batch-review: wave`. It gives one verdict per function, and the
+delta's points go on the first function's line. Where path B's step-6 human gate
+fires, nothing is merged: the delta keeps its own review before that gate, and
+step 9 reviews the implementation. The reviewer re-measures the count and writes
+it on its one line, which names every SHA it covered, the implementation's once
+step 10 commits it:
 `checklist 1–4, fresh (merged, 37 source lines; <SHAs>): PROCEED 90%`. A count
 over 50 the orchestrator reports to the human as a FLAG, the worker's step 10
 waiting for the answer. A code point, and a missing test the worker can add red
@@ -1038,7 +1040,8 @@ session's baseline. Nor does one spawn while a `signal:` line is open: one whose
 failure did not occur at the baseline and still occurs on the current tree. In a
 wave batch, a function with one open stays out of the review until it closes.
 Its inputs are the artifacts' paths, the parent SHA, the node's `signal:` lines
-and its evidence bundle, the spike's facts list where one ran
+and its evidence bundle — at step 9, with the worker's `red-first:` and
+`checklist 4:` parts — the spike's facts list where one ran
 ([the `phase-0` skill § Spike](../phase-0/SKILL.md#spike)), and whatever the
 checklist names. A `signal:` line names one machine-named failure — a rule id, a
 test name, a mutator — with its file and line,
@@ -1146,8 +1149,9 @@ checks its own section names, re-run on the tree it reads. For a function's
 code, the cluster's steps 3 to 8 and the worker's own run of checklist 4 at step
 9 are the sweep and the checklist
 ([the `one-shot` skill § The cluster](../one-shot/SKILL.md#the-cluster)), and a
-point the worker declines is named in its DONE report. One round per verdict
-applies to every review, and the prompt to every review but a handoff's and
+point the worker declines is named in its DONE report. The worker's results are
+in its report's `checklist 4:` part. One round per verdict applies to every
+review, and the prompt to every review but a handoff's and
 [the `fanout` skill § 4](../fanout/SKILL.md#4-validate-the-decomposition-context-free-mandatory)'s
 context-free checks, which get only what their own sections hand them
 ([the `handoff` skill § 3](../handoff/SKILL.md#3-validate-context-free-mandatory)).
@@ -1257,7 +1261,9 @@ re-run. A vitest run of the git-hook checkers' tests also writes temporary
 repositories under the OS temp directory, so a reviewer with no root names the
 unit run as not re-run. Every measurement it reports is `[measured:]`, with its
 command, its output and its sandbox path. The session's end cascade lists the
-sandbox roots for the human.
+sandbox roots — its reviewers' and its workers'
+([the `one-shot` skill § Updating tests](../one-shot/SKILL.md#updating-tests)) —
+for the human.
 
 **The prompt.** Beyond [§ Agent Prompt Structure](#agent-prompt-structure) and
 its review's inputs, the prompt names the reviewer's sandbox root, or that it

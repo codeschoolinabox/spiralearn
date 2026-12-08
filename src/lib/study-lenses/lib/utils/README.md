@@ -18,6 +18,12 @@ Functions (including async functions and class constructors) are passed through
 by reference — the clone contains the same callable function as the original.
 All other non-primitive types are deeply cloned into new references.
 
+Every non-function object reached twice without a cycle (shared, not circular)
+is cloned each time, so its copies are distinct references; a function stays the
+one reference. So an object shared at k nested levels, each reaching it twice,
+is copied 2^k times. Only an object met again on its own path — a true cycle —
+is replaced by the string `'[Circular Reference]'`.
+
 ```typescript
 import deepClone from './deep-clone.js';
 

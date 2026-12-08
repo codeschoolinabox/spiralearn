@@ -63,11 +63,11 @@ import type TranslateText from './types/translate-text.js';
  *      all three attempts.
  * 5. **Back out of English.** Only where the seed's `hl` is not `en` and
  *    `translateSnippet` is given: `translateSnippet(candidate, seed.hl)`. Where
- *    it succeeds, its snippet is returned with the seed's `extension`, and the
- *    candidate's title goes through `translateText(title, 'en', seed.hl)`
- *    where both are given. Where `translateText` is absent or refuses, the
- *    title is the candidate's, untranslated; the `hl` is the translator's
- *    snippet's. Otherwise the English candidate is returned.
+ *    it succeeds, its snippet's source is returned with the seed's `extension`
+ *    and the translator's snippet's `hl`, and the candidate's title goes
+ *    through `translateText(title, 'en', seed.hl)` where both are given. Where
+ *    `translateText` is absent or refuses, the title is the candidate's,
+ *    untranslated. Otherwise the English candidate is returned.
  * 6. **Success** resolves `{ ok: true, snippet, attempts, resolvedId }`.
  *
  * A signal that fires after bring-up resolves `aborted` with the attempts so

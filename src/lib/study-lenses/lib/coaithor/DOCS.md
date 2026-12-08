@@ -10,7 +10,9 @@
 1. **Into English** (async, injected, optional) — the prompt, the seed and the
    seed's title, each translated where its human language is not English and a
    translator is given. Input: the request. Output: the request in English, as
-   far as the translator could take it; a refused part passes through.
+   far as the translator could take it; a refused part passes through, but for
+   the seed's title where the seed was translated: it is then the translator's
+   snippet's, or none.
 2. **Bring-up** (async, local-llm's) — the model brought into memory once per
    request. Input: the caller's selection. Output: a loaded model and its
    resolved id, or local-llm's load failure.
@@ -36,7 +38,7 @@
 
 ```mermaid
 flowchart TD
-    req[("request: seed snippet + prompt (+ prompt HL) + context sections + selection<br/>+ options: signal, progress")] -->|"into English — prompt, seed, seed title<br/>(injected, optional, async; a refusal passes through)"| en[("English request")]
+    req[("request: seed snippet + prompt (+ prompt HL) + context sections + selection<br/>+ options: signal, progress")] -->|"into English — prompt, seed, seed title<br/>(injected, optional, async; a refusal passes through, but a translated seed's title is the translator's)"| en[("English request")]
     en -->|"bring-up — local-llm, async"| lm{"loaded?"}
     lm -->|"load failure"| refuse[("failure: local-llm's load cause, unchanged<br/>(no attempts)")]
     lm -->|"yes"| model[("loaded model + resolved id")]

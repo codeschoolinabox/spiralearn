@@ -39,7 +39,9 @@ import type TranslateText from './types/translate-text.js';
  *    - the seed's title, through `translateText(title, seed.hl, 'en')`, which
  *      replaces the title of whichever seed goes on.
  *
- *    A refusal (`{ ok: false }`) passes the part on untranslated. Context
+ *    A refusal (`{ ok: false }`) passes the part on untranslated, but for the
+ *    seed's title where `translateSnippet` translated the seed: the seed that
+ *    goes on then keeps the translator's snippet's title, or none. Context
  *    sections are never translated.
  * 3. **Bring-up.** `load(request.selection, …)`, each load progress relayed
  *    as a `bring-up` event with its `text` and any `ratio`. A load failure

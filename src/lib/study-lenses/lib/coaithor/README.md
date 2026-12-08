@@ -25,7 +25,9 @@ first caller owns the evals that measure its output.
 2. Judging and translating are injected, never built in. A check's findings
    reach the model as text in a bounded repair turn, never interpreted. A
    translator seam, provisional and empty today, lets non-English text pass
-   through untranslated where it is absent.
+   through untranslated where it is absent. A seed that `translateSnippet`
+   translated keeps the translator's snippet's title, or none, wherever its own
+   title is not translated.
 3. coaithor is a `lib/` leaf: no UI, tied to no embodiment, lens or evaluator.
    Its one entry is an async function whose effects come only through an
    injected runtime.

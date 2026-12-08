@@ -12,7 +12,8 @@ import type TranslateText from './translate-text.js';
  *   and so may any later runtime with the same shape.
  * - `check` — absent, the first candidate is the answer.
  * - `translateText`, `translateSnippet` — absent, text and code pass through
- *   untranslated.
+ *   untranslated, but for the seed's title where `translateSnippet` translated
+ *   the seed: it is then the translator's snippet's, or none.
  */
 type CoaithorRuntime = {
 	readonly load: LocalLlm['load'];

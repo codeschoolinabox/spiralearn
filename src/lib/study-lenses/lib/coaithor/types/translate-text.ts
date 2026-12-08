@@ -6,7 +6,9 @@ import type { HumanLanguageId } from '../../../contracts/snippet/types.js';
  * (`lib/translate-pl/`), whose own contract may replace it.
  *
  * @remarks
- * `{ ok: false }` is a refusal: coaithor passes the text on untranslated. A
+ * `{ ok: false }` is a refusal: coaithor passes the text on untranslated, but
+ * for the seed's title where `translateSnippet` translated the seed: the seed
+ * that goes on then keeps the translator's snippet's title, or none. A
  * rejection is an infrastructure fault: the request rejects with it, unless
  * the request's signal fired first; then it resolves `aborted`.
  */

@@ -489,9 +489,7 @@ function success(
 	attempts: Attempts,
 	resolvedId: string,
 ): CoaithorResult {
-	// A copy: `cloneAndFreeze` reads a reference met twice as a cycle, and the
-	// snippet may be the last attempt's candidate itself.
-	return { ok: true, snippet: { ...snippet }, attempts, resolvedId };
+	return { ok: true, snippet, attempts, resolvedId };
 }
 
 function appended(

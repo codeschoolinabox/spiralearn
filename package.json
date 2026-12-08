@@ -111,7 +111,7 @@
 		"eslint-plugin-mdx": "^3.6.0",
 		"eslint-plugin-security": "^4.0.0",
 		"eslint-plugin-sonarjs": "^4.0.2",
-		"eslint-plugin-unicorn": "^63.0.0",
+		"eslint-plugin-unicorn": "^80.0.0",
 		"fast-check": "4.10.2",
 		"fast-glob": "^3.3.3",
 		"husky": "^9.1.7",

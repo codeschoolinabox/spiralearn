@@ -116,6 +116,87 @@ describe('deepClone', () => {
 			const result = deepClone(array);
 			expect(result[2]).toBe(CIRCULAR_REF_MARKER);
 		});
+
+		it('cycle through a node reached twice → each copy marks its own back-reference', () => {
+			const shared: { back?: unknown } = {};
+			const root = { x: shared, y: shared };
+			shared.back = root;
+			expect(deepClone(root)).toEqual({
+				x: { back: CIRCULAR_REF_MARKER },
+				y: { back: CIRCULAR_REF_MARKER },
+			});
+		});
+
+		it('self-cycle reached from two siblings → the second copy marks its own self-reference', () => {
+			const node: { self?: unknown } = {};
+			node.self = node;
+			expect(deepClone({ a: node, b: node }).b).toEqual({
+				self: CIRCULAR_REF_MARKER,
+			});
+		});
+	});
+
+	describe('shared references', () => {
+		it('object reached through two properties → the second is a deep copy', () => {
+			const shared = { a: 1 };
+			const cloned = deepClone({ x: shared, y: shared });
+			expect(cloned.y).toEqual({ a: 1 });
+			expect(cloned.y).not.toBe(shared);
+		});
+
+		it('object reached through two properties → the copies are distinct', () => {
+			const shared = { a: 1 };
+			const cloned = deepClone({ x: shared, y: shared });
+			expect(cloned.x).not.toBe(cloned.y);
+		});
+
+		it('object reached through two array elements → the second is a deep copy', () => {
+			const shared = { a: 1 };
+			const cloned = deepClone([shared, shared]);
+			expect(cloned[1]).toEqual({ a: 1 });
+			expect(cloned[1]).not.toBe(shared);
+		});
+
+		it('object reached through an array and a Set → the Set member is a deep copy', () => {
+			const shared = { a: 1 };
+			const cloned = deepClone({ list: [shared], set: new Set([shared]) });
+			const [member] = Array.from(cloned.set);
+			expect(member).toEqual({ a: 1 });
+			expect(member).not.toBe(shared);
+		});
+
+		it('object reached through two Map values → the second is a deep copy', () => {
+			const shared = { a: 1 };
+			const cloned = deepClone(
+				new Map([
+					['p', shared],
+					['q', shared],
+				]),
+			);
+			expect(cloned.get('q')).toEqual({ a: 1 });
+			expect(cloned.get('q')).not.toBe(shared);
+		});
+
+		it('object that is both a Map key and its value → the value is a deep copy', () => {
+			const shared = { a: 1 };
+			const [[, value]] = Array.from(deepClone(new Map([[shared, shared]])));
+			expect(value).toEqual({ a: 1 });
+			expect(value).not.toBe(shared);
+		});
+
+		it('Date reached through two properties → the second is a new Date with the same time', () => {
+			const shared = new Date(TEST_DATE_STRING);
+			const cloned = deepClone({ start: shared, end: shared });
+			expect(cloned.end).toEqual(shared);
+			expect(cloned.end).not.toBe(shared);
+		});
+
+		it('RegExp reached through two properties → the second is a new RegExp with the same source and flags', () => {
+			const shared = /test/gi;
+			const cloned = deepClone({ a: shared, b: shared });
+			expect(cloned.b).toEqual(shared);
+			expect(cloned.b).not.toBe(shared);
+		});
 	});
 
 	describe('Date objects', () => {

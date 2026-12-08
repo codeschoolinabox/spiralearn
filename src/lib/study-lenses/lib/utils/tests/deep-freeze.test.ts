@@ -174,4 +174,13 @@ describe('deepFreeze', () => {
 			expect(frozen.nested.value).toBe(1);
 		});
 	});
+
+	describe('shared references', () => {
+		it('object reached through two properties → the second is a frozen deep copy', () => {
+			const shared = { a: 1 };
+			const frozen = deepFreeze({ x: shared, y: shared });
+			expect(frozen.y).toEqual({ a: 1 });
+			expect(Object.isFrozen(frozen.y)).toBe(true);
+		});
+	});
 });

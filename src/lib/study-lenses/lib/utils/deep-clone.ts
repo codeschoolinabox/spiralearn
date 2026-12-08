@@ -7,8 +7,15 @@
  * (Date, RegExp, Array, Set, Map, plain objects) are deeply cloned into
  * new references.
  *
+ * Every non-function object reached twice without a cycle (shared, not
+ * circular) is cloned each time, so its copies are distinct references; a
+ * function stays the one reference. So an object shared at k nested levels,
+ * each reaching it twice, is copied 2^k times. Only an object met again on its
+ * own path — a true cycle — is replaced by the string `'[Circular Reference]'`.
+ *
  * @param value - The value to clone
- * @param visited - Internal cycle guard; do not pass externally
+ * @param visited - Internal cycle guard, the objects on the current path; do
+ *   not pass externally
  * @returns A deep copy of the input value. Functions are the same
  *   identity; all other structures are new references.
  */
@@ -29,22 +36,39 @@ export default function deepClone<T>(
 		return value;
 	}
 
-	// Handle circular references
-	if (visited.has(value)) {
-		return '[Circular Reference]' as T;
-	}
-	visited.add(value);
-
-	// Handle Date objects
+	// Date and RegExp hold no children, so they are cloned before the cycle guard
 	if (value instanceof Date) {
 		return new Date(value) as T;
 	}
 
-	// Handle RegExp objects
 	if (value instanceof RegExp) {
 		return new RegExp(value.source, value.flags) as T;
 	}
 
+	// Only the current path is tracked: a value already on it is a cycle; a
+	// value met again on another path is shared, and cloned again
+	if (visited.has(value)) {
+		return '[Circular Reference]' as T;
+	}
+
+	visited.add(value);
+	const cloned = cloneContainer(value, visited);
+	visited.delete(value);
+	return cloned;
+}
+
+/**
+ * Clones an Array, Set, Map or plain object one level, recursing into
+ * `deepClone` for each child.
+ *
+ * @param value - The container to clone
+ * @param visited - The objects on the current path, `value` among them
+ * @returns A new container of the same kind, its children deep copies
+ */
+function cloneContainer<T extends object>(
+	value: T,
+	visited: WeakSet<object>,
+): T {
 	// Handle Arrays
 	if (Array.isArray(value)) {
 		// eslint-disable-next-line @typescript-eslint/no-unsafe-return -- Generic utility pattern

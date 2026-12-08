@@ -1,3 +1,5 @@
+import { getEventListeners } from 'node:events';
+
 import { assert, describe, expect, it, vi } from 'vitest';
 
 import type { Snippet } from '../../../contracts/snippet/types.js';
@@ -84,6 +86,23 @@ function tagSnippet(
 	});
 }
 
+// Translators that fire the request's signal while in flight, then answer.
+function abortingText(controller: AbortController): TranslateText {
+	return function abortThenTranslate(text, from, to) {
+		controller.abort();
+		return tagText(text, from, to);
+	};
+}
+
+function abortingSnippet(controller: AbortController): TranslateSnippet {
+	return function abortThenTranslate(snippet, to) {
+		controller.abort();
+		return tagSnippet(snippet, to);
+	};
+}
+
+const EMPTY_FR_SEED: Snippet = { source: '', extension: 'scm', hl: 'fr' };
+
 // A load that never settles: the request must not wait for it once aborted.
 function neverSettling(): Promise<LoadResult> {
 	return new Promise<LoadResult>(Function.prototype as () => void);
@@ -94,7 +113,7 @@ function promptOf(generate: ReturnType<typeof generating>, call: number) {
 }
 
 describe('generateSnippet', () => {
-	describe.skip('zero — aborted before it starts', () => {
+	describe('zero — aborted before it starts', () => {
 		it('resolves aborted', async () => {
 			const controller = new AbortController();
 			controller.abort();
@@ -119,7 +138,7 @@ describe('generateSnippet', () => {
 		});
 	});
 
-	describe.skip('one — one reply, no check, nothing to translate', () => {
+	describe('one — one reply, no check, nothing to translate', () => {
 		it('succeeds', async () => {
 			const result = await generateSnippet(
 				{ seed: SEED, prompt: 'Count.' },
@@ -243,7 +262,7 @@ describe('generateSnippet', () => {
 		});
 	});
 
-	describe.skip('many — a check and its repairs', () => {
+	describe('many — a check and its repairs', () => {
 		it('findings, then none: succeeds on the second attempt', async () => {
 			const result = await generateSnippet(
 				{ seed: SEED, prompt: '' },
@@ -355,7 +374,7 @@ describe('generateSnippet', () => {
 		});
 	});
 
-	describe.skip('boundaries — the attempt bound', () => {
+	describe('boundaries — the attempt bound', () => {
 		it('never asks the model a fourth time', async () => {
 			const generate = generating(REPLY_ONE, REPLY_TWO, REPLY_THREE, REPLY_ONE);
 			await generateSnippet(
@@ -381,7 +400,7 @@ describe('generateSnippet', () => {
 		});
 	});
 
-	describe.skip('interfaces — failures, progress and freezing', () => {
+	describe('interfaces — failures, progress and freezing', () => {
 		const LOAD_FAILURES: readonly LoadFailure[] = [
 			{ ok: false, cause: 'no-feasible-model', detail: 'd' },
 			{ ok: false, cause: 'unknown-model', detail: 'd' },
@@ -590,12 +609,67 @@ describe('generateSnippet', () => {
 			expect(events[0]).toEqual({ kind: 'bring-up', text: 'loading' });
 		});
 
+		it('progress: a load progress with no ratio gives an event without a ratio', async () => {
+			const events: CoaithorProgress[] = [];
+			const generate = generating(REPLY_ONE);
+			const load = vi
+				.fn<Load>()
+				.mockImplementation(function reportLoad(_selection, onProgress) {
+					onProgress?.({ phase: 'load', text: 'loading' });
+					return Promise.resolve(loaded(generate));
+				});
+			await generateSnippet(
+				{ seed: SEED, prompt: '' },
+				{ load },
+				{ onProgress: (event) => events.push(event) },
+			);
+			expect(events[0]).not.toHaveProperty('ratio');
+		});
+
+		it('a load failure without a detail gives a result without a detail', async () => {
+			const result = await generateSnippet(
+				{ seed: SEED, prompt: '' },
+				{
+					load: vi
+						.fn<Load>()
+						.mockResolvedValue({ ok: false, cause: 'no-feasible-model' }),
+				},
+			);
+			expect(result).not.toHaveProperty('detail');
+		});
+
+		it('the abort listener is detached once the request settles', async () => {
+			const controller = new AbortController();
+			await generateSnippet(
+				{ seed: SEED, prompt: '' },
+				{ load: loading(generating(REPLY_ONE)) },
+				{ signal: controller.signal },
+			);
+			expect(getEventListeners(controller.signal, 'abort')).toHaveLength(0);
+		});
+
 		it('the result is frozen', async () => {
 			const result = await generateSnippet(
 				{ seed: SEED, prompt: '' },
 				{ load: loading(generating(REPLY_ONE)) },
 			);
 			expect(Object.isFrozen(result)).toBe(true);
+		});
+
+		it('a check that answers one array every time: each attempt keeps its findings', async () => {
+			const result = await generateSnippet(
+				{ seed: SEED, prompt: '' },
+				{
+					load: loading(generating(REPLY_ONE, REPLY_TWO, REPLY_THREE)),
+					check: vi.fn<Check>().mockResolvedValue(['same']),
+				},
+			);
+			assert(!result.ok && 'attempts' in result);
+			expect(result.attempts.map((attempt) => attempt.findings)).toEqual([
+				['same'],
+				['same'],
+				['same'],
+			]);
 		});
 
 		it('the attempts are frozen, deep', async () => {
@@ -608,7 +682,7 @@ describe('generateSnippet', () => {
 		});
 	});
 
-	describe.skip('exceptions — infrastructure faults reject, an abort settles', () => {
+	describe('exceptions — infrastructure faults reject, an abort settles', () => {
 		it('a rejected load rejects', async () => {
 			const fault = new Error('probe failed');
 			await expect(
@@ -788,9 +862,124 @@ describe('generateSnippet', () => {
 			load.mock.calls[0]?.[1]?.({ phase: 'fetch', text: 'late' });
 			expect(events).toEqual([]);
 		});
+
+		it('an abort while an inbound seed translation is in flight resolves aborted', async () => {
+			const controller = new AbortController();
+			const result = await generateSnippet(
+				{ seed: FR_SEED, prompt: '' },
+				{
+					load: loading(generating(REPLY_ONE)),
+					translateSnippet: vi.fn<TranslateSnippet>(
+						abortingSnippet(controller),
+					),
+				},
+				{ signal: controller.signal },
+			);
+			expect(result).toEqual({ ok: false, cause: 'aborted' });
+		});
+
+		it('an abort while an inbound seed translation is in flight: load is not called', async () => {
+			const controller = new AbortController();
+			const load = loading(generating(REPLY_ONE));
+			await generateSnippet(
+				{ seed: FR_SEED, prompt: '' },
+				{
+					load,
+					translateSnippet: vi.fn<TranslateSnippet>(
+						abortingSnippet(controller),
+					),
+				},
+				{ signal: controller.signal },
+			);
+			expect(load).not.toHaveBeenCalled();
+		});
+
+		it('an abort while an inbound prompt translation is in flight resolves aborted', async () => {
+			const controller = new AbortController();
+			const result = await generateSnippet(
+				{ seed: SEED, prompt: 'Zähle.', hl: 'de' },
+				{
+					load: loading(generating(REPLY_ONE)),
+					translateText: vi.fn<TranslateText>(abortingText(controller)),
+				},
+				{ signal: controller.signal },
+			);
+			expect(result).toEqual({ ok: false, cause: 'aborted' });
+		});
+
+		it('an abort while an inbound title translation is in flight resolves aborted', async () => {
+			const controller = new AbortController();
+			const result = await generateSnippet(
+				{ seed: FR_SEED, prompt: '' },
+				{
+					load: loading(generating(REPLY_ONE)),
+					translateText: vi.fn<TranslateText>(abortingText(controller)),
+				},
+				{ signal: controller.signal },
+			);
+			expect(result).toEqual({ ok: false, cause: 'aborted' });
+		});
+
+		it('an abort while the translation back is in flight resolves aborted with the attempts', async () => {
+			const controller = new AbortController();
+			const result = await generateSnippet(
+				{ seed: EMPTY_FR_SEED, prompt: '' },
+				{
+					load: loading(generating(REPLY_ONE)),
+					translateSnippet: vi.fn<TranslateSnippet>(
+						abortingSnippet(controller),
+					),
+				},
+				{ signal: controller.signal },
+			);
+			expect(result).toMatchObject({
+				ok: false,
+				cause: 'aborted',
+				attempts: [{ raw: REPLY_ONE }],
+				resolvedId: 'model-a',
+			});
+		});
+
+		it('an abort while the title translation back is in flight resolves aborted with the attempts', async () => {
+			const controller = new AbortController();
+			const result = await generateSnippet(
+				{ seed: EMPTY_FR_SEED, prompt: '' },
+				{
+					load: loading(generating(REPLY_ONE)),
+					translateText: vi.fn<TranslateText>(abortingText(controller)),
+					translateSnippet: vi.fn<TranslateSnippet>(tagSnippet),
+				},
+				{ signal: controller.signal },
+			);
+			expect(result).toMatchObject({
+				ok: false,
+				cause: 'aborted',
+				attempts: [{ raw: REPLY_ONE }],
+				resolvedId: 'model-a',
+			});
+		});
+
+		it('a signal that fires as the load resolves: the model is not asked', async () => {
+			const controller = new AbortController();
+			const generate = generating(REPLY_ONE);
+			const load = vi.fn<Load>().mockImplementation(function abortNextTurn() {
+				return Promise.resolve(loaded(generate)).then(
+					function schedule(result) {
+						queueMicrotask(() => controller.abort());
+						return result;
+					},
+				);
+			});
+			await generateSnippet(
+				{ seed: SEED, prompt: '' },
+				{ load },
+				{ signal: controller.signal },
+			);
+			expect(generate).not.toHaveBeenCalled();
+		});
 	});
 
-	describe.skip('simple scenarios — translation in and out', () => {
+	describe('simple scenarios — translation in and out', () => {
 		it('no translator: a French seed comes back in English', async () => {
 			const result = await generateSnippet(
 				{ seed: FR_SEED, prompt: '' },
@@ -1045,6 +1234,126 @@ describe('generateSnippet', () => {
 			expect(translateText.mock.calls.map((call) => call[0])).not.toContain(
 				'Scheme',
 			);
+		});
+
+		it("an inbound translator that answers another extension: the model prompt names the seed's", async () => {
+			const generate = generating(REPLY_ONE);
+			await generateSnippet(
+				{ seed: { ...FR_SEED, extension: 'py' }, prompt: '' },
+				{
+					load: loading(generate),
+					translateSnippet: vi.fn<TranslateSnippet>().mockResolvedValue({
+						ok: true,
+						snippet: { source: '(x)', extension: 'scm', hl: 'en' },
+					}),
+				},
+			);
+			expect(promptOf(generate, 0)).toContain('file extension is .py');
+		});
+
+		it("an inbound translator that answers another extension: the candidate's extension is the seed's", async () => {
+			const result = await generateSnippet(
+				{ seed: { ...FR_SEED, extension: 'py' }, prompt: '' },
+				{
+					load: loading(generating(REPLY_ONE)),
+					translateSnippet: vi.fn<TranslateSnippet>().mockResolvedValue({
+						ok: true,
+						snippet: { source: '(x)', extension: 'scm', hl: 'en' },
+					}),
+				},
+			);
+			assert(result.ok);
+			expect(result.attempts[0].candidate.extension).toBe('py');
+		});
+
+		it("translated back: another seed's extension stays the seed's", async () => {
+			const result = await generateSnippet(
+				{ seed: { ...FR_SEED, extension: 'py' }, prompt: '' },
+				{
+					load: loading(generating(REPLY_ONE)),
+					translateSnippet: vi.fn<TranslateSnippet>().mockResolvedValue({
+						ok: true,
+						snippet: { source: 'x', extension: 'scm', hl: 'fr' },
+					}),
+				},
+			);
+			assert(result.ok);
+			expect(result.snippet.extension).toBe('py');
+		});
+
+		it("translated back with no translateText: the title is the candidate's, not the translator's", async () => {
+			const result = await generateSnippet(
+				{ seed: FR_SEED, prompt: '' },
+				{
+					load: loading(generating(REPLY_ONE)),
+					translateSnippet: vi
+						.fn<TranslateSnippet>(tagSnippet)
+						.mockResolvedValueOnce({ ok: false, cause: 'failed' })
+						.mockResolvedValueOnce({
+							ok: true,
+							snippet: { source: 'x', extension: 'scm', hl: 'fr', title: 'Un' },
+						}),
+				},
+			);
+			assert(result.ok);
+			expect(result.snippet.title).toBe('One');
+		});
+
+		it("translated back: the snippet's hl is the translator's", async () => {
+			const result = await generateSnippet(
+				{ seed: FR_SEED, prompt: '' },
+				{
+					load: loading(generating(REPLY_ONE)),
+					translateSnippet: vi
+						.fn<TranslateSnippet>()
+						.mockResolvedValueOnce({ ok: false, cause: 'failed' })
+						.mockResolvedValueOnce({
+							ok: true,
+							snippet: { source: 'x', extension: 'scm', hl: 'fr-BE' },
+						}),
+				},
+			);
+			assert(result.ok);
+			expect(result.snippet.hl).toBe('fr-BE');
+		});
+
+		it('translated back: a reply with no title gives a snippet with no title', async () => {
+			const result = await generateSnippet(
+				{ seed: EMPTY_FR_SEED, prompt: '' },
+				{
+					load: loading(generating('```scm\n(display 1)\n```')),
+					translateText: vi.fn<TranslateText>(tagText),
+					translateSnippet: vi.fn<TranslateSnippet>(tagSnippet),
+				},
+			);
+			assert(result.ok);
+			expect(result.snippet).not.toHaveProperty('title');
+		});
+
+		it('no context renders the same model prompt as an empty context', async () => {
+			const absent = generating(REPLY_ONE);
+			const empty = generating(REPLY_ONE);
+			await generateSnippet(
+				{ seed: SEED, prompt: 'Count.' },
+				{ load: loading(absent) },
+			);
+			await generateSnippet(
+				{ seed: SEED, prompt: 'Count.', context: [] },
+				{ load: loading(empty) },
+			);
+			expect(promptOf(absent, 0)).toBe(promptOf(empty, 0));
+		});
+
+		it("a repair turn's model prompt carries only the latest findings", async () => {
+			const generate = generating(REPLY_ONE, REPLY_TWO, REPLY_THREE);
+			await generateSnippet(
+				{ seed: SEED, prompt: '' },
+				{
+					load: loading(generate),
+					check: checking(['alpha'], ['beta'], []),
+				},
+			);
+			expect(promptOf(generate, 2)).not.toContain('- alpha');
 		});
 	});
 });

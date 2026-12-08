@@ -66,7 +66,8 @@ so far.
   return plain data; every effect is in the entry, through the runtime.
 - **Never interpret what is injected.** Context sections are rendered, never
   read. Findings are relayed as text, never parsed. Translator output is taken
-  as given, but the extension stays the seed's.
+  as given, but the extension stays the seed's, and a snippet translated back
+  keeps the candidate's title, never the snippet translator's.
 - **One bring-up a request.** The model is loaded once, before the first
   attempt; repairs reuse it.
 - **The bound is fixed.** At most three model calls a request; a generation

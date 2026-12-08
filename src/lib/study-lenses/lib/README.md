@@ -78,7 +78,7 @@ shapes its subject.
 
 - [`coaithor/`](./coaithor/README.md) — the language-blind program generator: a
   seed, a prompt and the caller's context in, a snippet a local model wrote out,
-  checked and repaired by the caller's injected check (planned).
+  checked and repaired by the caller's injected check.
 - [`embodiment-brand/`](./embodiment-brand/README.md) — the one immutability
   boundary: the function every embodiment module passes its result through,
   which deep-freezes and brands it, and the guard that recognises the brand.

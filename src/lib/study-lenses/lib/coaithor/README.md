@@ -120,11 +120,10 @@ Excludes:
 ## Members
 
 - [`generate-snippet.ts`](./generate-snippet.ts) — the entry: a request in, a
-  result out (planned).
+  result out.
 - [`render-prompt.ts`](./render-prompt.ts) — the model prompt from the request
-  in English, and on a repair turn the last attempt (planned).
-- [`parse-reply.ts`](./parse-reply.ts) — the source and title from a reply
-  (planned).
+  in English, and on a repair turn the last attempt.
+- [`parse-reply.ts`](./parse-reply.ts) — the source and title from a reply.
 - [`types/`](./types/) — the request, the options and progress, the runtime with
   its check and translators, the attempt and the result.
 
@@ -157,7 +156,7 @@ Stated limits, each measured or ruled rather than guessed:
 `render-prompt.ts` and `parse-reply.ts` are pure, with example and property
 suites. `generate-snippet.ts` is tested against injected doubles of local-llm's
 load and model, the check and the translators. Replies pass through local-llm's
-real decomposition, so the measured replies are tested verbatim. Its stub opts
+real decomposition, so the measured replies are tested verbatim. Its JSDoc opts
 out of property tests: the attempt bound's cases are finite, each with an
 example row. No test reaches a real model.
 

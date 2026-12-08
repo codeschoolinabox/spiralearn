@@ -725,10 +725,12 @@ Paths: `src/**` except `src/plugins/**`, `static/**`, and the pages
   Learner-typed code runs in a Web Worker or an iframe in that learner's own
   browser — the snippetry debug runner's iframe is same-origin and unsandboxed
   (`src/lib/snippetry/debug/index.ts`). The local-LLM library downloads model
-  weights from huggingface.co (`src/lib/study-lenses/lib/local-llm/catalog.ts`);
-  no code or page outside a deprecated tree imports it
+  weights from huggingface.co (`src/lib/study-lenses/lib/local-llm/catalog.ts`).
+  No page imports it. Outside a deprecated tree only the program generator
+  `src/lib/study-lenses/lib/coaithor/` does: its source for types alone, its
+  tests also for the reply decomposition
   (`git grep -lE "from '[^']*local-llm" -- 'src/**/*.ts' 'src/**/*.tsx' 'spiralearn/**' ':(exclude,glob)src/lib/**/*deprecated*/**' ':(exclude)src/lib/study-lenses/lib/local-llm'`
-  finds nothing).
+  lists files under `src/lib/study-lenses/lib/coaithor/` only).
 - **Assets.** The learner's browser session and the storage of the
   `codeschoolinabox.github.io` origin, which the organisation's other project
   sites share; the integrity of what the published pages show.

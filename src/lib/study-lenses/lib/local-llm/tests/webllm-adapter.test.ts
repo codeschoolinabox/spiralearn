@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { LoadProgress, RuntimeLoad } from '../types.js';
 import makeWebllmAdapter from '../webllm-adapter.js';
@@ -15,6 +15,7 @@ type FakeRequest = {
 	temperature?: number;
 	max_tokens?: number;
 	stream?: boolean;
+	extra_body?: { enable_thinking?: boolean };
 };
 
 const webllmLoad = (modelId: string): RuntimeLoad => ({
@@ -107,6 +108,16 @@ describe('makeWebllmAdapter', () => {
 			} as unknown as RuntimeLoad;
 			await expect(adapter(notWebllm, 'url')).rejects.toThrow();
 		});
+
+		it('brings no engine up for a non-webllm load whose modelId is in the app config', async () => {
+			const fake = createFakeWebllm({ modelIds: ['m-MLC'] });
+			const notWebllm = {
+				runtime: 'wllama',
+				modelId: 'm-MLC',
+			} as unknown as RuntimeLoad;
+			await expect(makeAdapter(fake)(notWebllm, 'url')).rejects.toThrow();
+			expect(fake.engineCalls).toEqual([]);
+		});
 	});
 
 	describe('prompt delivery', () => {
@@ -135,6 +146,13 @@ describe('makeWebllmAdapter', () => {
 			await expect(
 				makeAdapter(fake)(webllmLoad('ghost-MLC'), 'url'),
 			).rejects.toThrow('ghost-MLC');
+		});
+
+		it('accepts a modelId that is one of several in the app config', async () => {
+			const fake = createFakeWebllm({ modelIds: ['other-MLC', 'known-MLC'] });
+			await expect(
+				makeAdapter(fake)(webllmLoad('known-MLC'), 'url'),
+			).resolves.toBeDefined();
 		});
 	});
 
@@ -169,6 +187,79 @@ describe('makeWebllmAdapter', () => {
 			const model = await makeAdapter(fake)(webllmLoad(id), 'url');
 			await model.generate('x');
 			expect(fake.requests[0]?.max_tokens).toBe(512);
+		});
+	});
+
+	// Qwen3.5 reasons unless told not to, and only it is told (measured, WebLLM 0.2.84).
+	describe('per-family request defaults — Qwen3.5 and the thinking switch', () => {
+		const QWEN35 = 'Qwen3.5-2B-q4f16_1-MLC';
+
+		it('a Qwen3.5 modelId sends enable_thinking: false', async () => {
+			const fake = createFakeWebllm({ modelIds: [QWEN35] });
+			const model = await makeAdapter(fake)(webllmLoad(QWEN35), 'url');
+			await model.generate('x');
+			expect(fake.requests[0]?.extra_body).toEqual({ enable_thinking: false });
+		});
+
+		it('a Qwen3.5 modelId forwards max_tokens 1024', async () => {
+			const fake = createFakeWebllm({ modelIds: [QWEN35] });
+			const model = await makeAdapter(fake)(webllmLoad(QWEN35), 'url');
+			await model.generate('x');
+			expect(fake.requests[0]?.max_tokens).toBe(1024);
+		});
+
+		it('a Qwen3.5 modelId forwards temperature 0.4', async () => {
+			const fake = createFakeWebllm({ modelIds: [QWEN35] });
+			const model = await makeAdapter(fake)(webllmLoad(QWEN35), 'url');
+			await model.generate('x');
+			expect(fake.requests[0]?.temperature).toBe(0.4);
+		});
+
+		it('matches the family case-insensitively, at any size', async () => {
+			const id = 'qwen3.5-0.8b-q4f16_1-MLC';
+			const fake = createFakeWebllm({ modelIds: [id] });
+			const model = await makeAdapter(fake)(webllmLoad(id), 'url');
+			await model.generate('x');
+			expect(fake.requests[0]?.extra_body).toEqual({ enable_thinking: false });
+		});
+
+		it('a coder modelId sends no extra_body', async () => {
+			const id = 'Qwen2.5-Coder-0.5B-Instruct-q4f16_1-MLC';
+			const fake = createFakeWebllm({ modelIds: [id] });
+			const model = await makeAdapter(fake)(webllmLoad(id), 'url');
+			await model.generate('x');
+			expect(fake.requests[0]?.extra_body).toBeUndefined();
+		});
+
+		it('an unknown-family modelId sends no extra_body', async () => {
+			const id = 'some-unknown-model-MLC';
+			const fake = createFakeWebllm({ modelIds: [id] });
+			const model = await makeAdapter(fake)(webllmLoad(id), 'url');
+			await model.generate('x');
+			expect(fake.requests[0]?.extra_body).toBeUndefined();
+		});
+
+		it('a Qwen3 (not 3.5) modelId is not the Qwen3.5 family', async () => {
+			const id = 'Qwen3-4B-q4f16_1-MLC';
+			const fake = createFakeWebllm({ modelIds: [id] });
+			const model = await makeAdapter(fake)(webllmLoad(id), 'url');
+			await model.generate('x');
+			expect(fake.requests[0]?.max_tokens).toBe(512);
+			expect(fake.requests[0]?.extra_body).toBeUndefined();
+		});
+
+		it('decomposes the measured Qwen3.5 reply: the empty think block apart, the fenced code extracted', async () => {
+			// A measured reply, verbatim (Qwen3.5-2B, enable_thinking: false, WebLLM 0.2.84).
+			const reply =
+				'<think>\n\n</think>\n\nTitle: Sum of Five Numbers\n\n```python\nnumbers = [1, 2, 3, 4, 5]\ntotal = sum(numbers)\nprint(total)\n```';
+			const fake = createFakeWebllm({ modelIds: [QWEN35], reply });
+			const model = await makeAdapter(fake)(webllmLoad(QWEN35), 'url');
+			const result = await model.generate('x');
+			expect(result).toEqual({
+				raw: reply,
+				code: 'numbers = [1, 2, 3, 4, 5]\ntotal = sum(numbers)\nprint(total)\n',
+				thinkTrace: '\n\n',
+			});
 		});
 	});
 
@@ -267,6 +358,91 @@ describe('makeWebllmAdapter', () => {
 			await adapter(webllmLoad('m-MLC'), 'url');
 			await adapter(webllmLoad('m-MLC'), 'url');
 			expect(fake.engineCalls.length).toBe(2);
+		});
+	});
+
+	// Importing the adapter costs nothing: the backend loads at its first call.
+	describe('lazy backend import', () => {
+		afterEach(() => {
+			vi.doUnmock('@mlc-ai/web-llm');
+			vi.resetModules();
+		});
+
+		// Stands the fake in for @mlc-ai/web-llm and counts the module's loads.
+		const mockWebllm = (fake: ReturnType<typeof createFakeWebllm>) => {
+			const loads: number[] = [];
+			vi.resetModules();
+			vi.doMock('@mlc-ai/web-llm', () => {
+				loads.push(loads.length + 1);
+				return {
+					CreateMLCEngine: fake.createEngine,
+					prebuiltAppConfig: fake.appConfig,
+				};
+			});
+			return loads;
+		};
+
+		const importFreshAdapter = async () =>
+			(await import('../webllm-adapter.js')).default;
+
+		it('importing the module and building the adapter load no @mlc-ai/web-llm', async () => {
+			const loads = mockWebllm(createFakeWebllm({ modelIds: ['m-MLC'] }));
+			const freshMakeWebllmAdapter = await importFreshAdapter();
+			freshMakeWebllmAdapter();
+			await vi.dynamicImportSettled();
+			expect(loads.length).toBe(0);
+		});
+
+		describe('the first call with no injected seams', () => {
+			it('loads it once', async () => {
+				const loads = mockWebllm(createFakeWebllm({ modelIds: ['m-MLC'] }));
+				const freshMakeWebllmAdapter = await importFreshAdapter();
+				await freshMakeWebllmAdapter()(webllmLoad('m-MLC'), 'url');
+				expect(loads.length).toBe(1);
+			});
+
+			it('brings the model up through the loaded module', async () => {
+				const fake = createFakeWebllm({ modelIds: ['m-MLC'] });
+				mockWebllm(fake);
+				const freshMakeWebllmAdapter = await importFreshAdapter();
+				await freshMakeWebllmAdapter()(webllmLoad('m-MLC'), 'url');
+				expect(fake.engineCalls).toEqual(['m-MLC']);
+			});
+		});
+
+		it('with both seams injected, a call never loads it', async () => {
+			const fake = createFakeWebllm({ modelIds: ['m-MLC'] });
+			const loads = mockWebllm(fake);
+			const freshMakeWebllmAdapter = await importFreshAdapter();
+			await freshMakeWebllmAdapter({
+				createEngine: fake.createEngine,
+				appConfig: fake.appConfig,
+			})(webllmLoad('m-MLC'), 'url');
+			await vi.dynamicImportSettled();
+			expect(loads.length).toBe(0);
+		});
+
+		it('with only createEngine injected, a call loads it for the app config and brings the model up through the injected engine', async () => {
+			mockWebllm(createFakeWebllm({ modelIds: ['m-MLC'] }));
+			const injected = createFakeWebllm({ modelIds: [] });
+			const freshMakeWebllmAdapter = await importFreshAdapter();
+			await freshMakeWebllmAdapter({ createEngine: injected.createEngine })(
+				webllmLoad('m-MLC'),
+				'url',
+			);
+			expect(injected.engineCalls).toEqual(['m-MLC']);
+		});
+
+		it('with only appConfig injected, a call loads it for the engine and checks the model against the injected config', async () => {
+			const backend = createFakeWebllm({ modelIds: [] });
+			mockWebllm(backend);
+			const injected = createFakeWebllm({ modelIds: ['m-MLC'] });
+			const freshMakeWebllmAdapter = await importFreshAdapter();
+			await freshMakeWebllmAdapter({ appConfig: injected.appConfig })(
+				webllmLoad('m-MLC'),
+				'url',
+			);
+			expect(backend.engineCalls).toEqual(['m-MLC']);
 		});
 	});
 

@@ -153,8 +153,11 @@ A holder of this model should be able to answer, before running:
 - Whether `try/catch` is needed around `await generate(...)` for a refused
   generation (no — domain failure fulfills as a value; a rejection there is an
   infrastructure fault, not a refusal).
-- Where a model's `<think>` reasoning went (separated onto `thinkTrace` when the
-  model emitted one — never merged into `code`, never cleaned).
+- Where a model's `<think>` reasoning went (onto `thinkTrace` when the model
+  closed it, never cleaned). `code` is the first fenced block after it, so a
+  draft fenced in closed reasoning is never `code`. A fence-miss's `code` is the
+  trimmed whole reply, reasoning included. In a reply cut off while reasoning, a
+  fence inside it can be `code`.
 
 ## Navigation
 
